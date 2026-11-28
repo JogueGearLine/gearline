@@ -1850,7 +1850,7 @@ function bindShiftButton(id,direction){
  button.addEventListener('click',event=>{if(event.detail===0)shift(direction)});
 }
 bindShiftButton('up',1);bindShiftButton('down',-1);
-function hold(id,press,release){const el=$(id);el.addEventListener('pointerdown',e=>{e.preventDefault();el.setPointerCapture(e.pointerId);press()});for(const ev of ['pointerup','pointercancel','lostpointercapture'])el.addEventListener(ev,release)}
+function hold(id,press,release){const el=$(id);let captured=false;el.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button!==0)return;e.preventDefault();el.setPointerCapture(e.pointerId);captured=true;press()});el.addEventListener('pointerup',()=>{if(captured){captured=false;release()}});el.addEventListener('pointercancel',()=>{captured=false;release()});el.addEventListener('lostpointercapture',()=>{if(captured){captured=false;release()}})}
 hold('nitrobtn',()=>{
  if(activeSetup().upgrades.nitro)touch.nitro=true;
  else toast('Instale o kit nitro na garagem.');
@@ -1864,7 +1864,7 @@ for(const event of ['keydown','keyup']){
  });
 }
 hold('throttle',()=>touch.throttle=true,()=>touch.throttle=false);hold('brake',()=>touch.brake=true,()=>touch.brake=false);hold('steerL',()=>keys.a=true,()=>keys.a=false);hold('steerR',()=>keys.d=true,()=>keys.d=false);
-window.addEventListener('keydown',e=>{if(typeof e.key!=='string'||!running||e.target?.closest?.('.music-player'))return;let k=e.key.toLowerCase();if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(e.key.toLowerCase()))e.preventDefault();if(e.key==='Escape'&&running){$('pause').click();return}if((k==='e'||k==='q')&&!e.repeat){shift(k==='e'?1:-1);return}keys[k]=true});window.addEventListener('keyup',e=>{if(typeof e.key==='string')keys[e.key.toLowerCase()]=false});window.addEventListener('blur',()=>{keys={};touch={throttle:false,brake:false};if(document.hidden&&canPauseGame()&&!paused){paused=true;$('pause').textContent='▶ RETOMAR';$('racemsg').textContent='PAUSADO'}})
+window.addEventListener('keydown',e=>{if(typeof e.key!=='string'||!running||e.target?.closest?.('.music-player')||e.target?.matches?.('input,textarea,select,[contenteditable]'))return;let k=e.key.toLowerCase();if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(e.key.toLowerCase()))e.preventDefault();if(e.key==='Escape'&&running){$('pause').click();return}if((k==='e'||k==='q')&&!e.repeat){shift(k==='e'?1:-1);return}keys[k]=true});window.addEventListener('keyup',e=>{if(typeof e.key==='string')keys[e.key.toLowerCase()]=false});window.addEventListener('blur',()=>{keys={};touch={throttle:false,brake:false};if(document.hidden&&canPauseGame()&&!paused){paused=true;$('pause').textContent='▶ RETOMAR';$('racemsg').textContent='PAUSADO'}})
 async function initializeAccount(){
  $('logout').classList.add('hidden');
  $('topuser').textContent='CONTA ONLINE';
@@ -1879,7 +1879,7 @@ async function initializeAccount(){
  }catch(error){
   $('autherr').textContent=authMessage(error);
  }finally{
-  authBusy(false); if(!accounts)$('enter').disabled=true;
+  authBusy(false); if(!accounts||accounts.recoveryPending())$('enter').disabled=true;
  }
 }
 initializeAccount();
