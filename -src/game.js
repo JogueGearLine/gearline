@@ -70,6 +70,9 @@ function authMessage(error){
  if(error?.code==='email_not_confirmed')return 'Confirme o cadastro no seu e-mail antes de entrar.';
  if(error?.code==='invalid_credentials')return 'Confira o e-mail e a senha.';
  if(error?.code==='weak_password')return 'Escolha uma senha mais forte.';
+ if(error?.code==='over_email_send_rate_limit')return 'Muitas tentativas. Aguarde alguns minutos e tente novamente.';
+ if(error?.code==='anonymous_provider_disabled')return 'Autenticação não configurada. Contate o suporte.';
+ if(error?.message)return error.message;
  return 'Falha ao acessar a conta. Confira a conexão e tente novamente.';
 }
 
