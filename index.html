@@ -1,9 +1,7 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-<meta charset="utf-8">
-<meta name="robots" content="noindex,nofollow">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>GearLine</title>
 <meta name="theme-color" content="#080d12">
 <link rel="manifest" href="manifest.webmanifest">
@@ -16,7 +14,16 @@
 <header class="top"><div><div><button class="brand brand-home" id="brandHome" type="button" aria-label="GearLine — voltar à tela inicial" disabled>GEAR<b>LINE</b></button></div><small>RUA • MÁQUINA • PRECISÃO</small></div><div class="topright"><button class="btn ghost shop-button hidden" id="shopLink" type="button" aria-label="Loja" title="Loja" aria-controls="shop"><span class="shop-icon" aria-hidden="true"></span></button><details class="music-player hidden" id="musicHeader"><summary>Música</summary><div class="music-panel"><p data-track aria-live="polite"></p><div class="music-actions"><button class="btn secondary" type="button" data-play>Ouvir</button><button class="btn secondary" type="button" data-next>Próxima</button></div><label>Volume <input type="range" data-volume min="0" max="100" value="25"></label></div></details><span id="topuser">MODO OFFLINE</span><button class="btn ghost" id="logout" style="padding:8px 11px">SAIR</button></div></header>
 <main class="wrap">
 <section id="auth" class="login panel">
- <div class="eyebrow">Bem-vindo à rua</div><h1>SEU CARRO.<br>SUA LINHA.</h1>
+ <div class="login-art">
+  <img class="login-brand" src="-Assets/-Brand/logo-gearline-original.png" alt="GearLine" width="1783" height="902">
+  <div class="login-art-copy"><div class="eyebrow">RUA · MÁQUINA · PRECISÃO</div><h1>SEU CARRO. <span>SUA LINHA.</span></h1></div>
+  <div class="garage-shutter" aria-hidden="true"></div><div class="garage-floor" aria-hidden="true"></div>
+  <canvas id="loginCar" width="900" height="340" aria-hidden="true"></canvas>
+  <div class="login-art-caption"><span>DA GARAGEM PARA A RUA</span><b>GEARLINE / 01</b></div>
+ </div>
+ <div class="login-access">
+ <div class="eyebrow">BEM-VINDO À RUA</div><h2>SUA PRÓXIMA LARGADA.</h2>
+ <p>Entre na sua conta e encontre sua linha.</p>
  <form id="authForm">
   <label class="field hidden" id="pilotField"><span>NOME DE PILOTO</span><input id="username" maxlength="18" minlength="2" autocomplete="nickname" placeholder="Ex.: PilotoSP"></label>
   <label class="field"><span>E-MAIL</span><input id="email" type="email" autocomplete="username" required placeholder="voce@email.com"></label>
@@ -29,6 +36,8 @@
   <button class="btn secondary full" id="authSwitch" type="button">CRIAR CONTA</button>
  </form>
  <div id="autherr" class="error" role="status"></div>
+ <p class="login-footnote">PREPARE. ACELERE. DEIXE SUA MARCA.</p>
+ </div>
 </section>
 <section id="home" class="hidden">
  <div class="hero"><div><div class="eyebrow">Central do piloto / temporada local</div><h1>DOMINE A <span style="color:var(--lime)">LINHA.</span></h1></div><p>Uma máquina, uma avenida e o tempo correndo. Evolua seu carro, refine sua pilotagem e faça cada troca valer.</p></div>
@@ -202,11 +211,10 @@
 <script src="-src/accounts.js?v=20261128-campanha"></script>
 <script src="-src/exhaust.js?v=20261126-backfire-6000"></script>
 <script src="-src/peugeot206.js"></script>
-<script src="-src/new-vehicles.js?v=20261127-lancer-vps"></script>
-<script src="-src/new-engine-audio.js?v=20261127-lancer-vps"></script>
-<script src="-src/music.js?v=v8.3-release"></script>
+<script src="-src/new-vehicles.js?v=20261127-lancer"></script>
+<script src="-src/new-engine-audio.js?v=20261127-lancer-audio"></script>
+<script src="-src/music.js?v=20261124-preview"></script>
 <script src="-src/race-physics.js?v=20261128-parciais"></script>
-<script src="-src/pages-config.js?v=20261127-lancer-vps"></script>
 <script src="-src/race-online.js?v=20261126-resposta-duelo"></script>
 <script src="-src/race-lobby.js?v=20261125-cars"></script>
 <script src="-src/community.js?v=20261125-crew"></script>
