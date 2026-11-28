@@ -168,7 +168,7 @@ $('logout').onclick=async()=>{
    data=null;
   show('auth');
   $('logout').classList.add('hidden');
-  $('topuser').textContent='CONTA ONLINE';
+  $('topuser').textContent='MODO OFFLINE';
   $('password').value='';
  }catch{
   toast('O progresso ainda precisa ser salvo. Confira a conexão e tente sair de novo.');
@@ -1867,7 +1867,7 @@ hold('throttle',()=>touch.throttle=true,()=>touch.throttle=false);hold('brake',(
 window.addEventListener('keydown',e=>{if(typeof e.key!=='string'||!running||e.target?.closest?.('.music-player')||e.target?.matches?.('input,textarea,select,[contenteditable]'))return;let k=e.key.toLowerCase();if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(e.key.toLowerCase()))e.preventDefault();if(e.key==='Escape'&&running){$('pause').click();return}if((k==='e'||k==='q')&&!e.repeat){shift(k==='e'?1:-1);return}keys[k]=true});window.addEventListener('keyup',e=>{if(typeof e.key==='string')keys[e.key.toLowerCase()]=false});window.addEventListener('blur',()=>{keys={};touch={throttle:false,brake:false};if(document.hidden&&canPauseGame()&&!paused){paused=true;$('pause').textContent='▶ RETOMAR';$('racemsg').textContent='PAUSADO'}})
 async function initializeAccount(){
  $('logout').classList.add('hidden');
- $('topuser').textContent='CONTA ONLINE';
+ $('topuser').textContent='MODO OFFLINE';
  authBusy(true);
  try{
   accounts=createGearLineAccounts();
