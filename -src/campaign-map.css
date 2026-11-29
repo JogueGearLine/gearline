@@ -1,0 +1,33 @@
+#campaignStages.campaign-stages{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;list-style:none;margin:20px 0}
+.campaign-map-shell{min-width:0;overflow:hidden;border:1px solid #33464c;border-radius:16px;background:#101c22}
+.campaign-map-header{display:flex;justify-content:space-between;padding:20px;color:var(--lime);font-size:11px;font-weight:800;letter-spacing:2px;border-bottom:1px solid #34434a}
+.campaign-map-header b{color:#b7c5c9;font-weight:500}
+.campaign-map-scroll{overflow:auto;scrollbar-color:#69864c #14232a;scrollbar-width:thin}
+.campaign-city{position:relative;min-width:640px;width:100%;aspect-ratio:800/540}
+.city-art{display:block;width:100%;height:100%}
+.mission-pins{position:absolute;inset:0}
+.mission-pin{position:absolute;transform:translate(-50%,-50%);width:48px;height:48px;border-radius:50%;background:#14232b;border:2px solid #71818a;color:#a2afb5;box-shadow:0 4px 0 #080d12,0 6px 18px #0008;display:grid;place-content:center;padding:0}
+.mission-pin>span{font:800 23px 'Barlow Condensed',sans-serif}
+.mission-pin small{position:absolute;top:53px;left:50%;transform:translateX(-50%);font-size:8px;letter-spacing:1px;white-space:nowrap;background:#0a131be8;padding:5px 7px;border-radius:3px}
+.mission-pin[data-state=open]{background:var(--lime);border-color:#e0ffa0;color:#142111;box-shadow:0 0 0 7px #c5f36b18,0 5px 20px #0009}
+.mission-pin[data-state=open] small{color:var(--lime)}
+.mission-pin[data-state=done]{border-color:var(--lime);color:var(--lime)}
+.mission-pin[aria-pressed=true]{outline:2px solid #eef5ef;outline-offset:5px}
+.mission-pin:focus-visible{outline:3px solid white;outline-offset:6px}
+.campaign-map-legend{display:flex;flex-wrap:wrap;gap:16px;padding:16px 20px;font-size:10px;color:#a3b7bd;border-top:1px solid #33464c}
+.campaign-map-legend span:first-child{color:var(--lime)}
+.campaign-map-legend small{width:100%;font-size:10px;color:#82969f}
+.mission-detail{position:relative;overflow:hidden;border:1px solid #34464a;border-radius:16px;background:linear-gradient(155deg,#1a2a2e,#0d151c 70%);padding:26px;align-self:stretch}
+.mission-number{font:900 100px/.95 'Barlow Condensed',sans-serif;color:#c5f36b24;margin:24px 0 10px}
+.mission-place{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--lime);margin:0 0 10px}
+.mission-detail h2{font:800 32px/1.1 'Barlow Condensed',sans-serif;margin:0 0 14px}
+.mission-objective{font-size:13px;line-height:1.6;color:#b4c3ca;min-height:42px}
+.mission-detail dl{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:20px 0;border-top:1px solid #304047;border-bottom:1px solid #304047}
+.mission-detail dt,.mission-prize>span{color:#92a6af;font-size:9px;letter-spacing:1.5px}
+.mission-detail dd{font-size:13px;margin:8px 0 0}
+.mission-prize{display:grid;gap:7px;margin:24px 0}
+.mission-prize strong{font:800 34px 'Barlow Condensed',sans-serif;color:var(--lime)}
+.mission-prize small,.mission-state{font-size:11px;color:#9cafb7;line-height:1.5}
+.mission-start{min-height:48px;margin-top:10px}
+.mission-start:disabled{opacity:.5;cursor:not-allowed;transform:none}
+@media(max-width:900px){#campaignStages.campaign-stages{grid-template-columns:1fr}.mission-detail{padding:24px}.mission-number{position:absolute;right:24px;top:15px;margin:0;font-size:85px;pointer-events:none}.mission-place{margin-top:22px}.mission-detail h2{max-width:85%}.mission-detail dl{max-width:400px}.mission-prize{margin:16px 0}.mission-objective{min-height:0}.campaign-map-header{padding:16px;font-size:10px;letter-spacing:1px}}

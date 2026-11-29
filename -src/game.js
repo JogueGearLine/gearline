@@ -1038,30 +1038,8 @@ let activeCampaignStage=null;
 function renderCampaign(){
  const completed=Math.min(data.campaignCompleted,campaignStages.length);
  $('campaignProgress').textContent=completed+' de '+campaignStages.length+' provas concluídas';
- const list=$('campaignStages');
- list.replaceChildren();
- campaignStages.forEach((stage,index)=>{
-  const locked=index>completed;
-  const item=document.createElement('li');
-  item.className='panel campaign-stage';
-  const title=document.createElement('h2');
-  title.textContent=stage.title;
-  const goal=document.createElement('p');
-  goal.className='muted';
-  goal.textContent=raceTracks[stage.track].distance+' m · '+stage.goal;
-  const reward=document.createElement('p');
-  reward.className='campaign-reward';
-  reward.textContent=index<completed?'Recompensa recebida':formatCash(stage.reward)+' na primeira conclusão';
-  const button=document.createElement('button');
-  button.className='btn secondary';
-  button.type='button';
-  button.disabled=locked;
-  button.textContent=locked?'Bloqueada':!data.vehicleId?'Escolher um carro':index<completed?'Repetir prova':'Correr';
-  button.setAttribute('aria-label',button.textContent+' · '+stage.title);
-  button.onclick=()=>startCampaignStage(index);
-  item.append(title,goal,reward,button);
-  list.append(item);
- });
+ GearLineCampaignMap.render({stages:campaignStages,completed,hasCar:!!data.vehicleId,
+  distance:stage=>raceTracks[stage.track].distance,money:formatCash,start:startCampaignStage});
 }
 
 function startCampaignStage(index){

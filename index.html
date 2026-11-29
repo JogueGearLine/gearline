@@ -9,6 +9,7 @@
 <link rel="icon" type="image/png" sizes="64x64" href="favicon.png?v=20261125-coroa">
 <link rel="stylesheet" href="-src/gearline.css?v=20261128-campanha">
 <link rel="stylesheet" href="-src/login-scene.css?v=20261128-login2">
+<link rel="stylesheet" href="-src/campaign-map.css?v=20261129-map">
 </head>
 <body>
 <header class="top"><div><div><button class="brand brand-home" id="brandHome" type="button" aria-label="GearLine — voltar à tela inicial" disabled>GEAR<b>LINE</b></button></div><small>RUA • MÁQUINA • PRECISÃO</small></div><div class="topright"><button class="btn ghost shop-button hidden" id="shopLink" type="button" aria-label="Loja" title="Loja" aria-controls="shop"><span class="shop-icon" aria-hidden="true"></span></button><details class="music-player hidden" id="musicHeader"><summary>Música</summary><div class="music-panel"><p data-track aria-live="polite"></p><div class="music-actions"><button class="btn secondary" type="button" data-play>Ouvir</button><button class="btn secondary" type="button" data-next>Próxima</button></div><label>Volume <input type="range" data-volume min="0" max="100" value="25"></label></div></details><span id="topuser">MODO OFFLINE</span><button class="btn ghost" id="logout" style="padding:8px 11px">SAIR</button></div></header>
@@ -76,7 +77,7 @@
   <div><h1 id="campaignTitle">CAMPANHA</h1><p class="muted" id="campaignProgress"></p></div>
   <button class="btn secondary" type="button" onclick="show('raceMenu')">← CORRIDAS</button>
  </div>
- <ol id="campaignStages" class="campaign-stages"></ol>
+ <div id="campaignStages" class="campaign-stages"></div>
 </section>
 <section id="shop" class="hidden" aria-labelledby="shopTitle">
  <div class="hero">
@@ -221,4 +222,5 @@
 <script src="-src/community.js?v=20261125-crew"></script>
 <script src="-src/pilots.js?v=20261126-presenca"></script>
 <script src="-src/free-online.js?v=20261126-ultrapassagem"></script>
-<script src="-src/game.js?v=20261128-campanha"></script><script src="-src/login-scene.js?v=20261128-login"></script></body></html>
+<script src="-src/campaign-map.js?v=20261129-map"></script>
+<script src="-src/game.js?v=20261129-map"></script><script src="-src/login-scene.js?v=20261128-login"></script></body></html>
