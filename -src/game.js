@@ -492,7 +492,7 @@ function drawNewBrakeLight(ctx,x,y,rx,ry){
  ctx.fillStyle='#ff452d';ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.fill();
 }
 
-function vehicle(ctx,cx,ground,width,angle,tilt,braking=false,remote=null){
+function vehicle(ctx,cx,ground,width,angle,tilt,braking=false,remote=null,speed=0,rpm=0){
  const model=remote?.model??selectedVehicle();
  const {body,axleY,diameter,wheels}=model;
  if(!ready(body)||!ready(wheels[0].image))return;
@@ -501,6 +501,9 @@ function vehicle(ctx,cx,ground,width,angle,tilt,braking=false,remote=null){
  ctx.translate(cx,ground);
  ctx.scale(-scale,scale);
  ctx.translate(-center,-(axleY+diameter/2));
+ const vibration=!reducedMotion.matches&&rpm>1200?(Math.random()-.5)*Math.min(2,(rpm/model.maxRpm)*3):0;
+ const speedVib=!reducedMotion.matches&&speed>30?(Math.random()-.5)*Math.min(1.5,(speed-30)/250):0;
+ ctx.translate(vibration+speedVib,Math.abs(speedVib)*.35);
  for(const wheel of wheels){
   const sprite=ready(wheel.image)?wheel:wheels[0];
   const scaleX=diameter/sprite.tireWidth,scaleY=diameter/sprite.tireHeight;
@@ -516,9 +519,21 @@ function vehicle(ctx,cx,ground,width,angle,tilt,braking=false,remote=null){
  ctx.translate(center,axleY+(remote?0:bodyDrop(model)));
  ctx.rotate(tilt+(remote?0:bodyRake(model)));
  ctx.translate(-center,-axleY);
+ const image=bodyForColor(model,remote?.color,remote?.paint);
+ const motionBlur=reducedMotion.matches?0:Math.min(.4,Math.max(0,(speed-50)/450));
+ if(motionBlur>.01){
+  const copies=touchDisplay.matches?1:3;
+  for(let i=copies;i>=1;i--){
+   ctx.globalAlpha=motionBlur*(1-i/(copies+1))*.38;
+   const offsetX=i*scale*motionBlur*width*.35;
+   ctx.drawImage(image,-offsetX,0,model.width,model.height);
+   ctx.drawImage(image,offsetX,0,model.width,model.height);
+  }
+  ctx.globalAlpha=1;
+ }
  const sportExhaust=(remote?.upgrades??activeSetup().upgrades).exhaust;
  if(sportExhaust&&model.sportExhaust)drawUnderBumperExhaust(ctx,model.sportExhaust);
- ctx.drawImage(bodyForColor(model,remote?.color,remote?.paint),0,0,model.width,model.height);
+ ctx.drawImage(image,0,0,model.width,model.height);
  if(sportExhaust&&model.id==='gol')drawSportExhaust(ctx,model);
  if(braking)model.brake(ctx);
  ctx.restore();
@@ -1194,24 +1209,70 @@ function drawRivalSpeedLines(ctx,center,width){
 }
 
 function drawRaceSpeedLines(ctx,width){
- if(reducedMotion.matches||car.finishTime!==null||car.speed<40)return;
- const intensity=Math.min(1,(car.speed-40)/120);
+ if(reducedMotion.matches||car.finishTime!==null||car.speed<30)return;
+ const intensity=Math.min(1,(car.speed-30)/100);
  const span=width+320;
  ctx.save();
  ctx.strokeStyle='#c4d7e4';
  const layers=isTouchDuel()?1:2;
  for(let layer=0;layer<layers;layer++){
-  const count=Math.ceil((layer===0?18:24)*width/1000);
-  ctx.globalAlpha=intensity*(layer===0?.24:.42);
-  ctx.lineWidth=layer===0?1.1:1.8;
+  const count=Math.ceil((layer===0?20:28)*width/1000);
+  ctx.globalAlpha=intensity*(layer===0?.28:.48);
+  ctx.lineWidth=layer===0?1.2:2;
   ctx.beginPath();
   for(let i=0;i<count;i++){
    const offset=i*173+layer*71-roadScroll*(layer===0?1.1:1.8);
    const x=((offset%span+span)%span)-250;
    const y=layer===0?295+(i*53)%115:466+(i*37)%120;
    ctx.moveTo(x,y);
-   ctx.lineTo(x+24+intensity*(layer===0?108:190),y);
+   ctx.lineTo(x+30+intensity*(layer===0?130:220),y);
   }
+  ctx.stroke();
+ }
+ ctx.restore();
+}
+
+function drawFreeSpeedLines(ctx,w,h){
+ if(reducedMotion.matches||car.speed<30)return;
+ const intensity=Math.min(1,(car.speed-30)/100);
+ const span=w+320;
+ ctx.save();
+ ctx.strokeStyle='#c4d7e4';
+ const layers=touchDisplay.matches?1:2;
+ for(let layer=0;layer<layers;layer++){
+  const count=Math.ceil((layer===0?18:26)*w/1000);
+  ctx.globalAlpha=intensity*(layer===0?.25:.45);
+  ctx.lineWidth=layer===0?1.2:1.8;
+  ctx.beginPath();
+  for(let i=0;i<count;i++){
+   const offset=i*173+layer*71-roadScroll*(layer===0?1.1:1.8);
+   const x=((offset%span+span)%span)-100;
+   const y=layer===0?100+(i*53)%(h*.4):60+(i*37)%(h*.3);
+   ctx.moveTo(x,y);
+   ctx.lineTo(x+25+intensity*(layer===0?110:190),y);
+  }
+  ctx.stroke();
+ }
+ ctx.restore();
+}
+
+function drawWindStreaks(ctx,width,height){
+ if(reducedMotion.matches||car.speed<140)return;
+ const intensity=Math.min(1,(car.speed-140)/160);
+ ctx.save();
+ ctx.strokeStyle='#c4d7e4';
+ ctx.lineWidth=.7;
+ const span=width+400;
+ const count=Math.ceil(14*width/1000);
+ for(let i=0;i<count;i++){
+  const offset=i*311+97-roadScroll*2.2;
+  const x=((offset%span+span)%span)-200;
+  const y=((i*197)%(height+40))-20;
+  const len=60+intensity*180;
+  ctx.globalAlpha=intensity*(.06+.08*((i*7)%3)/2);
+  ctx.beginPath();
+  ctx.moveTo(x,y);
+  ctx.lineTo(x+len,y+len*.12);
   ctx.stroke();
  }
  ctx.restore();
@@ -1414,11 +1475,13 @@ function drawRoad(t,dt){
  if(freeConnection&&!paused&&!reducedMotion.matches&&impactAge<180){
   x.translate(0,Math.cos(impactAge*.085)*3.5*(1-impactAge/180));
  }
+ const speedShake=!reducedMotion.matches&&car.speed>100?(Math.random()-.5)*Math.min(2,(car.speed-100)/150)*.6:0;
+ x.translate(speedShake,speedShake*.4);
  function tile(im,y,hh,offset,ww){if(!ready(im))return;let start=-((offset%ww+ww)%ww);for(let i=start;i<w;i+=ww)x.drawImage(im,i,y,ww,hh)}
  const dusk=mode==='race'&&trackId==='dusk';
  if(freeConnection)GearLineFreeOnline.drawScenery(x,w,freeConnection.position(car.dist)*GearLineFreeOnline.pixelsPerMeter,cleanAsphalt);
  else if(dusk)drawDuskBackdrop(x,w);
- else if(ready(scene.forest)){const ww=1560,off=((roadScroll*.035)%(ww*2)+ww*2)%(ww*2);for(let i=-1;i<4;i++){let pos=i*ww-off; x.save();x.translate(pos+(i%2!==0?ww:0),0);x.scale(i%2!==0?-1:1,1);x.drawImage(scene.forest,0,0,ww,285);x.restore();}}
+ else if(ready(scene.forest)){const ww=1560,parallaxSpeed=.035+Math.min(.08,car.speed*.0004),off=((roadScroll*parallaxSpeed)%(ww*2)+ww*2)%(ww*2);for(let i=-1;i<4;i++){let pos=i*ww-off; x.save();x.translate(pos+(i%2!==0?ww:0),0);x.scale(i%2!==0?-1:1,1);x.drawImage(scene.forest,0,0,ww,285);x.restore();}}
  if(mode==='race')drawGrandstands(x,w,roadScroll);
  const top=270, bottom=600;
  const hasDragAsphalt=mode==='race'&&ready(dragAsphalt);
@@ -1443,8 +1506,11 @@ function drawRoad(t,dt){
  const cx=mode==='race'?raceCarX(car):410;
  const freeDrivers=visibleFreeDrivers(w,cx,t,dt);
  if(mode==='race'&&!hasDragAsphalt)drawFallbackFinish(x,finishX,w);
- if(mode==='race')drawRaceSpeedLines(x,w);
- else if(car.speed>55){const strength=Math.min(.32,(car.speed-55)/400);x.save();x.globalAlpha=strength;x.strokeStyle='#c4d7e4';x.lineWidth=1.2;const span=w+200,count=Math.ceil(22*w/1000);for(let i=0;i<count;i++){let px=((i*173-roadScroll*1.3)%span+span)%span-100,py=100+(i*73)%480;x.beginPath();x.moveTo(px,py);x.lineTo(px+25+car.speed*.45,py);x.stroke()}x.restore();}
+ if(mode==='race'){drawRaceSpeedLines(x,w);
+ drawWindStreaks(x,w,600);}
+ else{drawFreeSpeedLines(x,w,600);
+ drawWindStreaks(x,w,600);
+ }
  for(const entry of freeDrivers)if(entry.y<ground)drawFreeDriver(x,entry);
  x.fillStyle='#080c10aa';x.beginPath();x.ellipse(cx,ground,width*.45,9,0,0,7);x.fill();
  if(rival){
@@ -1472,7 +1538,7 @@ function drawRoad(t,dt){
  const accelerating=Boolean(keys.w||keys.arrowup||touch.throttle);
  if(dt>0)exhaustEffects.update(dt,tailpipe,car.speed,accelerating,car.rpm,Boolean(activeSetup().upgrades.backfire)&&countdown<=0&&car.finishTime===null,audio);
  exhaustEffects.draw(x,tailpipe);
- vehicle(x,cx,ground,width,wheelAngle,tilt,!paused&&brakePressed());
+ vehicle(x,cx,ground,width,wheelAngle,tilt,!paused&&brakePressed(),null,car.speed,car.rpm);
  for(const entry of freeDrivers)if(entry.y>=ground)drawFreeDriver(x,entry);
  for(const entry of freeDrivers)drawPilotTag(x,entry.peer,entry.x,entry.y,entry.size,entry.model,w);
  if(mode==='race'){
