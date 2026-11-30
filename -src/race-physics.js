@@ -1,7 +1,7 @@
 // Shared vehicle simulation. No DOM, clock or network dependencies.
 const GearLineRacePhysics=(()=>{
  const vehiclePhysics={
-  gol:{maxRpm:6800,speedCap:245,driveForce:15.7,torquePeak:4000,roadLoad:.92,ratios:[0,3.55,1.97,1.32,1,.80]},
+  gol:{maxRpm:6800,speedCap:245,driveForce:15.7,tunedDriveForce:1.14,torquePeak:4000,roadLoad:.92,ratios:[0,3.55,1.97,1.32,1,.80]},
   peugeot206:{maxRpm:7000,speedCap:207,driveForce:13.2,torquePeak:4650,turboAvailable:true,ratios:[0,3.62,1.97,1.36,1.04,.80]},
   astra:{maxRpm:6500,speedCap:224,driveForce:15.0,torquePeak:4250,roadLoad:1.02,turboAvailable:true,ratios:[0,3.58,1.87,1.27,.96,.76]},
   chevette:{maxRpm:6200,speedCap:178,driveForce:12.1,torquePeak:3400,roadLoad:.87,turboAvailable:true,ratios:[0,3.76,2.16,1.40,1,.82]},
@@ -60,7 +60,7 @@ const GearLineRacePhysics=(()=>{
   const speedCap=model.speedCap+(upgrades.turbo?23:0);
   const nitroSeconds=pulling&&nitro&&upgrades.nitro&&driver.speed<speedCap?Math.min(dt,driver.nitro/24):0;
   const nitroMultiplier=2.15;
-  const force=pulling?model.driveForce*ratio/3.45*torque*driver.clutch:0;
+  const force=pulling?model.driveForce*(upgrades.tune?(model.tunedDriveForce??1):1)*ratio/3.45*torque*driver.clutch:0;
   driver.nitroActive=nitroSeconds>0;
   const decel=brake?32:1+(driver.speed*.012+driver.speed*driver.speed*.000035)*(model.roadLoad??1);
   driver.speed=Math.max(0,Math.min(speedCap,driver.speed+(force-decel)*dt+force*(nitroMultiplier-1)*nitroSeconds));
