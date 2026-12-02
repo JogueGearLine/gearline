@@ -21,7 +21,8 @@ kadettSheet.onload=()=>{
  for(let i=0;i<m.data.length;i+=4){
   const bright=Math.min(b[i],b[i+1],b[i+2]);
   const neutral=Math.max(b[i],b[i+1],b[i+2])-bright;
-  const white=Math.min(1,Math.max(0,(bright-105)/55));
+  const lowerBody=Math.floor(i/4/1600)>350;
+  const white=Math.min(1,Math.max(0,(bright-(lowerBody?65:105))/55));
   const bodyAlpha=b[i+3]/255;
   m.data[i]=m.data[i+1]=m.data[i+2]=255;
   m.data[i+3]=Math.round(m.data[i+3]*bodyAlpha*white*Math.min(1,Math.max(0,(45-neutral)/25)));
