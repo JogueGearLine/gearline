@@ -5,18 +5,25 @@ const GearLineRacePhysics=(()=>{
   peugeot206:{maxRpm:7000,speedCap:207,driveForce:13.2,torquePeak:4650,turboAvailable:true,ratios:[0,3.62,1.97,1.36,1.04,.80]},
   astra:{maxRpm:6500,speedCap:224,driveForce:15.0,torquePeak:4250,roadLoad:1.02,turboAvailable:true,ratios:[0,3.58,1.87,1.27,.96,.76]},
   chevette:{maxRpm:6200,speedCap:178,driveForce:12.1,torquePeak:3400,roadLoad:.87,turboAvailable:true,ratios:[0,3.76,2.16,1.40,1,.82]},
-  lancer:{maxRpm:7500,speedCap:250,driveForce:24,torquePeak:3900,roadLoad:1.18,factoryTurbo:true,ratios:[0,2.86,1.95,1.44,1.10,.76]}
+  lancer:{maxRpm:7500,speedCap:250,driveForce:24,torquePeak:3900,roadLoad:1.18,factoryTurbo:true,ratios:[0,2.86,1.95,1.44,1.10,.76]},
+  kadett:{maxRpm:6700,speedCap:216,driveForce:15.8,torquePeak:4200,roadLoad:.94,turboAvailable:true,ratios:[0,3.58,1.98,1.36,1.03,.80]}
  };
 
  const ratios=[0,3.45,1.94,1.29,.97,.80];
 
+ function stageLevel(upgrades,key,legacy,max){
+  const value=upgrades?.[key];
+  return Number.isInteger(value)?Math.max(0,Math.min(max,value)):upgrades?.[legacy]===true?1:0;
+ }
+
  function gearRatio(gear,upgrades,model){
-  return (model.ratios||ratios)[gear]*(upgrades.shortGearing?1.12:1);
+  return (model.ratios||ratios)[gear]*(stageLevel(upgrades,'transmissionLevel','shortGearing',4)>0?1.12:1);
  }
 
  function engineTorque(rpm,upgrades,model){
   const stock=Math.max(.35,1-Math.abs(rpm-model.torquePeak)/6500);
-  const tune=upgrades.tune?.23*Math.max(.32,1-Math.abs(rpm-3300)/4700):0;
+  const engine=stageLevel(upgrades,'engineLevel','tune',3);
+  const tune=engine?.23*[0,1,1.42,1.88][engine]*Math.max(.32,1-Math.abs(rpm-3300)/4700):0;
   const exhaust=upgrades.exhaust?.1*Math.max(0,Math.min(1,(rpm-3000)/2800)):0;
   return stock*(1+tune+exhaust);
  }
@@ -60,12 +67,17 @@ const GearLineRacePhysics=(()=>{
   const speedCap=model.speedCap+(upgrades.turbo?23:0);
   const nitroSeconds=pulling&&nitro&&upgrades.nitro&&driver.speed<speedCap?Math.min(dt,driver.nitro/24):0;
   const nitroMultiplier=2.15;
-  const force=pulling?model.driveForce*(upgrades.tune?(model.tunedDriveForce??1):1)*ratio/3.45*torque*driver.clutch:0;
+  const engine=stageLevel(upgrades,'engineLevel','tune',3);
+  const tires=stageLevel(upgrades,'tireLevel','tires',3);
+  const tunedForce=engine?1+((model.tunedDriveForce??1)-1)*[0,1,1.3,1.65][engine]:1;
+  const launchGrip=1+tires*.07*Math.max(0,1-driver.speed/100);
+  const force=pulling?model.driveForce*tunedForce*ratio/3.45*torque*driver.clutch*launchGrip:0;
   driver.nitroActive=nitroSeconds>0;
   const decel=brake?32:1+(driver.speed*.012+driver.speed*driver.speed*.000035)*(model.roadLoad??1);
   driver.speed=Math.max(0,Math.min(speedCap,driver.speed+(force-decel)*dt+force*(nitroMultiplier-1)*nitroSeconds));
   driver.nitro=Math.max(0,driver.nitro-nitroSeconds*24);
-  driver.shiftLock=Math.max(0,driver.shiftLock-dt);
+  const transmission=stageLevel(upgrades,'transmissionLevel','shortGearing',4);
+  driver.shiftLock=Math.max(0,driver.shiftLock-dt*[1,1,1.18,1.38,1.65][transmission]);
   const meters=driver.speed/3.6*dt;
   if(Number.isFinite(finishDistance)){
    // The race clock starts at green. Revving in neutral or against the brake is not a launch.
@@ -111,6 +123,6 @@ const GearLineRacePhysics=(()=>{
   return advanceCar(rival,model,upgrades,true,false,nitro,dt,{launchRpm:rival.launchRpm,finishDistance});
  }
 
- return {raceDistance,vehiclePhysics,gearRatio,newRun,advanceCar,stepRival};
+ return {raceDistance,vehiclePhysics,stageLevel,gearRatio,newRun,advanceCar,stepRival};
 })();
 if(typeof module==='object'&&module.exports)module.exports=GearLineRacePhysics;

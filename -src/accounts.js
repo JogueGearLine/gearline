@@ -43,11 +43,12 @@ function createGearLineAccounts() {
   base.astraColor=Math.floor(number(saved?.astraColor,0,4,0));
   base.chevetteColor=Math.floor(number(saved?.chevetteColor,0,4,0));
   base.lancerColor=Math.floor(number(saved?.lancerColor,0,4,0));
+  base.kadettColor=Math.floor(number(saved?.kadettColor,0,4,0));
   const hasGarage=Object.hasOwn(saved??{},'ownedVehicles');
   base.usd=number(saved?.usd,0,1e9,hasGarage?base.usd:0);
   base.ownedVehicles=hasGarage
-   ?['gol','peugeot206','astra','chevette','lancer'].filter(id=>Array.isArray(saved.ownedVehicles)&&saved.ownedVehicles.includes(id))
-   :['gol','peugeot206'];
+  ?['gol','peugeot206','astra','chevette','lancer','kadett'].filter(id=>Array.isArray(saved.ownedVehicles)&&saved.ownedVehicles.includes(id))
+  :['gol','peugeot206'];
   base.vehicleId=base.ownedVehicles.includes(saved?.vehicleId)?saved.vehicleId:base.ownedVehicles[0]??null;
   base.best=Number.isFinite(Number(saved?.best))&&Number(saved?.best)>0?Number(saved?.best):null;
   base.best600=Number.isFinite(Number(saved?.best600))&&Number(saved?.best600)>0?Number(saved?.best600):null;
@@ -65,6 +66,7 @@ function createGearLineAccounts() {
   if(base.astraSetup)normalizeSetup(base.astraSetup,saved?.astraSetup);
   if(base.chevetteSetup)normalizeSetup(base.chevetteSetup,saved?.chevetteSetup);
   if(base.lancerSetup)normalizeSetup(base.lancerSetup,saved?.lancerSetup);
+  if(base.kadettSetup)normalizeSetup(base.kadettSetup,saved?.kadettSetup);
   return base;
  }
 
@@ -74,6 +76,18 @@ function createGearLineAccounts() {
    base.upgrades[key]=saved?.upgrades?.[key]===true;
    if(base.upgrades[key]||saved?.ownedUpgrades?.[key]===true)base.ownedUpgrades[key]=true;
   }
+  const level=(key,max,legacy)=>{
+   const value=saved?.upgrades?.[key];
+   return Number.isFinite(value)?Math.max(0,Math.min(max,Math.floor(value))):
+    (saved?.upgrades?.[legacy]===true||saved?.ownedUpgrades?.[legacy]===true?1:0);
+  };
+  base.upgrades.engineLevel=level('engineLevel',3,'tune');
+  base.upgrades.transmissionLevel=level('transmissionLevel',4,'shortGearing');
+  base.upgrades.tireLevel=level('tireLevel',3,'tires');
+  base.upgrades.tune=base.upgrades.engineLevel>0;
+  base.upgrades.shortGearing=base.upgrades.transmissionLevel>0;
+  if(base.upgrades.tune)base.ownedUpgrades.tune=true;
+  if(base.upgrades.shortGearing)base.ownedUpgrades.shortGearing=true;
   if(saved?.suspension){
    base.suspension={};
    for(const axis of ['front','rear']){
