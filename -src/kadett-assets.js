@@ -19,13 +19,15 @@ kadettSheet.onload=()=>{
  const b=body.getContext('2d').getImageData(0,0,1600,470).data;
  const m=mask.getContext('2d').getImageData(0,0,1600,470);
  for(let i=0;i<m.data.length;i+=4){
+  const x=i/4%1600,y=Math.floor(i/4/1600);
   const bright=Math.min(b[i],b[i+1],b[i+2]);
   const neutral=Math.max(b[i],b[i+1],b[i+2])-bright;
-  const lowerBody=Math.floor(i/4/1600)>350;
+  const lowerBody=y>350;
   const white=Math.min(1,Math.max(0,(bright-(lowerBody?65:105))/55));
   const bodyAlpha=b[i+3]/255;
+  const coverage=Math.max(m.data[i+3]/255,x<570&&y>250?1:0);
   m.data[i]=m.data[i+1]=m.data[i+2]=255;
-  m.data[i+3]=Math.round(m.data[i+3]*bodyAlpha*white*Math.min(1,Math.max(0,(45-neutral)/25)));
+  m.data[i+3]=Math.round(255*coverage*bodyAlpha*white*Math.min(1,Math.max(0,(45-neutral)/25)));
  }
  mask.getContext('2d').putImageData(m,0,0);
  kadettMask.src=mask.toDataURL('image/png');
