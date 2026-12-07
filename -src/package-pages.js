@@ -64,9 +64,13 @@ fs.writeFileSync(path.join(output,'-src/pages-config.js'),
 
 const entry=path.join(output,'index.html');
 let html=fs.readFileSync(entry,'utf8');
+// A versao do cache fica no HTML da fonte. O empacotador nao pode trocar a
+// versao de um arquivo so: esse arquivo ficaria preso no cache do navegador
+// enquanto os outros receberiam a versao nova.
+const version=(html.match(/\?v=([0-9A-Za-z._-]+)/)||[])[1]||'v83';
 html=html.replace(/<script src="-src\/race-online\.js[^"]*"><\/script>/,
- `<script src="-src/pages-config.js?v=v8.3-release"></script>\n$&`);
-html=html.replace(/-src\/(race-online|music)\.js\?v=[^"]+/g,`-src/$1.js?v=v8.3-release`);
+ `<script src="-src/pages-config.js?v=${version}"></script>\n$&`);
+html=html.replace(/-src\/(race-online|music)\.js\?v=[^"]+/g,`-src/$1.js?v=${version}`);
 html=html.replace('<title>','<meta name="robots" content="noindex,nofollow">\n<title>');
 fs.writeFileSync(entry,html);
 
