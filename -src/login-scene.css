@@ -27,18 +27,37 @@ body:has(#auth:not(.hidden)){
 #auth #authSwitch{min-height:46px}
 #auth .login-footnote{font-size:10px;margin:20px 0 0;letter-spacing:1px;color:#71848f}
 @media(max-width:760px){
- #auth.login{grid-template-columns:1fr;max-width:480px;margin:16px auto 28px}
- .login-art{min-height:290px}
+ #auth.login{grid-template-columns:1fr;max-width:480px;margin:12px auto 20px}
+ .login-art{min-height:230px}
  .login-brand{width:155px;margin:16px auto 6px}
  #auth .login-art-copy h1{font-size:31px;margin:6px 0}
  .login-art-copy .eyebrow{display:none}
  .garage-shutter{top:48%;bottom:17%;border-width:6px}.garage-shutter::before{background:repeating-linear-gradient(0deg,transparent 0 11px,#080f1599 12px 13px,#53606755 14px 15px)}.garage-shutter::after{top:-11px;height:3px}
- #loginCar{width:80%;left:10%;bottom:18px}
+ #loginCar{width:70%;left:15%;bottom:12px}
  .login-art-caption{bottom:10px;left:18px;right:18px;font-size:7px;letter-spacing:1.5px}
- .login-access{padding:28px 24px}
+ .login-access{padding:20px 22px}
  .login-access::before{top:0;bottom:auto;left:15%;width:70%;height:1px;background:linear-gradient(90deg,transparent,#c5f36b66,transparent)}
- #auth .login-access h2{font-size:34px}
- #auth .login-access p{margin-bottom:20px}
+ #auth .login-access h2{font-size:30px}
+ #auth .login-access p{margin-bottom:16px}
 }
-@media(max-width:360px){.login-access{padding:24px 18px}.login-art{min-height:265px}}
+@media(max-width:360px){.login-access{padding:24px 18px}.login-art{min-height:230px}}
 @media(min-width:761px) and (max-height:600px){#auth.login{margin:18px auto}.login-art{min-height:520px}.login-access{padding:30px}}
+/* Keep the form visible on short landscape phone screens. */
+@media (orientation:landscape) and (max-height:480px){
+ #auth.login{grid-template-columns:1fr;max-width:430px;margin:10px auto}
+ .login-art{display:none}
+ .login-access{padding:14px 20px}
+ .login-access::before{display:none}
+ #auth .login-access h2{font-size:22px;margin:2px 0 4px}
+ #auth .login-access p{margin:0 0 4px;font-size:12px}
+ #auth #authForm{display:grid;grid-template-columns:1fr 1fr;column-gap:12px;align-items:start}
+ #auth .field{margin:6px 0}
+ #auth #pilotField{grid-column:1/-1}
+ #auth .field span{margin-bottom:4px;font-size:9px}
+ #auth .field input{min-height:36px;padding:8px 12px}
+ #auth .auth-options{grid-column:1/-1;margin:2px 0 6px}
+ #auth #enter{grid-column:1/-1;min-height:36px;margin-top:0;padding:8px 17px}
+ #auth #authSwitch{grid-column:1/-1;min-height:36px;padding:8px 17px}
+ #auth #autherr:empty{display:none}
+ #auth .login-footnote{display:none}
+}

@@ -1,0 +1,122 @@
+/* Original GearLine night venue: visual layer only; game physics and controls are unchanged. */
+:root{--scene:#081016;--lime-glow:#c5f36b66;--amber:#e7ae62}
+body{background:radial-gradient(ellipse at 85% -10%,#20301d 0,#0b1218 40%,#070c11 82%)}
+.top{height:68px;background:#070d13ed;backdrop-filter:blur(16px);border-bottom:1px solid #a9d15d39;box-shadow:0 10px 35px #0007}
+.top .brand{font-size:30px;letter-spacing:1.5px}.top .brand b{text-shadow:0 0 17px #c5f36b55}
+.wrap{max-width:1380px;padding-top:24px}
+.btn,.tile,.panel,.pedal,.shift button{transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease,background-color .22s ease,filter .22s ease}
+.btn:focus-visible,.tile:focus-visible,.pedal:focus-visible,.shift button:focus-visible{outline:3px solid #e9ffc0;outline-offset:3px}
+.btn:not(:disabled):hover,.tile:not(:disabled):hover{box-shadow:0 10px 30px #0009,0 0 0 1px #c5f36b6a}
+.btn:not(:disabled):active,.tile:not(:disabled):active{transform:translateY(1px) scale(.995)}
+.panel{border-color:#405249;background:linear-gradient(150deg,#17232aef,#0a1218f2);box-shadow:0 18px 55px #0008}
+.eyebrow{letter-spacing:2.6px}
+
+/* The pilot's start screen is the new visual anchor. */
+body:has(#home:not(.hidden)){background:#080e13}
+#home .home-intro{position:relative;isolation:isolate;overflow:hidden;display:block;min-height:430px;margin:0 0 18px;padding:clamp(26px,4vw,58px);border:1px solid #6a8e513d;border-radius:18px;background:linear-gradient(90deg,#071017f5 0%,#071017c4 37%,#07101724 75%),url('../-Assets/Texture/gearline-night-venue.webp') center 52%/cover no-repeat;box-shadow:0 25px 75px #000a,inset 0 1px #dcffb528}
+#home .home-intro::before{content:'';position:absolute;z-index:-1;inset:0;background:linear-gradient(180deg,transparent 36%,#080e14a8 100%);pointer-events:none}
+#home .home-intro::after{content:'';position:absolute;left:0;right:0;bottom:0;height:3px;background:linear-gradient(90deg,var(--lime),#a5c94e55,transparent 78%);box-shadow:0 0 28px var(--lime-glow);pointer-events:none}
+.home-intro-copy{position:relative;z-index:2;max-width:min(490px,53%)}
+#home .home-intro .eyebrow{color:#d5f398;text-shadow:0 1px 5px #000}
+#home .home-intro h1{font:900 clamp(52px,7.5vw,108px)/.82 'Barlow Condensed',sans-serif;max-width:550px;letter-spacing:-1px;margin:22px 0 24px;text-wrap:balance;text-shadow:0 6px 24px #000e}
+#home .home-intro p{color:#dce6e2;font-size:clamp(13px,1.2vw,16px);max-width:360px;line-height:1.55;text-shadow:0 2px 8px #000}
+.hero-quick-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+.hero-quick-actions .btn{min-height:49px;font-size:12px;padding-inline:20px;box-shadow:0 5px 23px #0008}
+.hero-quick-actions .btn:first-child{background:#cafa6a}
+.hero-quick-actions .btn span{font-size:17px;margin-left:8px}
+#homeHeroCar{position:absolute;z-index:1;right:1.5%;bottom:3%;width:min(61%,820px);height:auto;filter:drop-shadow(0 16px 13px #000d);pointer-events:none}
+.home-intro-label{position:absolute;right:24px;top:22px;color:#d6f5a5;font:800 10px Inter,Arial,sans-serif;letter-spacing:2px;text-shadow:0 2px 6px #000}
+#home .profilegrid{grid-template-columns:minmax(0,1.3fr) minmax(300px,.7fr);gap:14px}
+#home .profilegrid>.panel{background:linear-gradient(140deg,#17252bf5,#0d161bf8)}
+#home .stat{background:#0a1419;border-color:#3b5045}
+#home .stat strong{color:#f0f7ee;font-size:29px}
+#home .menu{gap:14px;margin-top:14px}
+#home .menu .tile{border-radius:13px;border-color:#42544c;background:linear-gradient(130deg,#1a2928,#0e171c);padding:25px;min-height:160px}
+#home .menu .tile::before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#c5f36b18,transparent 65%);opacity:0;transition:opacity .22s;pointer-events:none}
+#home .menu .tile:hover::before{opacity:1}
+#home .menu .tile::after{content:'↗';position:absolute;right:21px;top:18px;color:#c5f36b;font:500 23px Inter,Arial,sans-serif;opacity:.75}
+#home .menu .home-featured{background:linear-gradient(110deg,#16261fef,#0b1718d8),url('../-Assets/Texture/gearline-night-venue.webp') 57% 66%/cover;border-left:3px solid var(--lime);border-color:#a9d87677}
+#home .home-featured::after{content:'↗';inset:auto;left:auto;right:21px;top:18px;background:none;mask-image:none;transform:none;color:#c5f36b}
+#home .menu .home-featured h3{font-size:clamp(35px,4vw,55px)}
+
+/* Menu destinations share the scene, but each action remains a real button. */
+.group-menu>.hero,#dealer>.hero,#garage>.hero,#campaign>.hero{position:relative;overflow:hidden;min-height:190px;align-items:flex-end;padding:30px;border:1px solid #4e674c;border-radius:15px;background:linear-gradient(90deg,#071017ed,#08121b99 60%,#08121b36),url('../-Assets/Texture/gearline-night-venue.webp') center 45%/cover;box-shadow:0 14px 38px #0007}
+.group-menu>.hero::after,#dealer>.hero::after,#garage>.hero::after,#campaign>.hero::after{content:'';position:absolute;inset:auto 0 0;height:2px;background:linear-gradient(90deg,var(--lime),transparent 78%)}
+.group-menu>.hero h1,#dealer>.hero h1,#garage>.hero h1,#campaign>.hero h1{font-size:clamp(45px,5vw,70px);text-shadow:0 4px 17px #000c}
+.group-menu>.dealer-grid .tile,#raceChoice .tile{min-height:200px;padding:28px;background:linear-gradient(130deg,#1b2a30,#0b151b);border-color:#42574f}
+.group-menu>.dealer-grid .tile::before{content:'';display:block;width:42px;height:3px;background:var(--lime);box-shadow:0 0 14px var(--lime-glow);margin-bottom:18px}
+.group-menu>.dealer-grid .tile h3{font-size:clamp(29px,3vw,43px);margin:0 0 8px}
+.group-menu>.dealer-grid .tile p{font-size:13px;max-width:280px}
+#raceMenu .dealer-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+#raceMenu .tile:not(:disabled):hover{background:linear-gradient(130deg,#263a2a,#0c1b20)}
+#raceMenu .tile:disabled{opacity:.55}
+
+/* Garage: a lit workshop bay puts the actual animated car first. */
+#garage .carstage{position:relative;isolation:isolate;min-height:520px;background:radial-gradient(ellipse at 50% 76%,#4a5b53 0%,#17242a 48%,#0a1218 84%)}
+#garage .carstage::before{content:'';position:absolute;z-index:-1;inset:0 0 20%;background:linear-gradient(90deg,#0811168a,transparent 25%,transparent 75%,#0811168a),repeating-linear-gradient(0deg,#1c292d 0 20px,#243236 21px 22px,#0c171c 23px 25px);opacity:.72;pointer-events:none}
+#garage .carstage::after{content:'';position:absolute;z-index:-1;left:0;right:0;bottom:13%;height:2px;background:linear-gradient(90deg,transparent,#d6f891a8,transparent);box-shadow:0 0 28px #d5f79490;pointer-events:none}
+#garage .carstage canvas{filter:drop-shadow(0 14px 9px #0009)}
+#garage .specs{border-top:3px solid #c5f36b88}
+#garage .upgrade:hover{background:#c5f36b08}
+#dealer .dealer-grid>.panel{border-color:#3d5348}
+#dealer .dealer-car{filter:drop-shadow(0 12px 8px #0009)}
+
+/* Readable telemetry reacts to real speed updates. */
+#driving .gameview{border:1px solid #6e8c62;box-shadow:0 14px 50px #000a,0 0 0 3px #14211b}
+#driving .gameview::after{content:'';position:absolute;inset:0;border:0 solid transparent;box-shadow:inset 0 0 0 transparent;pointer-events:none;transition:box-shadow .22s ease,background .22s ease}
+#driving[data-speed-tier=fast] .gameview::after{box-shadow:inset 0 0 55px #c5f36b16}
+#driving[data-speed-tier=extreme] .gameview::after{box-shadow:inset 0 0 85px #c5f36b26;background:linear-gradient(90deg,#c5f36b10,transparent 16%,transparent 84%,#c5f36b10)}
+#driving .side{background:linear-gradient(155deg,#17262a,#0a1219);border-top:3px solid #c5f36b88}
+#driving .speed{font-variant-numeric:tabular-nums;transition:color .2s,text-shadow .2s}
+#driving[data-speed-tier=fast] .speed{color:#e5f7c7;text-shadow:0 0 18px #c5f36b55}
+#driving[data-speed-tier=extreme] .speed{color:#f4ffdb;text-shadow:0 0 24px #c5f36ba3}
+#driving.shift-flash .gear{animation:gear-pulse .3s ease-out}
+@keyframes gear-pulse{0%{transform:scale(1.24);text-shadow:0 0 28px #c5f36b}100%{transform:scale(1);text-shadow:none}}
+#driving .pedal.active{box-shadow:0 0 28px #c5f36b66}
+
+#result.result{max-width:780px;margin:4vh auto;padding:clamp(22px,4vw,45px);border:1px solid #728c55;background:linear-gradient(180deg,#0b141bd9,#0b141bf4 55%),url('../-Assets/Texture/gearline-night-venue.webp') center/cover;box-shadow:0 25px 75px #000b}
+#result h1{font-size:clamp(45px,7vw,76px);text-shadow:0 5px 20px #000}
+#result .race-player strong{color:var(--lime);text-shadow:0 0 20px #c5f36b55}
+
+@media(max-width:800px){
+ .wrap{padding:12px 12px 45px}
+ #home .home-intro{min-height:390px;padding:26px}
+ .home-intro-copy{max-width:62%}
+ #home .home-intro h1{font-size:clamp(49px,9vw,72px)}
+ #homeHeroCar{width:65%;right:0;bottom:5%}
+ #home .profilegrid{grid-template-columns:1fr}
+ #raceMenu .dealer-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #garage .carstage{min-height:390px}
+}
+@media(max-width:600px){
+ #home:not(.hidden){display:block}
+ #home .home-intro{min-height:430px;margin-bottom:12px;padding:22px;background-position:62% center}
+ .home-intro-copy{max-width:100%}
+ #home .home-intro h1{font-size:clamp(46px,13vw,68px);max-width:340px;margin:15px 0 10px}
+ #home .home-intro p{font-size:12px;max-width:320px;line-height:1.45}
+ .hero-quick-actions{margin-top:14px;gap:7px}
+ .hero-quick-actions .btn{font-size:10px;padding:10px 12px;min-height:42px}
+ #homeHeroCar{width:95%;max-width:none;right:0;bottom:4%}
+ .home-intro-label{right:15px;top:13px;font-size:8px}
+ #home .menu{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #home .menu .home-race,#home .menu .home-vehicles{grid-column:1/-1}
+ .group-menu>.hero,#dealer>.hero,#garage>.hero,#campaign>.hero{min-height:150px;padding:20px}
+ .group-menu>.hero h1,#dealer>.hero h1,#garage>.hero h1,#campaign>.hero h1{font-size:42px}
+ #raceMenu .dealer-grid{grid-template-columns:1fr}
+ .group-menu>.dealer-grid .tile{min-height:145px;padding:18px}
+ .group-menu>.dealer-grid .tile::before{margin-bottom:12px}
+ #garage .carstage{min-height:350px}
+}
+@media(orientation:landscape) and (max-height:500px){
+ #home .home-intro{min-height:260px;padding:18px 24px}
+ .home-intro-copy{max-width:50%}
+ #home .home-intro h1{font-size:44px;margin:8px 0}
+ #home .home-intro p{display:none}
+ .hero-quick-actions{margin-top:12px}
+ #homeHeroCar{width:53%;right:1%;bottom:0}
+ .group-menu>.hero,#dealer>.hero,#garage>.hero{min-height:110px;padding:14px 20px}
+}
+@media(prefers-reduced-motion:reduce){
+ .btn,.tile,.panel,.pedal,.shift button,#driving .gameview::after,#driving .speed{transition:none!important}
+ #driving.shift-flash .gear{animation:none}
+}

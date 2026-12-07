@@ -12,9 +12,13 @@ const GearLineOnlineRace=(()=>{
   return url.href;
  }
 
- async function request(path,body){
+ async function request(path,body,authorization){
+  const headers={'Content-Type':'application/json'};
+  // The duel server checks who is asking, and the browser sends the session
+  // it already holds instead of a secret it could not keep.
+  if(authorization)headers.Authorization='Bearer '+authorization;
   const response=await fetch(duelUrl(path),{
-   method:'POST',headers:{'Content-Type':'application/json'},
+   method:'POST',headers,
    body:JSON.stringify(body),signal:AbortSignal.timeout(5000)
   });
   const result=await response.json().catch(()=>({}));
@@ -27,8 +31,9 @@ const GearLineOnlineRace=(()=>{
   const health=await fetch(duelUrl('health'),{cache:'no-store',signal:AbortSignal.timeout(3000)}).catch(()=>null);
   if(!health?.ok)throw new Error('GL_DUEL_ADDRESS');
   await api.flush?.();
+  const authorization=await api.duelAuthToken?.();
   const ticket=await api.duelTicket(inviteId);
-  const {key,id}=await request('join',{inviteId,ticket,color});
+  const {key,id}=await request('join',{inviteId,ticket,color},authorization);
   let closed=false;
   let pending=false;
   let nextRequest=0;
@@ -113,7 +118,7 @@ const GearLineOnlineRace=(()=>{
       ?{pressedAt:shift.pressedAt,sequence:commandSequence,expectedGear}:null;
     }
     const sentAt=performance.now();
-    request('state',{key,input:{...input,sequence:commandSequence,shift:shift?.direction??0}})
+    request('state',{key,input:{...input,sequence:commandSequence,shift:shift?.direction??0}},authorization)
      .then(state=>{if(!closed){
       connection.state=state;
       const receivedAt=performance.now();
@@ -151,7 +156,7 @@ const GearLineOnlineRace=(()=>{
    close(notify){
     if(closed)return;
     closed=true;
-    if(notify)void request('leave',{key}).catch(()=>{});
+    if(notify)void request('leave',{key},authorization).catch(()=>{});
    }
   };
   return connection;

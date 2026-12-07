@@ -2,6 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
 <title>GearLine</title>
 <meta name="theme-color" content="#080d12">
 <link rel="manifest" href="manifest.webmanifest">
@@ -10,6 +11,7 @@
 <link rel="stylesheet" href="-src/gearline.css?v=20261128-campanha">
 <link rel="stylesheet" href="-src/login-scene.css?v=20261128-login2">
 <link rel="stylesheet" href="-src/campaign-map.css?v=20261129-map">
+<link rel="stylesheet" href="-src/visual-refresh.css?v=20261206-night">
 </head>
 <body>
 <header class="top"><div><div><button class="brand brand-home" id="brandHome" type="button" aria-label="GearLine — voltar à tela inicial" disabled>GEAR<b>LINE</b></button></div><small>RUA • MÁQUINA • PRECISÃO</small></div><div class="topright"><button class="btn ghost shop-button hidden" id="shopLink" type="button" aria-label="Loja" title="Loja" aria-controls="shop"><span class="shop-icon" aria-hidden="true"></span></button><details class="music-player hidden" id="musicHeader"><summary>Música</summary><div class="music-panel"><p data-track aria-live="polite"></p><div class="music-actions"><button class="btn secondary" type="button" data-play>Ouvir</button><button class="btn secondary" type="button" data-next>Próxima</button></div><label>Volume <input type="range" data-volume min="0" max="100" value="25"></label></div></details><span id="topuser">MODO OFFLINE</span><button class="btn ghost" id="logout" style="padding:8px 11px">SAIR</button></div></header>
@@ -41,7 +43,7 @@
  </div>
 </section>
 <section id="home" class="hidden">
- <div class="hero"><div><div class="eyebrow">Central do piloto / temporada local</div><h1>DOMINE A <span style="color:var(--lime)">LINHA.</span></h1></div><p>Uma máquina, uma avenida e o tempo correndo. Evolua seu carro, refine sua pilotagem e faça cada troca valer.</p></div>
+ <div class="hero home-intro"><div class="home-intro-copy"><div class="eyebrow">Central do piloto / temporada local</div><h1>DOMINE A <span style="color:var(--lime)">LINHA.</span></h1><p>Uma máquina, uma avenida e o tempo correndo. Evolua seu carro, refine sua pilotagem e faça cada troca valer.</p><div class="hero-quick-actions"><button class="btn" type="button" onclick="show('raceMenu')">IR PARA AS CORRIDAS <span aria-hidden="true">↗</span></button><button class="btn secondary" type="button" onclick="show('garage')">MINHA GARAGEM</button></div></div><canvas id="homeHeroCar" width="900" height="340" aria-hidden="true"></canvas><div class="home-intro-label" aria-hidden="true">GEARLINE / LARGADA 01</div></div>
  <div class="profilegrid">
   <div class="panel" style="padding:16px"><div class="pilot"><div class="avatar" id="avatar">GL</div><div><div class="eyebrow">Perfil do piloto</div><h2 id="pilotname">Piloto</h2><div class="muted" id="level">NÍVEL 1 • NOVATO</div></div><div class="money"><div class="muted">SALDO</div><div class="money-values"><strong id="cashUsd">US$ 10</strong><strong id="cash">R$ 20.000</strong></div></div></div><div class="stats"><div class="stat"><strong id="races">0</strong><span>Corridas</span></div><div class="stat"><strong id="wins">0</strong><span>Vitórias</span></div><div class="stat"><strong id="best">—</strong><span>Melhor 402 m</span></div><div class="stat"><strong id="best600">—</strong><span>Melhor 600 m</span></div></div></div>
   <div class="panel specs"><div class="eyebrow">Sua máquina</div><h2 id="profileCarName">VOLKSWAGEN GOL G1</h2><div class="muted" id="profileCarDetail">Quadrado • 1.8 aspirado • Tração dianteira</div><div id="profileCarStats" style="margin-top:18px"><div class="spec"><label>Potência <b id="powtxt">110 cv</b></label><div class="bar"><i id="powbar" style="width:35%"></i></div></div><div class="spec"><label>Nitro <b id="nitxt">Base</b></label><div class="bar"><i id="nibar" style="width:20%"></i></div></div></div><button id="profileGarage" class="btn secondary full" onclick="show('garage')" style="margin-top:10px">ABRIR GARAGEM →</button></div>
@@ -158,17 +160,18 @@
   <article class="panel specs"><div class="eyebrow">Chevrolet</div><h2>Chevette SL</h2><canvas class="dealer-car" id="preview-chevette" width="560" height="220" aria-hidden="true"></canvas><p class="muted">1.6 • 75 cv • tração traseira</p><small class="dealer-balance" id="balance-chevette"></small><button class="btn full" id="buy-chevette" type="button">Comprar</button></article>
   <article class="panel specs"><div class="eyebrow">Mitsubishi</div><h2>Lancer Evolution X</h2><canvas class="dealer-car" id="preview-lancer" width="560" height="220" aria-hidden="true"></canvas><p class="muted">2.0 turbo • 295 cv • tração integral</p><small class="dealer-balance" id="balance-lancer"></small><button class="btn full" id="buy-lancer" type="button">Comprar</button></article>
   <article class="panel specs"><div class="eyebrow">Chevrolet</div><h2>Kadett GSi</h2><canvas class="dealer-car" id="preview-kadett" width="560" height="220" aria-hidden="true"></canvas><p class="muted">2.0 aspirado • 121 cv • tração dianteira</p><small class="dealer-balance" id="balance-kadett"></small><button class="btn full" id="buy-kadett" type="button">Comprar</button></article>
+  <article class="panel specs"><div class="eyebrow">Honda</div><h2>Civic</h2><canvas class="dealer-car" id="preview-civic" width="560" height="220" aria-hidden="true"></canvas><p class="muted">2.0 aspirado • 155 cv • tração dianteira</p><small class="dealer-balance" id="balance-civic"></small><button class="btn full" id="buy-civic" type="button">Comprar</button></article>
  </div>
 </section>
 <section id="garage" class="hidden">
  <div class="hero"><div><div class="eyebrow">Oficina / garagem</div><h1>SUA <span style="color:var(--lime)">MÁQUINA.</span></h1></div><button class="btn secondary" onclick="show('carMenu')">← CARRO</button></div>
  <button class="btn hidden" type="button" id="firstDrive">Testar meu carro nos 402 m →</button>
- <div class="garagegrid"><div class="panel carstage"><div class="eyebrow" id="garageCarProject">Volkswagen Gol • projeto 001</div><canvas id="carcanvas" width="900" height="360"></canvas><div class="stagefoot"><div><b id="garageCarName">GOL QUADRADO</b><div class="muted" id="garageCarDetail">1.8 aspirado • FWD • 5 marchas</div></div><label class="vehicle-picker">Carro <select id="vehicleChoice"><option value="gol">Gol Quadrado</option><option value="peugeot206">Peugeot 206</option><option value="astra">Astra 2.0</option><option value="chevette">Chevette SL</option><option value="lancer">Lancer Evolution X</option><option value="kadett">Kadett GSi</option></select></label></div></div>
+ <div class="garagegrid"><div class="panel carstage"><div class="eyebrow" id="garageCarProject">Volkswagen Gol • projeto 001</div><canvas id="carcanvas" width="900" height="360"></canvas><div class="stagefoot"><div><b id="garageCarName">GOL QUADRADO</b><div class="muted" id="garageCarDetail">1.8 aspirado • FWD • 5 marchas</div></div><label class="vehicle-picker">Carro <select id="vehicleChoice"><option value="gol">Gol Quadrado</option><option value="peugeot206">Peugeot 206</option><option value="astra">Astra 2.0</option><option value="chevette">Chevette SL</option><option value="lancer">Lancer Evolution X</option><option value="kadett">Kadett GSi</option><option value="civic">Civic</option></select></label></div></div>
  <div class="panel specs"><div class="eyebrow">Ficha técnica</div><h2>CONFIGURAÇÃO</h2><div class="spec"><label>Potência <b id="gpow">110 cv</b></label><div class="bar"><i id="gpowbar" style="width:35%"></i></div></div><div class="spec"><label>Peso <b id="garageCarWeight">980 kg</b></label><div class="bar"><i style="width:48%"></i></div></div><div class="spec"><label>Tração <b id="garageCarTraction">Dianteira</b></label><div class="bar"><i style="width:72%"></i></div></div><div class="spec"><label>Nitro <b id="gnit">Não instalado</b></label><div class="bar"><i id="gnibar" style="width:0%"></i></div></div><div class="garage-shop-heading"><div class="eyebrow">Peças disponíveis</div><div class="garage-balance"><span class="muted">Saldo</span> <strong id="garageCash"></strong></div></div><div class="garage-tabs" role="group" aria-label="Categorias da garagem">
  <button class="btn secondary" id="garageMotorTab" aria-pressed="true" type="button">Motor</button>
  <button class="btn secondary" id="garageStyleTab" aria-pressed="false" type="button">Customização</button>
 </div>
-<div id="garageMotor"><div class="upgrade"><span>Acerto de motor (baixa e média)</span><div class="upgrade-actions"><button class="btn" id="buytune">R$ 900</button><button class="btn ghost hidden" id="remove-buytune" type="button">Retirar</button></div></div><div class="upgrade"><span>Escape dimensionado (alta)</span><div class="upgrade-actions"><button class="btn" id="buyexhaust">R$ 650</button><button class="btn ghost hidden" id="remove-buyexhaust" type="button">Retirar</button></div></div><div class="upgrade"><span>Kit nitro (+reserva)</span><div class="upgrade-actions"><button class="btn" id="buynitro">R$ 1.200</button><button class="btn ghost hidden" id="remove-buynitro" type="button">Retirar</button></div></div><div class="upgrade"><span>Relação curta de câmbio</span><div class="upgrade-actions"><button class="btn" id="buyshortgear">R$ 1.400</button><button class="btn ghost hidden" id="remove-buyshortgear" type="button">Retirar</button></div></div><div class="upgrade"><span>Pneus · nível 0/3</span><div class="upgrade-actions"><button class="btn" id="buytires">R$ 650</button></div></div><div class="upgrade hidden" id="peugeotTurbo"><span id="turboUpgradeLabel">Kit turbo</span><div class="upgrade-actions"><button class="btn" id="buyturbo">R$ 3.500</button><button class="btn ghost hidden" id="remove-buyturbo" type="button">Retirar</button></div></div></div>
+<div id="garageMotor"><div class="upgrade"><span>Motor · nível 0/3</span><div class="upgrade-actions"><button class="btn" id="buytune">PRÓXIMO NÍVEL</button><button class="btn ghost hidden" id="remove-buytune" type="button">Retirar</button></div></div><div class="upgrade"><span>Escape dimensionado (alta)</span><div class="upgrade-actions"><button class="btn" id="buyexhaust">R$ 650</button><button class="btn ghost hidden" id="remove-buyexhaust" type="button">Retirar</button></div></div><div class="upgrade"><span>Nitro · nível 0/2</span><div class="upgrade-actions"><button class="btn" id="buynitro">PRÓXIMO NÍVEL</button><button class="btn ghost hidden" id="remove-buynitro" type="button">Retirar</button></div></div><div class="upgrade"><span>Transmissão · nível 0/4</span><div class="upgrade-actions"><button class="btn" id="buyshortgear">PRÓXIMO NÍVEL</button><button class="btn ghost hidden" id="remove-buyshortgear" type="button">Retirar</button></div></div><div class="upgrade"><span>Pneus · nível 0/3</span><div class="upgrade-actions"><button class="btn" id="buytires">PRÓXIMO NÍVEL</button></div></div><div class="upgrade hidden" id="peugeotTurbo"><span id="turboUpgradeLabel">Kit turbo · nível 0/3</span><div class="upgrade-actions"><button class="btn" id="buyturbo">PRÓXIMO NÍVEL</button><button class="btn ghost hidden" id="remove-buyturbo" type="button">Retirar</button></div></div></div>
 <div id="garageStyle" class="hidden">
  <div class="upgrade"><span>Pintura</span><div class="row"><button class="btn secondary" onclick="changeColor(-1)">COR −</button><button class="btn secondary" onclick="changeColor(1)">COR +</button></div></div><div class="upgrade"><span>Kit backfire (chama e som)</span><div class="upgrade-actions"><button class="btn" id="buybackfire">R$ 2.000</button><button class="btn ghost hidden" id="remove-buybackfire" type="button">Retirar</button></div></div><div class="upgrade"><span>Suspensão</span><div class="upgrade-actions"><button class="btn" id="buylowered">R$ 800</button><button class="btn ghost hidden" id="remove-buylowered" type="button">Retirar</button></div></div>
  <fieldset class="suspension-settings hidden" id="suspensionSettings">
@@ -210,19 +213,21 @@
 </section>
 </main><aside id="raceNotice" class="race-notice hidden" aria-label="Convite de corrida" aria-live="polite"><div class="race-notice-copy"><span class="eyebrow">Convite de arrancada</span><strong id="raceNoticePilot"></strong><small id="raceNoticeDetail" class="muted"></small></div><div id="raceNoticeActions" class="row"><button id="raceNoticeAccept" class="btn" type="button">ACEITAR</button><button id="raceNoticeDecline" class="btn ghost" type="button">RECUSAR</button></div><p id="raceNoticeStatus" class="muted" role="status"></p></aside><div id="toast" class="toast hidden"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js" integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ" crossorigin="anonymous"></script>
-<script src="-src/accounts.js?v=20261202-kadett"></script>
+<script src="-src/accounts.js?v=20261203-civic"></script>
 <script src="-src/exhaust.js?v=20261126-backfire-6000"></script>
 <script src="-src/peugeot206.js"></script>
 <script src="-src/new-vehicles.js?v=20261127-lancer"></script>
 <script src="-src/kadett-assets.js?v=20261202-kadett-paint"></script>
-<script src="-src/new-engine-audio.js?v=20261203-kadett-engine"></script>
-<script src="-src/music.js?v=20261124-preview"></script>
-<script src="-src/race-physics.js?v=20261202-kadett"></script>
+<script src="-src/civic-assets.js?v=20261203-civic2"></script>
+<script src="-src/refreshed-car-assets.js?v=20261206-sprites"></script>
+<script src="-src/new-engine-audio.js?v=20261203-civic"></script>
+<script src="-src/music.js?v=v8.3-release"></script>
+<script src="-src/race-physics.js?v=20261203-civic"></script>
 <script src="-src/pages-config.js?v=v8.3-release"></script>
-<script src="-src/race-online.js?v=20261126-resposta-duelo"></script>
+<script src="-src/race-online.js?v=v8.3-release"></script>
 <script src="-src/race-lobby.js?v=20261125-cars"></script>
 <script src="-src/community.js?v=20261125-crew"></script>
 <script src="-src/pilots.js?v=20261126-presenca"></script>
 <script src="-src/free-online.js?v=20261126-ultrapassagem"></script>
 <script src="-src/campaign-map.js?v=20261129-map"></script>
-<script src="-src/game.js?v=20261202-kadett-wheel"></script><script src="-src/login-scene.js?v=20261128-login"></script></body></html>
+<script src="-src/game.js?v=20261206-visual"></script><script src="-src/login-scene.js?v=20261128-login"></script><script src="-src/visual-feedback.js?v=20261206-night"></script></body></html>

@@ -44,10 +44,11 @@ function createGearLineAccounts() {
   base.chevetteColor=Math.floor(number(saved?.chevetteColor,0,4,0));
   base.lancerColor=Math.floor(number(saved?.lancerColor,0,4,0));
   base.kadettColor=Math.floor(number(saved?.kadettColor,0,4,0));
+  base.civicColor=Math.floor(number(saved?.civicColor,0,4,0));
   const hasGarage=Object.hasOwn(saved??{},'ownedVehicles');
   base.usd=number(saved?.usd,0,1e9,hasGarage?base.usd:0);
   base.ownedVehicles=hasGarage
-  ?['gol','peugeot206','astra','chevette','lancer','kadett'].filter(id=>Array.isArray(saved.ownedVehicles)&&saved.ownedVehicles.includes(id))
+  ?['gol','peugeot206','astra','chevette','lancer','kadett','civic'].filter(id=>Array.isArray(saved.ownedVehicles)&&saved.ownedVehicles.includes(id))
   :['gol','peugeot206'];
   base.vehicleId=base.ownedVehicles.includes(saved?.vehicleId)?saved.vehicleId:base.ownedVehicles[0]??null;
   base.best=Number.isFinite(Number(saved?.best))&&Number(saved?.best)>0?Number(saved?.best):null;
@@ -65,12 +66,13 @@ function createGearLineAccounts() {
   if(base.peugeotSetup)normalizeSetup(base.peugeotSetup,saved?.peugeotSetup);
   if(base.astraSetup)normalizeSetup(base.astraSetup,saved?.astraSetup);
   if(base.chevetteSetup)normalizeSetup(base.chevetteSetup,saved?.chevetteSetup);
-  if(base.lancerSetup)normalizeSetup(base.lancerSetup,saved?.lancerSetup);
+  if(base.lancerSetup)normalizeSetup(base.lancerSetup,saved?.lancerSetup,{factoryTurbo:true});
   if(base.kadettSetup)normalizeSetup(base.kadettSetup,saved?.kadettSetup);
+  if(base.civicSetup)normalizeSetup(base.civicSetup,saved?.civicSetup);
   return base;
  }
 
- function normalizeSetup(base,saved){
+ function normalizeSetup(base,saved,options={}){
   base.ownedUpgrades={};
   for(const key of Object.keys(base.upgrades)){
    base.upgrades[key]=saved?.upgrades?.[key]===true;
@@ -84,8 +86,25 @@ function createGearLineAccounts() {
   base.upgrades.engineLevel=level('engineLevel',3,'tune');
   base.upgrades.transmissionLevel=level('transmissionLevel',4,'shortGearing');
   base.upgrades.tireLevel=level('tireLevel',3,'tires');
+  // A flat turbo purchase becomes level 1. On a car with a factory turbo it becomes level 2,
+  // so the paid kit is never lost and the player is never charged for it again.
+  const turboValue=saved?.upgrades?.turboLevel;
+  const legacyTurbo=saved?.upgrades?.turbo===true||saved?.ownedUpgrades?.turbo===true;
+  base.upgrades.turboLevel=Number.isFinite(turboValue)
+   ?Math.max(0,Math.min(3,Math.floor(turboValue)))
+   :(legacyTurbo?(options.factoryTurbo?2:1):0);
+  base.upgrades.nitroLevel=level('nitroLevel',2,'nitro');
   base.upgrades.tune=base.upgrades.engineLevel>0;
   base.upgrades.shortGearing=base.upgrades.transmissionLevel>0;
+  // Legacy flat purchases become level 1 and are never charged again.
+  if('turbo' in base.upgrades){
+   base.upgrades.turbo=base.upgrades.turboLevel>0;
+   if(base.upgrades.turbo)base.ownedUpgrades.turbo=true;
+  }
+  if('nitro' in base.upgrades){
+   base.upgrades.nitro=base.upgrades.nitroLevel>0;
+   if(base.upgrades.nitro)base.ownedUpgrades.nitro=true;
+  }
   if(base.upgrades.tune)base.ownedUpgrades.tune=true;
   if(base.upgrades.shortGearing)base.ownedUpgrades.shortGearing=true;
   if(saved?.suspension){
@@ -212,6 +231,12 @@ function createGearLineAccounts() {
   },
   async duelTicket(id){
    return check(await client.rpc('gearline_issue_duel_ticket',{p_invite:id}));
+  },
+  // The duel server checks who is asking. The browser cannot keep a secret,
+  // so it sends the session it already holds.
+  async duelAuthToken(){
+   const {data}=await client.auth.getSession();
+   return data.session?.access_token??null;
   },
  async syncFreeDrive(state){
    return check(await client.rpc('gearline_free_drive',state).abortSignal(AbortSignal.timeout(4500)));

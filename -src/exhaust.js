@@ -19,6 +19,10 @@ function createExhaustEffects(){
   popDelay=.13;
  }
 
+ function launchBurst(){
+  flame=flameDuration*2;
+ }
+
  function emitPop(audio,strength){
   if(Math.random()<.33*strength)flame=flameDuration*strength;
   if(!audio||audio.state!=='running'||!buffer)return;
@@ -127,7 +131,7 @@ function createExhaustEffects(){
   emission=0;
  }
 
- return {prepareSound,update,draw,backfire,suspend,reset,get playing(){return activeSounds.size>0}};
+ return {prepareSound,update,draw,backfire,launchBurst,suspend,reset,get playing(){return activeSounds.size>0}};
 }
 
 // car-backfire-musical.mp3, de 315 a 435 ms.
