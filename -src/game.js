@@ -51,7 +51,13 @@ document.addEventListener('fullscreenchange',()=>{
  (fullscreen?$('driving'):document.body).append($('toast'));
 });
 function show(id){if(GearLineCommunity.busy)return;if(id==='garage'&&!data?.vehicleId)id='dealer';document.body.classList.toggle('driving-active',id==='driving');if(id!=='driving')leaveDrivingFullscreen();$('brandHome').disabled=id==='auth';renderShopLink(id);['auth','home','carMenu','raceMenu','campaign','shop','communityMenu','garage','dealer','raceChoice','raceLobby','crew','exchange','pilots','driving','result'].forEach(x=>$(x).classList.toggle('hidden',x!==id));if(id==='auth'){GearLineMusic.stop();GearLinePilots.stop()}if(id==='home'){renderProfile();drawHomeCar();GearLineMusic.start()}if(id==='garage'){drawCar();renderGarage()}if(id==='dealer')renderDealer();if(id==='campaign')renderCampaign();if(id==='raceChoice')renderTrackRecords();if(id==='raceLobby')GearLineRaceLobby.open(accounts,raceTracks[selectedRaceTrack()].distance,(connection,distance)=>startGame('race','online',distance===600?'dusk':'night',connection),prepareOnlineRace);else GearLineRaceLobby.close();if(id!=='driving'){stopGame();window.scrollTo(0,0)}if(id==='crew'||id==='exchange')GearLineCommunity.open(id,accounts,data);else GearLineCommunity.close();if(id==='pilots')GearLinePilots.open(accounts);else GearLinePilots.close();GearLinePilots.screen(id)}
-function toast(t){$('toast').textContent=t;$('toast').classList.remove('hidden');setTimeout(()=>$('toast').classList.add('hidden'),2200)}
+let toastTimer=0;
+function toast(t){
+ $('toast').textContent=t;
+ $('toast').classList.remove('hidden');
+ clearTimeout(toastTimer);
+ toastTimer=setTimeout(()=>{$('toast').classList.add('hidden');toastTimer=0},2200);
+}
 function renderShopLink(screen){
  const link=$('shopLink');
  link.classList.toggle('hidden',screen==='auth'||screen==='driving');
@@ -1721,7 +1727,8 @@ function finishOnlineRace(state,own,other){
 }
 
 function startFreeOnline(){
- if(!data?.vehicleId){show('dealer');return;}
+ if(!data){show('auth');toast('Entre na sua conta para entrar na avenida compartilhada.');return;}
+ if(!data.vehicleId){show('dealer');return;}
  if(!accounts?.syncFreeDrive||typeof crypto.randomUUID!=='function'){
   toast('O Modo Livre Online precisa de uma conta online e conexão segura.');
   return;
