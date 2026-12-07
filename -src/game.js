@@ -2111,6 +2111,43 @@ function renderCampaignResult(stage,passed,reward){
 
 $('campaignNext').onclick=()=>startCampaignStage(activeCampaignStage+1);
 
+// O servidor confere a corrida: o recorde, a recompensa e o andamento da
+// campanha sao dele. A tela ja mostra os numeros do cliente e, quando a
+// resposta chega, eles sao corrigidos. Enquanto a migracao do servidor nao
+// estiver aplicada, a funcao nao existe e o jogo segue do jeito antigo.
+let serverRecordsAvailable=true;
+async function confirmRaceOnServer(result){
+ if(!serverRecordsAvailable||typeof accounts?.recordRace!=='function')return;
+ try{
+  const answer=await accounts.recordRace(result);
+  if(!answer)return;
+  let changed=false;
+  if(answer.best!==null&&answer.best!==undefined&&Number(data.best??Infinity)!==Number(answer.best)){
+   data.best=Number(answer.best);
+   changed=true;
+  }
+  if(answer.best600!==null&&answer.best600!==undefined&&Number(data.best600??Infinity)!==Number(answer.best600)){
+   data.best600=Number(answer.best600);
+   changed=true;
+  }
+  if(Number.isFinite(Number(answer.campaignCompleted))&&Number(data.campaignCompleted)!==Number(answer.campaignCompleted)){
+   data.cash+=Number(answer.reward??0)-Number(result.reward??0);
+   data.xp+=Number(answer.xp??0)-Number(result.xp??0);
+   data.campaignCompleted=Number(answer.campaignCompleted);
+   changed=true;
+  }
+  if(changed){save();renderProfile();renderCampaign();}
+ }catch(error){
+  const message=String((error&&error.message)||'');
+  if(/does not exist|Could not find the function|PGRST202|404/i.test(message)){
+   // O servidor ainda nao tem a funcao: o jogo segue do jeito antigo.
+   serverRecordsAvailable=false;
+   return;
+  }
+  toast('O servidor nao confirmou a corrida agora. O resultado fica guardado para depois.');
+ }
+}
+
 function finishRace(){
  if(!running)return;
  stopGame();
@@ -2136,6 +2173,7 @@ function finishRace(){
  renderRaceSplits('playerSplits',car,!penalty);
  renderRaceSplits('rivalSplits',rival,Boolean(rival));
  save();
+ confirmRaceOnServer({distance:raceDistance,time:car.finishTime,won,penalty,stage:activeCampaignStage,reward,xp});
  $('result').dataset.outcome=penalty?'penalty':!rival?'solo':tied?'tie':won?'win':'loss';
  $('result').dataset.solo=String(!rival);
  $('raceRetry').classList.remove('hidden');

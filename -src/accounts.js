@@ -232,6 +232,15 @@ function createGearLineAccounts() {
   async duelTicket(id){
    return check(await client.rpc('gearline_issue_duel_ticket',{p_invite:id}));
   },
+  // The server decides the record, the reward and how far the campaign went.
+  // The pilot sends the result of the race and the server answers with what
+  // counts.
+  async recordRace(result){
+   return check(await client.rpc('gearline_record_race',{
+    p_distance:result.distance,p_time:result.time,p_won:!!result.won,
+    p_penalty:!!result.penalty,p_stage:result.stage??null
+   }));
+  },
   // The duel server checks who is asking. The browser cannot keep a secret,
   // so it sends the session it already holds.
   async duelAuthToken(){
