@@ -1,3 +1,8 @@
-# A arte do Civic fica fora do repositorio enquanto o carro esta atras da flag.
-# Quando a arte estiver pronta, remova estas linhas e publique com --civic-online.
--Assets/Veículos/-Civic/
+# A arte do Civic passou a ser publicada junto com o carro. Entram no
+# repositorio apenas as duas folhas que o jogo corta em tempo de execucao; os
+# arquivos de origem e as referencias antigas ficam na pasta de trabalho.
+-Assets/Veículos/-Civic/Civic carroceria original.png
+-Assets/Veículos/-Civic/Civic detalhes original.png
+-Assets/Veículos/-Civic/Civic mascara original.jpg
+-Assets/Veículos/-Civic/Civic roda original.png
+-Assets/Veículos/-Civic/Civic rodas referencia anterior.png

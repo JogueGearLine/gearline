@@ -12,21 +12,45 @@ if(endpoint.protocol!=='https:'||endpoint.pathname!=='/'||endpoint.search||endpo
 }
 
 const files=[
- 'index.html', 'favicon.png', 'favicon.ico', '-src/new-vehicles.js', '-src/new-engine-audio.js',
+ 'index.html', 'favicon.png', 'favicon.ico', 'manifest.webmanifest', '-src/new-vehicles.js', '-src/kadett-assets.js', '-src/civic-assets.js', '-src/new-engine-audio.js',
+ '-src/campaign-map.js', '-src/campaign-map.css',
  '-src/login-scene.js', '-src/login-scene.css',
  '-src/accounts.js','-src/exhaust.js','-src/peugeot206.js','-src/music.js',
  '-src/race-physics.js','-src/race-online.js','-src/race-lobby.js','-src/community.js','-src/pilots.js','-src/free-online.js','-src/game.js',
+ '-src/package-pages.js',
+ '-src/refreshed-car-assets.js', '-src/visual-feedback.js', '-src/visual-refresh.css',
  '-src/gearline.css',
+ '-Assets/-Brand/logo-gearline-original.png',
  '-Assets/Texture/arquibancada-v7.png',
  '-Assets/Texture/asfalto-arrancada-com-chegada.png',
  '-Assets/Texture/avenida-urbana-online.webp',
  '-Assets/Texture/tinta-home.webp',
+ '-Assets/Veículos/-Kadett/Kadett camadas original.png',
+ '-Assets/Veículos/-Kadett/Kadett rodas original.png',
+ '-Assets/Veículos/-Atualizados/gol-body.png',
+ '-Assets/Veículos/-Atualizados/gol-wheels.png',
+ '-Assets/Veículos/-Atualizados/peugeot-body.png',
+ '-Assets/Veículos/-Atualizados/peugeot-wheels.png',
+ '-Assets/Veículos/-Atualizados/astra-body.png',
+ '-Assets/Veículos/-Atualizados/astra-wheels.png',
  '-Sounds/Carro/Turbo/Turbo(3).wav'
 ];
+// The Civic stays behind a flag while its art is being finished. The car is
+// hidden in the publication and the art is not shipped, so a publication that
+// keeps it off carries none of it.
+if(process.argv.includes('--civic-online'))files.push(
+ '-Assets/Veículos/-Civic/Civic carroceria v2 original.png',
+ '-Assets/Veículos/-Civic/Civic rodas v2 original.png'
+);
 for(const relative of files){
  const target=path.join(output,relative);
  fs.mkdirSync(path.dirname(target),{recursive:true});
  fs.copyFileSync(path.join(root,relative),target);
+}
+// A publication that keeps the Civic behind the flag carries none of its art,
+// and a previous publication that shipped it does not leave it behind.
+if(!process.argv.includes('--civic-online')){
+ fs.rmSync(path.join(output,'-Assets','Veículos','-Civic'),{recursive:true,force:true});
 }
 fs.writeFileSync(path.join(output,'.nojekyll'),'');
 fs.writeFileSync(path.join(output,'robots.txt'),'User-agent: *\nDisallow: /\n');
@@ -35,7 +59,8 @@ fs.writeFileSync(path.join(output,'-src/pages-config.js'),
  'window.GEARLINE_NEW_CARS_AVAILABLE='+process.argv.includes('--new-cars-online')+';\n'+
  'window.GEARLINE_NEW_CARS_ONLINE='+process.argv.includes('--new-cars-online')+';\n'+
  'window.GEARLINE_LANCER_AVAILABLE='+process.argv.includes('--new-cars-online')+';\n'+
- 'window.GEARLINE_LANCER_ONLINE='+process.argv.includes('--new-cars-online')+';\n');
+ 'window.GEARLINE_LANCER_ONLINE='+process.argv.includes('--new-cars-online')+';\n'+
+ 'window.GEARLINE_CIVIC_AVAILABLE='+process.argv.includes('--civic-online')+';\n');
 
 const entry=path.join(output,'index.html');
 let html=fs.readFileSync(entry,'utf8');
@@ -44,4 +69,30 @@ html=html.replace(/<script src="-src\/race-online\.js[^"]*"><\/script>/,
 html=html.replace(/-src\/(race-online|music)\.js\?v=[^"]+/g,`-src/$1.js?v=v8.3-release`);
 html=html.replace('<title>','<meta name="robots" content="noindex,nofollow">\n<title>');
 fs.writeFileSync(entry,html);
+
+// The package is only good if every reference it serves resolves. A missing
+// file reaches the players as a broken image or as a car that never shows up,
+// and the build has to stop instead of publishing it.
+// The commercial music is not part of this publication and its player is
+// disabled on the published host, so that folder is not expected here.
+const excluded=['-Sounds/Músicas'];
+// The Civic art is not shipped while the car stays behind the flag.
+if(!process.argv.includes('--civic-online'))excluded.push('-Assets/Veículos/-Civic');
+const expected=new Set();
+for(const match of html.matchAll(/(?:src|href)="(-(?:src|Assets|Sounds)\/[^"?]+)(?:\?[^"\n]*)?"/g))expected.add(match[1]);
+for(const file of fs.readdirSync(path.join(output,'-src'))){
+ if(!file.endsWith('.js'))continue;
+ const source=fs.readFileSync(path.join(output,'-src',file),'utf8');
+ for(const match of source.matchAll(/['"`](-Assets\/[^'"`]+)['"`]/g))expected.add(match[1]);
+ for(const match of source.matchAll(/['"`](-Sounds\/[^'"`]+)['"`]/g))expected.add(match[1]);
+}
+const missing=[...expected].filter(relative=>!excluded.some(prefix=>relative.startsWith(prefix)))
+ .filter(relative=>!fs.existsSync(path.join(output,relative))).sort();
+// A file that exists in the source and was not copied is a packaging mistake
+// and stops the build. A file that does not exist anywhere is a reference to
+// work in progress, so it is reported and the build goes on.
+const omissions=missing.filter(relative=>fs.existsSync(path.join(root,relative)));
+const dangling=missing.filter(relative=>!fs.existsSync(path.join(root,relative)));
+if(omissions.length)throw new Error('O empacotador nao copiou: '+omissions.join(', '));
+if(dangling.length)console.warn('Aviso: referencias sem arquivo na origem: '+dangling.join(', '));
 console.log('Preview preparada em '+output);
