@@ -202,6 +202,21 @@ const GearLineRacePhysics=(()=>{
   return advanceCar(rival,model,upgrades,true,false,nitro,dt,{launchRpm:rival.launchRpm,finishDistance});
  }
 
- return {raceDistance,vehiclePhysics,vehiclePrices,tuning,stageLevel,turboLevelOf,gearRatio,newRun,advanceCar,stepRival};
+ // A fisica do jogo anda em passos fixos, e o acumulador e o mesmo no
+ // navegador e no servidor. Com o passo fixo, uma corrida depende dos
+ // comandos e nao da maquina: o mesmo toque da o mesmo tempo em qualquer
+ // aparelho.
+ const PHYSICS_STEP=1/50;
+ const MAX_PHYSICS_STEPS=8;
+ function stepAccumulator(accumulator,dt,step=PHYSICS_STEP,maxSteps=MAX_PHYSICS_STEPS){
+  let rest=accumulator+dt,steps=0;
+  while(rest>=step&&steps<maxSteps){rest-=step;steps++;}
+  // Um quadro muito longo nao vira uma rajada de passos: o tempo que sobrou
+  // e descartado.
+  if(steps>=maxSteps)rest=0;
+  return {steps,rest};
+ }
+
+ return {raceDistance,vehiclePhysics,vehiclePrices,tuning,stageLevel,turboLevelOf,gearRatio,newRun,advanceCar,stepRival,PHYSICS_STEP,MAX_PHYSICS_STEPS,stepAccumulator};
 })();
 if(typeof module==='object'&&module.exports)module.exports=GearLineRacePhysics;
