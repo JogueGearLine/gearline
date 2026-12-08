@@ -13,7 +13,7 @@ body{background:radial-gradient(ellipse at 85% -10%,#20301d 0,#0b1218 40%,#070c1
 
 /* The pilot's start screen is the new visual anchor. */
 body:has(#home:not(.hidden)){background:#080e13}
-#home .home-intro{position:relative;isolation:isolate;overflow:hidden;display:block;min-height:430px;margin:0 0 18px;padding:clamp(26px,4vw,58px);border:1px solid #6a8e513d;border-radius:18px;background:linear-gradient(90deg,#071017f5 0%,#071017c4 37%,#07101724 75%),url('../-Assets/Texture/gearline-night-venue.webp') center 52%/cover no-repeat;box-shadow:0 25px 75px #000a,inset 0 1px #dcffb528}
+#home .home-intro{position:relative;isolation:isolate;overflow:hidden;display:block;min-height:430px;margin:0 0 18px;padding:clamp(26px,4vw,58px);border:1px solid #6a8e513d;border-radius:18px;background:linear-gradient(90deg,#071017f5 0%,#071017c4 37%,#07101724 75%),url('../-Assets/Texture/gearline-drag-strip.webp') center 52%/cover no-repeat;box-shadow:0 25px 75px #000a,inset 0 1px #dcffb528}
 #home .home-intro::before{content:'';position:absolute;z-index:-1;inset:0;background:linear-gradient(180deg,transparent 36%,#080e14a8 100%);pointer-events:none}
 #home .home-intro::after{content:'';position:absolute;left:0;right:0;bottom:0;height:3px;background:linear-gradient(90deg,var(--lime),#a5c94e55,transparent 78%);box-shadow:0 0 28px var(--lime-glow);pointer-events:none}
 .home-intro-copy{position:relative;z-index:2;max-width:min(490px,53%)}
@@ -35,7 +35,7 @@ body:has(#home:not(.hidden)){background:#080e13}
 #home .menu .tile::before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#c5f36b18,transparent 65%);opacity:0;transition:opacity .22s;pointer-events:none}
 #home .menu .tile:hover::before{opacity:1}
 #home .menu .tile::after{content:'↗';position:absolute;right:21px;top:18px;color:#c5f36b;font:500 23px Inter,Arial,sans-serif;opacity:.75}
-#home .menu .home-featured{background:linear-gradient(110deg,#16261fef,#0b1718d8),url('../-Assets/Texture/gearline-night-venue.webp') 57% 66%/cover;border-left:3px solid var(--lime);border-color:#a9d87677}
+#home .menu .home-featured{background:linear-gradient(110deg,#16261fef,#0b1718d8),url('../-Assets/Texture/gearline-drag-strip.webp') 57% 66%/cover;border-left:3px solid var(--lime);border-color:#a9d87677}
 #home .home-featured::after{content:'↗';inset:auto;left:auto;right:21px;top:18px;background:none;mask-image:none;transform:none;color:#c5f36b}
 #home .menu .home-featured h3{font-size:clamp(35px,4vw,55px)}
 
@@ -43,6 +43,7 @@ body:has(#home:not(.hidden)){background:#080e13}
 .group-menu>.hero,#dealer>.hero,#garage>.hero,#campaign>.hero{position:relative;overflow:hidden;min-height:190px;align-items:flex-end;padding:30px;border:1px solid #4e674c;border-radius:15px;background:linear-gradient(90deg,#071017ed,#08121b99 60%,#08121b36),url('../-Assets/Texture/gearline-night-venue.webp') center 45%/cover;box-shadow:0 14px 38px #0007}
 .group-menu>.hero::after,#dealer>.hero::after,#garage>.hero::after,#campaign>.hero::after{content:'';position:absolute;inset:auto 0 0;height:2px;background:linear-gradient(90deg,var(--lime),transparent 78%)}
 .group-menu>.hero h1,#dealer>.hero h1,#garage>.hero h1,#campaign>.hero h1{font-size:clamp(45px,5vw,70px);text-shadow:0 4px 17px #000c}
+#raceMenu>.hero{background:linear-gradient(90deg,#071017ed,#08121b99 60%,#08121b36),url('../-Assets/Texture/gearline-drag-strip.webp') center 45%/cover}
 .group-menu>.dealer-grid .tile,#raceChoice .tile{min-height:200px;padding:28px;background:linear-gradient(130deg,#1b2a30,#0b151b);border-color:#42574f}
 .group-menu>.dealer-grid .tile::before{content:'';display:block;width:42px;height:3px;background:var(--lime);box-shadow:0 0 14px var(--lime-glow);margin-bottom:18px}
 .group-menu>.dealer-grid .tile h3{font-size:clamp(29px,3vw,43px);margin:0 0 8px}
@@ -50,6 +51,18 @@ body:has(#home:not(.hidden)){background:#080e13}
 #raceMenu .dealer-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 #raceMenu .tile:not(:disabled):hover{background:linear-gradient(130deg,#263a2a,#0c1b20)}
 #raceMenu .tile:disabled{opacity:.55}
+#raceChoice>.hero{position:relative;overflow:hidden;min-height:190px;align-items:flex-end;margin-bottom:20px;padding:30px;border:1px solid #4e674c;border-radius:15px;background:linear-gradient(90deg,#071017ee,#08121b9e 60%,#08121b36),url('../-Assets/Texture/gearline-drag-strip.webp') center 45%/cover;box-shadow:0 14px 38px #0007}
+#raceChoice>.hero::after{content:'';position:absolute;left:0;right:0;bottom:0;height:2px;background:linear-gradient(90deg,var(--lime),transparent 78%)}
+#raceChoice>.hero h1{font-size:clamp(45px,5vw,70px);text-shadow:0 4px 17px #000c}
+#raceChoice .race-tracks{width:min(100%,480px);gap:12px;margin-bottom:20px}
+#raceChoice .race-tracks label{padding:14px;border-radius:11px;background:linear-gradient(145deg,#18282c,#0a141b);border-color:#42574f}
+#raceChoice .race-tracks label:has(:checked){background:linear-gradient(145deg,#30452b,#15251d);box-shadow:inset 0 0 0 1px #c5f36b66,0 0 22px #c5f36b1b}
+#raceChoice .race-tracks strong{font-size:29px}
+#raceChoice .dealer-grid{gap:14px}
+#raceChoice .tile{min-height:176px;display:flex;flex-direction:column;justify-content:end;border-left:3px solid #7da360}
+#raceChoice .tile h3{font-size:clamp(29px,3vw,41px);margin:0 0 7px}
+#raceChoice .tile p{font-size:13px;max-width:290px}
+#raceChoice .tile:hover{background:linear-gradient(130deg,#263a2a,#0c1b20)}
 
 /* Garage: a lit workshop bay puts the actual animated car first. */
 #garage .carstage{position:relative;isolation:isolate;min-height:520px;background:radial-gradient(ellipse at 50% 76%,#4a5b53 0%,#17242a 48%,#0a1218 84%)}
@@ -74,7 +87,7 @@ body:has(#home:not(.hidden)){background:#080e13}
 @keyframes gear-pulse{0%{transform:scale(1.24);text-shadow:0 0 28px #c5f36b}100%{transform:scale(1);text-shadow:none}}
 #driving .pedal.active{box-shadow:0 0 28px #c5f36b66}
 
-#result.result{max-width:780px;margin:4vh auto;padding:clamp(22px,4vw,45px);border:1px solid #728c55;background:linear-gradient(180deg,#0b141bd9,#0b141bf4 55%),url('../-Assets/Texture/gearline-night-venue.webp') center/cover;box-shadow:0 25px 75px #000b}
+#result.result{max-width:780px;margin:4vh auto;padding:clamp(22px,4vw,45px);border:1px solid #728c55;background:linear-gradient(180deg,#0b141bd9,#0b141bf4 55%),url('../-Assets/Texture/gearline-drag-strip.webp') center/cover;box-shadow:0 25px 75px #000b}
 #result h1{font-size:clamp(45px,7vw,76px);text-shadow:0 5px 20px #000}
 #result .race-player strong{color:var(--lime);text-shadow:0 0 20px #c5f36b55}
 
@@ -101,6 +114,7 @@ body:has(#home:not(.hidden)){background:#080e13}
  #home .menu{grid-template-columns:repeat(2,minmax(0,1fr))}
  #home .menu .home-race,#home .menu .home-vehicles{grid-column:1/-1}
  .group-menu>.hero,#dealer>.hero,#garage>.hero,#campaign>.hero{min-height:150px;padding:20px}
+ #raceChoice>.hero{min-height:150px;padding:20px}
  .group-menu>.hero h1,#dealer>.hero h1,#garage>.hero h1,#campaign>.hero h1{font-size:42px}
  #raceMenu .dealer-grid{grid-template-columns:1fr}
  .group-menu>.dealer-grid .tile{min-height:145px;padding:18px}

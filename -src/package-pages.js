@@ -25,6 +25,8 @@ const files=[
  '-Assets/Texture/asfalto-arrancada-com-chegada.png',
  '-Assets/Texture/avenida-urbana-online.webp',
  '-Assets/Texture/tinta-home.webp',
+ '-Assets/Texture/gearline-night-venue.webp',
+ '-Assets/Texture/gearline-drag-strip.webp',
  '-Assets/Veículos/-Kadett/Kadett camadas original.png',
  '-Assets/Veículos/-Kadett/Kadett rodas original.png',
  '-Assets/Veículos/-Atualizados/gol-body.png',
