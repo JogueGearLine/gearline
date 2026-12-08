@@ -50,7 +50,11 @@ document.addEventListener('fullscreenchange',()=>{
  $('mobileDisplayStatus').textContent='';
  (fullscreen?$('driving'):document.body).append($('toast'));
 });
-function show(id){if(GearLineCommunity.busy)return;if(id==='garage'&&!data?.vehicleId)id='dealer';document.body.classList.toggle('driving-active',id==='driving');if(id!=='driving')leaveDrivingFullscreen();$('brandHome').disabled=id==='auth';renderShopLink(id);['auth','home','carMenu','raceMenu','campaign','shop','communityMenu','garage','dealer','raceChoice','raceLobby','crew','exchange','pilots','driving','result'].forEach(x=>$(x).classList.toggle('hidden',x!==id));if(id==='auth'){GearLineMusic.stop();GearLinePilots.stop()}if(id==='home'){renderProfile();drawHomeCar();GearLineMusic.start()}if(id==='garage'){drawCar();renderGarage()}if(id==='dealer')renderDealer();if(id==='campaign')renderCampaign();if(id==='raceChoice')renderTrackRecords();if(id==='raceLobby')GearLineRaceLobby.open(accounts,raceTracks[selectedRaceTrack()].distance,(connection,distance)=>startGame('race','online',distance===600?'dusk':'night',connection),prepareOnlineRace);else GearLineRaceLobby.close();if(id!=='driving'){stopGame();window.scrollTo(0,0)}if(id==='crew'||id==='exchange')GearLineCommunity.open(id,accounts,data);else GearLineCommunity.close();if(id==='pilots')GearLinePilots.open(accounts);else GearLinePilots.close();GearLinePilots.screen(id)}
+function show(id){if(GearLineCommunity.busy)return;if(id==='garage'&&!data?.vehicleId)id='dealer';document.body.classList.toggle('driving-active',id==='driving');if(id!=='driving')leaveDrivingFullscreen();$('brandHome').disabled=id==='auth';renderShopLink(id);['auth','home','carMenu','raceMenu','campaign','shop','communityMenu','garage','dealer','raceChoice','raceLobby','crew','exchange','pilots','driving','result'].forEach(x=>$(x).classList.toggle('hidden',x!==id));
+ // Trocar de tela e cortar seco. Um fade curto da a sensacao de painel de
+ // fliperama sem custar quadro.
+ const screen=$(id);
+ if(screen){screen.classList.remove('screen-in');void screen.offsetWidth;screen.classList.add('screen-in');}if(id==='auth'){GearLineMusic.stop();GearLinePilots.stop()}if(id==='home'){renderProfile();drawHomeCar();GearLineMusic.start()}if(id==='garage'){drawCar();renderGarage()}if(id==='dealer')renderDealer();if(id==='campaign')renderCampaign();if(id==='raceChoice')renderTrackRecords();if(id==='raceLobby')GearLineRaceLobby.open(accounts,raceTracks[selectedRaceTrack()].distance,(connection,distance)=>startGame('race','online',distance===600?'dusk':'night',connection),prepareOnlineRace);else GearLineRaceLobby.close();if(id!=='driving'){stopGame();window.scrollTo(0,0)}if(id==='crew'||id==='exchange')GearLineCommunity.open(id,accounts,data);else GearLineCommunity.close();if(id==='pilots')GearLinePilots.open(accounts);else GearLinePilots.close();GearLinePilots.screen(id)}
 let toastTimer=0;
 function toast(t){
  $('toast').textContent=t;
@@ -523,6 +527,7 @@ function drawDealerCar(id){
  if(id==='civic'&&!civicPublished())return;
  ensureVehicleAssets({id});
  const canvas=$('preview-'+id);
+ resizeDrawingBuffer(canvas,560,220,canvas.clientWidth/560);
  const ctx=drawingContext(canvas,560,220);
  ctx.clearRect(0,0,560,220);
  vehicle(ctx,280,200,448,0,0,false,{model:vehicles[id],color:0,upgrades:{}});
@@ -741,10 +746,15 @@ function drawHomeCar(){
  homeCarPreview.classList.toggle('hidden',!hasCar);
  if(homeHeroCar)homeHeroCar.classList.toggle('hidden',!hasCar);
  if(!hasCar)return;
+ // A tela do piloto e o primeiro desenho que o jogador ve. Um canvas de 1x
+ // esticado pelo CSS fica borrado em tela retina: o buffer precisa acompanhar
+ // o tamanho que o elemento ocupa de verdade.
+ resizeDrawingBuffer(homeCarPreview,320,145,homeCarPreview.clientWidth/320);
  const ctx=drawingContext(homeCarPreview,320,145);
  ctx.clearRect(0,0,320,145);
  vehicle(ctx,160,132,294,0,0);
  if(homeHeroCar){
+  resizeDrawingBuffer(homeHeroCar,900,340,homeHeroCar.clientWidth/900);
   const heroCtx=drawingContext(homeHeroCar,900,340);
   heroCtx.clearRect(0,0,900,340);
   vehicle(heroCtx,450,310,830,0,0);
@@ -1415,6 +1425,8 @@ roadViewport.observe(roadCanvas.parentElement);
 window.addEventListener('resize',()=>{
  updateRoadResolution(roadCanvas.clientWidth,roadCanvas.clientHeight);
  if(garageCanvas.clientWidth>0)drawCar();
+ if(homeCarPreview&&!homeCarPreview.classList.contains('hidden'))drawHomeCar();
+ for(const id of Object.keys(dealerPrices))drawDealerCar(id);
 });
 
 const grandstandImg=new Image();
