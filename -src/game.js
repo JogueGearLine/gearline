@@ -13,7 +13,14 @@ function freshPeugeotSetup(){
  return {upgrades:{tune:false,nitro:false,exhaust:false,backfire:false,lowered:false,shortGearing:false,turbo:false},ownedUpgrades:{}};
 }
 const vehicleSetupKeys={peugeot206:'peugeotSetup',astra:'astraSetup',chevette:'chevetteSetup',lancer:'lancerSetup',kadett:'kadettSetup',civic:'civicSetup'};
-function activeSetup(){const key=vehicleSetupKeys[data.vehicleId];return key?(data[key]??=freshPeugeotSetup()):data}
+const loanedGolSetup={upgrades:{}};
+const raceCountdownSeconds=3;
+let loanedTraining=false;
+function activeSetup(){
+ if(loanedTraining)return loanedGolSetup;
+ const key=vehicleSetupKeys[data.vehicleId];
+ return key?(data[key]??=freshPeugeotSetup()):data;
+}
 function fresh(name){return {name,cash:20000,usd:10,ownedVehicles:[],carBests:{},campaignCompleted:0,races:0,wins:0,best:null,best600:null,maxSpeed:0,xp:0,color:0,peugeotColor:0,astraColor:0,chevetteColor:0,lancerColor:0,kadettColor:0,civicColor:0,vehicleId:null,peugeotSetup:freshPeugeotSetup(),astraSetup:freshPeugeotSetup(),chevetteSetup:freshPeugeotSetup(),lancerSetup:freshPeugeotSetup(),kadettSetup:freshPeugeotSetup(),civicSetup:freshPeugeotSetup(),upgrades:{tune:false,nitro:false,exhaust:false,backfire:false,lowered:false,shortGearing:false}}}
 async function toggleDrivingFullscreen(){
  const driving=$('driving');
@@ -50,7 +57,7 @@ document.addEventListener('fullscreenchange',()=>{
  $('mobileDisplayStatus').textContent='';
  (fullscreen?$('driving'):document.body).append($('toast'));
 });
-function show(id){if(GearLineCommunity.busy)return;if(id==='garage'&&!data?.vehicleId)id='dealer';document.body.classList.toggle('driving-active',id==='driving');if(id!=='driving')leaveDrivingFullscreen();$('brandHome').disabled=id==='auth';renderShopLink(id);['auth','home','carMenu','raceMenu','campaign','shop','communityMenu','garage','dealer','raceChoice','raceLobby','crew','exchange','pilots','driving','result'].forEach(x=>$(x).classList.toggle('hidden',x!==id));
+function show(id){if(GearLineCommunity.busy)return;if(id==='garage'&&!data?.vehicleId)id='dealer';if(id!=='driving')loanedTraining=false;document.body.classList.toggle('driving-active',id==='driving');if(id!=='driving')leaveDrivingFullscreen();$('brandHome').disabled=id==='auth';renderShopLink(id);['auth','home','carMenu','raceMenu','campaign','shop','communityMenu','garage','dealer','raceChoice','raceLobby','crew','exchange','pilots','driving','result'].forEach(x=>$(x).classList.toggle('hidden',x!==id));
  // Trocar de tela e cortar seco. Um fade curto da a sensacao de painel de
  // fliperama sem custar quadro.
  const screen=$(id);
@@ -570,7 +577,7 @@ function buyVehicle(id){
 
 for(const id of Object.keys(dealerPrices))$('buy-'+id).onclick=()=>buyVehicle(id);
 
-function selectedVehicle(){return vehicles[data.vehicleId]||gol}
+function selectedVehicle(){return loanedTraining?gol:(vehicles[data.vehicleId]||gol)}
 
 function bodyDrop(model){
  const {front,rear}=suspensionHeight();
@@ -629,7 +636,7 @@ function vehicle(ctx,cx,ground,width,angle,tilt,braking=false,remote=null,speed=
  ctx.translate(center,axleY+(remote?0:bodyDrop(model))+accelY);
  ctx.rotate(tilt+(remote?0:bodyRake(model)));
  ctx.translate(-center,-axleY);
- const image=bodyForColor(model,remote?.color,remote?.paint);
+ const image=bodyForColor(model,remote?.color??(loanedTraining?0:undefined),remote?.paint);
  const motionBlur=reducedMotion.matches?0:Math.min(.4,Math.max(0,(speed-50)/450));
  if(motionBlur>.01){
   const copies=touchDisplay.matches?1:3;
@@ -733,6 +740,8 @@ if(homeCarPreview){
 
 function drawHomeCar(){
  if(!homeCarPreview||!data||$('home').classList.contains('hidden'))return;
+ $('homeFirstDrive').classList.toggle('hidden',data.races>0);
+ $('homeRaceMenu').classList.toggle('hidden',data.races===0);
  const hasCar=Boolean(data.vehicleId);
  const vehicleTile=$('homeVehicleTitle').closest('button');
  const raceTile=vehicleTile.parentElement.querySelector('.home-race');
@@ -1062,7 +1071,7 @@ function loop(t){
    const advance=stepAccumulator(physicsAccumulator,dt);
    physicsAccumulator=advance.rest;
    try{
-    for(let step=0;step<advance.steps;step++)update(PHYSICS_STEP,t);
+    for(let step=0;step<advance.steps&&running;step++)update(PHYSICS_STEP,t);
    }catch(error){
     // Um erro isolado nao pode derrubar o laco de animacao: o painel de largada ficaria congelado em amarelo.
     console.error('[GearLine] falha no update:',error);
@@ -1309,6 +1318,7 @@ function saveFreeDrive(){
 function update(dt,t){
  const model=selectedVehicle(),upgrades=activeSetup().upgrades;
  const accel=keys.w||keys.arrowup||touch.throttle, brake=brakePressed();
+ if(loanedTraining&&countdown===raceCountdownSeconds&&!accel)return;
  if(mode==='race'&&countdown>0){countdown=Math.max(0,countdown-dt);if(accel&&car.gear>0&&!penalty){penalty=true;toast('Queima de largada! Vitória e prêmio invalidados.')}hudText('racemsg',penalty?'QUEIMOU!':countdown>0?String(Math.ceil(countdown)):'VAI!');car.rpm+=( (accel?3400:900)-car.rpm)*Math.min(1,dt*5);if(!countdown){beep(880,.15);if(mode==='race')exhaustEffects.launchBurst();}return;}
  const previousSpeed=car.speed;
  const previousDistance=car.dist, previousLane=laneY;
@@ -1365,10 +1375,20 @@ function renderRaceMap(){
 let guidedDrive=false;
 function updateFirstDriveHint(){
  const hint=$('firstDriveHint');
- const message=penalty?'':car.gear===0?'Engate a 1ª marcha · E ou botão +'
-  :countdown>0?'Espere o verde para acelerar'
-  :car.gear===1&&car.rpm>=selectedVehicle().maxRpm*.78?'Suba para a 2ª · E ou botão +'
-  :car.gear===1&&car.speed<15?'Acelere · W ou pedal':'';
+ const model=selectedVehicle();
+ const canShiftUp=loanedTraining?car.gear<model.ratios.length-1&&car.shiftLock<=0:car.gear===1;
+ let message='';
+ if(!penalty&&car.finishTime===null){
+  if(loanedTraining&&countdown>0){
+   message=countdown===raceCountdownSeconds?'Acelere em N (neutro) · W ou pedal':'Mantenha acelerado em N · espere o verde';
+  }else if(car.gear===0){
+   message=loanedTraining&&car.reactionTime===null?'Verde! Engate a 1ª · E ou botão +':'Engate a 1ª marcha · E ou botão +';
+  }else{
+   message=countdown>0?'Espere o verde para acelerar'
+    :canShiftUp&&car.rpm>=model.maxRpm*.78?'Suba para a '+(car.gear+1)+'ª · E ou botão +'
+    :car.gear===1&&car.speed<15?'Acelere · W ou pedal':'';
+  }
+ }
  if(hint.textContent!==message)hint.textContent=message;
  hint.classList.toggle('hidden',!message);
 }
@@ -1831,12 +1851,13 @@ function drawRoad(t,dt){
  for(const entry of freeDrivers)if(entry.y>=ground)drawFreeDriver(x,entry);
  for(const entry of freeDrivers)drawPilotTag(x,entry.peer,entry.x,entry.y,entry.size,entry.model,w);
  if(mode==='race'){
- if(countdown>0||car.elapsed<1.2)drawStartLights(x,w/2);
+ if(countdown>0||car.elapsed<1.2||(loanedTraining&&car.gear===0&&car.reactionTime===null))drawStartLights(x,w/2);
  }
 }
 function shift(dir){
  if(!running||paused||car.finishTime!==null)return;
  if(onlineRace){onlineRace.shift(dir);return;}
+ if(loanedTraining&&countdown>0)return;
  const next=Math.max(0,Math.min(5,car.gear+dir));
  if(next===car.gear)return;
  const model=selectedVehicle();
@@ -2007,11 +2028,14 @@ function startFreeOnline(){
 
 function startGame(which,raceKind='bot',selectedTrack=selectedRaceTrack(),connection=null,campaignIndex=null){
  if(!data){toast('Entre no perfil antes de dirigir.');return}
- if(!data.vehicleId){show('dealer');return;}
+ const useLoanedGol=which==='race'&&raceKind==='loaned-training';
+ if(!data.vehicleId&&!useLoanedGol){show('dealer');return;}
  stopGame();
+ loanedTraining=useLoanedGol;
+ $('trainingResult').classList.add('hidden');
  activeCampaignStage=campaignIndex;
  const campaign=campaignStages[activeCampaignStage];
- guidedDrive=raceKind==='training'||activeCampaignStage===0;
+ guidedDrive=loanedTraining||raceKind==='training'||activeCampaignStage===0;
  $('firstDriveHint').classList.toggle('hidden',!guidedDrive);
  onlineRace=connection;
  mode=which==='race'?'race':'free';
@@ -2029,7 +2053,7 @@ function startGame(which,raceKind='bot',selectedTrack=selectedRaceTrack(),connec
  $('raceMap').classList.toggle('hidden',mode!=='race');
  $('raceMap').setAttribute('aria-label',rival?'Mapa da arrancada. Jogador em verde na faixa de baixo, rival em azul na faixa de cima.':'Mapa da arrancada. Jogador em verde.');
  $('mapRival').classList.toggle('hidden',!rival);
- roadScroll=0;raceCameraLead=0;finishWait=0;wheelAngle=0;pitch=0;laneY=470;lateral=0;$('steering').classList.toggle('hidden',mode!=='free');countdown=which==='race'?3:0;
+ roadScroll=0;raceCameraLead=0;finishWait=0;wheelAngle=0;pitch=0;laneY=470;lateral=0;$('steering').classList.toggle('hidden',mode!=='free');countdown=which==='race'?raceCountdownSeconds:0;
  paused=false;
  penalty=false;
  $('pause').textContent='Ⅱ PAUSAR';
@@ -2040,6 +2064,10 @@ function startGame(which,raceKind='bot',selectedTrack=selectedRaceTrack(),connec
  if(campaign)$('gametype').textContent='Campanha · '+campaign.title;
  $('carchip').textContent=selectedVehicle().chip;
  $('modechip').textContent=mode==='race'?(rival?'DRAG RACE':'CONTRA O RELÓGIO')+' • '+raceDistance+' M':'FREE DRIVE';
+ if(loanedTraining){
+  $('gametype').textContent='Treino · Gol emprestado';
+  $('modechip').textContent='TREINO • 402 M';
+ }
  if(campaign)$('modechip').textContent='CAMPANHA • '+raceDistance+' M';
  $('racemsg').textContent=mode==='race'?'PREPARE-SE…':'';
  if(onlineRace){
@@ -2067,6 +2095,7 @@ function startGame(which,raceKind='bot',selectedTrack=selectedRaceTrack(),connec
  renderHud();
  raf=requestAnimationFrame(loop);
 }
+$('homeFirstDrive').onclick=()=>startGame('race','loaned-training','night');
 $('firstDrive').onclick=()=>startGame('race','training','night');
 function dtSafe(){return Math.min(.04,(performance.now()-last)/1000)}
 function renderCarRecord(time,valid,storeRecord){
@@ -2162,6 +2191,7 @@ async function confirmRaceOnServer(result){
 
 function finishRace(){
  if(!running)return;
+ const training=loanedTraining;
  stopGame();
  const gap=rival?car.finishTime-rival.finishTime:null;
  const tied=gap!==null&&Math.abs(gap)<.005;
@@ -2170,37 +2200,45 @@ function finishRace(){
  const reachedTarget=stage?.limit==null||Number(car.finishTime.toFixed(2))<=stage.limit;
  const passed=Boolean(stage)&&!penalty&&(rival?won:reachedTarget);
  const firstCompletion=passed&&activeCampaignStage===data.campaignCompleted;
- if(firstCompletion)data.campaignCompleted++;
  const reward=stage?(firstCompletion?stage.reward:0):won?500:0;
  const xp=stage?(firstCompletion?120:0):won?120:0;
- data.races++;
- if(won)data.wins++;
- data.cash+=reward;
- data.xp+=xp;
- data.maxSpeed=Math.max(data.maxSpeed,car.max);
  const record=raceTracks[trackId].record;
- const newRecord=!penalty&&(!data[record]||car.finishTime<data[record]);
- if(newRecord)data[record]=car.finishTime;
- renderCarRecord(car.finishTime,!penalty,true);
+ const newRecord=!training&&!penalty&&(!data[record]||car.finishTime<data[record]);
+ if(training){
+  $('carRecord').classList.add('hidden');
+  $('trainingResult').textContent='Você completou os 402 m com o Gol emprestado.';
+  $('trainingResult').classList.remove('hidden');
+ }else{
+  if(firstCompletion)data.campaignCompleted++;
+  data.races++;
+  if(won)data.wins++;
+  data.cash+=reward;
+  data.xp+=xp;
+  data.maxSpeed=Math.max(data.maxSpeed,car.max);
+  if(newRecord)data[record]=car.finishTime;
+  renderCarRecord(car.finishTime,!penalty,true);
+  save();
+  confirmRaceOnServer({distance:raceDistance,time:car.finishTime,won,penalty,stage:activeCampaignStage,reward,xp});
+ }
  renderRaceSplits('playerSplits',car,!penalty);
  renderRaceSplits('rivalSplits',rival,Boolean(rival));
- save();
- confirmRaceOnServer({distance:raceDistance,time:car.finishTime,won,penalty,stage:activeCampaignStage,reward,xp});
  $('result').dataset.outcome=penalty?'penalty':!rival?'solo':tied?'tie':won?'win':'loss';
  $('result').dataset.solo=String(!rival);
  $('raceRetry').classList.remove('hidden');
+ $('raceRetry').dataset.training=String(training);
+ $('raceRetry').textContent=training?'REPETIR TREINO':'CORRER NOVAMENTE';
  renderCampaignResult(stage,passed,reward);
- $('resultMode').textContent=(stage?'Campanha · '+stage.title:rival?'Arrancada':'Contra o relógio')+' • '+raceDistance+' m';
+ $('resultMode').textContent=(training?'Treino':stage?'Campanha · '+stage.title:rival?'Arrancada':'Contra o relógio')+' • '+raceDistance+' m';
  $('resultRival').classList.toggle('hidden',!rival);
  $('resultGap').classList.toggle('hidden',!rival);
  $('resultPlayerCar').textContent=selectedVehicle().chip;
- $('resulttime').textContent=car.finishTime.toFixed(2)+'s';
+ $('resulttime').textContent=car.finishTime===null?'—':car.finishTime.toFixed(2)+'s';
  if(rival){
   $('resultRivalCar').textContent=rival.model.chip+' / '+rival.buildName;
   $('rivalTime').textContent=rival.finishTime.toFixed(2)+'s';
   $('raceGap').textContent=tied?'0.00s':Math.abs(gap).toFixed(2)+'s';
  }
- $('resultspd').textContent=Math.round(car.finishSpeed);
+ $('resultspd').textContent=car.finishTime===null?'—':Math.round(car.finishSpeed);
  $('resultcash').textContent='+R$ '+reward;
  $('resultrpm').textContent=car.gear+'ª';
  $('resultxp').textContent='+'+xp;
@@ -2211,7 +2249,8 @@ function finishRace(){
  show('result');
 }
 $('raceRetry').onclick=()=>{
- if(activeCampaignStage!==null)startCampaignStage(activeCampaignStage);
+ if($('raceRetry').dataset.training==='true')startGame('race','loaned-training','night');
+ else if(activeCampaignStage!==null)startCampaignStage(activeCampaignStage);
  else startGame('race',rival?'bot':'clock',trackId);
 };
 function canPauseGame(){return running&&!freeConnection&&!onlineRace;}

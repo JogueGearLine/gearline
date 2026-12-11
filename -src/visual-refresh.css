@@ -23,7 +23,7 @@ body:has(#home:not(.hidden)){background:#080e13}
 #home .home-intro p{color:#dce6e2;font-size:clamp(13px,1.2vw,16px);max-width:360px;line-height:1.55;text-shadow:0 2px 8px #000}
 .hero-quick-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
 .hero-quick-actions .btn{min-height:49px;font-size:12px;padding-inline:20px;box-shadow:0 5px 23px #0008}
-.hero-quick-actions .btn:first-child{background:#cafa6a}
+.hero-quick-actions .btn:not(.secondary){background:#cafa6a}
 .hero-quick-actions .btn span{font-size:17px;margin-left:8px}
 .home-intro-label{position:absolute;right:24px;top:22px;color:#d6f5a5;font:800 10px Inter,Arial,sans-serif;letter-spacing:2px;text-shadow:0 2px 6px #000}
 #home .profilegrid{grid-template-columns:minmax(0,1.3fr) minmax(300px,.7fr);gap:14px}
