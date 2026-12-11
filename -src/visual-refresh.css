@@ -13,8 +13,9 @@ body{background:radial-gradient(ellipse at 85% -10%,#20301d 0,#0b1218 40%,#070c1
 
 /* The pilot's start screen is the new visual anchor. */
 body:has(#home:not(.hidden)){background:#080e13}
-#home .home-intro{position:relative;isolation:isolate;overflow:hidden;display:block;min-height:430px;margin:0 0 18px;padding:clamp(26px,4vw,58px);border:1px solid #6a8e513d;border-radius:18px;background:linear-gradient(90deg,#071017f5 0%,#071017c4 37%,#07101724 75%),url('../-Assets/Texture/gearline-drag-strip.webp') center 52%/cover no-repeat;box-shadow:0 25px 75px #000a,inset 0 1px #dcffb528}
-#home .home-intro::before{content:'';position:absolute;z-index:-1;inset:0;background:linear-gradient(180deg,transparent 36%,#080e14a8 100%);pointer-events:none}
+#home .home-intro{position:relative;isolation:isolate;overflow:hidden;display:block;min-height:430px;margin:0 0 18px;padding:clamp(26px,4vw,58px);border:1px solid #6a8e513d;border-radius:18px;background:linear-gradient(90deg,#071017f2 0%,#071017b8 30%,#0710171a 56%,transparent 73%),url('../-Assets/Texture/gearline-rua-residencial.webp') right center/cover no-repeat #071017;box-shadow:0 25px 75px #000a,inset 0 1px #dcffb528}
+#home .home-intro::before{content:'';position:absolute;z-index:-1;inset:0;background:radial-gradient(ellipse at 75% 75%,#f4ac5a14,transparent 42%);opacity:.8;pointer-events:none;animation:home-street-glow 6s ease-in-out infinite alternate}
+@keyframes home-street-glow{from{opacity:.4}to{opacity:1}}
 #home .home-intro::after{content:'';position:absolute;left:0;right:0;bottom:0;height:3px;background:linear-gradient(90deg,var(--lime),#a5c94e55,transparent 78%);box-shadow:0 0 28px var(--lime-glow);pointer-events:none}
 .home-intro-copy{position:relative;z-index:2;max-width:min(490px,53%)}
 #home .home-intro .eyebrow{color:#d5f398;text-shadow:0 1px 5px #000}
@@ -24,7 +25,6 @@ body:has(#home:not(.hidden)){background:#080e13}
 .hero-quick-actions .btn{min-height:49px;font-size:12px;padding-inline:20px;box-shadow:0 5px 23px #0008}
 .hero-quick-actions .btn:first-child{background:#cafa6a}
 .hero-quick-actions .btn span{font-size:17px;margin-left:8px}
-#homeHeroCar{position:absolute;z-index:1;right:1.5%;bottom:3%;width:min(61%,820px);height:auto;filter:drop-shadow(0 16px 13px #000d);pointer-events:none}
 .home-intro-label{position:absolute;right:24px;top:22px;color:#d6f5a5;font:800 10px Inter,Arial,sans-serif;letter-spacing:2px;text-shadow:0 2px 6px #000}
 #home .profilegrid{grid-template-columns:minmax(0,1.3fr) minmax(300px,.7fr);gap:14px}
 #home .profilegrid>.panel{background:linear-gradient(140deg,#17252bf5,#0d161bf8)}
@@ -35,7 +35,7 @@ body:has(#home:not(.hidden)){background:#080e13}
 #home .menu .tile::before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#c5f36b18,transparent 65%);opacity:0;transition:opacity .22s;pointer-events:none}
 #home .menu .tile:hover::before{opacity:1}
 #home .menu .tile::after{content:'↗';position:absolute;right:21px;top:18px;color:#c5f36b;font:500 23px Inter,Arial,sans-serif;opacity:.75}
-#home .menu .home-featured{background:linear-gradient(110deg,#16261fef,#0b1718d8),url('../-Assets/Texture/gearline-drag-strip.webp') 57% 66%/cover;border-left:3px solid var(--lime);border-color:#a9d87677}
+#home .menu .home-featured{background:linear-gradient(110deg,#16261fed,#0b1718a6),url('../-Assets/Texture/gearline-rua-residencial.webp') 57% 66%/cover;border-left:3px solid var(--lime);border-color:#a9d87677}
 #home .home-featured::after{content:'↗';inset:auto;left:auto;right:21px;top:18px;background:none;mask-image:none;transform:none;color:#c5f36b}
 #home .menu .home-featured h3{font-size:clamp(35px,4vw,55px)}
 
@@ -43,7 +43,7 @@ body:has(#home:not(.hidden)){background:#080e13}
 .group-menu>.hero,#dealer>.hero,#garage>.hero,#campaign>.hero{position:relative;overflow:hidden;min-height:190px;align-items:flex-end;padding:30px;border:1px solid #4e674c;border-radius:15px;background:linear-gradient(90deg,#071017ed,#08121b99 60%,#08121b36),url('../-Assets/Texture/gearline-night-venue.webp') center 45%/cover;box-shadow:0 14px 38px #0007}
 .group-menu>.hero::after,#dealer>.hero::after,#garage>.hero::after,#campaign>.hero::after{content:'';position:absolute;inset:auto 0 0;height:2px;background:linear-gradient(90deg,var(--lime),transparent 78%)}
 .group-menu>.hero h1,#dealer>.hero h1,#garage>.hero h1,#campaign>.hero h1{font-size:clamp(45px,5vw,70px);text-shadow:0 4px 17px #000c}
-#raceMenu>.hero{background:linear-gradient(90deg,#071017ed,#08121b99 60%,#08121b36),url('../-Assets/Texture/gearline-drag-strip.webp') center 45%/cover}
+#raceMenu>.hero{background:linear-gradient(90deg,#071017ed,#08121b99 60%,#08121b36),url('../-Assets/Texture/gearline-rua-residencial.webp') center 54%/cover}
 .group-menu>.dealer-grid .tile,#raceChoice .tile{min-height:200px;padding:28px;background:linear-gradient(130deg,#1b2a30,#0b151b);border-color:#42574f}
 .group-menu>.dealer-grid .tile::before{content:'';display:block;width:42px;height:3px;background:var(--lime);box-shadow:0 0 14px var(--lime-glow);margin-bottom:18px}
 .group-menu>.dealer-grid .tile h3{font-size:clamp(29px,3vw,43px);margin:0 0 8px}
@@ -51,7 +51,7 @@ body:has(#home:not(.hidden)){background:#080e13}
 #raceMenu .dealer-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 #raceMenu .tile:not(:disabled):hover{background:linear-gradient(130deg,#263a2a,#0c1b20)}
 #raceMenu .tile:disabled{opacity:.55}
-#raceChoice>.hero{position:relative;overflow:hidden;min-height:190px;align-items:flex-end;margin-bottom:20px;padding:30px;border:1px solid #4e674c;border-radius:15px;background:linear-gradient(90deg,#071017ee,#08121b9e 60%,#08121b36),url('../-Assets/Texture/gearline-drag-strip.webp') center 45%/cover;box-shadow:0 14px 38px #0007}
+#raceChoice>.hero{position:relative;overflow:hidden;min-height:190px;align-items:flex-end;margin-bottom:20px;padding:30px;border:1px solid #4e674c;border-radius:15px;background:linear-gradient(90deg,#071017ee,#08121b9e 60%,#08121b36),url('../-Assets/Texture/gearline-rua-residencial.webp') center 54%/cover;box-shadow:0 14px 38px #0007}
 #raceChoice>.hero::after{content:'';position:absolute;left:0;right:0;bottom:0;height:2px;background:linear-gradient(90deg,var(--lime),transparent 78%)}
 #raceChoice>.hero h1{font-size:clamp(45px,5vw,70px);text-shadow:0 4px 17px #000c}
 #raceChoice .race-tracks{width:min(100%,480px);gap:12px;margin-bottom:20px}
@@ -87,7 +87,7 @@ body:has(#home:not(.hidden)){background:#080e13}
 @keyframes gear-pulse{0%{transform:scale(1.24);text-shadow:0 0 28px #c5f36b}100%{transform:scale(1);text-shadow:none}}
 #driving .pedal.active{box-shadow:0 0 28px #c5f36b66}
 
-#result.result{max-width:780px;margin:4vh auto;padding:clamp(22px,4vw,45px);border:1px solid #728c55;background:linear-gradient(180deg,#0b141bd9,#0b141bf4 55%),url('../-Assets/Texture/gearline-drag-strip.webp') center/cover;box-shadow:0 25px 75px #000b}
+#result.result{max-width:780px;margin:4vh auto;padding:clamp(22px,4vw,45px);border:1px solid #728c55;background:linear-gradient(180deg,#0b141bd9,#0b141bf4 55%),url('../-Assets/Texture/gearline-rua-residencial.webp') center/cover;box-shadow:0 25px 75px #000b}
 #result h1{font-size:clamp(45px,7vw,76px);text-shadow:0 5px 20px #000}
 #result .race-player strong{color:var(--lime);text-shadow:0 0 20px #c5f36b55}
 
@@ -96,21 +96,19 @@ body:has(#home:not(.hidden)){background:#080e13}
  #home .home-intro{min-height:390px;padding:26px}
  .home-intro-copy{max-width:62%}
  #home .home-intro h1{font-size:clamp(49px,9vw,72px)}
- #homeHeroCar{width:65%;right:0;bottom:5%}
  #home .profilegrid{grid-template-columns:1fr}
  #raceMenu .dealer-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
  #garage .carstage{min-height:390px}
 }
 @media(max-width:600px){
  #home:not(.hidden){display:block}
- #home .home-intro{min-height:430px;margin-bottom:12px;padding:22px;background-position:62% center}
+ #home .home-intro{min-height:430px;margin-bottom:12px;padding:22px}
  .home-intro-copy{max-width:100%}
  #home .home-intro h1{font-size:clamp(46px,13vw,68px);max-width:340px;margin:15px 0 10px}
  #home .home-intro p{font-size:12px;max-width:320px;line-height:1.45}
  .hero-quick-actions{margin-top:14px;gap:7px}
  .hero-quick-actions .btn{font-size:10px;padding:10px 12px;min-height:42px}
- #homeHeroCar{width:95%;max-width:none;right:0;bottom:4%}
- .home-intro-label{right:15px;top:13px;font-size:8px}
+ .home-intro-label{right:15px;top:auto;bottom:13px;font-size:8px}
  #home .menu{grid-template-columns:repeat(2,minmax(0,1fr))}
  #home .menu .home-race,#home .menu .home-vehicles{grid-column:1/-1}
  .group-menu>.hero,#dealer>.hero,#garage>.hero,#campaign>.hero{min-height:150px;padding:20px}
@@ -121,16 +119,19 @@ body:has(#home:not(.hidden)){background:#080e13}
  .group-menu>.dealer-grid .tile::before{margin-bottom:12px}
  #garage .carstage{min-height:350px}
 }
+@media(max-width:600px) and (orientation:portrait){
+ /* A foto de proporção 3:1 termina no rodapé. O degradê começa logo acima dela. */
+ #home .home-intro{background-image:linear-gradient(to top,transparent 20%,#07101738 29%,#071017 calc(54.67vw - 14px)),url('../-Assets/Texture/gearline-rua-residencial.webp');background-position:center,right bottom;background-size:auto,164% auto}
+}
 @media(orientation:landscape) and (max-height:500px){
  #home .home-intro{min-height:260px;padding:18px 24px}
  .home-intro-copy{max-width:50%}
  #home .home-intro h1{font-size:44px;margin:8px 0}
  #home .home-intro p{display:none}
  .hero-quick-actions{margin-top:12px}
- #homeHeroCar{width:53%;right:1%;bottom:0}
  .group-menu>.hero,#dealer>.hero,#garage>.hero{min-height:110px;padding:14px 20px}
 }
 @media(prefers-reduced-motion:reduce){
  .btn,.tile,.panel,.pedal,.shift button,#driving .gameview::after,#driving .speed{transition:none!important}
- #driving.shift-flash .gear{animation:none}
+ #driving.shift-flash .gear,#home .home-intro::before{animation:none}
 }
