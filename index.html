@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="-src/gearline.css?v=20261207-v86">
 <link rel="stylesheet" href="-src/login-scene.css?v=20261207-v86">
 <link rel="stylesheet" href="-src/campaign-map.css?v=20261207-v86">
-<link rel="stylesheet" href="-src/visual-refresh.css?v=20261210-first-arrancada">
+<link rel="stylesheet" href="-src/visual-refresh.css?v=20261211-oficina-sombras">
 </head>
 <body>
 <header class="top"><div><div><button class="brand brand-home" id="brandHome" type="button" aria-label="GearLine — voltar à tela inicial" disabled>GEAR<b>LINE</b></button></div><small>RUA • MÁQUINA • PRECISÃO</small></div><div class="topright"><button class="btn ghost shop-button hidden" id="shopLink" type="button" aria-label="Loja" title="Loja" aria-controls="shop"><span class="shop-icon" aria-hidden="true"></span></button><details class="music-player hidden" id="musicHeader"><summary>Música</summary><div class="music-panel"><p data-track aria-live="polite"></p><div class="music-actions"><button class="btn secondary" type="button" data-play>Ouvir</button><button class="btn secondary" type="button" data-next>Próxima</button></div><label>Volume <input type="range" data-volume min="0" max="100" value="25"></label></div></details><span id="topuser">MODO OFFLINE</span><button class="btn ghost" id="logout" style="padding:8px 11px">SAIR</button></div></header>
@@ -164,9 +164,18 @@
  </div>
 </section>
 <section id="garage" class="hidden">
- <div class="hero"><div><div class="eyebrow">Oficina / garagem</div><h1>SUA <span style="color:var(--lime)">MÁQUINA.</span></h1></div><button class="btn secondary" onclick="show('carMenu')">← CARRO</button></div>
- <button class="btn hidden" type="button" id="firstDrive">Testar meu carro nos 402 m →</button>
- <div class="garagegrid"><div class="panel carstage"><div class="eyebrow" id="garageCarProject">Volkswagen Gol • projeto 001</div><canvas id="carcanvas" width="900" height="360"></canvas><div class="stagefoot"><div><b id="garageCarName">GOL QUADRADO</b><div class="muted" id="garageCarDetail">1.8 aspirado • FWD • 5 marchas</div></div><label class="vehicle-picker">Carro <select id="vehicleChoice"><option value="gol">Gol Quadrado</option><option value="peugeot206">Peugeot 206</option><option value="astra">Astra 2.0</option><option value="chevette">Chevette SL</option><option value="lancer">Lancer Evolution X</option><option value="kadett">Kadett GSi</option><option value="civic">Civic</option></select></label></div></div>
+ <div class="garagegrid">
+  <div class="panel carstage">
+   <div class="garage-heading">
+    <div><div class="eyebrow" id="garageCarProject"></div><h1>SUA <span>MÁQUINA.</span></h1></div>
+    <button class="btn secondary" type="button" onclick="show('carMenu')">← CARRO</button>
+   </div>
+   <div class="garage-bay">
+    <div class="garage-display"><canvas id="carcanvas" width="900" height="400"></canvas></div>
+   </div>
+   <div class="stagefoot"><div><b id="garageCarName">GOL QUADRADO</b><div class="muted" id="garageCarDetail">1.8 aspirado • FWD • 5 marchas</div></div><label class="vehicle-picker">Carro <select id="vehicleChoice"><option value="gol">Gol Quadrado</option><option value="peugeot206">Peugeot 206</option><option value="astra">Astra 2.0</option><option value="chevette">Chevette SL</option><option value="lancer">Lancer Evolution X</option><option value="kadett">Kadett GSi</option><option value="civic">Civic</option></select></label></div>
+   <button class="btn hidden" type="button" id="firstDrive">Testar meu carro nos 402 m →</button>
+  </div>
  <div class="panel specs"><div class="eyebrow">Ficha técnica</div><h2>CONFIGURAÇÃO</h2><div class="spec"><label>Potência <b id="gpow">110 cv</b></label><div class="bar"><i id="gpowbar" style="width:35%"></i></div></div><div class="spec"><label>Peso <b id="garageCarWeight">980 kg</b></label><div class="bar"><i style="width:48%"></i></div></div><div class="spec"><label>Tração <b id="garageCarTraction">Dianteira</b></label><div class="bar"><i style="width:72%"></i></div></div><div class="spec"><label>Nitro <b id="gnit">Não instalado</b></label><div class="bar"><i id="gnibar" style="width:0%"></i></div></div><div class="garage-shop-heading"><div class="eyebrow">Peças disponíveis</div><div class="garage-balance"><span class="muted">Saldo</span> <strong id="garageCash"></strong></div></div><div class="garage-tabs" role="group" aria-label="Categorias da garagem">
  <button class="btn secondary" id="garageMotorTab" aria-pressed="true" type="button">Motor</button>
  <button class="btn secondary" id="garageStyleTab" aria-pressed="false" type="button">Customização</button>
@@ -218,8 +227,8 @@
 <script src="-src/exhaust.js?v=20261207-v86"></script>
 <script src="-src/peugeot206.js"></script>
 <script src="-src/new-vehicles.js?v=20261207-v86"></script>
-<script src="-src/kadett-assets.js?v=20261207-v86"></script>
-<script src="-src/civic-assets.js?v=20261207-v86"></script>
+<script src="-src/kadett-assets.js?v=20261211-sprites"></script>
+<script src="-src/civic-assets.js?v=20261211-piloto-civic"></script>
 <script src="-src/refreshed-car-assets.js?v=20261207-v86"></script>
 <script src="-src/new-engine-audio.js?v=20261207-v86"></script>
 <script src="-src/music.js?v=20261207-v86"></script>
@@ -231,4 +240,4 @@
 <script src="-src/pilots.js?v=20261207-v86"></script>
 <script src="-src/free-online.js?v=20261207-v86"></script>
 <script src="-src/campaign-map.js?v=20261207-v86"></script>
-<script src="-src/game.js?v=20261210-largada-neutro"></script><script src="-src/login-scene.js?v=20261207-v86"></script><script src="-src/visual-feedback.js?v=20261207-v86"></script></body></html>
+<script src="-src/game.js?v=20261211-previas-carros"></script><script src="-src/login-scene.js?v=20261207-v86"></script><script src="-src/visual-feedback.js?v=20261207-v86"></script></body></html>

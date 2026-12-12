@@ -40,9 +40,9 @@ body:has(#home:not(.hidden)){background:#080e13}
 #home .menu .home-featured h3{font-size:clamp(35px,4vw,55px)}
 
 /* Menu destinations share the scene, but each action remains a real button. */
-.group-menu>.hero,#dealer>.hero,#garage>.hero,#campaign>.hero{position:relative;overflow:hidden;min-height:190px;align-items:flex-end;padding:30px;border:1px solid #4e674c;border-radius:15px;background:linear-gradient(90deg,#071017ed,#08121b99 60%,#08121b36),url('../-Assets/Texture/gearline-night-venue.webp') center 45%/cover;box-shadow:0 14px 38px #0007}
-.group-menu>.hero::after,#dealer>.hero::after,#garage>.hero::after,#campaign>.hero::after{content:'';position:absolute;inset:auto 0 0;height:2px;background:linear-gradient(90deg,var(--lime),transparent 78%)}
-.group-menu>.hero h1,#dealer>.hero h1,#garage>.hero h1,#campaign>.hero h1{font-size:clamp(45px,5vw,70px);text-shadow:0 4px 17px #000c}
+.group-menu>.hero,#dealer>.hero,#campaign>.hero{position:relative;overflow:hidden;min-height:190px;align-items:flex-end;padding:30px;border:1px solid #4e674c;border-radius:15px;background:linear-gradient(90deg,#071017ed,#08121b99 60%,#08121b36),url('../-Assets/Texture/gearline-night-venue.webp') center 45%/cover;box-shadow:0 14px 38px #0007}
+.group-menu>.hero::after,#dealer>.hero::after::after,#campaign>.hero::after{content:'';position:absolute;inset:auto 0 0;height:2px;background:linear-gradient(90deg,var(--lime),transparent 78%)}
+.group-menu>.hero h1,#dealer>.hero h1,#campaign>.hero h1{font-size:clamp(45px,5vw,70px);text-shadow:0 4px 17px #000c}
 #raceMenu>.hero{background:linear-gradient(90deg,#071017ed,#08121b99 60%,#08121b36),url('../-Assets/Texture/gearline-rua-residencial.webp') center 54%/cover}
 .group-menu>.dealer-grid .tile,#raceChoice .tile{min-height:200px;padding:28px;background:linear-gradient(130deg,#1b2a30,#0b151b);border-color:#42574f}
 .group-menu>.dealer-grid .tile::before{content:'';display:block;width:42px;height:3px;background:var(--lime);box-shadow:0 0 14px var(--lime-glow);margin-bottom:18px}
@@ -64,11 +64,25 @@ body:has(#home:not(.hidden)){background:#080e13}
 #raceChoice .tile p{font-size:13px;max-width:290px}
 #raceChoice .tile:hover{background:linear-gradient(130deg,#263a2a,#0c1b20)}
 
-/* Garage: a lit workshop bay puts the actual animated car first. */
-#garage .carstage{position:relative;isolation:isolate;min-height:520px;background:radial-gradient(ellipse at 50% 76%,#4a5b53 0%,#17242a 48%,#0a1218 84%)}
-#garage .carstage::before{content:'';position:absolute;z-index:-1;inset:0 0 20%;background:linear-gradient(90deg,#0811168a,transparent 25%,transparent 75%,#0811168a),repeating-linear-gradient(0deg,#1c292d 0 20px,#243236 21px 22px,#0c171c 23px 25px);opacity:.72;pointer-events:none}
-#garage .carstage::after{content:'';position:absolute;z-index:-1;left:0;right:0;bottom:13%;height:2px;background:linear-gradient(90deg,transparent,#d6f891a8,transparent);box-shadow:0 0 28px #d5f79490;pointer-events:none}
-#garage .carstage canvas{filter:drop-shadow(0 14px 9px #0009)}
+/* Garage workshop. */
+#garage .garagegrid{align-items:start}
+#garage .carstage{display:block;min-height:0;min-width:0;padding:0;background:#111b22}
+.garage-bay{position:relative;isolation:isolate;width:100%;aspect-ratio:2.17;background:
+ linear-gradient(110deg,#09101450 0%,transparent 61%),
+ linear-gradient(0deg,#0b121b75,transparent 37%),
+ url('../-Assets/Texture/gearline-oficina-brasileira.webp') center 55%/cover no-repeat #222522}
+.garage-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:clamp(12px,1.6vw,20px);border-bottom:1px solid #9fac7e45;background:linear-gradient(105deg,#1c2627,#111b22 65%)}
+.garage-heading .eyebrow{color:#e5e9d6;letter-spacing:1.6px;text-shadow:0 2px 6px #000}
+.garage-heading h1{margin:4px 0 0;font:900 clamp(34px,5vw,68px)/.88 'Barlow Condensed',sans-serif;text-shadow:0 3px 15px #000c}
+.garage-heading h1 span{color:var(--lime)}
+.garage-heading .btn{min-height:42px;padding:8px 12px;flex:none}
+.garage-display{position:absolute;right:0;bottom:0;left:0;pointer-events:none}
+#garage .garage-display canvas{aspect-ratio:900/400}
+#garage .stagefoot{gap:10px;padding:12px 16px;border-top:1px solid #9fac7e45}
+#garageCarName{display:block;font:800 clamp(23px,3vw,34px)/1 'Barlow Condensed',sans-serif}
+#garage .vehicle-picker{max-width:100%}
+#garage .vehicle-picker select{min-height:42px;min-width:0}
+#garage #firstDrive{margin:0 16px 16px}
 #garage .specs{border-top:3px solid #c5f36b88}
 #garage .upgrade:hover{background:#c5f36b08}
 #dealer .dealer-grid>.panel{border-color:#3d5348}
@@ -98,7 +112,6 @@ body:has(#home:not(.hidden)){background:#080e13}
  #home .home-intro h1{font-size:clamp(49px,9vw,72px)}
  #home .profilegrid{grid-template-columns:1fr}
  #raceMenu .dealer-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
- #garage .carstage{min-height:390px}
 }
 @media(max-width:600px){
  #home:not(.hidden){display:block}
@@ -111,13 +124,16 @@ body:has(#home:not(.hidden)){background:#080e13}
  .home-intro-label{right:15px;top:auto;bottom:13px;font-size:8px}
  #home .menu{grid-template-columns:repeat(2,minmax(0,1fr))}
  #home .menu .home-race,#home .menu .home-vehicles{grid-column:1/-1}
- .group-menu>.hero,#dealer>.hero,#garage>.hero,#campaign>.hero{min-height:150px;padding:20px}
+ .group-menu>.hero,#dealer>.hero,#campaign>.hero{min-height:150px;padding:20px}
  #raceChoice>.hero{min-height:150px;padding:20px}
- .group-menu>.hero h1,#dealer>.hero h1,#garage>.hero h1,#campaign>.hero h1{font-size:42px}
+ .group-menu>.hero h1,#dealer>.hero h1,#campaign>.hero h1{font-size:42px}
  #raceMenu .dealer-grid{grid-template-columns:1fr}
  .group-menu>.dealer-grid .tile{min-height:145px;padding:18px}
  .group-menu>.dealer-grid .tile::before{margin-bottom:12px}
- #garage .carstage{min-height:350px}
+ #garage .garagegrid{padding-top:16px}
+ .garage-bay{min-height:180px;background-position:center,center,56% 50%}
+ .garage-heading h1{font-size:clamp(30px,8.6vw,44px)}
+ #garage .stagefoot{padding:11px 13px}
 }
 @media(max-width:600px) and (orientation:portrait){
  /* A foto de proporção 3:1 termina no rodapé. O degradê começa logo acima dela. */
@@ -129,7 +145,11 @@ body:has(#home:not(.hidden)){background:#080e13}
  #home .home-intro h1{font-size:44px;margin:8px 0}
  #home .home-intro p{display:none}
  .hero-quick-actions{margin-top:12px}
- .group-menu>.hero,#dealer>.hero,#garage>.hero{min-height:110px;padding:14px 20px}
+ .group-menu>.hero,#dealer>.hero{min-height:110px;padding:14px 20px}
+}
+@media(orientation:landscape) and (min-width:700px) and (max-height:500px){
+ #garage .garagegrid{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)}
+ .garage-heading h1{font-size:39px}
 }
 @media(prefers-reduced-motion:reduce){
  .btn,.tile,.panel,.pedal,.shift button,#driving .gameview::after,#driving .speed{transition:none!important}

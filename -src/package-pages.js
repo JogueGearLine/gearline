@@ -26,7 +26,9 @@ const files=[
  '-Assets/Texture/avenida-urbana-online.webp',
  '-Assets/Texture/tinta-home.webp',
  '-Assets/Texture/gearline-night-venue.webp',
+ '-Assets/Texture/gearline-oficina-brasileira.webp',
  '-Assets/Texture/gearline-drag-strip.webp',
+ '-Assets/Texture/gearline-rua-residencial.webp',
  '-Assets/Veículos/-Kadett/Kadett camadas original.png',
  '-Assets/Veículos/-Kadett/Kadett rodas original.png',
  '-Assets/Veículos/-Atualizados/gol-body.png',
@@ -42,7 +44,8 @@ const files=[
 // keeps it off carries none of it.
 if(process.argv.includes('--civic-online'))files.push(
  '-Assets/Veículos/-Civic/Civic carroceria v2 original.png',
- '-Assets/Veículos/-Civic/Civic rodas v2 original.png'
+ '-Assets/Veículos/-Civic/Civic rodas v2 original.png',
+ '-Assets/Veículos/-Civic/civic-piloto.webp'
 );
 for(const relative of files){
  const target=path.join(output,relative);

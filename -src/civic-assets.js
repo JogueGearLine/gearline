@@ -2,15 +2,48 @@
 // fixed details are derived from the same body pixels to keep their edges aligned.
 const civicBody=new Image(),civicMask=new Image(),civicDetails=new Image();
 const civicWheel=new Image(),civicRearWheel=new Image();
-const civicBodySheet=new Image(),civicWheelSheet=new Image();
+const civicBodySheet=new Image(),civicWheelSheet=new Image(),civicDriver=new Image();
 
 function prepareCivicLayers(){
  if(!civicBodySheet.naturalWidth)return;
- const width=1600,height=533,sx=width/2172,sy=height/724;
+ const width=1600,height=533;
  const canvas=document.createElement('canvas');
  canvas.width=width;canvas.height=height;
  const context=canvas.getContext('2d',{willReadFrequently:true});
  context.drawImage(civicBodySheet,0,0,width,height);
+
+ // The front arch is 8 px higher than the rear in the scaled sheet.
+ // Move the crown down and taper the correction into the original fender.
+ const arch=document.createElement('canvas');
+ const archLeft=1227,archTop=260,crown=45;
+ arch.width=161;arch.height=130;
+ arch.getContext('2d').drawImage(canvas,archLeft,archTop,arch.width,arch.height,0,0,arch.width,arch.height);
+ for(let x=0;x<arch.width;x++){
+  const drop=Math.round(4*(1-Math.cos(2*Math.PI*x/(arch.width-1))));
+  if(!drop)continue;
+  const column=archLeft+x;
+  context.clearRect(column,archTop,1,arch.height);
+  context.drawImage(arch,x,0,1,crown,column,archTop,1,crown+drop);
+  context.drawImage(arch,x,crown,1,arch.height-crown,column,archTop+crown+drop,1,arch.height-crown-drop);
+ }
+
+ // Composite the driver into the front side window before creating the paint layers.
+ if(civicDriver.naturalWidth){
+  context.save();
+  context.beginPath();
+  context.moveTo(791,45);
+  context.lineTo(873,59);
+  context.lineTo(967,85);
+  context.lineTo(1041,118);
+  context.lineTo(1068,170);
+  context.lineTo(1034,202);
+  context.lineTo(777,197);
+  context.closePath();
+  context.clip();
+  context.globalAlpha=.82;
+  context.drawImage(civicDriver,816,73,204,136);
+  context.restore();
+ }
  const body=context.getImageData(0,0,width,height);
 
  const region=document.createElement('canvas');
@@ -20,20 +53,26 @@ function prepareCivicLayers(){
  regionContext.fillRect(0,0,width,height);
  const polygon=points=>{
   regionContext.beginPath();
-  points.forEach(([x,y],index)=>index?regionContext.lineTo(x*sx,y*sy):regionContext.moveTo(x*sx,y*sy));
+  points.forEach(([x,y],index)=>index?regionContext.lineTo(x,y):regionContext.moveTo(x,y));
   regionContext.closePath();regionContext.fill();
  };
  regionContext.globalCompositeOperation='destination-out';
- // Glass, lights and the exhaust stay exactly as they are in the body image.
- polygon([[458,261],[462,206],[501,149],[572,106],[670,73],[822,49],[935,48],[950,266]]);
- polygon([[947,49],[1120,65],[1265,99],[1395,150],[1520,225],[1613,293],[1591,307],[946,269]]);
- polygon([[42,275],[133,289],[170,402],[44,409]]);
- polygon([[1890,365],[2101,379],[2160,448],[2153,489],[1896,458]]);
- polygon([[2040,550],[2165,545],[2165,650],[2040,650]]);
- polygon([[0,600],[115,600],[115,695],[0,695]]);
- // The mirror has painted housing and sits in front of the glass.
+ // Follow the glass and lamp outlines on the 1600 × 533 body. Oversized
+ // exclusions also protect the body panels and leave silver patches on repaint.
+ polygon([[349,192],[340,175],[339,149],[350,125],[373,101],[410,77],[455,58],[523,44],
+  [605,37],[688,37],[780,42],[873,58],[967,85],[1045,119],[1118,156],[1168,187],[1190,208],
+  [1186,216],[1150,217],[990,210],[820,205],[646,198],[471,196]]);
+ polygon([[44,205],[62,207],[80,216],[98,239],[120,270],[123,283],[117,291],[40,292],[38,282],[41,226]]);
+ polygon([[1421,283],[1431,279],[1478,281],[1545,286],[1558,293],[1569,311],
+  [1578,335],[1581,346],[1542,335],[1495,326],[1453,318],[1437,307],[1424,294]]);
+ polygon([[1549,410],[1582,409],[1577,426],[1570,447],[1562,454],[1549,455],[1546,446]]);
+ polygon([[18,440],[32,440],[61,450],[74,454],[73,473],[41,477],[26,471],[22,458]]);
+ // Repaint the mirror housing in front of the glass, while keeping its lens.
  regionContext.globalCompositeOperation='source-over';
- polygon([[1378,199],[1460,199],[1490,235],[1490,323],[1392,323],[1375,280]]);
+ polygon([[1025,172],[1030,154],[1050,151],[1075,155],[1090,166],[1099,180],
+  [1096,198],[1091,206],[1098,219],[1103,235],[1088,240],[1055,236],[1054,225],[1057,208],[1038,200],[1028,188]]);
+ regionContext.globalCompositeOperation='destination-out';
+ polygon([[1028,168],[1058,170],[1081,174],[1092,182],[1088,187],[1069,182],[1028,179]]);
  const selected=regionContext.getImageData(0,0,width,height).data;
  const mask=context.createImageData(width,height);
  const details=context.createImageData(width,height);
@@ -77,7 +116,11 @@ let civicAssetsRequested=false;
 function loadCivicAssets(){
  if(civicAssetsRequested)return;
  civicAssetsRequested=true;
- civicBodySheet.onload=prepareCivicLayers;
+ civicDriver.src='-Assets/Veículos/-Civic/civic-piloto.webp';
+ civicBodySheet.onload=async()=>{
+  await civicDriver.decode().catch(()=>{});
+  prepareCivicLayers();
+ };
  civicWheelSheet.onload=prepareCivicWheels;
  civicBodySheet.src='-Assets/Veículos/-Civic/Civic carroceria v2 original.png';
  civicWheelSheet.src='-Assets/Veículos/-Civic/Civic rodas v2 original.png';

@@ -17,7 +17,8 @@ kadettSheet.onload=()=>{
  kadettBody.src=body.toDataURL('image/png');
  const mask=kadettLayer(kadettSheet,[141,437,920,248],1600,470,true);
  const b=body.getContext('2d').getImageData(0,0,1600,470).data;
- const m=mask.getContext('2d').getImageData(0,0,1600,470);
+ const maskContext=mask.getContext('2d');
+ const m=maskContext.getImageData(0,0,1600,470);
  for(let i=0;i<m.data.length;i+=4){
   const x=i/4%1600,y=Math.floor(i/4/1600);
   const bright=Math.min(b[i],b[i+1],b[i+2]);
@@ -29,7 +30,19 @@ kadettSheet.onload=()=>{
   m.data[i]=m.data[i+1]=m.data[i+2]=255;
   m.data[i+3]=Math.round(255*coverage*bodyAlpha*white*Math.min(1,Math.max(0,(45-neutral)/25)));
  }
- mask.getContext('2d').putImageData(m,0,0);
+ maskContext.putImageData(m,0,0);
+ // The paint sheet and the bumper coverage above also include the clear
+ // headlamp and the fog lamp. Cut out the lenses in the unmirrored body coordinates.
+ maskContext.globalCompositeOperation='destination-out';
+ for(const points of [
+  [[1493,277],[1507,272],[1529,273],[1537,279],[1547,296],[1557,320],[1560,331],[1504,333],[1498,307]],
+  [[1535,399],[1543,395],[1571,394],[1571,403],[1567,418],[1563,432],[1531,434],[1528,429]]
+ ]){
+  maskContext.beginPath();
+  points.forEach(([x,y],index)=>index?maskContext.lineTo(x,y):maskContext.moveTo(x,y));
+  maskContext.closePath();
+  maskContext.fill();
+ }
  kadettMask.src=mask.toDataURL('image/png');
 };
 kadettWheelSheet.onload=()=>{
