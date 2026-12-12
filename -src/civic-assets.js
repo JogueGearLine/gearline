@@ -40,8 +40,19 @@ function prepareCivicLayers(){
   context.lineTo(777,197);
   context.closePath();
   context.clip();
-  context.globalAlpha=.82;
-  context.drawImage(civicDriver,816,73,204,136);
+  // Use the same helmet, gloves and driving pose as the original Astra.
+  context.translate(839,69);
+  context.scale(.386,.416);
+  context.translate(-1934,-312);
+  context.clip(new Path2D(
+   'M1974 330 C2011 302 2084 309 2123 350 C2141 369 2154 418 2165 456 '+
+   'C2162 480 2160 511 2142 532 C2115 530 2098 524 2085 518 '+
+   'L2073 539 C2107 557 2142 582 2172 597 C2217 614 2285 589 2323 573 '+
+   'C2340 564 2362 548 2374 527 L2408 514 C2418 492 2432 495 2442 508 '+
+   'C2450 519 2437 537 2435 545 C2446 554 2439 572 2428 586 '+
+   'L2414 628 L1939 606 C1949 565 1963 533 1982 512 L1988 489 '+
+   'L1951 479 C1936 476 1929 433 1932 397 C1935 369 1949 345 1974 330 Z'));
+  context.drawImage(civicDriver,0,0);
   context.restore();
  }
  const body=context.getImageData(0,0,width,height);
@@ -116,7 +127,7 @@ let civicAssetsRequested=false;
 function loadCivicAssets(){
  if(civicAssetsRequested)return;
  civicAssetsRequested=true;
- civicDriver.src='-Assets/Veículos/-Civic/civic-piloto.webp';
+ civicDriver.src='-Assets/Veículos/-Atualizados/astra-body.png';
  civicBodySheet.onload=async()=>{
   await civicDriver.decode().catch(()=>{});
   prepareCivicLayers();

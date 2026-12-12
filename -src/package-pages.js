@@ -44,8 +44,7 @@ const files=[
 // keeps it off carries none of it.
 if(process.argv.includes('--civic-online'))files.push(
  '-Assets/Veículos/-Civic/Civic carroceria v2 original.png',
- '-Assets/Veículos/-Civic/Civic rodas v2 original.png',
- '-Assets/Veículos/-Civic/civic-piloto.webp'
+ '-Assets/Veículos/-Civic/Civic rodas v2 original.png'
 );
 for(const relative of files){
  const target=path.join(output,relative);
