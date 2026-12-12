@@ -12,19 +12,33 @@ function prepareCivicLayers(){
  const context=canvas.getContext('2d',{willReadFrequently:true});
  context.drawImage(civicBodySheet,0,0,width,height);
 
- // The front arch is 8 px higher than the rear in the scaled sheet.
- // Move the crown down and taper the correction into the original fender.
+ // Match the front opening to the rear contour at offsets from the two hubs.
+ // Taper into the original fender at the shoulders, where they meet the bumpers.
+ const original=context.getImageData(0,0,width,height).data;
+ const frontHub=1309,rearHub=320,halfSpan=132,shoulder=14;
+ const archTop=254,archBottom=465;
+ const edgeAt=column=>{
+  for(let y=archTop;y<archBottom;y++){
+   if(original[(y*width+column)*4+3]<128)return y;
+  }
+  return archBottom;
+ };
  const arch=document.createElement('canvas');
- const archLeft=1227,archTop=260,crown=45;
- arch.width=161;arch.height=130;
+ const archLeft=frontHub-halfSpan;
+ arch.width=2*halfSpan+1;arch.height=archBottom-archTop;
  arch.getContext('2d').drawImage(canvas,archLeft,archTop,arch.width,arch.height,0,0,arch.width,arch.height);
  for(let x=0;x<arch.width;x++){
-  const drop=Math.round(4*(1-Math.cos(2*Math.PI*x/(arch.width-1))));
-  if(!drop)continue;
   const column=archLeft+x;
+  const offset=x-halfSpan;
+  const frontEdge=edgeAt(column),rearEdge=edgeAt(rearHub+offset);
+  if(frontEdge===archBottom||rearEdge===archBottom)continue;
+  const blend=Math.min(1,(halfSpan-Math.abs(offset))/shoulder);
+  const shift=Math.round((rearEdge-frontEdge)*blend*blend*(3-2*blend));
+  if(!shift)continue;
+  const opening=frontEdge-archTop;
   context.clearRect(column,archTop,1,arch.height);
-  context.drawImage(arch,x,0,1,crown,column,archTop,1,crown+drop);
-  context.drawImage(arch,x,crown,1,arch.height-crown,column,archTop+crown+drop,1,arch.height-crown-drop);
+  context.drawImage(arch,x,0,1,opening,column,archTop,1,opening+shift);
+  context.drawImage(arch,x,opening,1,arch.height-opening,column,frontEdge+shift,1,archBottom-frontEdge-shift);
  }
 
  // Composite the driver into the front side window before creating the paint layers.
@@ -41,7 +55,7 @@ function prepareCivicLayers(){
   context.closePath();
   context.clip();
   // Use the same helmet, gloves and driving pose as the original Astra.
-  context.translate(839,69);
+  context.translate(811,69);
   context.scale(.386,.416);
   context.translate(-1934,-312);
   context.clip(new Path2D(
