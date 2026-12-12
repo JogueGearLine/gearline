@@ -214,7 +214,6 @@ function formatCash(cash){return 'R$ '+cash.toLocaleString('pt-BR')}
 function displayCash(){return accounts?.unlimitedCash?'R$ ∞':formatCash(data.cash)}
 function renderProfile(){if(!data)return;$('cashUsd').textContent='US$ '+data.usd.toLocaleString('pt-BR');$('profileCarStats').classList.toggle('hidden',!data.vehicleId);$('profileGarage').classList.toggle('hidden',!data.vehicleId);const model=selectedVehicle();$('profileCarName').textContent=data.vehicleId?model.name:'GARAGEM VAZIA';$('profileCarDetail').textContent=data.vehicleId?model.detail:'Compre seu primeiro carro na concessionária.';$('pilotname').textContent=data.name;$('avatar').textContent=data.name.slice(0,2).toUpperCase();$('cash').textContent=displayCash();$('races').textContent=data.races;$('wins').textContent=data.wins;$('best').textContent=data.best?data.best.toFixed(2)+'s':'—';$('best600').textContent=data.best600?data.best600.toFixed(2)+'s':'—';$('level').textContent='NÍVEL '+(1+Math.floor(data.xp/500))+' • '+(data.xp>=500?'PILOTO EM EVOLUÇÃO':'NOVATO');$('powtxt').textContent=power()+' cv';$('powbar').style.width=Math.min(95,power()/2.3)+'%';$('nitxt').textContent=nitroLabel();$('nibar').style.width=nitroBar()}
 const garageUpgrades=[
- ['buyexhaust','exhaust',650],
  ['buybackfire','backfire',2000],
  ['buylowered','lowered',800]
 ];
@@ -465,7 +464,7 @@ const gol={
  power:110,...vehiclePhysics.gol,
  body:refreshedCarSprites.gol.body,mask:refreshedCarSprites.gol.mask,details:refreshedCarSprites.gol.details,
  paint:{},width:1600,height:533,axleY:465,diameter:280,
- exhaustX:1545,exhaustY:490,sportExhaust:{x:1560,y:490,length:55,height:21},
+ exhaustX:1551,exhaustY:470,
  brake:ctx=>drawNewBrakeLight(ctx,1536,310,16,28),
  wheels:preparedWheels(refreshedCarSprites.gol.frontWheel,refreshedCarSprites.gol.rearWheel,[326,1276])
 };
@@ -475,17 +474,17 @@ const peugeot={
  power:105,...vehiclePhysics.peugeot206,
  body:refreshedCarSprites.peugeot206.body,mask:refreshedCarSprites.peugeot206.mask,details:refreshedCarSprites.peugeot206.details,
  paint:{},width:1600,height:533,axleY:482,diameter:284,
- exhaustX:1540,exhaustY:504,sportExhaust:{x:1560,y:503,length:57,height:23},
+ exhaustX:1478,exhaustY:486,
  brake:ctx=>drawNewBrakeLight(ctx,1494,271,28,23),
  wheels:preparedWheels(refreshedCarSprites.peugeot206.frontWheel,refreshedCarSprites.peugeot206.rearWheel,[377,1280])
 };
 
 function preparedWheels(front,rear,axles){return [front,rear].map((image,i)=>({axle:axles[i],image,tireWidth:400,tireHeight:400,hubX:200,hubY:200}));}
-const astra={id:'astra',name:'CHEVROLET ASTRA',shortName:'ASTRA 2.0',chip:'ASTRA 2.0',detail:'2.0 aspirado / tração dianteira / 5 marchas',weight:'1.250 kg',traction:'Dianteira',colorKey:'astraColor',power:121,...vehiclePhysics.astra,body:refreshedCarSprites.astra.body,mask:refreshedCarSprites.astra.mask,details:refreshedCarSprites.astra.details,paint:{},width:1600,height:533,axleY:466,diameter:244,exhaustX:1520,exhaustY:507,sportExhaust:{x:1560,y:506,length:60,height:24},brake:ctx=>drawNewBrakeLight(ctx,1442,273,20,33),wheels:preparedWheels(refreshedCarSprites.astra.frontWheel,refreshedCarSprites.astra.rearWheel,[385,1233]),enginePitch:.94};
-const chevette={id:'chevette',name:'CHEVROLET CHEVETTE SL',shortName:'CHEVETTE SL',chip:'CHEVETTE 1.6',detail:'1.6 aspirado / tração traseira / 5 marchas',weight:'910 kg',traction:'Traseira',colorKey:'chevetteColor',power:75,...vehiclePhysics.chevette,body:chevetteBody,mask:chevetteMask,paint:{},width:1600,height:503,axleY:470,diameter:278,exhaustX:1480,exhaustY:456,sportExhaust:{x:1547,y:456,length:72,height:25},brake:ctx=>drawNewBrakeLight(ctx,1568,321,8,14),wheels:preparedWheels(chevetteFrontWheel,chevetteRearWheel,[275,1260]),enginePitch:.84};
-const lancer={id:'lancer',name:'MITSUBISHI LANCER EVOLUTION X',shortName:'LANCER EVO X',chip:'LANCER EVO X',detail:'2.0 turbo / tração integral / 5 marchas',weight:'1.595 kg',traction:'Integral',colorKey:'lancerColor',power:295,...vehiclePhysics.lancer,body:lancerBody,mask:lancerMask,paint:{},width:1600,height:514,axleY:451,diameter:261,exhaustX:1550,exhaustY:485,sportExhaust:{x:1564,y:491,length:73,height:30},brake:ctx=>drawNewBrakeLight(ctx,1538,234,17,12),wheels:preparedWheels(lancerFrontWheel,lancerRearWheel,[345,1309]),enginePitch:1.04};
-const kadett={id:'kadett',name:'CHEVROLET KADETT GSI',shortName:'KADETT GSI',chip:'KADETT GSI',detail:'2.0 aspirado / tração dianteira / 5 marchas',weight:'1.080 kg',traction:'Dianteira',colorKey:'kadettColor',power:121,...vehiclePhysics.kadett,body:kadettBody,mask:kadettMask,paint:{},width:1600,height:470,axleY:440,diameter:268,exhaustX:1550,exhaustY:442,brake:ctx=>drawNewBrakeLight(ctx,1550,205,20,65),wheels:preparedWheels(kadettFrontWheel,kadettRearWheel,[326,1307]),enginePitch:.91};
-const civic={id:'civic',name:'HONDA CIVIC',shortName:'CIVIC',chip:'CIVIC 2.0',detail:'2.0 aspirado / tração dianteira / 5 marchas',weight:'1.300 kg',traction:'Dianteira',colorKey:'civicColor',power:155,...vehiclePhysics.civic,body:civicBody,mask:civicMask,details:civicDetails,paint:{},width:1600,height:533,axleY:437,diameter:260,exhaustX:1560,exhaustY:495,brake:ctx=>drawNewBrakeLight(ctx,1550,230,30,32),wheels:preparedWheels(civicWheel,civicRearWheel,[286,1280]),enginePitch:1.09};
+const astra={id:'astra',name:'CHEVROLET ASTRA',shortName:'ASTRA 2.0',chip:'ASTRA 2.0',detail:'2.0 aspirado / tração dianteira / 5 marchas',weight:'1.250 kg',traction:'Dianteira',colorKey:'astraColor',power:121,...vehiclePhysics.astra,body:refreshedCarSprites.astra.body,mask:refreshedCarSprites.astra.mask,details:refreshedCarSprites.astra.details,paint:{},width:1600,height:533,axleY:466,diameter:244,exhaustX:1455,exhaustY:438,brake:ctx=>drawNewBrakeLight(ctx,1442,273,20,33),wheels:preparedWheels(refreshedCarSprites.astra.frontWheel,refreshedCarSprites.astra.rearWheel,[385,1233]),enginePitch:.94};
+const chevette={id:'chevette',name:'CHEVROLET CHEVETTE SL',shortName:'CHEVETTE SL',chip:'CHEVETTE 1.6',detail:'1.6 aspirado / tração traseira / 5 marchas',weight:'910 kg',traction:'Traseira',colorKey:'chevetteColor',power:75,...vehiclePhysics.chevette,body:chevetteBody,mask:chevetteMask,paint:{},width:1600,height:503,axleY:470,diameter:278,exhaustX:1545,exhaustY:438,brake:ctx=>drawNewBrakeLight(ctx,1568,321,8,14),wheels:preparedWheels(chevetteFrontWheel,chevetteRearWheel,[275,1260]),enginePitch:.84};
+const lancer={id:'lancer',name:'MITSUBISHI LANCER EVOLUTION X',shortName:'LANCER EVO X',chip:'LANCER EVO X',detail:'2.0 turbo / tração integral / 5 marchas',weight:'1.595 kg',traction:'Integral',colorKey:'lancerColor',power:295,...vehiclePhysics.lancer,body:lancerBody,mask:lancerMask,paint:{},width:1600,height:514,axleY:451,diameter:261,exhaustX:1568,exhaustY:461,brake:ctx=>drawNewBrakeLight(ctx,1538,234,17,12),wheels:preparedWheels(lancerFrontWheel,lancerRearWheel,[345,1309]),enginePitch:1.04};
+const kadett={id:'kadett',name:'CHEVROLET KADETT GSI',shortName:'KADETT GSI',chip:'KADETT GSI',detail:'2.0 aspirado / tração dianteira / 5 marchas',weight:'1.080 kg',traction:'Dianteira',colorKey:'kadettColor',power:121,...vehiclePhysics.kadett,body:kadettBody,mask:kadettMask,paint:{},width:1600,height:470,axleY:440,diameter:268,exhaustX:1558,exhaustY:434,brake:ctx=>drawNewBrakeLight(ctx,1550,205,20,65),wheels:preparedWheels(kadettFrontWheel,kadettRearWheel,[326,1307]),enginePitch:.91};
+const civic={id:'civic',name:'HONDA CIVIC',shortName:'CIVIC',chip:'CIVIC 2.0',detail:'2.0 aspirado / tração dianteira / 5 marchas',weight:'1.300 kg',traction:'Dianteira',colorKey:'civicColor',power:155,...vehiclePhysics.civic,body:civicBody,mask:civicMask,details:civicDetails,paint:{},width:1600,height:533,axleY:437,diameter:260,exhaustX:1577,exhaustY:459,brake:ctx=>drawNewBrakeLight(ctx,1550,230,30,32),wheels:preparedWheels(civicWheel,civicRearWheel,[286,1280]),enginePitch:1.09};
 const vehicles={gol,peugeot206:peugeot,astra,chevette,lancer,kadett,civic};
 for(const [id,layers] of Object.entries(refreshedCarSprites)){
  for(const image of Object.values(layers))image.addEventListener('load',()=>{
@@ -648,69 +647,11 @@ function vehicle(ctx,cx,ground,width,angle,tilt,braking=false,remote=null,speed=
   }
   ctx.globalAlpha=1;
  }
- const sportExhaust=(remote?.upgrades??activeSetup().upgrades).exhaust;
- if(sportExhaust&&model.sportExhaust)drawUnderBumperExhaust(ctx,model.sportExhaust);
  ctx.drawImage(image,0,0,model.width,model.height);
- if(sportExhaust&&model.id==='gol'&&!model.sportExhaust)drawSportExhaust(ctx,model);
  if(braking)model.brake(ctx);
  ctx.restore();
  ctx.restore();
 }
-function drawUnderBumperExhaust(ctx,{x,y,length,height}){
- ctx.save();
- ctx.translate(x,y);
- const radius=height/2;
- const mouthWidth=height*.31;
- const metal=ctx.createLinearGradient(0,-radius,0,radius);
- metal.addColorStop(0,'#41484c');
- metal.addColorStop(.23,'#aab3b8');
- metal.addColorStop(.43,'#d4dadb');
- metal.addColorStop(.68,'#747e84');
- metal.addColorStop(1,'#30373b');
- ctx.fillStyle=metal;
- ctx.beginPath();
- ctx.moveTo(-length,-radius*.58);
- ctx.lineTo(-length*.56,-radius*.58);
- ctx.lineTo(-length*.43,-radius);
- ctx.lineTo(0,-radius);
- ctx.lineTo(0,radius);
- ctx.lineTo(-length*.43,radius);
- ctx.lineTo(-length*.56,radius*.58);
- ctx.lineTo(-length,radius*.58);
- ctx.closePath();
- ctx.fill();
- ctx.fillStyle='#a8b1b6';
- ctx.beginPath();
- ctx.ellipse(0,0,mouthWidth,radius,0,0,Math.PI*2);
- ctx.fill();
- const bore=ctx.createLinearGradient(0,-radius,0,radius);
- bore.addColorStop(0,'#0c0f10');
- bore.addColorStop(1,'#343b3e');
- ctx.fillStyle=bore;
- ctx.beginPath();
- ctx.ellipse(0,0,mouthWidth*.66,radius*.73,0,0,Math.PI*2);
- ctx.fill();
- ctx.restore();
-}
-
-function drawSportExhaust(ctx,model){
- ctx.save();
- ctx.translate(model.exhaustX-1940,model.exhaustY-641);
- const metal=ctx.createLinearGradient(0,632,0,651);
- metal.addColorStop(0,'#4b5153');
- metal.addColorStop(.45,'#c3c7c7');
- metal.addColorStop(1,'#45494b');
- ctx.fillStyle=metal;
- ctx.beginPath();
- ctx.roundRect(1917,632,35,19,4);
- ctx.fill();
- ctx.fillStyle='#222729';
- ctx.beginPath();
- ctx.ellipse(1949,641.5,5,6.5,0,0,Math.PI*2);
- ctx.fill();
- ctx.restore();
-}
-
 function resizeDrawingBuffer(canvas,width,height,displayScale,maxPixels=2400000){
  const density=Math.min(window.devicePixelRatio||1,2);
  const budgetScale=Math.sqrt(maxPixels/(width*height));
@@ -1854,13 +1795,13 @@ function drawRoad(t,dt){
  const tilt=pitch+(mode==='free'?lateral*.00045:0);
  const model=selectedVehicle();
  const bodyTilt=tilt+bodyRake(model);
- const installedExhaust=activeSetup().upgrades.exhaust&&model.sportExhaust;
- const scale=width/model.width,offsetX=(installedExhaust?installedExhaust.x:model.exhaustX)-model.width/2,
-  offsetY=(installedExhaust?installedExhaust.y:model.exhaustY)-model.axleY;
+ // The outlet is measured on the stock sprite, in the mirrored body coordinates.
+ const scale=width/model.width,offsetX=model.exhaustX-model.width/2,
+  offsetY=model.exhaustY-model.axleY;
  const tailpipe={
   x:cx-scale*(Math.cos(bodyTilt)*offsetX-Math.sin(bodyTilt)*offsetY),
   y:ground+scale*(Math.sin(bodyTilt)*offsetX+Math.cos(bodyTilt)*offsetY-model.diameter/2+bodyDrop(model)),
-  angle:-bodyTilt,smokeRiseDelay:model.id!=='gol'?.18:0
+  angle:-bodyTilt
  };
  const accelerating=Boolean(keys.w||keys.arrowup||touch.throttle);
  if(dt>0)exhaustEffects.update(dt,tailpipe,car.speed,accelerating,car.rpm,Boolean(activeSetup().upgrades.backfire)&&countdown<=0&&car.finishTime===null,audio);

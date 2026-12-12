@@ -50,18 +50,18 @@ function createExhaustEffects(){
   }
   popDelay=Math.max(0,popDelay);
   wasAccelerating=accelerating;
-  emission+=dt*(accelerating?14:7);
-  while(emission>=1){
-   emission--;
-   if(smoke.length>=24)smoke.shift();
-   smoke.push({x:point.x,y:point.y,age:0,riseDelay:point.smokeRiseDelay||0,vx:-(20+speed*.8),vy:-7-Math.random()*8,opacity:accelerating?.32:.23});
-  }
   for(let i=smoke.length-1;i>=0;i--){
    const puff=smoke[i];
    puff.age+=dt;
    if(puff.age>=.75){smoke.splice(i,1);continue}
    puff.x+=puff.vx*dt;
-   puff.y+=puff.vy*dt*(puff.riseDelay?Math.min(1,Math.max(0,(puff.age-puff.riseDelay)/.15)):1);
+   puff.y+=puff.vy*dt*Math.min(1,puff.age/.22);
+  }
+  emission+=dt*(accelerating?10:4);
+  while(emission>=1){
+   emission--;
+   if(smoke.length>=24)smoke.shift();
+   smoke.push({x:point.x,y:point.y,age:0,vx:-(19+speed*.8),vy:-5-Math.random()*7,opacity:accelerating?.14:.065});
   }
  }
 
@@ -69,11 +69,11 @@ function createExhaustEffects(){
   ctx.save();
   for(const puff of smoke){
    const life=puff.age/.75;
-   const radius=3+life*12;
+   const radius=1.5+life*8.5;
    const fade=ctx.createRadialGradient(puff.x,puff.y,0,puff.x,puff.y,radius);
    fade.addColorStop(0,'#c1c9ce');
    fade.addColorStop(1,'#c1c9ce00');
-   ctx.globalAlpha=puff.opacity*(1-life);
+   ctx.globalAlpha=puff.opacity*(1-life)**2;
    ctx.fillStyle=fade;
    ctx.fillRect(puff.x-radius,puff.y-radius,radius*2,radius*2);
   }
