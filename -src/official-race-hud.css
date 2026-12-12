@@ -1,0 +1,442 @@
+/* Hallmark · shape: app screen · genre: playful · theme: brand · redesign: full · paper: oklch(17% .018 225) · accent: GearLine lime · display: Barlow Condensed · body: Inter · nav: race controls · signature: chrome-edged instruments and thumb controls · states: countdown, driving, shift cue, pause · axes: steel/condensed/lime · posture: restrained · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H5 E4 S5 R4 V4 · weakest: R, the center needed room for the car; moved progress to the gap between the thumb controls */
+:root {
+  --race-hud-surface: oklch(17% .018 225 / 97%);
+  --race-hud-hover: oklch(32% .028 225);
+  --race-hud-line: oklch(58% .031 221);
+  --race-hud-muted: oklch(78% .026 220);
+  --race-hud-text: oklch(96% .012 216);
+  --race-hud-track: oklch(35% .027 222);
+  --race-hud-signal: var(--lime);
+  --race-hud-rival: oklch(78% .10 227);
+  --race-hud-body: 'Inter', Arial, sans-serif;
+  --race-hud-figures: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  --race-hud-glass: linear-gradient(168deg, oklch(28% .025 225 / 97%), oklch(15% .018 225 / 98%) 52%, oklch(19% .022 222 / 98%));
+  --race-hud-shadow: 0 4px 12px oklch(9% .015 225 / 64%);
+  --race-hud-revs: linear-gradient(90deg, oklch(83% .23 138), oklch(90% .17 106) 55%, oklch(79% .17 65) 79%, oklch(62% .23 29));
+  --race-hud-press: oklch(88% .18 125 / 20%);
+  --race-hud-boost: oklch(78% .10 227 / 25%);
+  --race-hud-shift-glow: inset 0 0 12px oklch(88% .18 125 / 48%);
+  --race-hud-map-line: linear-gradient(transparent calc(50% - 2px), var(--race-hud-line) calc(50% - 2px) calc(50% + 2px), transparent calc(50% + 2px));
+  --race-hud-checkers: repeating-conic-gradient(var(--race-hud-text) 0% 25%, var(--race-hud-surface) 0% 50%) 0 0 / 8px 8px;
+}
+
+html:has(#driving[data-mode=race]:not(.hidden)),
+body:has(#driving[data-mode=race]:not(.hidden)) {
+  overflow-x: clip;
+}
+
+#driving .rpmbar #rpmfill {
+  width: 100%;
+  transform: scaleX(var(--race-rpm-progress, 0));
+  transform-origin: left center;
+}
+
+#driving #raceShiftPrompt {
+  display: none;
+}
+
+#driving[data-mode=race].race-shift-ready #raceShiftPrompt {
+  display: inline;
+  color: var(--race-hud-signal);
+}
+
+#driving[data-mode=race] :is(button, summary, input):focus-visible {
+  outline: 3px solid var(--race-hud-signal);
+  outline-offset: 2px;
+}
+
+body:has(#driving[data-mode=race]:not(.hidden)) details:not([open]) > .music-panel {
+  display: none;
+}
+
+body:has(#driving[data-mode=race]:not(.hidden)) .top small {
+  font-size: 11px;
+}
+
+#driving[data-mode=race] .side > .eyebrow {
+  display: none;
+}
+
+#driving[data-mode=race] .hero > div:first-child {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+#driving[data-mode=race] #gametitle {
+  order: -1;
+  margin: 0;
+  color: var(--race-hud-text);
+  line-height: 1.02;
+  overflow-wrap: break-word;
+}
+
+#driving[data-mode=race] #gametype {
+  margin-top: 4px;
+  color: var(--race-hud-muted);
+  font: 600 12px/1.4 var(--race-hud-body);
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+#driving[data-mode=race] .hud .chip {
+  font: 600 12px/1.2 var(--race-hud-body);
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+#driving[data-mode=race] :is(.hero .row button, .pedal, .shift button, #nitrobtn) {
+  min-height: 44px;
+  height: 48px;
+  font: 600 12px/1.2 var(--race-hud-body);
+  letter-spacing: normal;
+  text-transform: none;
+  white-space: nowrap;
+}
+
+#driving[data-mode=race] .help {
+  font: 400 12px/1.5 var(--race-hud-body);
+}
+
+#driving[data-mode=race] :is(.rpm-labels span, .gear small, .speed small) {
+  font: 600 11px/1.2 var(--race-hud-body);
+  letter-spacing: normal;
+}
+
+@media (orientation: landscape) and (pointer: coarse) {
+  #driving[data-mode=race] {
+    --race-hud-top: calc(8px + env(safe-area-inset-top));
+    --race-hud-left: calc(8px + env(safe-area-inset-left));
+    --race-hud-right: calc(8px + env(safe-area-inset-right));
+    --race-hud-bottom: calc(8px + env(safe-area-inset-bottom));
+    --race-shift-width: clamp(152px, 20vw, 200px);
+    --race-pedals-width: clamp(152px, 23vw, 252px);
+    --race-map-width: min(40%, 400px, calc(100% - 2 * max(var(--race-hud-left) + var(--race-shift-width), var(--race-hud-right) + var(--race-pedals-width)) - 12px));
+  }
+
+  #driving[data-mode=race] .side {
+    border: 0;
+    background: none;
+  }
+
+  #driving[data-mode=race] .gameview {
+    border: 0;
+    box-shadow: none;
+  }
+
+  #driving[data-mode=race] .hero > div:first-child {
+    display: none;
+  }
+
+  #driving[data-mode=race] .hero .row {
+    top: var(--race-hud-top);
+    left: var(--race-hud-left);
+    right: var(--race-hud-right);
+    gap: 4px;
+  }
+
+  #driving[data-mode=race] :is(.telemetry, .racemsg, .race-map, .hero .row button) {
+    border: 1px solid var(--race-hud-line);
+    border-radius: 16px 10px;
+    background: var(--race-hud-glass);
+    box-shadow: var(--race-hud-shadow);
+    color: var(--race-hud-text);
+  }
+
+  #driving[data-mode=race] .hero .row button {
+    height: 44px;
+    min-width: 44px;
+    padding-inline: 12px;
+  }
+
+  #driving[data-mode=race] .hero .row button:first-child::before {
+    content: '←';
+    margin-inline-end: 6px;
+    font-size: 16px;
+  }
+
+  #driving[data-mode=race] #fullscreenGame {
+    display: inline-grid;
+    place-items: center;
+    margin-inline-start: auto;
+    font-size: 0;
+  }
+
+  #driving[data-mode=race] #fullscreenGame::before {
+    content: '';
+    width: 16px;
+    height: 16px;
+    background:
+      linear-gradient(var(--race-hud-text), var(--race-hud-text)) top left / 6px 2px,
+      linear-gradient(var(--race-hud-text), var(--race-hud-text)) top right / 6px 2px,
+      linear-gradient(var(--race-hud-text), var(--race-hud-text)) bottom left / 6px 2px,
+      linear-gradient(var(--race-hud-text), var(--race-hud-text)) bottom right / 6px 2px,
+      linear-gradient(var(--race-hud-text), var(--race-hud-text)) top left / 2px 6px,
+      linear-gradient(var(--race-hud-text), var(--race-hud-text)) top right / 2px 6px,
+      linear-gradient(var(--race-hud-text), var(--race-hud-text)) bottom left / 2px 6px,
+      linear-gradient(var(--race-hud-text), var(--race-hud-text)) bottom right / 2px 6px;
+    background-repeat: no-repeat;
+  }
+
+  #driving[data-mode=race] :is(#pause, .music-driving) {
+    display: none;
+  }
+
+  #driving[data-mode=race] .hero .row button:active {
+    background: var(--race-hud-hover);
+  }
+
+  #driving[data-mode=race] .telemetry {
+    top: var(--race-hud-top);
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-rows: auto auto;
+    align-items: center;
+    gap: 4px 8px;
+    width: min(46%, 264px);
+    padding: 8px 12px;
+    border-inline-start-color: var(--race-hud-signal);
+    font-variant-numeric: tabular-nums;
+  }
+
+  #driving[data-mode=race] .speed {
+    grid-column: 1 / 3;
+    grid-row: 1;
+    margin: 0;
+    color: var(--race-hud-text);
+    font: italic 800 clamp(28px, 4.4vw, 44px)/.9 var(--race-hud-figures);
+    text-align: center;
+    text-shadow: none;
+  }
+
+  #driving[data-mode=race] :is(.speed + .muted, #nitrostatus, .rpm-labels span:first-child, #rpmmax) {
+    display: none;
+  }
+
+  #driving[data-mode=race] .gear {
+    grid-column: 3;
+    grid-row: 1;
+    min-width: 54px;
+    padding-inline-start: 8px;
+    border-inline-start: 1px solid var(--race-hud-line);
+    color: var(--race-hud-signal);
+    font: italic 800 30px/.9 var(--race-hud-figures);
+    animation: none;
+  }
+
+  #driving[data-mode=race] .speed small,
+  #driving[data-mode=race] .gear small {
+    color: var(--race-hud-muted);
+    font: 650 11px/1 var(--race-hud-body);
+  }
+
+  #driving[data-mode=race] .gear small {
+    display: block;
+    margin-top: 2px;
+  }
+
+  #driving[data-mode=race] .rpm-labels {
+    grid-column: 1;
+    grid-row: 2;
+    gap: 4px;
+    white-space: nowrap;
+  }
+
+  #driving[data-mode=race] #rpmtext {
+    color: var(--race-hud-text);
+  }
+
+  #driving[data-mode=race] .rpmbar {
+    grid-column: 2 / 4;
+    grid-row: 2;
+    height: 9px;
+    margin: 0;
+    border-radius: 2px;
+    background: var(--race-hud-track);
+    mask-image: repeating-linear-gradient(100deg, var(--race-hud-text) 0 calc(6.25% - 2px), transparent calc(6.25% - 2px) 6.25%);
+  }
+
+  #driving[data-mode=race] .rpmbar #rpmfill {
+    background: var(--race-hud-revs);
+    clip-path: inset(0 calc(100% - var(--race-rpm-progress, 0) * 100%) 0 0);
+    transform: none;
+  }
+
+  #driving[data-mode=race] .racemsg {
+    top: calc(var(--race-hud-top) + clamp(80px, 9.5vw, 88px));
+    min-height: 0;
+    padding: 4px 12px;
+    font: italic 750 16px/1.15 var(--race-hud-figures);
+    white-space: normal;
+  }
+
+  #driving[data-mode=race] #firstDriveHint {
+    top: calc(var(--race-hud-top) + clamp(112px, 13vw, 120px));
+    width: max-content;
+    max-width: min(70%, 380px);
+  }
+
+  #driving[data-mode=race] .race-map {
+    top: auto;
+    right: auto;
+    bottom: var(--race-hud-bottom);
+    left: 50%;
+    width: var(--race-map-width);
+    height: 26px;
+    transform: translateX(-50%);
+  }
+
+  #driving[data-mode=race] .race-map::after {
+    top: 4px;
+    right: 8px;
+    bottom: 4px;
+    width: 12px;
+    background: var(--race-hud-checkers);
+    transform: skew(-12deg);
+  }
+
+  #driving[data-mode=race] .race-map-track {
+    inset-inline: 12px 28px;
+    background: var(--race-hud-map-line);
+  }
+
+  #driving[data-mode=race] .race-map-track::before {
+    position: absolute;
+    top: calc(50% - 2px);
+    width: 100%;
+    height: 4px;
+    border-radius: 4px;
+    background: var(--race-hud-signal);
+    transform: scaleX(var(--race-player-progress, 0));
+    transform-origin: left;
+    content: '';
+  }
+
+  #driving[data-mode=race] .map-car {
+    width: 14px;
+    height: 9px;
+    border: 1px solid var(--race-hud-text);
+    border-radius: 8px;
+  }
+
+  #driving[data-mode=race] .map-car::after {
+    inset: 2px auto;
+    left: calc(50% - 2px);
+    width: 4px;
+    border-radius: 50%;
+    background: var(--race-hud-surface);
+  }
+
+  #driving[data-mode=race] .map-rival { background: var(--race-hud-rival); }
+  #driving[data-mode=race] .map-player { background: var(--race-hud-signal); }
+
+  #driving[data-mode=race] .side :is(.shift, .pedals) {
+    position: absolute;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    inset: auto;
+    bottom: var(--race-hud-bottom);
+    gap: 0;
+    background: center / contain no-repeat;
+    pointer-events: none;
+  }
+
+  #driving[data-mode=race] .side .shift {
+    left: var(--race-hud-left);
+    width: var(--race-shift-width);
+    aspect-ratio: 3;
+    align-items: start;
+    background-image: url('../-Assets/-RaceHUD/marchas.webp');
+  }
+
+  #driving[data-mode=race] .side .pedals {
+    right: var(--race-hud-right);
+    width: var(--race-pedals-width);
+    aspect-ratio: 1898 / 829;
+    background-image: url('../-Assets/-RaceHUD/pedais.webp');
+  }
+
+  #driving[data-mode=race] .side :is(.shift button, .pedal, #nitrobtn) {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    height: 100%;
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 16px;
+    background: transparent;
+    box-shadow: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  #driving[data-mode=race] .side .shift button {
+    height: 76%;
+  }
+
+  #driving[data-mode=race] .side #nitrobtn {
+    position: absolute;
+    left: var(--race-hud-left);
+    bottom: calc(var(--race-hud-bottom) + max(48px, var(--race-shift-width) / 3) + 4px);
+    width: clamp(96px, 12vw, 144px);
+    height: auto;
+    aspect-ratio: 1905 / 826;
+    background: center / contain no-repeat url('../-Assets/-RaceHUD/nitro.webp');
+  }
+
+  #driving[data-mode=race] .side #nitrobtn[aria-disabled=true] {
+    display: block;
+    opacity: .48;
+  }
+
+  #driving[data-mode=race] .side :is(.shift button, .pedal, #nitrobtn) .touch-control {
+    display: none;
+  }
+
+  #driving[data-mode=race] .side :is(.shift button, .pedal, #nitrobtn)::after {
+    position: absolute;
+    inset: 16% 15%;
+    border: 1px solid transparent;
+    border-radius: 16px 12px;
+    background: var(--race-hud-press);
+    opacity: 0;
+    transform: skewX(-12deg);
+    pointer-events: none;
+    transition: opacity 80ms ease-out;
+    content: '';
+  }
+
+  #driving[data-mode=race] .side :is(.shift button, .pedal, #nitrobtn):is(.active, :active)::after,
+  #driving[data-mode=race].nitro-active #nitrobtn::after {
+    opacity: 1;
+  }
+
+  #driving[data-mode=race] .side #nitrobtn::after {
+    background: var(--race-hud-boost);
+  }
+
+  #driving[data-mode=race] .side #nitrobtn[aria-disabled=true]::after {
+    opacity: 0;
+  }
+
+  #driving[data-mode=race].race-shift-ready .side #up::after {
+    opacity: 1;
+    border-color: var(--race-hud-signal);
+    box-shadow: var(--race-hud-shift-glow);
+  }
+
+  #driving[data-mode=race] .mobile-display-status {
+    bottom: calc(var(--race-hud-bottom) + 30px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #driving[data-mode=race] .side button::after {
+    transition: none;
+  }
+
+  #driving[data-mode=race] .gear {
+    animation: none;
+  }
+}

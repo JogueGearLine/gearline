@@ -41,7 +41,7 @@ async function toggleDrivingFullscreen(){
   if(!screen.orientation?.lock)throw new Error('Rotação indisponível');
   await screen.orientation.lock('landscape');
  }catch{
-  status.textContent='Gire o celular para usar o painel horizontal.';
+  if(!matchMedia('(orientation: landscape)').matches)status.textContent='Gire o celular para usar o painel horizontal.';
  }
 }
 
@@ -1367,8 +1367,13 @@ function update(dt,t){
 function renderRaceMap(){
  if(mode!=='race')return;
  const progress=distance=>100*Math.max(0,Math.min(1,distance/raceDistance));
- const player=progress(car.dist)+'%';
- if(hudCache.mapPlayer!==player){hudCache.mapPlayer=player;$('mapPlayer').style.left=player;}
+ const player=progress(car.dist);
+ if(hudCache.mapPlayer!==player){
+  hudCache.mapPlayer=player;
+  const marker=$('mapPlayer');
+  marker.style.left=player+'%';
+  marker.parentElement.style.setProperty('--race-player-progress',player/100);
+ }
  if(rival){
   const rivalPosition=progress(rival.dist)+'%';
   if(hudCache.mapRival!==rivalPosition){hudCache.mapRival=rivalPosition;$('mapRival').style.left=rivalPosition;}
@@ -1417,10 +1422,11 @@ function renderHud(){
  hudText('rpmtext',Math.round(car.rpm)+' RPM');
  const maxRpm=selectedVehicle().maxRpm;
  hudText('rpmmax',maxRpm.toLocaleString('pt-BR'));
- const rpmFill=Math.min(100,car.rpm/maxRpm*100)+'%';
- if(hudCache['rpmfill']!==rpmFill){hudCache['rpmfill']=rpmFill;$('rpmfill').style.width=rpmFill;}
+ const rpmFill=Math.min(1,car.rpm/maxRpm);
+ if(hudCache.rpmfill!==rpmFill){hudCache.rpmfill=rpmFill;$('rpmfill').style.setProperty('--race-rpm-progress',rpmFill);}
+ hudToggle('driving','race-shift-ready',mode==='race'&&countdown<=0&&car.gear>0&&car.gear<5&&rpmFill>=.90);
  const gear=car.gear||'N';
- if(hudCache.gear!==gear){hudCache.gear=gear;$('gear').innerHTML=gear+'<small>MARCHA</small>';}
+ if(hudCache.gear!==gear){hudCache.gear=gear;$('gear').innerHTML=gear+'<small>Marcha</small>';}
  const nitroActive=!paused&&car.finishTime===null&&car.nitroActive;
  const statusText=activeSetup().upgrades.nitro?(nitroActive?'NITRO ATIVO: ':'NITRO: ')+Math.ceil(car.nitro)+'%':'NITRO: INDISPONÍVEL';
  hudText('nitrostatus',statusText);
