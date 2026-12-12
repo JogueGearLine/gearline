@@ -180,6 +180,10 @@
  <button class="btn secondary" id="garageMotorTab" aria-pressed="true" type="button">Motor</button>
  <button class="btn secondary" id="garageStyleTab" aria-pressed="false" type="button">Customização</button>
 </div>
+<section id="firstUpgrade402" class="hidden" aria-label="Primeira peça nos 402 m" role="status">
+ <p class="car-record" id="firstUpgrade402Title"></p>
+ <p class="muted"><strong id="firstUpgrade402Times"></strong> · 402 m simulados com a mesma pilotagem</p>
+</section>
 <div id="garageMotor"><div class="upgrade"><span>Motor · nível 0/3</span><div class="upgrade-actions"><button class="btn" id="buytune">PRÓXIMO NÍVEL</button><button class="btn ghost hidden" id="remove-buytune" type="button">Retirar</button></div></div><div class="upgrade"><span>Nitro · nível 0/2</span><div class="upgrade-actions"><button class="btn" id="buynitro">PRÓXIMO NÍVEL</button><button class="btn ghost hidden" id="remove-buynitro" type="button">Retirar</button></div></div><div class="upgrade"><span>Transmissão · nível 0/4</span><div class="upgrade-actions"><button class="btn" id="buyshortgear">PRÓXIMO NÍVEL</button><button class="btn ghost hidden" id="remove-buyshortgear" type="button">Retirar</button></div></div><div class="upgrade"><span>Pneus · nível 0/3</span><div class="upgrade-actions"><button class="btn" id="buytires">PRÓXIMO NÍVEL</button></div></div><div class="upgrade hidden" id="peugeotTurbo"><span id="turboUpgradeLabel">Kit turbo · nível 0/3</span><div class="upgrade-actions"><button class="btn" id="buyturbo">PRÓXIMO NÍVEL</button><button class="btn ghost hidden" id="remove-buyturbo" type="button">Retirar</button></div></div></div>
 <div id="garageStyle" class="hidden">
  <div class="upgrade"><span>Pintura</span><div class="row"><button class="btn secondary" onclick="changeColor(-1)">COR −</button><button class="btn secondary" onclick="changeColor(1)">COR +</button></div></div><div class="upgrade"><span>Kit backfire (chama e som)</span><div class="upgrade-actions"><button class="btn" id="buybackfire">R$ 2.000</button><button class="btn ghost hidden" id="remove-buybackfire" type="button">Retirar</button></div></div><div class="upgrade"><span>Suspensão</span><div class="upgrade-actions"><button class="btn" id="buylowered">R$ 800</button><button class="btn ghost hidden" id="remove-buylowered" type="button">Retirar</button></div></div>
@@ -212,6 +216,11 @@
  <p class="car-record hidden" id="carRecord"></p>
  <p class="muted hidden" id="campaignResult"></p>
  <p class="muted hidden" id="trainingResult"></p>
+ <section id="raceFeedback402" class="hidden" aria-label="Análise da passada">
+  <h2 class="eyebrow">Onde você perdeu tempo</h2>
+  <p class="car-record" id="raceFeedback402Text"></p>
+  <p class="muted">Comparação com uma passada simulada usando o mesmo carro e a mesma preparação.</p>
+ </section>
  <p class="race-gap" id="resultGap">Diferença na chegada <strong id="raceGap">—</strong></p>
  <div class="stats race-stats">
   <div class="stat"><strong id="resultspd">0</strong><span>KM/H NA CHEGADA</span></div>
@@ -223,7 +232,7 @@
 </section>
 </main><aside id="raceNotice" class="race-notice hidden" aria-label="Convite de corrida" aria-live="polite"><div class="race-notice-copy"><span class="eyebrow">Convite de arrancada</span><strong id="raceNoticePilot"></strong><small id="raceNoticeDetail" class="muted"></small></div><div id="raceNoticeActions" class="row"><button id="raceNoticeAccept" class="btn" type="button">ACEITAR</button><button id="raceNoticeDecline" class="btn ghost" type="button">RECUSAR</button></div><p id="raceNoticeStatus" class="muted" role="status"></p></aside><div id="toast" class="toast hidden"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js" integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ" crossorigin="anonymous"></script>
-<script src="-src/accounts.js?v=20261207-v86"></script>
+<script src="-src/accounts.js?v=20261211-feedback-402"></script>
 <script src="-src/exhaust.js?v=20261211-fumaca"></script>
 <script src="-src/peugeot206.js"></script>
 <script src="-src/new-vehicles.js?v=20261207-v86"></script>
@@ -240,4 +249,4 @@
 <script src="-src/pilots.js?v=20261207-v86"></script>
 <script src="-src/free-online.js?v=20261207-v86"></script>
 <script src="-src/campaign-map.js?v=20261207-v86"></script>
-<script src="-src/game.js?v=20261211-fumaca"></script><script src="-src/login-scene.js?v=20261207-v86"></script><script src="-src/visual-feedback.js?v=20261207-v86"></script></body></html>
+<script src="-src/game.js?v=20261211-feedback-402"></script><script src="-src/login-scene.js?v=20261207-v86"></script><script src="-src/visual-feedback.js?v=20261207-v86"></script></body></html>

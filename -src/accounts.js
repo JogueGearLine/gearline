@@ -62,6 +62,15 @@ function createGearLineAccounts() {
     }
    }
   }
+  const comparison=saved?.firstUpgrade402;
+  if(base.ownedVehicles.includes(comparison?.vehicleId)
+   &&typeof comparison.piece==='string'&&comparison.piece.trim()
+   &&[comparison.before,comparison.after].every(time=>Number.isFinite(time)&&time>0&&time<=35)){
+   base.firstUpgrade402={
+    vehicleId:comparison.vehicleId,piece:comparison.piece.trim().slice(0,60),
+    before:comparison.before,after:comparison.after
+   };
+  }
   normalizeSetup(base,saved);
   if(base.peugeotSetup)normalizeSetup(base.peugeotSetup,saved?.peugeotSetup);
   if(base.astraSetup)normalizeSetup(base.astraSetup,saved?.astraSetup);

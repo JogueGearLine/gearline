@@ -214,8 +214,8 @@ function formatCash(cash){return 'R$ '+cash.toLocaleString('pt-BR')}
 function displayCash(){return accounts?.unlimitedCash?'R$ ∞':formatCash(data.cash)}
 function renderProfile(){if(!data)return;$('cashUsd').textContent='US$ '+data.usd.toLocaleString('pt-BR');$('profileCarStats').classList.toggle('hidden',!data.vehicleId);$('profileGarage').classList.toggle('hidden',!data.vehicleId);const model=selectedVehicle();$('profileCarName').textContent=data.vehicleId?model.name:'GARAGEM VAZIA';$('profileCarDetail').textContent=data.vehicleId?model.detail:'Compre seu primeiro carro na concessionária.';$('pilotname').textContent=data.name;$('avatar').textContent=data.name.slice(0,2).toUpperCase();$('cash').textContent=displayCash();$('races').textContent=data.races;$('wins').textContent=data.wins;$('best').textContent=data.best?data.best.toFixed(2)+'s':'—';$('best600').textContent=data.best600?data.best600.toFixed(2)+'s':'—';$('level').textContent='NÍVEL '+(1+Math.floor(data.xp/500))+' • '+(data.xp>=500?'PILOTO EM EVOLUÇÃO':'NOVATO');$('powtxt').textContent=power()+' cv';$('powbar').style.width=Math.min(95,power()/2.3)+'%';$('nitxt').textContent=nitroLabel();$('nibar').style.width=nitroBar()}
 const garageUpgrades=[
- ['buybackfire','backfire',2000],
- ['buylowered','lowered',800]
+ ['buybackfire','backfire',2000,'Kit backfire'],
+ ['buylowered','lowered',800,'Suspensão']
 ];
 // Staged upgrades. Every level of every ladder is priced per car by the table
 // in race-physics.js, where the price of the level N is the marginal gain of
@@ -272,6 +272,7 @@ $('vehicleChoice').onchange=()=>{
 function renderGarage(){
  $('firstDrive').classList.toggle('hidden',data.races>0);
  const model=selectedVehicle();
+ renderFirstUpgrade402(model.id);
  for(const option of $('vehicleChoice').options){option.hidden=!data.ownedVehicles.includes(option.value)||(option.value==='civic'&&!civicPublished());option.disabled=option.hidden;}
  $('vehicleChoice').value=model.id;
  $('garageCarProject').textContent=model.name;
@@ -311,6 +312,40 @@ function renderGarage(){
  for(const id of ['buytune','buyshortgear','buynitro','buyturbo'])$('remove-'+id).classList.add('hidden');
 }
 
+function firstUpgradeReference(model){
+ if(data.firstUpgrade402)return null;
+ const hasPurchasedPart=data.ownedVehicles.some(id=>{
+  const key=vehicleSetupKeys[id];
+  const setup=key?data[key]:data;
+  const factoryTurbo=id==='lancer'&&setup?.upgrades?.turboLevel===1;
+  const wasPurchased=([part,value])=>
+   !(factoryTurbo&&(part==='turbo'||part==='turboLevel'))&&(value===true||value>0);
+  return Object.entries(setup?.ownedUpgrades??{}).some(wasPurchased)
+   ||Object.entries(setup?.upgrades??{}).some(wasPurchased);
+ });
+ return hasPurchasedPart?null:simulateReferencePass(model,activeSetup().upgrades).finishTime;
+}
+
+function recordFirstUpgrade402(model,piece,before){
+ if(before===null)return;
+ const after=simulateReferencePass(model,activeSetup().upgrades).finishTime;
+ if(after!==null)data.firstUpgrade402={vehicleId:model.id,piece,before,after};
+}
+
+function renderFirstUpgrade402(vehicleId){
+ const section=$('firstUpgrade402');
+ const comparison=data.firstUpgrade402;
+ const showComparison=comparison?.vehicleId===vehicleId;
+ section.classList.toggle('hidden',!showComparison);
+ if(!showComparison)return;
+ const {piece,before,after}=comparison;
+ const difference=Math.round(before*100)-Math.round(after*100);
+ const change=difference>0?raceSeconds(difference/100)+' mais rápido'
+  :difference<0?raceSeconds(-difference/100)+' mais lento':'Mesmo tempo na simulação';
+ $('firstUpgrade402Title').textContent=piece+' · '+change;
+ $('firstUpgrade402Times').textContent=raceSeconds(before)+' → '+raceSeconds(after);
+}
+
 // State of one staged ladder for the car in the garage: how many levels the
 // player owns, how many exist, and what the next level costs. The price table
 // is indexed by target level, so the next purchase always costs prices[level+1].
@@ -334,46 +369,50 @@ function buyStage(row){
  if(state.atMax){toast('Este item já está no nível máximo.');return}
  const cost=state.cost;
  if(!accounts?.unlimitedCash&&data.cash<cost){toast('Saldo insuficiente.');return}
+ const before=firstUpgradeReference(model);
  if(!accounts?.unlimitedCash)data.cash-=cost;
  setup.upgrades[row.key]=state.level+1;
  if(row.legacy!=='tires'){
   setup.upgrades[row.legacy]=true;
   (setup.ownedUpgrades??={})[row.legacy]=true;
  }
+ recordFirstUpgrade402(model,row.label,before);
  save();renderGarage();renderProfile();
  toast('Melhoria instalada: nível '+(state.level+1)+'!');
 }
 for(const row of stageUpgrades)$(row.id).onclick=()=>buyStage(row);
 
-function installUpgrade(key,cost){
+function installUpgrade(key,cost,label){
  if(activeSetup().upgrades[key]||(key==='turbo'&&!selectedVehicle().turboAvailable))return;
  const owned=Boolean(activeSetup().ownedUpgrades?.[key]);
  if(!owned&&!accounts?.unlimitedCash){
   if(data.cash<cost){toast('Saldo insuficiente.');return}
   data.cash-=cost;
  }
- (activeSetup().ownedUpgrades??={})[key]=true;
- setUpgradeInstalled(key,true);
+ setUpgradeInstalled(key,true,owned?null:label);
  toast('Peça instalada na máquina!');
 }
 
 function removeUpgrade(key){
  if(!activeSetup().upgrades[key])return;
- (activeSetup().ownedUpgrades??={})[key]=true;
  setUpgradeInstalled(key,false);
  toast('Peça retirada e guardada.');
 }
 
-function setUpgradeInstalled(key,installed){
+function setUpgradeInstalled(key,installed,purchasedPiece){
+ const model=selectedVehicle();
+ const before=purchasedPiece?firstUpgradeReference(model):null;
+ (activeSetup().ownedUpgrades??={})[key]=true;
  activeSetup().upgrades[key]=installed;
+ recordFirstUpgrade402(model,purchasedPiece,before);
  save();
  renderGarage();
  renderProfile();
  drawCar();
 }
 
-for(const [id,key,cost] of garageUpgrades){
- $(id).onclick=()=>installUpgrade(key,cost);
+for(const [id,key,cost,label] of garageUpgrades){
+ $(id).onclick=()=>installUpgrade(key,cost,label);
  const remove=$('remove-'+id);
  remove.setAttribute('aria-label','Retirar '+$(id).closest('.upgrade').querySelector('span').textContent);
  remove.onclick=()=>removeUpgrade(key);
@@ -1140,16 +1179,20 @@ function rivalSetupKey(model,setup){
   ':'+(setup.exhaust?1:0)+(setup.lowered?1:0);
 }
 
+function simulateReferencePass(model,upgrades,distance=defaultRaceDistance){
+ const pass={
+  ...newRun(1),model,upgrades,reaction:.28,shiftDelay:.24,shiftLimit:.94,
+  launchRpm:Math.min(3450,model.torquePeak*.76)
+ };
+ while(pass.finishTime===null&&pass.elapsed<35)stepRival(pass,PHYSICS_STEP,distance);
+ return pass;
+}
+
 function estimatedRaceTime(model,upgrades){
  const setup=rivalSetup(upgrades,model);
  const key=raceDistance+':'+rivalSetupKey(model,setup);
  if(!rivalPaceCache.has(key)){
-  const test={
-   ...newRun(1),model,upgrades:setup,reaction:.28,shiftDelay:.24,shiftLimit:.94,
-   launchRpm:Math.min(3450,model.torquePeak*.76)
-  };
-  while(test.finishTime===null&&test.elapsed<35)stepRival(test,.02,raceDistance);
-  rivalPaceCache.set(key,test.finishTime??35);
+  rivalPaceCache.set(key,simulateReferencePass(model,setup,raceDistance).finishTime??35);
  }
  return rivalPaceCache.get(key);
 }
@@ -1992,6 +2035,7 @@ function startGame(which,raceKind='bot',selectedTrack=selectedRaceTrack(),connec
  stopGame();
  loanedTraining=useLoanedGol;
  $('trainingResult').classList.add('hidden');
+ $('raceFeedback402').classList.add('hidden');
  activeCampaignStage=campaignIndex;
  const campaign=campaignStages[activeCampaignStage];
  guidedDrive=loanedTraining||raceKind==='training'||activeCampaignStage===0;
@@ -2080,15 +2124,40 @@ function renderCarRecord(time,valid,storeRecord){
  }
 }
 
+function raceFeedback402(pass,reference){
+ const timings=[pass,reference].map(({reactionTime,split100,finishTime})=>
+  [reactionTime,split100,finishTime]
+ );
+ if(!timings.every(times=>times.every(Number.isFinite)&&times[0]>=0&&times[0]<times[1]&&times[1]<times[2]))return '';
+ const [[reaction,first100,finish],[refReaction,ref100,refFinish]]=timings;
+ const segments=[
+  {label:'Reação à largada',loss:reaction-refReaction,tip:'No verde, engate a 1ª no treino ou acelere se já estiver engatado.'},
+  {label:'0–100 m',loss:(first100-reaction)-(ref100-refReaction),tip:'Experimente acertar a saída e a primeira troca sem deixar o giro bater no limite.'},
+  {label:'100–402 m',loss:(finish-first100)-(refFinish-ref100),tip:'Experimente subir a marcha antes de bater no limite de giro.'}
+ ];
+ const largest=segments.reduce((worst,segment)=>segment.loss>worst.loss?segment:worst);
+ if(largest.loss<.005)return 'Você igualou ou bateu a referência em todos os trechos.';
+ return largest.label+' · '+raceSeconds(largest.loss)+' atrás. '+largest.tip;
+}
+
+function raceSeconds(value){return value.toFixed(2).replace('.',',')+' s'}
+
+function renderRaceFeedback(){
+ if(penalty||raceDistance!==defaultRaceDistance)return;
+ const message=raceFeedback402(car,simulateReferencePass(selectedVehicle(),activeSetup().upgrades));
+ if(!message)return;
+ $('raceFeedback402Text').textContent=message;
+ $('raceFeedback402').classList.remove('hidden');
+}
+
 function renderRaceSplits(id,driver,valid){
  const list=$(id);
  const show=valid&&Number.isFinite(driver?.reactionTime)&&Number.isFinite(driver?.split100);
  list.classList.toggle('hidden',!show);
  if(!show)return;
  const [reaction,split]=list.querySelectorAll('dd');
- const seconds=value=>value.toFixed(2).replace('.',',')+' s';
- reaction.textContent=seconds(driver.reactionTime);
- split.textContent=seconds(driver.split100);
+ reaction.textContent=raceSeconds(driver.reactionTime);
+ split.textContent=raceSeconds(driver.split100);
 }
 
 function renderCampaignResult(stage,passed,reward){
@@ -2180,6 +2249,7 @@ function finishRace(){
   confirmRaceOnServer({distance:raceDistance,time:car.finishTime,won,penalty,stage:activeCampaignStage,reward,xp});
  }
  renderRaceSplits('playerSplits',car,!penalty);
+ renderRaceFeedback();
  renderRaceSplits('rivalSplits',rival,Boolean(rival));
  $('result').dataset.outcome=penalty?'penalty':!rival?'solo':tied?'tie':won?'win':'loss';
  $('result').dataset.solo=String(!rival);
