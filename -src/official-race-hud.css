@@ -112,11 +112,12 @@ body:has(#driving[data-mode=race]:not(.hidden)) .top small {
   #driving[data-mode=race] {
     --race-hud-top: calc(8px + env(safe-area-inset-top));
     --race-hud-left: calc(8px + env(safe-area-inset-left));
+    --race-controls-left: max(4px, env(safe-area-inset-left));
     --race-hud-right: calc(8px + env(safe-area-inset-right));
     --race-hud-bottom: calc(8px + env(safe-area-inset-bottom));
     --race-shift-width: clamp(152px, 20vw, 200px);
     --race-pedals-width: clamp(152px, 23vw, 252px);
-    --race-map-width: min(40%, 400px, calc(100% - 2 * max(var(--race-hud-left) + var(--race-shift-width), var(--race-hud-right) + var(--race-pedals-width)) - 12px));
+    --race-map-width: min(40%, 400px, calc(100% - 2 * max(var(--race-controls-left) + var(--race-shift-width), var(--race-hud-right) + var(--race-pedals-width)) - 12px));
   }
 
   #driving[data-mode=race] .hero > div:first-child {
@@ -383,7 +384,7 @@ body:has(#driving[data-mode=race]:not(.hidden)) .top small {
   }
 
   #driving[data-mode=race] .side .shift {
-    left: var(--race-hud-left);
+    left: var(--race-controls-left);
     width: var(--race-shift-width);
     aspect-ratio: 3;
     align-items: start;
@@ -417,7 +418,7 @@ body:has(#driving[data-mode=race]:not(.hidden)) .top small {
 
   #driving[data-mode=race] .side #nitrobtn {
     position: absolute;
-    left: var(--race-hud-left);
+    left: var(--race-controls-left);
     bottom: calc(var(--race-hud-bottom) + max(48px, var(--race-shift-width) / 3) + 4px);
     width: clamp(96px, 12vw, 144px);
     height: auto;
