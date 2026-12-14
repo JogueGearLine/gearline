@@ -17,9 +17,6 @@
   --race-hud-glass: linear-gradient(168deg, oklch(28% .025 225 / 97%), oklch(15% .018 225 / 98%) 52%, oklch(19% .022 222 / 98%));
   --race-hud-shadow: 0 4px 12px oklch(9% .015 225 / 64%);
   --race-hud-revs: linear-gradient(90deg, oklch(83% .23 138), oklch(90% .17 106) 55%, oklch(79% .17 65) 79%, oklch(62% .23 29));
-  --race-hud-press: oklch(88% .18 125 / 20%);
-  --race-hud-boost: oklch(78% .10 227 / 25%);
-  --race-hud-shift-glow: inset 0 0 12px oklch(88% .18 125 / 48%);
   --race-hud-map-line: linear-gradient(transparent calc(50% - 2px), var(--race-hud-line) calc(50% - 2px) calc(50% + 2px), transparent calc(50% + 2px));
   --race-hud-checkers: repeating-conic-gradient(var(--race-hud-text) 0% 25%, var(--race-hud-surface) 0% 50%) 0 0 / 8px 8px;
 }
@@ -437,37 +434,28 @@ body:has(#driving[data-mode=race]:not(.hidden)) .top small {
     display: none;
   }
 
-  #driving[data-mode=race] .side :is(.shift button, .pedal, #nitrobtn)::after {
+  #driving[data-mode=race] .side :is(.shift, .pedals)::before,
+  #driving[data-mode=race] .side :is(.shift, .pedals)::after {
     position: absolute;
-    inset: 16% 15%;
-    border: 1px solid transparent;
-    border-radius: 16px 12px;
-    background: var(--race-hud-press);
+    inset: 0;
+    background: inherit;
+    filter: brightness(1.35) saturate(1.08);
     opacity: 0;
-    transform: skewX(-12deg);
     pointer-events: none;
     transition: opacity 80ms ease-out;
     content: '';
   }
 
-  #driving[data-mode=race] .side :is(.shift button, .pedal, #nitrobtn):is(.active, :active)::after,
-  #driving[data-mode=race].nitro-active #nitrobtn::after {
-    opacity: 1;
-  }
+  #driving[data-mode=race] .side .shift::before { clip-path: inset(0 50% 24% 0); }
+  #driving[data-mode=race] .side .shift::after { clip-path: inset(0 0 24% 50%); }
+  #driving[data-mode=race] .side .pedals::before { clip-path: inset(0 50% 0 0); }
+  #driving[data-mode=race] .side .pedals::after { clip-path: inset(0 0 0 50%); }
 
-  #driving[data-mode=race] .side #nitrobtn::after {
-    background: var(--race-hud-boost);
-  }
+  #driving[data-mode=race] .side :is(.shift, .pedals):has(> button:first-child:is(.active, :active))::before,
+  #driving[data-mode=race] .side :is(.shift, .pedals):has(> button:last-child:is(.active, :active))::after { opacity: 1; }
 
-  #driving[data-mode=race] .side #nitrobtn[aria-disabled=true]::after {
-    opacity: 0;
-  }
-
-  #driving[data-mode=race].race-shift-ready .side #up::after {
-    opacity: 1;
-    border-color: var(--race-hud-signal);
-    box-shadow: var(--race-hud-shift-glow);
-  }
+  #driving[data-mode=race].nitro-active .side #nitrobtn[aria-disabled=false],
+  #driving[data-mode=race] .side #nitrobtn[aria-disabled=false]:active { filter: brightness(1.28); }
 
   #driving[data-mode=race] .mobile-display-status {
     bottom: calc(var(--race-hud-bottom) + 30px);
@@ -475,7 +463,8 @@ body:has(#driving[data-mode=race]:not(.hidden)) .top small {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  #driving[data-mode=race] .side button::after {
+  #driving[data-mode=race] .side :is(.shift, .pedals)::before,
+  #driving[data-mode=race] .side :is(.shift, .pedals)::after {
     transition: none;
   }
 

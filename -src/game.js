@@ -674,7 +674,7 @@ function drawNewBrakeLight(ctx,x,y,rx,ry){
  ctx.fillStyle='#ff452d';ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.fill();
 }
 
-function vehicle(ctx,cx,ground,width,angle,tilt,braking=false,remote=null,speed=0,rpm=0,suspension=null){
+function vehicle(ctx,cx,ground,width,angle,tilt,braking=false,remote=null,speed=0,rpm=0,suspension=null,steady=false){
  const model=remote?.model??selectedVehicle();
  ensureVehicleAssets(model);
  const {body,axleY,diameter,wheels}=model;
@@ -684,8 +684,9 @@ function vehicle(ctx,cx,ground,width,angle,tilt,braking=false,remote=null,speed=
  ctx.translate(cx,ground);
  ctx.scale(-scale,scale);
  ctx.translate(-center,-(axleY+diameter/2));
- const vibration=!reducedMotion.matches&&rpm>1200?(Math.random()-.5)*Math.min(2,(rpm/model.maxRpm)*3):0;
- const speedVib=!reducedMotion.matches&&speed>30?(Math.random()-.5)*Math.min(1.5,(speed-30)/250):0;
+ const motionEffects=!steady&&!reducedMotion.matches;
+ const vibration=motionEffects&&rpm>1200?(Math.random()-.5)*Math.min(2,(rpm/model.maxRpm)*3):0;
+ const speedVib=motionEffects&&speed>30?(Math.random()-.5)*Math.min(1.5,(speed-30)/250):0;
  ctx.translate(vibration+speedVib,Math.abs(speedVib)*.35);
  for(const [index,wheel] of wheels.entries()){
   const sprite=ready(wheel.image)?wheel:wheels[0];
@@ -699,12 +700,12 @@ function vehicle(ctx,cx,ground,width,angle,tilt,braking=false,remote=null,speed=
   ctx.restore();
  }
  ctx.save();
- const accelY=speed>0&&car?.speed?Math.min(4,Math.max(0,(speed-(car.speed||speed))/.15)*3):0;
+ const accelY=!steady&&speed>0&&car?.speed?Math.min(4,Math.max(0,(speed-car.speed)/.15)*3):0;
  ctx.translate(center,axleY+(remote?0:bodyDrop(model))+accelY+(suspension?.heave||0)/scale);
  ctx.rotate(tilt+(remote?0:bodyRake(model))+(suspension?.pitch||0));
  ctx.translate(-center,-axleY);
  const image=bodyForColor(model,remote?.color??(loanedTraining?0:undefined),remote?.paint);
- const motionBlur=reducedMotion.matches?0:Math.min(.4,Math.max(0,(speed-50)/450));
+ const motionBlur=motionEffects?Math.min(.4,Math.max(0,(speed-50)/450)):0;
  if(motionBlur>.01){
   const copies=touchDisplay.matches?1:3;
   for(let i=copies;i>=1;i--){
@@ -1730,15 +1731,17 @@ function drawRoad(t,dt){
  const ground=freeConnection?GearLineFreeOnline.ground(laneY):mode==='free'?laneY:street?GearLineStreetTrack.playerGround:565;
  const width=freeConnection?GearLineFreeOnline.carWidth(laneY):mode==='free'?300+(laneY-360)*.18:raceCarWidth;
  const cx=mode==='race'?raceCarX(car):410;
- const launchIntensity=mode==='race'&&car.elapsed<.6?Math.max(0,1-car.elapsed/.6):0;
- if(launchIntensity>.01&&!reducedMotion.matches){
+ const launchIntensity=mode==='race'&&countdown<=0&&car.speed>0&&car.elapsed<.6?Math.max(0,1-car.elapsed/.6):0;
+ if(!street&&launchIntensity>.01&&!reducedMotion.matches){
   const shakeAmp=launchIntensity*3.5;
   const shakeX=Math.sin(t*.037)*shakeAmp+Math.cos(t*.071)*shakeAmp*.5;
   const shakeY=Math.cos(t*.053)*shakeAmp*.6;
   x.translate(shakeX,shakeY);
  }
- const speedShake=!reducedMotion.matches&&car.speed>100?(Math.random()-.5)*Math.min(2,(car.speed-100)/150)*.6:0;
- x.translate(speedShake,speedShake*.4);
+ if(!street&&!reducedMotion.matches&&car.speed>100){
+  const speedShake=(Math.random()-.5)*Math.min(2,(car.speed-100)/150)*.6;
+  x.translate(speedShake,speedShake*.4);
+ }
  const freeDrivers=visibleFreeDrivers(w,cx,t,dt);
  if(mode==='race'&&!street&&!hasDragAsphalt)drawFallbackFinish(x,finishX,w);
  if(mode==='race'){drawRaceSpeedLines(x,w);
@@ -1757,7 +1760,7 @@ function drawRoad(t,dt){
    const rivalGround=street?GearLineStreetTrack.rivalGround:410;
    x.fillStyle='#080c10aa';x.beginPath();x.ellipse(rivalX,rivalGround,width*.42,8,0,0,Math.PI*2);x.fill();
    drawRivalSpeedLines(x,rivalX,rivalWidth);
-   vehicle(x,rivalX,rivalGround,rivalWidth,rival.wheelAngle,0,false,rival,rival.speed,rival.rpm,reducedMotion.matches?null:rival.suspension);
+   vehicle(x,rivalX,rivalGround,rivalWidth,rival.wheelAngle,0,false,rival,rival.speed,rival.rpm,reducedMotion.matches?null:rival.suspension,street);
    if(onlineRace)drawPilotTag(x,rival,rivalX,410,rivalWidth,rival.model,w);
    else{x.font='bold 13px Arial';x.textAlign='center';x.fillStyle='#f5eddb';x.fillText('RIVAL',rivalX,286);x.textAlign='left';}
   }
@@ -1777,7 +1780,7 @@ function drawRoad(t,dt){
  const accelerating=Boolean(keys.w||keys.arrowup||touch.throttle);
  if(dt>0)exhaustEffects.update(dt,tailpipe,car.speed,accelerating,car.rpm,Boolean(activeSetup().upgrades.backfire)&&countdown<=0&&car.finishTime===null);
  exhaustEffects.draw(x,tailpipe);
- vehicle(x,cx,ground,width,wheelAngle,tilt,!paused&&brakePressed(),null,car.speed,car.rpm,suspension);
+ vehicle(x,cx,ground,width,wheelAngle,tilt,!paused&&brakePressed(),null,car.speed,car.rpm,suspension,street);
  for(const entry of freeDrivers)if(entry.y>=ground)drawFreeDriver(x,entry);
  for(const entry of freeDrivers)drawPilotTag(x,entry.peer,entry.x,entry.y,entry.size,entry.model,w);
  if(starting&&!mobileStarting)drawStartLights(x,w/2,amberCount,signal);
@@ -2051,7 +2054,7 @@ function startGame(which,raceKind='bot',selectedTrack=selectedRaceTrack(),connec
  startAudio();
  if(window.matchMedia('(pointer:coarse)').matches){
   window.scrollTo(0,0);
-  if(document.fullscreenElement!==$('driving'))void toggleDrivingFullscreen(true);
+  if(!touchLandscape.matches&&document.fullscreenElement!==$('driving'))void toggleDrivingFullscreen(true);
  }
  running=true;
  last=performance.now();
@@ -2297,16 +2300,32 @@ function canPauseGame(){return running&&!freeConnection&&!onlineRace;}
 $('pause').onclick=()=>{if(!canPauseGame())return;paused=!paused;$('pause').textContent=paused?'Retomar':'Pausar';$('racemsg').textContent=paused?'PAUSADO':'';if(paused){keys={};touch={throttle:false,brake:false}}};
 function bindShiftButton(id,direction){
  const button=$(id);
- button.addEventListener('pointerdown',event=>{
-  if(event.pointerType==='mouse'&&event.button!==0)return;
-  event.preventDefault();
+ hold(id,()=>{
+  button.classList.add('active');
   shift(direction);
- });
+ },()=>button.classList.remove('active'));
  // Keyboard/assistive activation has no pointer click count.
  button.addEventListener('click',event=>{if(event.detail===0)shift(direction)});
 }
 bindShiftButton('up',1);bindShiftButton('down',-1);
-function hold(id,press,release){const el=$(id);let captured=false;el.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button!==0)return;e.preventDefault();el.setPointerCapture(e.pointerId);captured=true;press()});el.addEventListener('pointerup',()=>{if(captured){captured=false;release()}});el.addEventListener('pointercancel',()=>{captured=false;release()});el.addEventListener('lostpointercapture',()=>{if(captured){captured=false;release()}})}
+function hold(id,press,release){
+ const button=$(id);
+ let pointer=null;
+ button.addEventListener('pointerdown',event=>{
+  if(pointer!==null||(event.pointerType==='mouse'&&event.button!==0))return;
+  event.preventDefault();
+  button.setPointerCapture(event.pointerId);
+  pointer=event.pointerId;
+  press();
+ });
+ for(const type of ['pointerup','pointercancel','lostpointercapture']){
+  button.addEventListener(type,event=>{
+   if(event.pointerId!==pointer)return;
+   pointer=null;
+   release();
+  });
+ }
+}
 hold('nitrobtn',()=>{
  if(nitroLevel()>0)touch.nitro=true;
  else toast('Instale o kit nitro na garagem.','error');
