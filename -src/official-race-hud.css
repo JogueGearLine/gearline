@@ -112,7 +112,8 @@ body:has(#driving[data-mode=race]:not(.hidden)) .top small {
   #driving[data-mode=race] {
     --race-hud-top: calc(8px + env(safe-area-inset-top));
     --race-hud-left: calc(8px + env(safe-area-inset-left));
-    --race-controls-left: max(4px, env(safe-area-inset-left));
+    /* The lower controls sit below the side cutout in landscape. */
+    --race-controls-left: max(4px, calc(env(safe-area-inset-left) / 3));
     --race-hud-right: calc(8px + env(safe-area-inset-right));
     --race-hud-bottom: calc(8px + env(safe-area-inset-bottom));
     --race-shift-width: clamp(152px, 20vw, 200px);
