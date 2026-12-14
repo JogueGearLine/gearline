@@ -40,7 +40,7 @@ body:has(#home:not(.hidden)){background:#080e13}
 #home .menu .home-featured h3{font-size:clamp(35px,4vw,55px)}
 
 /* Menu destinations share the scene, but each action remains a real button. */
-.group-menu>.hero,#dealer>.hero,#campaign>.hero{position:relative;overflow:hidden;min-height:190px;align-items:flex-end;padding:30px;border:1px solid #4e674c;border-radius:15px;background:linear-gradient(90deg,#071017ed,#08121b99 60%,#08121b36),url('../-Assets/Texture/gearline-night-venue.webp') center 45%/cover;box-shadow:0 14px 38px #0007}
+.group-menu>.hero,#dealer>.hero,#campaign>.hero{position:relative;overflow:hidden;min-height:190px;align-items:flex-end;padding:30px;border:1px solid #4e674c;border-radius:15px;background:linear-gradient(90deg,#071017ed,#08121b99 60%,#08121b36),url('../-Assets/Texture/gearline-rua-residencial.webp') center 54%/cover;box-shadow:0 14px 38px #0007}
 .group-menu>.hero::after,#dealer>.hero::after::after,#campaign>.hero::after{content:'';position:absolute;inset:auto 0 0;height:2px;background:linear-gradient(90deg,var(--lime),transparent 78%)}
 .group-menu>.hero h1,#dealer>.hero h1,#campaign>.hero h1{font-size:clamp(45px,5vw,70px);text-shadow:0 4px 17px #000c}
 #raceMenu>.hero{background:linear-gradient(90deg,#071017ed,#08121b99 60%,#08121b36),url('../-Assets/Texture/gearline-rua-residencial.webp') center 54%/cover}
@@ -86,7 +86,6 @@ body:has(#home:not(.hidden)){background:#080e13}
 #garage .specs{border-top:3px solid #c5f36b88}
 #garage .upgrade:hover{background:#c5f36b08}
 #dealer .dealer-grid>.panel{border-color:#3d5348}
-#dealer .dealer-car{filter:drop-shadow(0 12px 8px #0009)}
 
 /* Readable telemetry reacts to real speed updates. */
 #driving .gameview{border:1px solid #6e8c62;box-shadow:0 14px 50px #000a,0 0 0 3px #14211b}
@@ -94,6 +93,10 @@ body:has(#home:not(.hidden)){background:#080e13}
 #driving[data-speed-tier=fast] .gameview::after{box-shadow:inset 0 0 55px #c5f36b16}
 #driving[data-speed-tier=extreme] .gameview::after{box-shadow:inset 0 0 85px #c5f36b26;background:linear-gradient(90deg,#c5f36b10,transparent 16%,transparent 84%,#c5f36b10)}
 #driving .side{background:linear-gradient(155deg,#17262a,#0a1219);border-top:3px solid #c5f36b88}
+@media(orientation:landscape) and (pointer:coarse){
+ #driving[data-mode=race] .side{background:none;border:0}
+ #driving[data-mode=race] .gameview{border:0;box-shadow:none}
+}
 #driving .speed{font-variant-numeric:tabular-nums;transition:color .2s,text-shadow .2s}
 #driving[data-speed-tier=fast] .speed{color:#e5f7c7;text-shadow:0 0 18px #c5f36b55}
 #driving[data-speed-tier=extreme] .speed{color:#f4ffdb;text-shadow:0 0 24px #c5f36ba3}

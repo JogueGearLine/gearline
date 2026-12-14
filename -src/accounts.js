@@ -32,9 +32,11 @@ function createGearLineAccounts() {
  function normalize(saved,fresh){
   const base=fresh(String(saved?.name||'Piloto').trim().slice(0,18)||'Piloto');
   const number=(value,min,max,fallback)=>Number.isFinite(Number(value))?Math.min(max,Math.max(min,Number(value))):fallback;
-  base.cash=number(saved?.cash,0,1e9,base.cash);
+  base.cash=number(saved?.cash,0,Number.MAX_VALUE,base.cash);
   base.campaignCompleted=Math.floor(number(saved?.campaignCompleted,0,1e6,0));
   base.races=Math.floor(number(saved?.races,0,1e6,0));
+  base.tutorialCompleted=saved?.tutorialCompleted===true;
+  base.tutorialSeen=saved?.tutorialSeen===true||base.tutorialCompleted;
   base.wins=Math.floor(number(saved?.wins,0,1e6,0));
   base.xp=number(saved?.xp,0,1e9,0);
   base.maxSpeed=number(saved?.maxSpeed,0,500,0);
@@ -125,6 +127,13 @@ function createGearLineAccounts() {
   }
  }
 
+ async function recoverStreetWagers(){
+  // An older server can still serve official invites during deployment.
+  const result=await client.rpc('gearline_recover_street_wagers');
+  if(result.error?.code==='PGRST202')return 0;
+  return Number(check(result))||0;
+ }
+
  async function load(user,fresh){
   account=null;
   let row=check(await table().select('progress,revision,unlimited_cash').eq('user_id',user.id).maybeSingle());
@@ -209,6 +218,16 @@ function createGearLineAccounts() {
 
  return {
   load,save,flush,
+  recoverStreetWagers,
+  async refreshDuelProfile(progress,fresh){
+   const current=account;
+   if(!current)return;
+   await flush();
+   const row=check(await table().select('progress,revision').eq('user_id',current.id).single());
+   if(account!==current||current.pending||current.revision>=Number(row.revision))return;
+   current.revision=Number(row.revision);
+   Object.assign(progress,normalize(row.progress,fresh));
+  },
   exchange(lots,progress){return socialPurchase('gearline_exchange',{p_lots:lots},progress)},
   createCrew(name,tag,progress){return socialPurchase('gearline_crew_create',{p_name:name,p_tag:tag},progress)},
   async crewDirectory(search=''){return check(await client.rpc('gearline_crew_directory',{p_search:search}))},
@@ -227,15 +246,24 @@ function createGearLineAccounts() {
   async raceInvites(){
    await waitForRaceInviteCleanup();
    const fields='id,sender_id,sender_name,recipient_name,distance,status,sender_ready,recipient_ready';
-   const rows=check(await client.from('gearline_race_invites').select(fields)
-    .in('status',['pending','accepted']).order('created_at',{ascending:false}).limit(30));
+   const getInvites=columns=>client.from('gearline_race_invites').select(columns)
+    .in('status',['pending','accepted']).order('created_at',{ascending:false}).limit(30);
+   let result=await getInvites(window.GEARLINE_STREET_WAGERS_AVAILABLE===false?fields:fields+',track,stake_text,escrow_state');
+   if(result.error?.code==='42703')result=await getInvites(fields);
+   const rows=check(result);
    return rows.map(row=>({...row,outgoing:row.sender_id===account?.id}));
   },
-  async sendRaceInvite(pilot,distance){
+  async sendRaceInvite(pilot,distance,stake){
    await waitForRaceInviteCleanup();
+   if(stake!==undefined){
+    if(window.GEARLINE_STREET_WAGERS_AVAILABLE===false)throw new Error('GL_WAGER_UNAVAILABLE');
+    await flush();
+    return check(await client.rpc('gearline_create_street_wager',{p_pilot:pilot,p_distance:distance,p_stake:stake}));
+   }
    return check(await client.rpc('gearline_create_race_invite',{p_pilot:pilot,p_distance:distance}));
   },
   async actOnRaceInvite(id,action){
+   await flush();
    check(await client.rpc('gearline_race_invite_action',{p_invite:id,p_action:action}));
   },
   async duelTicket(id){

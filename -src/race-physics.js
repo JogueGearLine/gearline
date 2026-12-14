@@ -92,6 +92,7 @@ const GearLineRacePhysics=(()=>{
   return stock*(1+tune+exhaust);
  }
  const raceDistance=402;
+ const splitDistances=[100,200,400];
 
  function newRun(gear=0){
   return {speed:0,rpm:900,gear,nitro:100,dist:0,max:0,elapsed:0,shiftLock:0,boost:0,clutch:0,finishTime:null,reactionTime:null,split100:null};
@@ -160,8 +161,10 @@ const GearLineRacePhysics=(()=>{
   if(Number.isFinite(finishDistance)){
    // The race clock starts at green. Revving in neutral or against the brake is not a launch.
    if(driver.reactionTime===null&&pulling)driver.reactionTime=driver.elapsed;
-   if(driver.split100===null&&driver.dist<100&&driver.dist+meters>=100){
-    driver.split100=driver.elapsed+dt*(100-driver.dist)/meters;
+   for(const distance of splitDistances){
+    if(distance>=finishDistance||driver.dist>=distance||driver.dist+meters<distance)continue;
+    const field='split'+distance;
+    if(driver[field]==null)driver[field]=driver.elapsed+dt*(distance-driver.dist)/meters;
    }
   }
   if(driver.dist+meters>=finishDistance && meters>0){

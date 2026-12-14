@@ -1,6 +1,7 @@
 const GearLineRaceLobby=(()=>{
  const form=document.getElementById('inviteForm');
  const pilot=document.getElementById('invitePilot');
+ const stake=document.getElementById('streetStake');
  const send=document.getElementById('inviteSend');
  const status=document.getElementById('inviteStatus');
  const list=document.getElementById('inviteList');
@@ -18,6 +19,11 @@ const GearLineRaceLobby=(()=>{
    GL_AMBIGUOUS_PILOT:'Há mais de um piloto com esse nome.',
    GL_SELF_INVITE:'Escolha outro piloto.',
    GL_ALREADY_INVITED:'Já existe um convite ativo entre vocês.',
+   GL_INVALID_STAKE:'Informe um valor inteiro maior que zero.',
+   GL_WAGER_INSUFFICIENT:'O saldo de um dos pilotos não cobre a aposta.',
+   GL_WAGER_TEST_ACCOUNT:'Perfis de teste com saldo ilimitado não podem apostar.',
+   GL_WAGER_STARTED:'A corrida já começou. A reserva está com o servidor.',
+   GL_WAGER_UNAVAILABLE:'O servidor ainda não pode iniciar apostas de rua.',
    GL_INVITE_LIMIT:'Aguarde um minuto antes de enviar mais convites.',
    GL_INVITE_UNAVAILABLE:'Este convite expirou ou mudou de status.',
    GL_PROFILE_REQUIRED:'Abra seu perfil antes de convidar.',
@@ -47,7 +53,9 @@ const GearLineRaceLobby=(()=>{
    const actions=document.createElement('div');
    actions.className='row';
    const other=row.outgoing?row.recipient_name:row.sender_name;
-   title.textContent=other+' · '+row.distance+' m';
+   const street=row.track==='street';
+   const wager=street?formatCash(BigInt(row.stake_text??row.stake)):'';
+   title.textContent=other+' · '+(street?'Rua · ':'')+row.distance+' m';
    description.append(title,detail);
    const addAction=(label,action)=>actions.append(button(label,event=>{
     const control=event.currentTarget;
@@ -55,10 +63,10 @@ const GearLineRaceLobby=(()=>{
     run(current,()=>current.api.actOnRaceInvite(row.id,action)).finally(()=>{control.disabled=false});
    }));
    if(row.status==='pending'){
-    detail.textContent=row.outgoing?'Convite enviado':'Convite recebido';
+    detail.textContent=street?'Aposta por piloto: '+wager:row.outgoing?'Convite enviado':'Convite recebido';
     if(row.outgoing)addAction('Cancelar','cancel');
     else{
-     addAction('Aceitar','accept');
+     addAction(street?'Aceitar e reservar '+wager:'Aceitar','accept');
      addAction('Recusar','decline');
     }
    }else{
@@ -66,6 +74,7 @@ const GearLineRaceLobby=(()=>{
     const otherReady=row.outgoing?row.recipient_ready:row.sender_ready;
     detail.textContent=ready&&otherReady?'Ambos prontos'
      :'Você: '+(ready?'pronto':'aguardando')+' · Rival: '+(otherReady?'pronto':'aguardando');
+    if(street)detail.textContent+=' · '+wager+' reservado por piloto';
     if(ready&&otherReady)actions.append(button('Entrar na corrida',event=>{
      const control=event.currentTarget;
      control.disabled=true;
@@ -76,8 +85,10 @@ const GearLineRaceLobby=(()=>{
       else connection.close(true);
      }).finally(()=>{control.disabled=false});
     }));
-    addAction(ready?'Voltar a aguardar':'Estou pronto',ready?'unready':'ready');
-    addAction('Sair da sala','cancel');
+    if(row.escrow_state!=='racing'){
+     addAction(ready?'Voltar a aguardar':'Estou pronto',ready?'unready':'ready');
+     addAction('Sair da sala','cancel');
+    }
    }
    item.append(description,actions);
    list.append(item);
@@ -90,7 +101,11 @@ const GearLineRaceLobby=(()=>{
   try{
    const rows=await current.api.raceInvites();
    if(session!==current)return;
+   const changed=current.signature!==JSON.stringify(rows);
    render(rows,current);
+   if(changed&&(current.street||rows.some(row=>row.track==='street')||current.hadWager))await current.syncWallet(true).catch(()=>{});
+   current.hadWager=rows.some(row=>row.track==='street');
+   if(session!==current)return;
    send.disabled=false;
    if(!current.notice)status.textContent=rows.length?'':'Nenhum convite ativo.';
   }catch(error){
@@ -132,28 +147,38 @@ const GearLineRaceLobby=(()=>{
   const current=session;
   const name=pilot.value.trim();
   if(!current||name.length<2)return;
+  const amount=stake.value.trim();
+  if(current.street&&(!/^\d+$/.test(amount)||BigInt(amount)<=0n)){
+   status.textContent='Informe um valor inteiro maior que zero.';
+   return;
+  }
   run(current,async()=>{
-   await current.api.sendRaceInvite(name,current.distance);
-   if(session===current)pilot.value='';
+   await current.api.sendRaceInvite(name,current.distance,current.street?amount:undefined);
+   if(session===current){pilot.value='';stake.value='';}
   },'Convite enviado.');
  });
 
  function close(){
   if(session){
    clearInterval(session.timer);
-   pilot.value='';
+   pilot.value='';stake.value='';
   }
   session=null;
  }
 
  return {
-  open(api,distance,launch,prepare){
+  open(api,track,launch,prepare,syncWallet){
+   const {distance,street}=track;
    close();
    list.replaceChildren();
    send.disabled=true;
    document.getElementById('inviteDistance').textContent=distance+' m';
+   document.getElementById('raceLobbyTitle').textContent=street?'Aposta na rua':'Convites';
+   document.getElementById('inviteSendLabel').textContent=street?'Propor aposta':'Convidar';
+   document.getElementById('streetStakeField').classList.toggle('hidden',!street);
+   stake.required=Boolean(street);stake.disabled=!street;
    status.textContent='Carregando convites…';
-   const current={api,distance,launch,prepare,signature:null,notice:''};
+   const current={api,distance,street,launch,prepare,syncWallet,signature:null,notice:''};
    session=current;
    current.timer=setInterval(()=>{if(!document.hidden&&!current.pending)void refresh(current)},3000);
    void refresh(current);

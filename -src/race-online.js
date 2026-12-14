@@ -33,7 +33,7 @@ const GearLineOnlineRace=(()=>{
   await api.flush?.();
   const authorization=await api.duelAuthToken?.();
   const ticket=await api.duelTicket(inviteId);
-  const {key,id}=await request('join',{inviteId,ticket,color},authorization);
+  const {key,id,track,stake}=await request('join',{inviteId,ticket,color},authorization);
   let closed=false;
   let pending=false;
   let nextRequest=0;
@@ -49,7 +49,7 @@ const GearLineOnlineRace=(()=>{
   let presentationTick=null;
   let lastSampleAt=null;
   const connection={
-   id,state:null,failed:false,
+   id,track,stake,state:null,failed:false,
    finishInvite(){return api.finishRaceInvite(inviteId)},
    shift(direction){nextShift={direction,pressedAt:performance.now()}},
    sample(now){

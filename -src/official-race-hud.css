@@ -8,6 +8,9 @@
   --race-hud-text: oklch(96% .012 216);
   --race-hud-track: oklch(35% .027 222);
   --race-hud-signal: var(--lime);
+  --race-start-amber: #ffbd49;
+  --race-start-green: #77f783;
+  --race-start-red: #ff504b;
   --race-hud-rival: oklch(78% .10 227);
   --race-hud-body: 'Inter', Arial, sans-serif;
   --race-hud-figures: 'Barlow Condensed', 'Arial Narrow', sans-serif;
@@ -19,6 +22,10 @@
   --race-hud-shift-glow: inset 0 0 12px oklch(88% .18 125 / 48%);
   --race-hud-map-line: linear-gradient(transparent calc(50% - 2px), var(--race-hud-line) calc(50% - 2px) calc(50% + 2px), transparent calc(50% + 2px));
   --race-hud-checkers: repeating-conic-gradient(var(--race-hud-text) 0% 25%, var(--race-hud-surface) 0% 50%) 0 0 / 8px 8px;
+}
+
+.race-start-lights {
+  display: none;
 }
 
 html:has(#driving[data-mode=race]:not(.hidden)),
@@ -115,16 +122,6 @@ body:has(#driving[data-mode=race]:not(.hidden)) .top small {
     --race-map-width: min(40%, 400px, calc(100% - 2 * max(var(--race-hud-left) + var(--race-shift-width), var(--race-hud-right) + var(--race-pedals-width)) - 12px));
   }
 
-  #driving[data-mode=race] .side {
-    border: 0;
-    background: none;
-  }
-
-  #driving[data-mode=race] .gameview {
-    border: 0;
-    box-shadow: none;
-  }
-
   #driving[data-mode=race] .hero > div:first-child {
     display: none;
   }
@@ -136,7 +133,7 @@ body:has(#driving[data-mode=race]:not(.hidden)) .top small {
     gap: 4px;
   }
 
-  #driving[data-mode=race] :is(.telemetry, .racemsg, .race-map, .hero .row button) {
+  #driving[data-mode=race] :is(.telemetry, .racemsg, .race-start-lights, .race-map, .hero .row button) {
     border: 1px solid var(--race-hud-line);
     border-radius: 16px 10px;
     background: var(--race-hud-glass);
@@ -179,7 +176,7 @@ body:has(#driving[data-mode=race]:not(.hidden)) .top small {
     background-repeat: no-repeat;
   }
 
-  #driving[data-mode=race] :is(#pause, .music-driving) {
+  #driving[data-mode=race] #pause {
     display: none;
   }
 
@@ -271,10 +268,56 @@ body:has(#driving[data-mode=race]:not(.hidden)) .top small {
     white-space: normal;
   }
 
+  #driving[data-mode=race] .race-start-lights {
+    position: absolute;
+    z-index: 2;
+    top: calc(var(--race-hud-top) + 82px);
+    left: 50%;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 5px 11px;
+    transform: translateX(-50%);
+    pointer-events: none;
+  }
+
+  #driving[data-mode=race] .race-start-lights > i {
+    width: 16px;
+    height: 16px;
+    border: 1px solid var(--race-hud-line);
+    border-radius: 50%;
+    background: var(--race-lamp, var(--race-hud-track));
+    box-shadow: 0 0 8px var(--race-lamp, transparent);
+  }
+
+  .race-start-lights[data-amber="1"] > :first-child,
+  .race-start-lights[data-amber="2"] > :nth-child(-n+2),
+  .race-start-lights[data-amber="3"] > :nth-child(-n+3) {
+    --race-lamp: var(--race-start-amber);
+  }
+
+  .race-start-lights[data-signal="go"] > :last-child {
+    --race-lamp: var(--race-start-green);
+  }
+
+  .race-start-lights[data-signal="foul"] > :last-child {
+    --race-lamp: var(--race-start-red);
+  }
+
+  #driving[data-mode=race]:has(.race-start-lights:not(.hidden)) .racemsg {
+    top: calc(var(--race-hud-top) + 114px);
+    min-width: 64px;
+    text-align: center;
+  }
+
   #driving[data-mode=race] #firstDriveHint {
     top: calc(var(--race-hud-top) + clamp(112px, 13vw, 120px));
     width: max-content;
     max-width: min(70%, 380px);
+  }
+
+  #driving[data-mode=race]:has(.race-start-lights:not(.hidden)) #firstDriveHint {
+    top: calc(var(--race-hud-top) + 144px);
   }
 
   #driving[data-mode=race] .race-map {

@@ -92,20 +92,38 @@ const GearLinePilots=(()=>{
   const driving=screen==='driving',visible=!!invite&&screen!=='auth'&&screen!=='raceLobby';
   el('raceNotice').classList.toggle('hidden',!visible);el('raceNotice').classList.toggle('passive',driving);
   if(!visible)return;
-  const detail=invite.distance+' m'+(driving?' · Responda ao sair da pista':current.rows.filter(r=>!r.outgoing&&r.status==='pending').length>1?' · Há mais convites':' · Quer correr com você.');
+  const detail=(invite.track==='street'?'Rua · '+formatCash(BigInt(invite.stake_text??invite.stake))+' por piloto · ':'')+invite.distance+' m'+(driving?' · Responda ao sair da pista':current.rows.filter(r=>!r.outgoing&&r.status==='pending').length>1?' · Há mais convites':' · Quer correr com você.');
   if(el('raceNoticePilot').textContent!==invite.sender_name)el('raceNoticePilot').textContent=invite.sender_name;
   if(el('raceNoticeDetail').textContent!==detail)el('raceNoticeDetail').textContent=detail;
   el('raceNoticeActions').classList.toggle('hidden',driving);
+  el('raceNoticeAccept').textContent=invite.track==='street'?'Ver aposta':'Aceitar';
   el('raceNoticeAccept').disabled=current.busy;el('raceNoticeDecline').disabled=current.busy;
  }
  async function poll(current){
   if(notifications!==current||current.loading||document.hidden)return;
   current.loading=true;
-  try{const rows=await current.api.raceInvites();if(notifications===current&&!current.busy){current.rows=rows;renderNotice(current)}}catch{/* Existing lobby displays connection errors. */}finally{current.loading=false}
+  try{const rows=await current.api.raceInvites();if(notifications===current&&!current.busy){
+   const wagers=JSON.stringify(rows.filter(row=>row.track==='street'));
+   if(current.wagers!==wagers){
+    if(screen!=='driving'&&(wagers!=='[]'||current.wagers))void current.syncWallet?.(true).catch(()=>{});
+    current.wagers=wagers==='[]'?null:wagers;
+   }
+   if(screen!=='driving'&&Date.now()-current.lastRecovery>=30000){
+    current.lastRecovery=Date.now();
+    void current.syncWallet?.(true).catch(()=>{});
+   }
+   current.rows=rows;renderNotice(current);
+  }}catch{/* Existing lobby displays connection errors. */}finally{current.loading=false}
  }
  async function answer(action){
   const current=notifications,invite=current?.invite;
   if(!invite||current.busy||screen==='driving'||screen==='raceLobby'||GearLineCommunity.busy)return;
+  if(action==='accept'&&invite.track==='street'){
+   document.querySelector('input[name="raceMapChoice"][value="street"]').checked=true;
+   document.querySelector('input[name="raceTrack"][value="'+(invite.distance===600?'dusk':'night')+'"]').checked=true;
+   show('raceLobby');
+   return;
+  }
   current.busy=true;renderNotice(current);el('raceNoticeStatus').textContent='';
   try{await current.api.actOnRaceInvite(invite.id,action);if(notifications!==current)return;
    current.rows=current.rows.filter(r=>r.id!==invite.id);renderNotice(current);
@@ -121,10 +139,10 @@ const GearLinePilots=(()=>{
   open(api){const current={api,scope:'all',selected:null,busy:false,ids:[],online:null};session=current;window.scrollTo(0,0);selectScope(current,'all');el('pilotDirectory').replaceChildren();renderCard(current,null);operate(current,async()=>{})},
   close(){session=null},
   screen(id){screen=id;const parent=id==='driving'?el('driving'):document.body;if(el('raceNotice').parentElement!==parent)parent.append(el('raceNotice'));if(notifications)renderNotice(notifications)},
-  start(api){
+  start(api,syncWallet){
    this.stop();
    if(typeof api.raceInvites!=='function')return;
-   const current={api,rows:[],loading:false,busy:false};
+   const current={api,syncWallet,rows:[],loading:false,busy:false,wagers:null,lastRecovery:Date.now()};
    notifications=current;
    current.timer=setInterval(()=>void poll(current),3000);
    if(typeof api.pilotPresence==='function'){

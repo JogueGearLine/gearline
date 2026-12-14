@@ -12,17 +12,27 @@ if(endpoint.protocol!=='https:'||endpoint.pathname!=='/'||endpoint.search||endpo
 }
 
 const files=[
- 'index.html', 'favicon.png', 'favicon.ico', 'manifest.webmanifest', '-src/new-vehicles.js', '-src/kadett-assets.js', '-src/civic-assets.js', '-src/new-engine-audio.js',
+ 'index.html', 'favicon.png', 'favicon.ico', 'manifest.webmanifest', '-src/new-vehicles.js', '-src/kadett-assets.js', '-src/civic-assets.js',
  '-src/campaign-map.js', '-src/campaign-map.css',
  '-src/login-scene.js', '-src/login-scene.css',
- '-src/accounts.js','-src/exhaust.js','-src/peugeot206.js','-src/music.js',
+ '-src/accounts.js',
+ '-src/-audio/sound-design.js','-src/-audio/music-worker.js','-src/-audio/mixer.js','-src/-audio/engine.js','-src/-audio/exhaust.js',
  '-src/race-physics.js','-src/race-online.js','-src/race-lobby.js','-src/community.js','-src/pilots.js','-src/free-online.js','-src/game.js',
  '-src/package-pages.js',
- '-src/refreshed-car-assets.js', '-src/visual-feedback.js', '-src/visual-refresh.css', '-src/official-race-hud.css',
+ '-src/refreshed-car-assets.js', '-src/visual-feedback.js', '-src/visual-refresh.css', '-src/official-track.js', '-src/official-race-hud.css', '-src/pilot-interface.css',
  '-src/gearline.css',
  '-Assets/-Brand/logo-gearline-original.png',
  '-Assets/-RaceHUD/pedais.webp', '-Assets/-RaceHUD/nitro.webp', '-Assets/-RaceHUD/marchas.webp',
- '-Assets/Texture/arquibancada-v7.png',
+ '-Assets/Texture/arrancada-arquibancada.webp',
+ '-Assets/Texture/arrancada-cidade.webp',
+ '-Assets/Texture/arrancada-torcida.webp',
+ '-Assets/Texture/arrancada-rua-casas.webp',
+ '-Assets/Texture/street-asphalt-real.webp',
+ '-Assets/Texture/arrancada-rua-giz.webp',
+ '-Assets/Texture/arrancada-previa-dragway-402.webp',
+ '-Assets/Texture/arrancada-previa-dragway-600.webp',
+ '-Assets/Texture/arrancada-previa-rua-giz.webp',
+ '-src/street-track.js',
  '-Assets/Texture/asfalto-arrancada-com-chegada.png',
  '-Assets/Texture/avenida-urbana-online.webp',
  '-Assets/Texture/tinta-home.webp',
@@ -38,7 +48,8 @@ const files=[
  '-Assets/Veículos/-Atualizados/peugeot-wheels.png',
  '-Assets/Veículos/-Atualizados/astra-body.png',
  '-Assets/Veículos/-Atualizados/astra-wheels.png',
- '-Sounds/Carro/Turbo/Turbo(3).wav'
+ '-Sounds/-GearLine/studiokolomna-632665-menu.mp3',
+ '-Sounds/-GearLine/turbo-flutter-original.wav'
 ];
 // The Civic stays behind a flag while its art is being finished. The car is
 // hidden in the publication and the art is not shipped, so a publication that
@@ -65,33 +76,31 @@ fs.writeFileSync(path.join(output,'-src/pages-config.js'),
  'window.GEARLINE_NEW_CARS_ONLINE='+process.argv.includes('--new-cars-online')+';\n'+
  'window.GEARLINE_LANCER_AVAILABLE='+process.argv.includes('--new-cars-online')+';\n'+
  'window.GEARLINE_LANCER_ONLINE='+process.argv.includes('--new-cars-online')+';\n'+
- 'window.GEARLINE_CIVIC_AVAILABLE='+process.argv.includes('--civic-online')+';\n');
+ 'window.GEARLINE_CIVIC_AVAILABLE='+process.argv.includes('--civic-online')+';\n'+
+ 'window.GEARLINE_STREET_WAGERS_AVAILABLE='+process.argv.includes('--street-wagers')+';\n');
 
 const entry=path.join(output,'index.html');
 let html=fs.readFileSync(entry,'utf8');
 // A versao do cache fica no HTML da fonte. O empacotador nao pode trocar a
 // versao de um arquivo so: esse arquivo ficaria preso no cache do navegador
 // enquanto os outros receberiam a versao nova.
-const version=(html.match(/\?v=([0-9A-Za-z._-]+)/)||[])[1]||'v83';
+const version=(html.match(/-src\/race-online\.js\?v=([0-9A-Za-z._-]+)/)||[])[1]||'v83';
 html=html.replace(/<script src="-src\/race-online\.js[^"]*"><\/script>/,
  `<script src="-src/pages-config.js?v=${version}"></script>\n$&`);
-html=html.replace(/-src\/(race-online|music)\.js\?v=[^"]+/g,`-src/$1.js?v=${version}`);
+html=html.replace(/-src\/(race-online)\.js\?v=[^"]+/g,`-src/$1.js?v=${version}`);
 html=html.replace('<title>','<meta name="robots" content="noindex,nofollow">\n<title>');
 fs.writeFileSync(entry,html);
 
 // The package is only good if every reference it serves resolves. A missing
 // file reaches the players as a broken image or as a car that never shows up,
 // and the build has to stop instead of publishing it.
-// The commercial music is not part of this publication and its player is
-// disabled on the published host, so that folder is not expected here.
-const excluded=['-Sounds/Músicas'];
+const excluded=[];
 // The Civic art is not shipped while the car stays behind the flag.
 if(!process.argv.includes('--civic-online'))excluded.push('-Assets/Veículos/-Civic');
 const expected=new Set();
 for(const match of html.matchAll(/(?:src|href)="(-(?:src|Assets|Sounds)\/[^"?]+)(?:\?[^"\n]*)?"/g))expected.add(match[1]);
-for(const file of fs.readdirSync(path.join(output,'-src'))){
- if(!file.endsWith('.js'))continue;
- const source=fs.readFileSync(path.join(output,'-src',file),'utf8');
+for(const file of files.filter(relative=>relative.startsWith('-src/')&&relative.endsWith('.js'))){
+ const source=fs.readFileSync(path.join(output,file),'utf8');
  for(const match of source.matchAll(/['"`](-Assets\/[^'"`]+)['"`]/g))expected.add(match[1]);
  for(const match of source.matchAll(/['"`](-Sounds\/[^'"`]+)['"`]/g))expected.add(match[1]);
 }

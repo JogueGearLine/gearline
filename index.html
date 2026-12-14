@@ -8,14 +8,15 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/x-icon" sizes="16x16 32x32 48x48 64x64" href="favicon.ico?v=20261207-v86">
 <link rel="icon" type="image/png" sizes="64x64" href="favicon.png?v=20261207-v86">
-<link rel="stylesheet" href="-src/gearline.css?v=20261207-v86">
+<link rel="stylesheet" href="-src/gearline.css?v=20261213-audio">
 <link rel="stylesheet" href="-src/login-scene.css?v=20261207-v86">
 <link rel="stylesheet" href="-src/campaign-map.css?v=20261207-v86">
-<link rel="stylesheet" href="-src/visual-refresh.css?v=20261211-oficina-sombras">
-<link rel="stylesheet" href="-src/official-race-hud.css?v=20261211-touch-hud-clean">
+<link rel="stylesheet" href="-src/visual-refresh.css?v=20261213-miniaturas">
+<link rel="stylesheet" href="-src/official-race-hud.css?v=20261213-audio">
+<link rel="stylesheet" href="-src/pilot-interface.css?v=20261213-aposta-rua">
 </head>
 <body>
-<header class="top"><div><div><button class="brand brand-home" id="brandHome" type="button" aria-label="GearLine — voltar à tela inicial" disabled>GEAR<b>LINE</b></button></div><small>RUA • MÁQUINA • PRECISÃO</small></div><div class="topright"><button class="btn ghost shop-button hidden" id="shopLink" type="button" aria-label="Loja" title="Loja" aria-controls="shop"><span class="shop-icon" aria-hidden="true"></span></button><details class="music-player hidden" id="musicHeader"><summary>Música</summary><div class="music-panel"><p data-track aria-live="polite"></p><div class="music-actions"><button class="btn secondary" type="button" data-play>Ouvir</button><button class="btn secondary" type="button" data-next>Próxima</button></div><label>Volume <input type="range" data-volume min="0" max="100" value="25"></label></div></details><span id="topuser">MODO OFFLINE</span><button class="btn ghost" id="logout" style="padding:8px 11px">SAIR</button></div></header>
+<header class="top"><div><div><button class="brand brand-home" id="brandHome" type="button" aria-label="GearLine — voltar à tela inicial" disabled>GEAR<b>LINE</b></button></div><small>RUA • MÁQUINA • PRECISÃO</small></div><div class="topright"><button class="btn ghost shop-button hidden" id="shopLink" type="button" aria-label="Loja" title="Loja" aria-controls="shop"><span class="shop-icon" aria-hidden="true"></span></button><details class="music-player hidden" id="musicHeader" data-audio-panel><summary>Áudio</summary><div class="music-panel audio-controls"><label><span>Geral</span><input type="range" data-audio-setting="master" min="0" max="100" value="85"><output aria-hidden="true">85%</output></label><label><span>Motor</span><input type="range" data-audio-setting="engine" min="0" max="100" value="72"><output aria-hidden="true">72%</output></label><label><span>Efeitos</span><input type="range" data-audio-setting="effects" min="0" max="100" value="76"><output aria-hidden="true">76%</output></label><label><span>Música</span><input type="range" data-audio-setting="music" min="0" max="100" value="42"><output aria-hidden="true">42%</output></label><label class="audio-mute"><input type="checkbox" data-audio-setting="muted"> Silenciar tudo</label></div></details><span id="topuser">MODO OFFLINE</span><button class="btn ghost" id="logout" style="padding:8px 11px">SAIR</button></div></header>
 <main class="wrap">
 <section id="auth" class="login panel">
  <div class="login-art">
@@ -44,35 +45,43 @@
  </div>
 </section>
 <section id="home" class="hidden">
- <div class="hero home-intro"><div class="home-intro-copy"><div class="eyebrow">Central do piloto / temporada local</div><h1>DOMINE A <span style="color:var(--lime)">LINHA.</span></h1><p>Uma máquina, uma avenida e o tempo correndo. Evolua seu carro, refine sua pilotagem e faça cada troca valer.</p><div class="hero-quick-actions"><button class="btn hidden" type="button" id="homeFirstDrive">PRIMEIRA ARRANCADA <span aria-hidden="true">↗</span></button><button class="btn" type="button" id="homeRaceMenu" onclick="show('raceMenu')">IR PARA AS CORRIDAS <span aria-hidden="true">↗</span></button><button class="btn secondary" type="button" onclick="show(data?.vehicleId?'garage':'dealer')">MINHA GARAGEM</button></div></div><div class="home-intro-label" aria-hidden="true">GEARLINE / LARGADA 01</div></div>
+ <div class="hero home-intro"><div class="home-intro-copy"><h1>DOMINE A <span>LINHA.</span></h1><p>Prepare seu carro e dispute arrancadas de 402 ou 600 m.</p><div class="hero-quick-actions"><button class="btn" type="button" id="homeRaceMenu" onclick="show('raceMenu')">Ir para as corridas</button><button class="btn secondary" id="homeGarageShortcut" type="button" onclick="show(data?.vehicleId?'garage':'dealer')">Concessionária</button><button class="btn secondary hidden" type="button" id="homeFirstDrive">Tutorial</button></div></div></div>
  <div class="profilegrid">
   <div class="panel" style="padding:16px"><div class="pilot"><div class="avatar" id="avatar">GL</div><div><div class="eyebrow">Perfil do piloto</div><h2 id="pilotname">Piloto</h2><div class="muted" id="level">NÍVEL 1 • NOVATO</div></div><div class="money"><div class="muted">SALDO</div><div class="money-values"><strong id="cashUsd">US$ 10</strong><strong id="cash">R$ 20.000</strong></div></div></div><div class="stats"><div class="stat"><strong id="races">0</strong><span>Corridas</span></div><div class="stat"><strong id="wins">0</strong><span>Vitórias</span></div><div class="stat"><strong id="best">—</strong><span>Melhor 402 m</span></div><div class="stat"><strong id="best600">—</strong><span>Melhor 600 m</span></div></div></div>
   <div class="panel specs"><div class="eyebrow">Sua máquina</div><h2 id="profileCarName">VOLKSWAGEN GOL G1</h2><div class="muted" id="profileCarDetail">Quadrado • 1.8 aspirado • Tração dianteira</div><div id="profileCarStats" style="margin-top:18px"><div class="spec"><label>Potência <b id="powtxt">110 cv</b></label><div class="bar"><i id="powbar" style="width:35%"></i></div></div><div class="spec"><label>Nitro <b id="nitxt">Base</b></label><div class="bar"><i id="nibar" style="width:20%"></i></div></div></div><button id="profileGarage" class="btn secondary full" onclick="show('garage')" style="margin-top:10px">ABRIR GARAGEM →</button></div>
  </div>
  <div class="menu">
   <button class="tile home-race home-featured" type="button" onclick="show('raceMenu')">
-  <span class="eyebrow">Na pista</span><h3>CORRIDAS</h3><p>Escolha seu modo de corrida.</p>
+  <h3>Corridas</h3><p>Arrancada, modo livre e campanha.</p>
   </button>
   <button class="tile home-vehicles" type="button" onclick="show(data?.vehicleId?'carMenu':'dealer')">
    <span class="eyebrow" id="homeVehicleLabel">Concessionária e garagem</span>
    <h3 id="homeVehicleTitle">VEÍCULOS</h3><p id="homeVehicleDetail">Compre seu primeiro carro.</p>
    <canvas id="homeCarPreview" class="hidden" width="320" height="145" aria-hidden="true"></canvas>
   </button>
-  <button class="tile community-tile" onclick="show('communityMenu')"><div class="eyebrow">Rede GearLine</div><h3>COMUNIDADE</h3><p>Crews, perfis e amizades.</p></button>
-  <button class="tile community-tile" onclick="show('exchange')"><div class="eyebrow">Economia</div><h3>CÂMBIO</h3><p>Converta reais em dólares do jogo.</p></button>
+  <button class="tile community-tile" onclick="show('communityMenu')"><h3>Comunidade</h3><p>Crews, perfis e amizades.</p></button>
+  <button class="tile community-tile" onclick="show('exchange')"><h3>Câmbio</h3><p>Converta reais em dólares do jogo.</p></button>
  </div>
 </section>
+<dialog id="homeTutorial" aria-labelledby="homeTutorialTitle" aria-describedby="homeTutorialDescription">
+ <h2 id="homeTutorialTitle">Tutorial</h2>
+ <p id="homeTutorialDescription">Aprenda a largar e trocar marchas nos 402 m. Você vai pilotar um Gol turbo emprestado, com câmbio e pneus preparados para a largada.</p>
+ <div class="home-tutorial-actions">
+  <button class="btn" type="button" id="homeTutorialStart" autofocus>Fazer tutorial</button>
+  <button class="btn secondary" type="button" id="homeTutorialSkip">Pular</button>
+ </div>
+</dialog>
 <section id="carMenu" class="hidden group-menu" aria-labelledby="carMenuTitle">
  <div class="hero"><div><div class="eyebrow">Sua máquina</div><h1 id="carMenuTitle">VEÍCULOS<span class="social-accent">.</span></h1></div><button class="btn secondary" onclick="show('home')">← VOLTAR AO PERFIL</button></div>
  <div class="dealer-grid"><button class="tile" onclick="show('dealer')"><div class="eyebrow">Compra de carros</div><h3>CONCESSIONÁRIA</h3><p>Escolha seu próximo carro.</p></button><button class="tile" onclick="show('garage')"><div class="eyebrow">Oficina</div><h3>GARAGEM</h3><p>Personalize e prepare sua máquina.</p></button></div>
 </section>
 <section id="raceMenu" class="hidden group-menu" aria-labelledby="raceMenuTitle">
- <div class="hero"><div><div class="eyebrow">Na pista</div><h1 id="raceMenuTitle">CORRIDAS<span class="social-accent">.</span></h1></div><button class="btn secondary" onclick="show('home')">← VOLTAR AO PERFIL</button></div>
+ <div class="hero"><div><h1 id="raceMenuTitle">Corridas</h1></div><button class="btn secondary" onclick="show('home')">← VOLTAR AO PERFIL</button></div>
  <div class="dealer-grid">
-  <button class="tile" type="button" onclick="show('raceChoice')"><h3>ARRANCADA</h3><p>402 m ou 600 m, contra bot, relógio ou outro piloto.</p></button>
-  <button class="tile" type="button" onclick="startFreeOnline()"><h3>MODO LIVRE</h3><p>Dirija na mesma avenida que outros pilotos.</p></button>
-  <button class="tile" type="button" onclick="show('campaign')"><h3>CAMPANHA</h3><p>Complete cinco provas e ganhe recompensas.</p></button>
-  <button class="tile" type="button" disabled><h3>CAMPEONATO</h3><p>Em breve</p></button>
+  <button class="tile race-menu-featured" type="button" onclick="show('raceChoice')"><h3>Arrancada</h3><p>402 m ou 600 m, contra bot, relógio ou outro piloto.</p></button>
+  <button class="tile" type="button" onclick="startFreeOnline()"><h3>Modo livre</h3><p>Dirija na mesma avenida que outros pilotos.</p></button>
+  <button class="tile" type="button" onclick="show('campaign')"><h3>Campanha</h3><p>Complete cinco provas e ganhe recompensas.</p></button>
+  <button class="tile" type="button" disabled><h3>Campeonato</h3><p>Em breve</p></button>
  </div>
 </section>
 <section id="campaign" class="hidden" aria-labelledby="campaignTitle">
@@ -90,11 +99,11 @@
  <p class="panel shop-empty">O catálogo da GearLine chega em breve.</p>
 </section>
 <section id="communityMenu" class="hidden group-menu" aria-labelledby="communityMenuTitle">
- <div class="hero"><div><div class="eyebrow">Rede GearLine</div><h1 id="communityMenuTitle">COMUNIDADE<span class="social-accent">.</span></h1></div><button class="btn secondary" onclick="show('home')">← VOLTAR AO PERFIL</button></div>
+ <div class="hero"><div><h1 id="communityMenuTitle">COMUNIDADE<span class="social-accent">.</span></h1></div><button class="btn secondary" onclick="show('home')">← VOLTAR AO PERFIL</button></div>
  <div class="dealer-grid"><button class="tile" onclick="show('crew')"><div class="eyebrow">Equipes</div><h3>CREW</h3><p>Monte sua equipe ou encontre outras.</p></button><button class="tile" onclick="show('pilots')"><div class="eyebrow">Rede de pilotos</div><h3>PILOTOS</h3><p>Encontre perfis, amigos e adversários.</p></button></div>
 </section>
 <section id="crew" class="hidden" aria-labelledby="crewTitle">
- <div class="hero"><div><div class="eyebrow">Comunidade / Equipes</div><h1 id="crewTitle">SUA <span class="social-accent">CREW.</span></h1></div><button class="btn secondary" type="button" onclick="show('communityMenu')">← COMUNIDADE</button></div>
+ <div class="hero"><div><h1 id="crewTitle">SUA <span class="social-accent">CREW.</span></h1></div><button class="btn secondary" type="button" onclick="show('communityMenu')">← COMUNIDADE</button></div>
  <div class="social-layout">
   <article class="panel social-card">
    <div class="eyebrow">Minha equipe</div><h2 id="crewOwnName">SEM CREW</h2><p id="crewOwnDetail" class="muted">Crie sua equipe ou entre em uma existente.</p>
@@ -111,14 +120,14 @@
  </div><p class="muted social-status" id="crewStatus" role="status"></p>
 </section>
 <section id="exchange" class="hidden" aria-labelledby="exchangeTitle">
- <div class="hero"><div><div class="eyebrow">Economia / Moedas do jogo</div><h1 id="exchangeTitle">CÂMBIO<span class="social-accent">.</span></h1></div><button class="btn secondary" type="button" onclick="show('home')">← VOLTAR AO PERFIL</button></div>
+ <div class="hero"><div><h1 id="exchangeTitle">CÂMBIO<span class="social-accent">.</span></h1></div><button class="btn secondary" type="button" onclick="show('home')">← VOLTAR AO PERFIL</button></div>
  <article class="panel social-card exchange-card"><div class="eyebrow">Sua carteira</div><div class="exchange-balances"><div><span>REAIS</span><strong id="exchangeCash">—</strong></div><div><span>DÓLARES</span><strong id="exchangeUsd">—</strong></div></div>
   <div class="exchange-rate"><strong>R$ 1.000</strong><span aria-label="para">→</span><strong>US$ 5</strong></div>
   <form id="exchangeForm" class="social-form"><label class="field"><span>QUANTIDADE DE LOTES (R$ 1.000 CADA)</span><input id="exchangeLots" type="number" min="1" max="1000000" step="1" value="1" required inputmode="numeric"></label><div class="social-heading"><span>Você paga</span><strong id="exchangePay">R$ 1.000</strong></div><div class="social-heading"><span>Você recebe</span><strong id="exchangeReceive" class="social-accent">US$ 5</strong></div><button id="exchangeSubmit" class="btn full" type="submit">CONVERTER</button></form><p id="exchangeStatus" class="muted social-status" role="status"></p><p class="muted">Somente moedas virtuais. A conversão é de reais para dólares.</p>
  </article>
 </section>
 <section id="pilots" class="hidden" aria-labelledby="pilotsTitle">
- <div class="hero"><div><div class="eyebrow">Comunidade / Rede de pilotos</div><h1 id="pilotsTitle">PILOTOS<span class="social-accent">.</span></h1></div><button class="btn secondary" type="button" onclick="show('communityMenu')">← COMUNIDADE</button></div>
+ <div class="hero"><div><h1 id="pilotsTitle">PILOTOS<span class="social-accent">.</span></h1></div><button class="btn secondary" type="button" onclick="show('communityMenu')">← COMUNIDADE</button></div>
  <div class="social-layout pilots-layout">
   <article class="panel social-card"><div class="eyebrow">Encontre pilotos</div><h2>REDE GEARLINE</h2>
    <div id="pilotScopes" class="pilot-scopes" role="group" aria-label="Filtrar pilotos"><button class="btn secondary" type="button" data-scope="all" aria-pressed="true">Todos</button><button class="btn secondary" type="button" data-scope="friends" aria-pressed="false">Amigos</button><button class="btn secondary" type="button" data-scope="requests" aria-pressed="false">Pedidos</button><button class="btn secondary" type="button" data-scope="self" aria-pressed="false">Meu perfil</button></div>
@@ -129,16 +138,29 @@
  </div><p id="pilotsStatus" class="muted social-status" role="status"></p>
 </section>
 <section id="raceChoice" class="hidden" aria-labelledby="raceChoiceTitle">
- <div class="hero"><h1 id="raceChoiceTitle">ARRANCADA</h1><button class="btn secondary" onclick="show('raceMenu')">← CORRIDAS</button></div>
+ <div class="hero"><h1 id="raceChoiceTitle">Arrancada</h1><button class="btn secondary" type="button" onclick="show('raceMenu')">Voltar às corridas</button></div>
  <fieldset class="race-tracks">
-  <legend>Pista</legend>
-  <label><input type="radio" name="raceTrack" value="night" checked><span><strong>402 m</strong><small>Recorde pessoal <b id="trackBest402">—</b></small></span></label>
-  <label><input type="radio" name="raceTrack" value="dusk"><span><strong>600 m</strong><small>Recorde pessoal <b id="trackBest600">—</b></small></span></label>
+  <legend>Distância</legend>
+  <label><input type="radio" name="raceTrack" value="night"><span><strong>402 m</strong></span></label>
+  <label><input type="radio" name="raceTrack" value="dusk"><span><strong>600 m</strong></span></label>
  </fieldset>
- <div class="dealer-grid">
-  <button class="tile" type="button" onclick="startGame('race')"><h3>CONTRA BOT</h3><p>Dispute com um rival de nível parecido com o seu.</p></button>
-  <button class="tile" type="button" onclick="startGame('race','clock')"><h3>CONTRA O RELÓGIO</h3><p>Corra sozinho para bater seu melhor tempo.</p></button>
-  <button class="tile" type="button" onclick="show('raceLobby')"><h3>CONVIDAR PILOTO</h3><p>Envie ou aceite um convite para o teste privado.</p></button>
+ <fieldset class="race-tracks hidden" id="raceMapOptions">
+  <legend>Mapa</legend>
+  <label>
+   <input type="radio" name="raceMapChoice" value="dragway">
+   <img id="dragwayMapPreview" class="race-map-preview" src="-Assets/Texture/arrancada-previa-dragway-402.webp?v=20261212-placas-dragway" alt="" width="720" height="300" loading="lazy">
+   <span class="race-map-copy"><strong>Dragway</strong><span class="track-name" id="dragwayTimeOfDay">Reta noturna</span><small>Recorde pessoal <b id="trackBest">—</b></small></span>
+  </label>
+  <label>
+   <input type="radio" name="raceMapChoice" value="street">
+   <img class="race-map-preview" src="-Assets/Texture/arrancada-previa-rua-giz.webp" alt="" width="720" height="300" loading="lazy">
+   <span class="race-map-copy"><strong>Rua</strong><span class="track-name">Rua de bairro à noite</span><small>Treino local</small></span>
+  </label>
+ </fieldset>
+ <div class="dealer-grid hidden" id="raceModeOptions">
+  <button class="tile" type="button" onclick="startGame('race')"><h3>Contra bot</h3><p>Dispute com um rival de nível parecido com o seu.</p></button>
+  <button class="tile" type="button" onclick="startGame('race','clock')"><h3>Contra o relógio</h3><p id="raceClockDescription">Corra sozinho para bater seu melhor tempo.</p></button>
+  <button class="tile" id="raceInviteTrack" type="button" onclick="show('raceLobby')"><h3 id="raceInviteTitle">Convidar piloto</h3><p id="raceInviteDescription">Envie ou aceite um convite para o teste privado.</p></button>
  </div>
 </section>
 <section id="raceLobby" class="hidden" aria-labelledby="raceLobbyTitle">
@@ -146,7 +168,8 @@
  <div class="panel race-lobby">
   <form id="inviteForm">
    <label class="field"><span>NOME DO PILOTO</span><input id="invitePilot" required minlength="2" maxlength="18" autocomplete="off"></label>
-   <button class="btn" id="inviteSend" type="submit">CONVIDAR · <span id="inviteDistance">402 m</span></button>
+   <label class="field hidden" id="streetStakeField"><span>Aposta por piloto, em reais do jogo</span><input id="streetStake" type="text" inputmode="numeric" pattern="[0-9]+" autocomplete="off" aria-describedby="streetStakeHelp"><small id="streetStakeHelp">Ao propor, você concorda com o valor. A reserva acontece quando o outro piloto aceita. Sair depois de iniciada a corrida perde a aposta.</small></label>
+   <button class="btn" id="inviteSend" type="submit"><span id="inviteSendLabel">Convidar</span> · <span id="inviteDistance">402 m</span></button>
   </form>
   <p id="inviteStatus" class="muted" role="status"></p>
   <ul id="inviteList" class="invite-list" aria-label="Convites ativos"></ul>
@@ -155,13 +178,13 @@
 <section id="dealer" class="hidden">
  <div class="hero"><div><h1>CONCESSIONÁRIA</h1><p class="muted">Saldo <strong id="dealerCash"></strong> · <strong id="dealerUsd"></strong></p></div><button class="btn secondary" onclick="show('carMenu')">← CARRO</button></div>
  <div class="dealer-grid">
-  <article class="panel specs"><div class="eyebrow">Volkswagen</div><h2>Gol Quadrado</h2><canvas class="dealer-car" id="preview-gol" width="560" height="220" aria-hidden="true"></canvas><p class="muted">1.8 aspirado • 110 cv</p><small class="dealer-balance" id="balance-gol"></small><button class="btn full" id="buy-gol" type="button">Comprar</button></article>
-  <article class="panel specs"><div class="eyebrow">Peugeot</div><h2>Peugeot 206</h2><canvas class="dealer-car" id="preview-peugeot206" width="560" height="220" aria-hidden="true"></canvas><p class="muted">105 cv • aceita kit turbo</p><small class="dealer-balance" id="balance-peugeot206"></small><button class="btn full" id="buy-peugeot206" type="button">Comprar</button></article>
-  <article class="panel specs"><div class="eyebrow">Chevrolet</div><h2>Astra 2.0</h2><canvas class="dealer-car" id="preview-astra" width="560" height="220" aria-hidden="true"></canvas><p class="muted">121 cv • aceita kit turbo</p><small class="dealer-balance" id="balance-astra"></small><button class="btn full" id="buy-astra" type="button">Comprar</button></article>
-  <article class="panel specs"><div class="eyebrow">Chevrolet</div><h2>Chevette SL</h2><canvas class="dealer-car" id="preview-chevette" width="560" height="220" aria-hidden="true"></canvas><p class="muted">1.6 • 75 cv • tração traseira</p><small class="dealer-balance" id="balance-chevette"></small><button class="btn full" id="buy-chevette" type="button">Comprar</button></article>
-  <article class="panel specs"><div class="eyebrow">Mitsubishi</div><h2>Lancer Evolution X</h2><canvas class="dealer-car" id="preview-lancer" width="560" height="220" aria-hidden="true"></canvas><p class="muted">2.0 turbo • 295 cv • tração integral</p><small class="dealer-balance" id="balance-lancer"></small><button class="btn full" id="buy-lancer" type="button">Comprar</button></article>
-  <article class="panel specs"><div class="eyebrow">Chevrolet</div><h2>Kadett GSi</h2><canvas class="dealer-car" id="preview-kadett" width="560" height="220" aria-hidden="true"></canvas><p class="muted">2.0 aspirado • 121 cv • tração dianteira</p><small class="dealer-balance" id="balance-kadett"></small><button class="btn full" id="buy-kadett" type="button">Comprar</button></article>
-  <article class="panel specs"><div class="eyebrow">Honda</div><h2>Civic</h2><canvas class="dealer-car" id="preview-civic" width="560" height="220" aria-hidden="true"></canvas><p class="muted">2.0 aspirado • 155 cv • tração dianteira</p><small class="dealer-balance" id="balance-civic"></small><button class="btn full" id="buy-civic" type="button">Comprar</button></article>
+  <article class="panel specs"><div class="eyebrow">Volkswagen</div><h2>Gol Quadrado</h2><canvas class="dealer-car" id="preview-gol" width="560" height="240" aria-hidden="true"></canvas><p class="muted">1.8 aspirado • 110 cv</p><div class="dealer-card-footer"><div class="dealer-offer"><strong class="dealer-price" id="price-gol"></strong><small class="dealer-balance" id="balance-gol"></small></div><button class="btn full" id="buy-gol" type="button" aria-describedby="price-gol balance-gol">Comprar</button></div></article>
+  <article class="panel specs"><div class="eyebrow">Peugeot</div><h2>Peugeot 206</h2><canvas class="dealer-car" id="preview-peugeot206" width="560" height="240" aria-hidden="true"></canvas><p class="muted">105 cv • aceita kit turbo</p><div class="dealer-card-footer"><div class="dealer-offer"><strong class="dealer-price" id="price-peugeot206"></strong><small class="dealer-balance" id="balance-peugeot206"></small></div><button class="btn full" id="buy-peugeot206" type="button" aria-describedby="price-peugeot206 balance-peugeot206">Comprar</button></div></article>
+  <article class="panel specs"><div class="eyebrow">Chevrolet</div><h2>Astra 2.0</h2><canvas class="dealer-car" id="preview-astra" width="560" height="240" aria-hidden="true"></canvas><p class="muted">121 cv • aceita kit turbo</p><div class="dealer-card-footer"><div class="dealer-offer"><strong class="dealer-price" id="price-astra"></strong><small class="dealer-balance" id="balance-astra"></small></div><button class="btn full" id="buy-astra" type="button" aria-describedby="price-astra balance-astra">Comprar</button></div></article>
+  <article class="panel specs"><div class="eyebrow">Chevrolet</div><h2>Chevette SL</h2><canvas class="dealer-car" id="preview-chevette" width="560" height="240" aria-hidden="true"></canvas><p class="muted">1.6 • 75 cv • tração traseira</p><div class="dealer-card-footer"><div class="dealer-offer"><strong class="dealer-price" id="price-chevette"></strong><small class="dealer-balance" id="balance-chevette"></small></div><button class="btn full" id="buy-chevette" type="button" aria-describedby="price-chevette balance-chevette">Comprar</button></div></article>
+  <article class="panel specs"><div class="eyebrow">Mitsubishi</div><h2>Lancer Evolution X</h2><canvas class="dealer-car" id="preview-lancer" width="560" height="240" aria-hidden="true"></canvas><p class="muted">2.0 turbo • 295 cv • tração integral</p><div class="dealer-card-footer"><div class="dealer-offer"><strong class="dealer-price" id="price-lancer"></strong><small class="dealer-balance" id="balance-lancer"></small></div><button class="btn full" id="buy-lancer" type="button" aria-describedby="price-lancer balance-lancer">Comprar</button></div></article>
+  <article class="panel specs"><div class="eyebrow">Chevrolet</div><h2>Kadett GSi</h2><canvas class="dealer-car" id="preview-kadett" width="560" height="240" aria-hidden="true"></canvas><p class="muted">2.0 aspirado • 121 cv • tração dianteira</p><div class="dealer-card-footer"><div class="dealer-offer"><strong class="dealer-price" id="price-kadett"></strong><small class="dealer-balance" id="balance-kadett"></small></div><button class="btn full" id="buy-kadett" type="button" aria-describedby="price-kadett balance-kadett">Comprar</button></div></article>
+  <article class="panel specs"><div class="eyebrow">Honda</div><h2>Civic</h2><canvas class="dealer-car" id="preview-civic" width="560" height="240" aria-hidden="true"></canvas><p class="muted">2.0 aspirado • 155 cv • tração dianteira</p><div class="dealer-card-footer"><div class="dealer-offer"><strong class="dealer-price" id="price-civic"></strong><small class="dealer-balance" id="balance-civic"></small></div><button class="btn full" id="buy-civic" type="button" aria-describedby="price-civic balance-civic">Comprar</button></div></article>
  </div>
 </section>
 <section id="garage" class="hidden">
@@ -197,24 +220,30 @@
 </div></div></div>
 </section>
 <section id="driving" class="hidden">
- <div class="hero"><div><div class="eyebrow" id="gametype">Modo livre</div><h1 id="gametitle">AVENIDA <span style="color:var(--lime)">NOTURNA.</span></h1></div><div class="row"><button class="btn ghost" onclick="show('home')">Sair</button><button class="btn secondary" id="fullscreenGame" type="button">Tela cheia</button><button class="btn secondary" id="pause">Ⅱ PAUSAR</button></div></div><details class="music-player music-driving"><summary>Música</summary><div class="music-panel"><p data-track aria-live="polite"></p><div class="music-actions"><button class="btn secondary" type="button" data-play>Ouvir</button><button class="btn secondary" type="button" data-next>Próxima</button></div><label>Volume <input type="range" data-volume min="0" max="100" value="25"></label></div></details><p class="mobile-display-status" id="mobileDisplayStatus" role="status"></p>
+ <div class="hero"><div><div class="eyebrow" id="gametype">Modo livre</div><h1 id="gametitle">AVENIDA <span style="color:var(--lime)">NOTURNA.</span></h1></div><div class="row"><button class="btn ghost" onclick="show('home')">Sair</button><details class="music-player music-driving" data-audio-panel><summary>Áudio</summary><div class="music-panel audio-controls"><label><span>Geral</span><input type="range" data-audio-setting="master" min="0" max="100" value="85"><output aria-hidden="true">85%</output></label><label><span>Motor</span><input type="range" data-audio-setting="engine" min="0" max="100" value="72"><output aria-hidden="true">72%</output></label><label><span>Efeitos</span><input type="range" data-audio-setting="effects" min="0" max="100" value="76"><output aria-hidden="true">76%</output></label><label class="audio-mute"><input type="checkbox" data-audio-setting="muted"> Silenciar tudo</label></div></details><button class="btn secondary" id="fullscreenGame" type="button">Tela cheia</button><button class="btn secondary" id="pause">Pausar</button></div></div><p class="mobile-display-status" id="mobileDisplayStatus" role="status"></p>
  <div class="game"><div class="gameview"><canvas id="road" width="1000" height="600"></canvas><div class="hud"><div class="chip" id="modechip" role="status">FREE DRIVE</div><div class="chip" id="carchip">GOL 1.8</div><div class="chip hidden" id="rivalchip"></div></div>
+ <div id="raceStartLights" class="race-start-lights hidden" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
  <p id="firstDriveHint" class="hidden" role="status"></p>
  <div class="race-map hidden" id="raceMap" role="img" aria-label="Mapa da arrancada. Jogador em verde na faixa de baixo, rival em azul na faixa de cima."><div class="race-map-track" aria-hidden="true"><span class="map-car map-rival" id="mapRival"></span><span class="map-car map-player" id="mapPlayer"></span></div></div>
- </div><aside class="panel side"><div class="eyebrow" style="text-align:center">Painel / telemetria</div><div class="telemetry"><div class="speed"><span id="speed">0</span><small> km/h</small></div><div class="muted" style="text-align:center">VELOCIDADE</div><div class="rpmbar"><i id="rpmfill"></i></div><div class="rpm-labels" style="display:flex;justify-content:space-between;font-size:9px;color:var(--muted)"><span>0 RPM</span><span id="rpmtext">900 RPM</span><span id="rpmmax">7.000</span><span id="raceShiftPrompt">Trocar</span></div><div class="gear" id="gear">N<small>MARCHA</small></div><div class="muted" style="text-align:center" id="nitrostatus">NITRO: INDISPONÍVEL</div></div><div class="steering" id="steering"><button class="btn secondary" id="steerL" aria-label="Esquerda"><span class="desktop-control">↑ A / ESQUERDA</span><span class="touch-control" aria-hidden="true"><b>←</b><small>Esquerda</small></span></button><button class="btn secondary" id="steerR" aria-label="Direita"><span class="desktop-control">↓ D / DIREITA</span><span class="touch-control" aria-hidden="true"><b>→</b><small>Direita</small></span></button></div><div class="pedals"><button class="pedal" id="brake" aria-label="Freio"><span class="desktop-control">FREIO<br>S / ↓</span><span class="touch-control" aria-hidden="true"><b>↓</b><small>Freio</small></span></button><button class="pedal" id="throttle" aria-label="Acelerar"><span class="desktop-control">ACELERADOR<br>W / ↑</span><span class="touch-control" aria-hidden="true"><b>▲</b><small>Acelerar</small></span></button></div><div class="shift"><button id="down" aria-label="Marcha"><span class="desktop-control">− Q</span><span class="touch-control" aria-hidden="true"><b>−</b><small>Marcha</small></span></button><button id="up" aria-label="Marcha"><span class="desktop-control">+ E</span><span class="touch-control" aria-hidden="true"><b>+</b><small>Marcha</small></span></button></div><button class="btn secondary full" id="nitrobtn" style="margin-top:8px" aria-label="Nitro"><span class="desktop-control">NITRO • N</span><span class="touch-control" aria-hidden="true"><b>N₂O</b><small>Nitro</small></span></button><div class="racemsg" id="racemsg"></div><div class="help">Engate a 1ª com E antes de sair. TECLADO: W/↑ acelerar · S/↓ frear · Q/E marchas · segure N com o acelerador para usar nitro · A/D direção progressiva no modo livre.<span id="pauseHelp"> Esc para pausar.</span> No toque, mantenha pressionados os pedais.</div></aside></div>
+ </div><aside class="panel side"><div class="eyebrow" style="text-align:center">Painel / telemetria</div><div class="telemetry"><div class="speed"><span id="speed">0</span><small> km/h</small></div><div class="muted" style="text-align:center">VELOCIDADE</div><div class="rpmbar"><i id="rpmfill"></i></div><div class="rpm-labels" style="display:flex;justify-content:space-between;font-size:9px;color:var(--muted)"><span>0 RPM</span><span id="rpmtext">900 RPM</span><span id="rpmmax">7.000</span><span id="raceShiftPrompt">Trocar</span></div><div class="gear" id="gear">N<small>Marcha</small></div><div class="muted" style="text-align:center" id="nitrostatus">NITRO: INDISPONÍVEL</div></div><div class="steering" id="steering"><button class="btn secondary" id="steerL" aria-label="Esquerda"><span class="desktop-control">↑ A / ESQUERDA</span><span class="touch-control" aria-hidden="true"><b>←</b><small>Esquerda</small></span></button><button class="btn secondary" id="steerR" aria-label="Direita"><span class="desktop-control">↓ D / DIREITA</span><span class="touch-control" aria-hidden="true"><b>→</b><small>Direita</small></span></button></div><div class="pedals"><button class="pedal" id="brake" aria-label="Freio"><span class="desktop-control">Freio S / ↓</span><span class="touch-control" aria-hidden="true"><b>↓</b><small>Freio</small></span></button><button class="pedal" id="throttle" aria-label="Acelerar"><span class="desktop-control">Acelerar W / ↑</span><span class="touch-control" aria-hidden="true"><b>▲</b><small>Acelerar</small></span></button></div><div class="shift"><button id="down" aria-label="Reduzir marcha"><span class="desktop-control">− Q</span><span class="touch-control" aria-hidden="true"><b>−</b><small>Marcha</small></span></button><button id="up" aria-label="Subir marcha"><span class="desktop-control">+ E</span><span class="touch-control" aria-hidden="true"><b>+</b><small>Marcha</small></span></button></div><button class="btn secondary full" id="nitrobtn" style="margin-top:8px" aria-label="Nitro"><span class="desktop-control">NITRO • N</span><span class="touch-control" aria-hidden="true"><b>N₂O</b><small>Nitro</small></span></button><div class="racemsg" id="racemsg"></div><div class="help">Engate a 1ª com E antes de sair. TECLADO: W/↑ acelerar · S/↓ frear · Q/E marchas · segure N com o acelerador para usar nitro · A/D direção progressiva no modo livre.<span id="pauseHelp"> Esc para pausar.</span> No toque, mantenha pressionados os pedais.</div></aside></div>
 </section>
 <section id="result" class="result panel hidden" aria-labelledby="resulttitle">
- <div class="eyebrow" id="resultMode">Arrancada • 402 m</div>
- <h1 id="resulttitle">LINHA CRUZADA</h1>
+ <header class="race-result-heading">
+  <div id="resultMode">Arrancada · 402 m</div>
+  <h1 id="resulttitle">LINHA CRUZADA</h1>
+ </header>
  <div class="race-comparison">
-  <div class="race-time race-player"><span>VOCÊ</span><strong id="resulttime">—</strong><small id="resultPlayerCar"></small>
-   <dl class="race-splits hidden" id="playerSplits"><dt>Reação</dt><dd>—</dd><dt>100 m</dt><dd>—</dd></dl>
+  <div class="race-time race-player"><span>Seu tempo</span><strong id="resulttime">—</strong><small id="resultPlayerCar"></small>
+   <dl class="race-splits hidden" id="playerSplits"></dl>
   </div>
-  <div class="race-time race-rival" id="resultRival"><span>RIVAL</span><strong id="rivalTime">—</strong><small id="resultRivalCar"></small>
-   <dl class="race-splits hidden" id="rivalSplits"><dt>Reação</dt><dd>—</dd><dt>100 m</dt><dd>—</dd></dl>
+  <div class="race-time race-rival" id="resultRival"><span>Tempo do rival</span><strong id="rivalTime">—</strong><small id="resultRivalCar"></small>
+   <dl class="race-splits hidden" id="rivalSplits"></dl>
   </div>
  </div>
- <p class="car-record hidden" id="carRecord"></p>
+ <div class="race-result-comparisons">
+  <p class="race-gap hidden" id="resultGap">Diferença na chegada <strong id="raceGap">—</strong></p>
+  <p class="car-record hidden" id="carRecord"></p>
+ </div>
  <p class="muted hidden" id="campaignResult"></p>
  <p class="muted hidden" id="trainingResult"></p>
  <section id="raceFeedback402" class="hidden" aria-label="Análise da passada">
@@ -222,7 +251,6 @@
   <p class="car-record" id="raceFeedback402Text"></p>
   <p class="muted">Comparação com uma passada simulada usando o mesmo carro e a mesma preparação.</p>
  </section>
- <p class="race-gap" id="resultGap">Diferença na chegada <strong id="raceGap">—</strong></p>
  <div class="stats race-stats">
   <div class="stat"><strong id="resultspd">0</strong><span>KM/H NA CHEGADA</span></div>
   <div class="stat"><strong id="resultrpm">—</strong><span>MARCHA FINAL</span></div>
@@ -233,21 +261,23 @@
 </section>
 </main><aside id="raceNotice" class="race-notice hidden" aria-label="Convite de corrida" aria-live="polite"><div class="race-notice-copy"><span class="eyebrow">Convite de arrancada</span><strong id="raceNoticePilot"></strong><small id="raceNoticeDetail" class="muted"></small></div><div id="raceNoticeActions" class="row"><button id="raceNoticeAccept" class="btn" type="button">ACEITAR</button><button id="raceNoticeDecline" class="btn ghost" type="button">RECUSAR</button></div><p id="raceNoticeStatus" class="muted" role="status"></p></aside><div id="toast" class="toast hidden"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js" integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ" crossorigin="anonymous"></script>
-<script src="-src/accounts.js?v=20261211-feedback-402"></script>
-<script src="-src/exhaust.js?v=20261211-fumaca"></script>
-<script src="-src/peugeot206.js"></script>
+<script src="-src/accounts.js?v=20261213-aposta-rua"></script>
 <script src="-src/new-vehicles.js?v=20261207-v86"></script>
 <script src="-src/kadett-assets.js?v=20261211-sprites"></script>
 <script src="-src/civic-assets.js?v=20261211-ajuste-civic"></script>
 <script src="-src/refreshed-car-assets.js?v=20261207-v86"></script>
-<script src="-src/new-engine-audio.js?v=20261207-v86"></script>
-<script src="-src/music.js?v=20261207-v86"></script>
-<script src="-src/race-physics.js?v=20261207-v86"></script>
-<script src="-src/pages-config.js?v=20261207-v86"></script>
-<script src="-src/race-online.js?v=20261207-v86"></script>
-<script src="-src/race-lobby.js?v=20261207-v86"></script>
+<script src="-src/race-physics.js?v=20261212-ficha-cronometragem"></script>
+<script src="-src/pages-config.js?v=20261213-aposta-rua"></script>
+<script src="-src/race-online.js?v=20261213-aposta-rua"></script>
+<script src="-src/race-lobby.js?v=20261213-aposta-rua"></script>
 <script src="-src/community.js?v=20261207-v86"></script>
-<script src="-src/pilots.js?v=20261207-v86"></script>
+<script src="-src/pilots.js?v=20261213-aposta-rua"></script>
 <script src="-src/free-online.js?v=20261207-v86"></script>
-<script src="-src/campaign-map.js?v=20261207-v86"></script>
-<script src="-src/game.js?v=20261211-touch-hud-clean"></script><script src="-src/login-scene.js?v=20261207-v86"></script><script src="-src/visual-feedback.js?v=20261207-v86"></script></body></html>
+<script src="-src/campaign-map.js?v=20261211-global"></script>
+<script src="-src/official-track.js?v=20261212-placas-dragway"></script>
+<script src="-src/street-track.js?v=20261213-giz-branco"></script>
+<script src="-src/-audio/sound-design.js?v=20261213-turbo-original"></script>
+<script src="-src/-audio/mixer.js?v=20261213-synthpop"></script>
+<script src="-src/-audio/engine.js?v=20261213-turbo-original"></script>
+<script src="-src/-audio/exhaust.js?v=20261213-audio"></script>
+<script src="-src/game.js?v=20261213-giz-branco"></script><script src="-src/login-scene.js?v=20261207-v86"></script><script src="-src/visual-feedback.js?v=20261207-v86"></script></body></html>

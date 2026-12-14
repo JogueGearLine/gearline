@@ -1,0 +1,1122 @@
+/* Hallmark · shape: app screens · genre: playful · theme: brand · redesign: partial · paper: graphite · accent: GearLine lime · display: Barlow Condensed · body: Inter · nav: home and race menus · signature: lime second line over the night street and track selectors · states: ready, selected, pressed, unavailable · posture: restrained · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H5 E4 S5 R4 V4 · weakest: R, previous mobile choices were too tall; compacted race navigation and left the track artwork on the home banner */
+/* Hallmark · waive 38iii · one heading in the home hero · Domine a linha uses the green second line as the title treatment already recognizable in GearLine. */
+:root {
+  --pilot-ink: oklch(96% .012 210);
+  --pilot-muted: oklch(77% .028 216);
+  --pilot-edge: oklch(42% .026 216);
+  --pilot-field-edge: oklch(58% .035 220);
+  --pilot-panel: oklch(20% .021 225);
+  --pilot-panel-raised: oklch(26% .026 222);
+  --pilot-accent: var(--lime);
+  --pilot-inactive: oklch(17% .012 222);
+  --pilot-selected: oklch(28% .046 134);
+  --pilot-tutorial-backdrop: oklch(12% .023 232 / 60%);
+  --pilot-shade: oklch(12% .023 232 / 96%);
+  --pilot-clear: transparent;
+  --pilot-display: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  --pilot-body: 'Inter', Arial, sans-serif;
+  --pilot-radius: 12px;
+  --pilot-gap: 12px;
+  --pilot-press: 90ms ease-out;
+}
+
+body:has(:is(#home, #carMenu, #raceMenu, #raceChoice, #dealer, #garage, #result):not(.hidden)),
+html:has(:is(#home, #carMenu, #raceMenu, #raceChoice, #dealer, #garage, #result):not(.hidden)) {
+  overflow-x: clip;
+}
+
+#auth .field input {
+  border-color: var(--pilot-field-edge);
+}
+
+#auth :is(input, button):focus-visible {
+  outline: 2px solid var(--pilot-accent);
+  outline-offset: 3px;
+}
+
+#home .home-intro {
+  display: flex;
+  align-items: center;
+}
+
+#home .home-intro::before {
+  animation: none;
+}
+
+#home .home-intro h1 {
+  margin: 0 0 16px;
+  min-width: 0;
+  overflow-wrap: break-word;
+  text-wrap: balance;
+}
+
+#home .hero.home-intro h1 span {
+  display: block;
+  color: var(--pilot-accent);
+}
+
+#home .home-intro p {
+  color: var(--pilot-ink);
+  font: 500 15px/1.5 var(--pilot-body);
+}
+
+#home .hero-quick-actions {
+  gap: 8px;
+  margin-top: 20px;
+}
+
+#home .hero-quick-actions .btn {
+  min-height: 46px;
+  padding-inline: 16px;
+  font: 750 14px/1.2 var(--pilot-body);
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+#home .hero-quick-actions .secondary {
+  border-color: var(--pilot-edge);
+  background: var(--pilot-panel);
+  color: var(--pilot-ink);
+}
+
+#home :is(.stat span, .spec label, #profileCarDetail) {
+  color: var(--pilot-muted);
+  font-size: 12px;
+  letter-spacing: normal;
+}
+
+#home .menu .tile {
+  display: grid;
+  align-content: center;
+  gap: 4px;
+  min-height: 120px;
+  padding: 16px 40px 16px 16px;
+}
+
+#home .menu :is(.tile h3, .home-featured h3) {
+  min-width: 0;
+  margin: 0;
+  font: 800 clamp(24px, 3vw, 36px)/1 var(--pilot-display);
+  overflow-wrap: break-word;
+}
+
+#home .menu .tile p {
+  margin: 0;
+  color: var(--pilot-muted);
+  font: 500 13px/1.45 var(--pilot-body);
+}
+
+#home .menu .tile::after {
+  top: 12px;
+  right: 14px;
+}
+
+#home :is(.pilot, .money-values) {
+  gap: 8px;
+}
+
+#home .money-values {
+  font-variant-numeric: tabular-nums;
+}
+
+:is(#raceMenu, #raceChoice, #carMenu) > .hero {
+  min-height: clamp(90px, 14vw, 160px);
+  align-items: center;
+  gap: var(--pilot-gap);
+  margin-bottom: 16px;
+  padding: clamp(12px, 3vw, 28px);
+}
+
+:is(#raceMenu, #raceChoice, #carMenu) > .hero h1 {
+  min-width: 0;
+  margin: 0;
+  font: 850 clamp(34px, 5vw, 64px)/.95 var(--pilot-display);
+  overflow-wrap: break-word;
+}
+
+:is(#raceMenu, #raceChoice, #carMenu) > .hero .btn {
+  margin: 0;
+  min-height: 44px;
+  flex-shrink: 0;
+  font: 700 13px/1 var(--pilot-body);
+  letter-spacing: normal;
+}
+
+:is(#raceMenu, #raceChoice, #carMenu) .dealer-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--pilot-gap);
+}
+
+#raceChoice .dealer-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+:is(#raceMenu, #raceChoice, #carMenu) .dealer-grid .tile {
+  display: grid;
+  justify-content: stretch;
+  justify-items: start;
+  align-content: center;
+  gap: 8px;
+  min-height: 92px;
+  padding: 16px;
+  border: 1px solid var(--pilot-edge);
+  border-radius: var(--pilot-radius);
+  background: var(--pilot-panel);
+  text-align: left;
+}
+
+:is(#raceMenu, #raceChoice, #carMenu) .dealer-grid .tile::before {
+  content: none;
+}
+
+#raceMenu .dealer-grid .race-menu-featured {
+  border-color: var(--pilot-accent);
+  background: linear-gradient(90deg, var(--pilot-shade) 35%, var(--pilot-clear)), url('../-Assets/Texture/gearline-rua-residencial.webp') center 54% / cover;
+}
+
+:is(#raceMenu, #raceChoice, #carMenu) .dealer-grid .tile:not(.race-menu-featured):not(:disabled):hover {
+  background: var(--pilot-panel-raised);
+}
+
+:is(#raceMenu, #raceChoice, #carMenu) .dealer-grid .tile:disabled {
+  background: var(--pilot-inactive);
+  color: var(--pilot-muted);
+  opacity: 1;
+  cursor: not-allowed;
+}
+
+:is(#raceMenu, #raceChoice, #carMenu) .dealer-grid .tile h3 {
+  min-width: 0;
+  margin: 0;
+  color: var(--pilot-ink);
+  font: 800 clamp(24px, 3vw, 36px)/1 var(--pilot-display);
+  overflow-wrap: break-word;
+}
+
+:is(#raceMenu, #raceChoice, #carMenu) .dealer-grid .tile p {
+  margin: 0;
+  color: var(--pilot-muted);
+  font: 500 13px/1.4 var(--pilot-body);
+}
+
+#raceChoice .race-tracks {
+  width: min(100%, 560px);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--pilot-gap);
+  margin-bottom: 20px;
+}
+
+#raceChoice .race-tracks:not(#raceMapOptions) > label {
+  min-height: 56px;
+}
+
+#raceChoice .race-tracks legend {
+  color: var(--pilot-ink);
+  font: 700 14px/1.3 var(--pilot-body);
+}
+
+#raceChoice .race-tracks label {
+  display: block;
+  min-height: 96px;
+  padding: 12px 36px 12px 12px;
+  border: 1px solid var(--pilot-edge);
+  border-radius: var(--pilot-radius);
+  background: var(--pilot-panel);
+  text-align: left;
+}
+
+#raceChoice .race-tracks label:has(:checked) {
+  border-color: var(--pilot-accent);
+  background: var(--pilot-selected);
+  box-shadow: none;
+}
+
+#raceChoice .race-tracks label::after {
+  position: absolute;
+  top: 14px;
+  right: 12px;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border: 1px solid var(--pilot-muted);
+  border-radius: 50%;
+  color: var(--pilot-accent);
+  font: 800 13px/1 var(--pilot-body);
+  pointer-events: none;
+  content: '';
+}
+
+#raceChoice .race-tracks label:has(:checked)::after {
+  border-color: var(--pilot-accent);
+  content: '✓';
+}
+
+#raceChoice .race-tracks :is(.track-name, small) {
+  display: block;
+  margin-top: 4px;
+  color: var(--pilot-muted);
+  font: 550 12px/1.3 var(--pilot-body);
+}
+
+#raceChoice .race-tracks small b {
+  color: var(--pilot-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+#raceChoice #raceMapOptions {
+  width: min(100%, 760px);
+}
+
+#raceChoice #raceMapOptions > label {
+  display: grid;
+  align-content: start;
+  place-items: stretch;
+  overflow: clip;
+  padding: 0;
+}
+
+#raceMapOptions .race-map-preview {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 12 / 5;
+  object-fit: cover;
+  border-bottom: 1px solid var(--pilot-edge);
+  pointer-events: none;
+}
+
+#raceMapOptions .race-map-copy {
+  padding: 10px 12px 12px;
+  pointer-events: none;
+}
+
+#raceChoice #raceMapOptions > label::after {
+  top: 8px;
+  right: 8px;
+  background: var(--pilot-inactive);
+}
+
+:is(#garage, #result) :is(#firstUpgrade402, #raceFeedback402) {
+  padding: 12px 16px;
+  border: 1px solid var(--pilot-edge);
+  border-radius: 8px;
+  background: var(--pilot-panel-raised);
+}
+
+:is(#firstUpgrade402, #raceFeedback402) .car-record {
+  margin: 4px 0;
+  color: var(--pilot-ink);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+#raceFeedback402 h2 {
+  margin-bottom: 4px;
+  color: var(--pilot-muted);
+  font: 700 13px/1.3 var(--pilot-body);
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+:is(#garage, #result) :is(.garage-tabs button, .upgrade button, .race-actions button, select) {
+  min-height: 44px;
+}
+
+#garage .garage-tabs button[aria-pressed=true] {
+  border-color: var(--pilot-field-edge);
+  background: var(--pilot-panel-raised);
+  color: var(--pilot-ink);
+  box-shadow: inset 0 -2px var(--pilot-accent);
+}
+
+#garage .upgrade-actions .btn:not(.ghost) {
+  border: 1px solid var(--pilot-edge);
+  background: var(--pilot-panel-raised);
+  color: var(--pilot-ink);
+}
+
+#garage .upgrade-actions .btn:not(.ghost):not(:disabled):hover {
+  border-color: var(--pilot-field-edge);
+}
+
+:is(#home, #raceMenu, #raceChoice, #carMenu, #dealer, #garage, #result) :is(button, select):focus-visible,
+#raceChoice .race-tracks label:has(:focus-visible) {
+  outline: 2px solid var(--pilot-accent);
+  outline-offset: 3px;
+}
+
+:is(#home, #raceMenu, #raceChoice, #carMenu, #dealer, #garage, #result) :is(.btn, .tile):not(:disabled) {
+  transition: transform var(--pilot-press);
+}
+
+:is(#home, #raceMenu, #raceChoice, #carMenu, #dealer, #garage, #result) :is(.btn, .tile):not(:disabled):active {
+  transform: translateY(1px);
+}
+
+@media (max-width: 640px) {
+  body:has(.wrap > section:not(#driving, .hidden)) > .top {
+    position: relative;
+    height: auto;
+    min-height: 64px;
+    padding-block: 8px;
+  }
+
+  .top #musicHeader {
+    position: static;
+  }
+
+  .top #musicHeader .music-panel {
+    top: calc(100% + 4px);
+    right: 12px;
+    left: 12px;
+    width: auto;
+  }
+
+  .top #musicHeader:not([open]) .music-panel {
+    display: none;
+  }
+
+  #home .home-intro {
+    align-items: flex-start;
+    min-height: max(338px, calc(170px + 49vw));
+  }
+
+  #home .home-intro h1 {
+    font-size: clamp(43px, 12vw, 64px);
+    margin-bottom: 12px;
+  }
+
+  #home .home-intro p {
+    font-size: 13px;
+  }
+
+  #home .hero-quick-actions {
+    margin-top: 12px;
+  }
+
+  #home .hero-quick-actions .btn {
+    padding-inline: 12px;
+    font-size: 13px;
+  }
+
+  #home .profilegrid,
+  :is(#raceMenu, #raceChoice, #carMenu) .dealer-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  #home .menu .tile {
+    min-height: 88px;
+  }
+
+  :is(#raceMenu, #raceChoice, #carMenu) .dealer-grid .tile {
+    min-height: 70px;
+    gap: 4px;
+    padding: 12px;
+  }
+
+  :is(#raceMenu, #raceChoice, #carMenu) > .hero {
+    flex-wrap: wrap;
+    align-content: center;
+  }
+
+  #raceChoice .race-tracks label {
+    min-height: 104px;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 480px) {
+  #raceChoice > .hero {
+    min-height: 52px;
+    margin-bottom: 8px;
+    padding: 4px 12px;
+  }
+
+  #raceChoice .race-tracks {
+    margin-bottom: 8px;
+  }
+
+  #raceChoice .race-tracks label {
+    min-height: 68px;
+    padding-block: 6px;
+  }
+
+  #raceChoice .race-tracks:not(#raceMapOptions) > label {
+    min-height: 44px;
+  }
+
+  #raceChoice #raceMapOptions > label {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    align-content: stretch;
+  }
+
+  #raceMapOptions .race-map-preview {
+    height: 100%;
+    min-height: 80px;
+    border-right: 1px solid var(--pilot-edge);
+    border-bottom: 0;
+  }
+
+  #raceMapOptions .race-map-copy {
+    align-self: center;
+    padding: 8px 28px 8px 10px;
+  }
+
+  #raceChoice #raceModeOptions .tile {
+    min-height: 62px;
+    gap: 3px;
+    padding: 8px 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(#home, #raceMenu, #raceChoice, #carMenu, #dealer, #garage, #result) :is(.btn, .tile):not(:disabled) {
+    transition: none;
+  }
+
+  :is(#home, #raceMenu, #raceChoice, #carMenu, #dealer, #garage, #result) :is(.btn, .tile):not(:disabled):active {
+    transform: none;
+  }
+}
+
+
+/* Shared screens use the same surfaces and controls outside the race canvas. */
+body:not(.driving-active) > .top {
+  padding-inline: clamp(12px, 4vw, 64px);
+}
+
+body:not(.driving-active) :is(.wrap > section:not(#driving), .top) :is(button, select, input, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--pilot-accent);
+  outline-offset: 3px;
+}
+
+body:not(.driving-active) .wrap > section:not(#driving) :is(button.btn, select, .field input) {
+  min-height: 44px;
+}
+
+body:not(.driving-active) .wrap > section:not(#driving) :is(.field input, select) {
+  min-width: 0;
+  border-color: var(--pilot-field-edge);
+  color: var(--pilot-ink);
+}
+
+body:not(.driving-active) .wrap > section:not(#driving) .field > span {
+  color: var(--pilot-muted);
+  font: 650 12px/1.35 var(--pilot-body);
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+body:not(.driving-active) .wrap > section:not(#driving) .btn:disabled {
+  opacity: 1;
+  border-color: var(--pilot-edge);
+  background: var(--pilot-inactive);
+  color: var(--pilot-muted);
+  cursor: not-allowed;
+}
+
+:is(#campaign, #communityMenu, #crew, #pilots, #exchange, #shop, #raceLobby, #dealer) > .hero {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  min-height: clamp(88px, 12vw, 152px);
+  margin: 0 0 16px;
+  padding: clamp(12px, 3vw, 24px);
+  border: 1px solid var(--pilot-edge);
+  border-radius: var(--pilot-radius);
+  background: var(--pilot-panel);
+  color: var(--pilot-ink);
+}
+
+:is(#campaign, #dealer) > .hero {
+  background: linear-gradient(90deg, var(--pilot-shade) 30%, var(--pilot-clear)), url('../-Assets/Texture/gearline-rua-residencial.webp') center 54% / cover;
+}
+
+:is(#campaign, #communityMenu, #crew, #pilots, #exchange, #shop, #raceLobby, #dealer) > .hero h1 {
+  min-width: 0;
+  margin: 0;
+  font: 850 clamp(34px, 5vw, 64px)/.98 var(--pilot-display);
+  overflow-wrap: break-word;
+  text-wrap: balance;
+}
+
+:is(#campaign, #communityMenu, #crew, #pilots, #exchange, #shop, #raceLobby, #dealer) > .hero .btn {
+  font: 700 13px/1.2 var(--pilot-body);
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+:is(#campaign, #crew, #pilots, #exchange, #dealer, #garage, #raceLobby) :is(.social-card, .race-lobby, .mission-detail, .dealer-grid > .panel, .garagegrid > .specs) {
+  min-width: 0;
+  border: 1px solid var(--pilot-edge);
+  border-radius: var(--pilot-radius);
+  background: var(--pilot-panel);
+  color: var(--pilot-ink);
+  box-shadow: none;
+}
+
+:is(#crew, #pilots, #exchange, #garage, #dealer, #home) :is(.social-card, .specs, .pilot) .eyebrow {
+  color: var(--pilot-muted);
+  font: 650 12px/1.3 var(--pilot-body);
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+:is(#communityMenu, #carMenu) .dealer-grid .tile {
+  justify-content: stretch;
+  justify-items: start;
+  border-color: var(--pilot-edge);
+  background: var(--pilot-panel);
+  text-align: left;
+}
+
+#communityMenu .dealer-grid .tile {
+  display: grid;
+  align-content: center;
+  gap: 8px;
+  min-height: 104px;
+  padding: 16px;
+}
+
+#communityMenu .dealer-grid .tile::before {
+  content: none;
+}
+
+#communityMenu .dealer-grid .tile h3 {
+  margin: 0;
+  color: var(--pilot-ink);
+  font: 800 clamp(24px, 3vw, 36px)/1 var(--pilot-display);
+}
+
+#communityMenu .dealer-grid .tile p {
+  margin: 0;
+  color: var(--pilot-muted);
+  font: 500 13px/1.4 var(--pilot-body);
+}
+
+:is(#communityMenu, #carMenu) .dealer-grid .tile:hover {
+  background: var(--pilot-panel-raised);
+}
+
+:is(#crew, #pilots) .social-layout {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+:is(#crew, #pilots, #raceLobby) :is(.social-list li, .invite-list li) {
+  gap: 8px;
+  border-color: var(--pilot-edge);
+  background: var(--pilot-inactive);
+}
+
+#pilots .pilot-scopes {
+  gap: 8px;
+}
+
+#pilots .pilot-scopes button[aria-pressed=true] {
+  border-color: var(--pilot-accent);
+  background: var(--pilot-selected);
+  color: var(--pilot-ink);
+}
+
+#exchange .exchange-card {
+  margin-inline: 0;
+}
+
+#exchange :is(.exchange-balances, .exchange-rate) {
+  font-variant-numeric: tabular-nums;
+}
+
+:is(#crew, #pilots, #exchange, #raceLobby) :is(.social-status, #inviteStatus):empty {
+  display: none;
+}
+
+#shop .shop-empty {
+  max-width: 580px;
+  padding: 24px;
+  border-color: var(--pilot-edge);
+  background: var(--pilot-panel);
+  color: var(--pilot-muted);
+  font: 500 15px/1.5 var(--pilot-body);
+}
+
+#dealer .dealer-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+#dealer .dealer-grid > .panel:not(.hidden) {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: clamp(12px, 2vw, 20px);
+  text-align: left;
+}
+
+#dealer .dealer-grid > .panel h2 {
+  margin: 2px 0 0;
+  font-size: clamp(23px, 3vw, 34px);
+  line-height: 1;
+  overflow-wrap: anywhere;
+}
+
+#dealer .dealer-grid > .panel .dealer-car {
+  width: 100%;
+  margin: 10px 0 0;
+}
+
+#dealer .dealer-grid > .panel p {
+  margin: 8px 0 12px;
+  font-size: 13px;
+}
+
+#dealer .dealer-card-footer {
+  display: grid;
+  gap: 8px;
+  align-self: stretch;
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid var(--pilot-edge);
+  font-variant-numeric: tabular-nums;
+}
+
+#dealer .dealer-offer {
+  display: grid;
+  gap: 3px;
+}
+
+#dealer [data-dealer-state=owned] .dealer-offer {
+  display: none;
+}
+
+#dealer .dealer-price {
+  color: var(--pilot-ink);
+  font: 800 clamp(22px, 3vw, 30px)/1 var(--pilot-display);
+}
+
+#dealer .dealer-balance {
+  min-height: 0;
+  margin: 0;
+  color: var(--pilot-muted);
+  font-size: 11px;
+}
+
+#dealer .dealer-card-footer .btn {
+  padding-inline: 7px;
+  font: 750 12px/1.2 var(--pilot-body);
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+#dealer [data-dealer-state=owned] .dealer-card-footer .btn:disabled {
+  border-color: var(--pilot-edge);
+  background: var(--pilot-panel-raised);
+  color: var(--pilot-ink);
+}
+
+#garage .garagegrid {
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  gap: 16px;
+}
+
+#garage .garage-tabs {
+  gap: 8px;
+}
+
+#garage .upgrade {
+  min-width: 0;
+  gap: 8px;
+}
+
+#campaignStages.campaign-stages {
+  grid-template-columns: minmax(0, 1fr) minmax(270px, .42fr);
+  gap: 16px;
+  margin-block: 16px;
+}
+
+#campaign :is(.campaign-map-header, .campaign-map-legend) {
+  padding: 12px;
+  font: 650 12px/1.35 var(--pilot-body);
+  letter-spacing: normal;
+}
+
+#campaign .campaign-map-header b {
+  color: var(--pilot-muted);
+}
+
+#campaign .campaign-map-shell {
+  border-color: var(--pilot-edge);
+  border-radius: var(--pilot-radius);
+}
+
+#campaign .mission-detail {
+  padding: 16px;
+}
+
+#campaign .mission-place {
+  color: var(--pilot-accent);
+  font: 650 13px/1.4 var(--pilot-body);
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+#campaign .mission-detail dl {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+#campaign :is(.mission-detail dt, .mission-prize > span, .mission-state) {
+  color: var(--pilot-muted);
+  font: 600 12px/1.35 var(--pilot-body);
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+#result.result {
+  --result-penalty: #ff9b83;
+  max-width: 760px;
+  margin-block: 16px;
+  padding: clamp(14px, 3vw, 28px);
+  text-align: left;
+}
+
+#result .race-result-heading {
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--pilot-edge);
+}
+
+#result #resulttitle {
+  margin: 4px 0 0;
+  font: 800 clamp(27px, 4vw, 43px)/1 var(--pilot-display);
+  overflow-wrap: break-word;
+}
+
+#result .race-comparison {
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 8px;
+  margin: 12px 0;
+}
+
+#result .race-time {
+  min-width: 0;
+  padding: clamp(9px, 2vw, 16px);
+  border-color: var(--pilot-edge);
+  background: var(--pilot-panel);
+  font-variant-numeric: tabular-nums;
+}
+
+#result .race-player {
+  border-top: 2px solid var(--pilot-accent);
+}
+
+#result #resulttime {
+  color: var(--pilot-accent);
+  font-size: clamp(35px, 8vw, 76px);
+  line-height: .9;
+  text-shadow: none;
+}
+
+#result #rivalTime {
+  color: var(--pilot-ink);
+  font-size: clamp(29px, 6.8vw, 60px);
+}
+
+#result[data-outcome=penalty] :is(.race-player, #resulttime) {
+  border-top-color: var(--result-penalty);
+  color: var(--result-penalty);
+}
+
+#result :is(.race-stats .stat span, .race-time > span, #resultMode) {
+  color: var(--pilot-muted);
+  font-size: 12px;
+  letter-spacing: normal;
+}
+
+#result .race-splits {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px 8px;
+  padding-top: 8px;
+}
+
+#result .race-splits > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 5px;
+  padding: 4px 6px;
+  border-radius: 4px;
+  background: var(--pilot-inactive);
+}
+
+#result .race-splits dd {
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+#result .race-result-comparisons:has(> :not(.hidden)) {
+  display: grid;
+  gap: 4px;
+  margin-bottom: 12px;
+  padding: 8px 12px;
+  border-inline-start: 2px solid var(--pilot-field-edge);
+  background: var(--pilot-panel);
+}
+
+#result .race-result-comparisons > p {
+  justify-content: space-between;
+  margin: 0;
+  color: var(--pilot-muted);
+  font-size: 13px;
+}
+
+#result .race-stats {
+  margin-bottom: 12px;
+}
+
+#result .race-stats .stat {
+  min-width: 0;
+  padding: 8px;
+}
+
+#result #raceFeedback402 {
+  margin-bottom: 12px;
+}
+
+@media (orientation: landscape) and (max-height: 480px) {
+  #result.result {
+    margin-block: 0 8px;
+    padding: 12px 18px;
+  }
+
+  #result .race-result-heading {
+    padding-bottom: 7px;
+  }
+
+  #result #resulttitle {
+    font-size: 28px;
+  }
+
+  #result .race-comparison {
+    margin-block: 8px;
+  }
+
+  #result .race-time {
+    padding: 9px 11px;
+  }
+
+  #result #resulttime {
+    font-size: 52px;
+  }
+
+  #result #rivalTime {
+    font-size: 46px;
+  }
+
+  #result .race-splits > div {
+    padding-block: 2px;
+  }
+
+  #result .race-result-comparisons:has(> :not(.hidden)) {
+    padding-block: 5px;
+    gap: 2px;
+  }
+}
+
+@media (max-width: 480px) {
+  #result .race-splits {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  #result .race-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 940px) {
+  #campaignStages.campaign-stages {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  #campaign .campaign-city {
+    min-width: 0;
+  }
+}
+
+@media (max-width: 760px) {
+  :is(#crew, #pilots) .social-layout,
+  #garage .garagegrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  #dealer .dealer-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+}
+
+@media (max-width: 640px) {
+  .wrap > :is(#auth, #campaign, #communityMenu, #crew, #pilots, #exchange, #shop, #raceLobby, #dealer, #garage, #result) {
+    min-width: 0;
+  }
+
+  #communityMenu .dealer-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  #communityMenu .dealer-grid .tile {
+    min-height: 80px;
+    padding: 12px;
+  }
+
+  #pilots .pilot-scopes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  :is(#crew, #pilots, #raceLobby) :is(.social-list li, .invite-list li) {
+    flex-wrap: wrap;
+  }
+
+  #campaign .mission-pin {
+    width: 44px;
+    height: 44px;
+  }
+
+  #campaign .mission-pin small {
+    display: none;
+  }
+
+  #campaign .mission-number {
+    right: 16px;
+    font-size: 64px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  #result .race-actions > button {
+    flex: 1 1 min(100%, 180px);
+  }
+}
+
+@media (max-width: 380px) {
+  #dealer .dealer-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  :is(#crew, #pilots) .social-search {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (orientation: landscape) and (max-height: 500px) and (min-width: 700px) {
+  #garage .garagegrid {
+    grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  }
+}
+
+
+
+#homeTutorial {
+  position: fixed;
+  inset: clamp(16px, 16dvh, 144px) 0 auto;
+  box-sizing: border-box;
+  width: min(460px, calc(100% - 32px));
+  max-height: 78dvh;
+  overflow: auto;
+  margin: 0 auto;
+  padding: clamp(16px, 4vw, 32px);
+  border: 1px solid var(--pilot-accent);
+  border-radius: var(--pilot-radius);
+  background: var(--pilot-panel);
+  color: var(--pilot-ink);
+}
+
+#homeTutorial::backdrop {
+  background: var(--pilot-tutorial-backdrop);
+  backdrop-filter: blur(3px);
+}
+
+#homeTutorialTitle {
+  margin: 0 0 8px;
+  color: var(--pilot-accent);
+  font: 850 clamp(36px, 6vw, 56px)/1 var(--pilot-display);
+}
+
+#homeTutorialDescription {
+  margin: 0;
+  color: var(--pilot-ink);
+  font: 500 15px/1.55 var(--pilot-body);
+}
+
+.home-tutorial-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.home-tutorial-actions .btn {
+  min-height: 44px;
+  font: 750 14px/1.2 var(--pilot-body);
+  text-transform: none;
+  letter-spacing: normal;
+  transition: transform var(--pilot-press);
+}
+
+.home-tutorial-actions .btn:active {
+  transform: translateY(1px);
+}
+
+.home-tutorial-actions .btn:focus-visible {
+  outline: 2px solid var(--pilot-accent);
+  outline-offset: 3px;
+}
+
+@media (max-width: 360px) {
+  .home-tutorial-actions .btn {
+    flex: 1 1 auto;
+    padding-inline: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-tutorial-actions .btn {
+    transition: none;
+  }
+
+  .home-tutorial-actions .btn:active {
+    transform: none;
+  }
+}
+
+
+#result[data-tutorial=true][data-solo=true] .race-stats .stat:has(#resultcash) {
+  display: block;
+}
+
+#inviteForm:has(#streetStakeField:not(.hidden)) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 12px;
+}
+
+#streetStakeHelp {
+  display: block;
+  margin-top: 4px;
+  color: var(--pilot-muted);
+  font: 500 12px/1.45 var(--pilot-body);
+}
+
+#inviteForm:has(#streetStakeField:not(.hidden)) #inviteSend {
+  justify-self: start;
+}
+
+@media (max-width: 520px) {
+  #inviteForm:has(#streetStakeField:not(.hidden)) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
