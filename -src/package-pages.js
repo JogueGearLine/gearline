@@ -59,7 +59,7 @@ const files=[
  '-Assets/Veículos/-Astra2011/freios.webp',
  '-Assets/Veículos/-ChevetteSL/carroceria.webp',
  '-Assets/Veículos/-ChevetteSL/mascara-pintura.png',
- '-Assets/Veículos/-ChevetteSL/roda.webp',
+ '-Assets/Veículos/-ChevetteSL/roda-flanco.webp',
  '-Assets/Veículos/-ChevetteSL/freios.webp',
  '-Assets/Veículos/-Atualizados/rodas-encaixe-v2.webp',
  '-Assets/Veículos/-Atualizados/freios-compartilhados.webp',

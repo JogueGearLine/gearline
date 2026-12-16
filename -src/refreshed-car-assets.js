@@ -31,10 +31,10 @@ const refreshedCarSpecs={
  chevette:{
   bodyPath:'-Assets/Veículos/-ChevetteSL/carroceria.webp',
   maskPath:'-Assets/Veículos/-ChevetteSL/mascara-pintura.png',
-  wheelPath:'-Assets/Veículos/-ChevetteSL/roda.webp',
+  wheelPath:'-Assets/Veículos/-ChevetteSL/roda-flanco.webp',
   brakePath:'-Assets/Veículos/-ChevetteSL/freios.webp',
-  rearDrumX:408,
-  width:1600,height:533,sill:493,diameter:236,axles:[342,1207],
+  frontDiscRatio:.55,rearDrumX:408,
+  width:1600,height:533,sill:493,diameter:222,axles:[342,1207],
   exhaust:[1516,454],tailLight:[1524,344,13,13],
   cabin:{position:[660,121,143],glass:[[555,255],[604,211],[671,150],[705,124],[745,119],[885,117],[891,124],[879,251],[858,262],[553,266]]}
  }
