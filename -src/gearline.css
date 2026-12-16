@@ -113,6 +113,11 @@ body:has(#home:not(.hidden)){
 .garage-tabs .btn{padding:9px 6px;letter-spacing:.5px}
 .garage-tabs .btn[aria-pressed=true]{background:var(--lime);border-color:var(--lime);color:#11180b}
 .suspension-settings{margin:8px 0 0;border:1px solid var(--line);border-radius:8px;padding:10px;display:grid;gap:8px;font-size:12px}
+.upgrade.caliper-options{display:grid;gap:8px}
+.caliper-finishes{display:flex;flex-wrap:wrap;gap:4px}
+.caliper-finishes button{display:grid;place-items:center;width:44px;height:44px;border:1px solid var(--line);border-radius:8px;background:#111a23;cursor:pointer}
+.caliper-finishes button::before{content:'';width:23px;height:23px;border:1px solid #ffffff60;border-radius:50%;background:var(--caliper-color)}
+.caliper-finishes button[aria-pressed=true]{border-color:var(--lime)}
 .suspension-settings label{display:flex;justify-content:space-between;align-items:center;gap:6px}
 .suspension-settings select{font:inherit;background:#101820;color:var(--white);border:1px solid var(--line);border-radius:5px;padding:6px}
 

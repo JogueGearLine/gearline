@@ -53,6 +53,11 @@ function createGearLineAccounts() {
   ?['gol','peugeot206','astra','chevette','lancer','kadett','civic'].filter(id=>Array.isArray(saved.ownedVehicles)&&saved.ownedVehicles.includes(id))
   :['gol','peugeot206'];
   base.vehicleId=base.ownedVehicles.includes(saved?.vehicleId)?saved.vehicleId:base.ownedVehicles[0]??null;
+  base.caliperColors={};
+  for(const id of base.ownedVehicles){
+   const finish=saved?.caliperColors?.[id];
+   if(Number.isInteger(finish)&&finish>=0&&finish<=5)base.caliperColors[id]=finish;
+  }
   base.best=Number.isFinite(Number(saved?.best))&&Number(saved?.best)>0?Number(saved?.best):null;
   base.best600=Number.isFinite(Number(saved?.best600))&&Number(saved?.best600)>0?Number(saved?.best600):null;
   base.carBests={};
