@@ -19,21 +19,21 @@ const refreshedCarSpecs={
   cabin:{position:[676,93,150],glass:[[559,230],[636,170],[705,128],[765,104],[833,87],[931,77],[939,83],[909,232],[642,249],[559,248]]}
  },
  astra:{
-  bodyPath:'-Assets/Veículos/-Astra2011/carroceria.webp',
-  maskPath:'-Assets/Veículos/-Astra2011/mascara-pintura.png',
+  bodyPath:'-Assets/Veículos/-Astra2011/carroceria-caixas.webp',
+  maskPath:'-Assets/Veículos/-Astra2011/mascara-pintura-caixas.png',
   wheelPath:'-Assets/Veículos/-Astra2011/roda.webp',
-  brakePath:'-Assets/Veículos/-Astra2011/freios.webp',
-  rearDrumX:408,
+  brakePath:'-Assets/Veículos/-Astra2011/freios-acabamento.webp',
+  rearDrumX:408,rearDrumRatio:.46,
   width:1600,height:533,sill:519,diameter:258,axles:[328,1305],
   exhaust:[1513,497],tailLight:[1500,327,12,18],
   cabin:{position:[648,126,139],glass:[[520,253],[567,210],[622,174],[685,148],[755,126],[832,117],[893,117],[864,241],[620,267],[518,274]]}
  },
  chevette:{
-  bodyPath:'-Assets/Veículos/-ChevetteSL/carroceria.webp',
-  maskPath:'-Assets/Veículos/-ChevetteSL/mascara-pintura.png',
+  bodyPath:'-Assets/Veículos/-ChevetteSL/carroceria-caixas-justas.webp',
+  maskPath:'-Assets/Veículos/-ChevetteSL/mascara-pintura-caixas-justas.png',
   wheelPath:'-Assets/Veículos/-ChevetteSL/roda-flanco.webp',
-  brakePath:'-Assets/Veículos/-ChevetteSL/freios.webp',
-  frontDiscRatio:.55,rearDrumX:408,
+  brakePath:'-Assets/Veículos/-ChevetteSL/freios-acabamento.webp',
+  frontDiscRatio:.55,rearDrumX:408,rearDrumRatio:.48,
   width:1600,height:533,sill:493,diameter:222,axles:[342,1207],
   exhaust:[1516,454],tailLight:[1524,344,13,13],
   cabin:{position:[660,121,143],glass:[[555,255],[604,211],[671,150],[705,124],[745,119],[885,117],[891,124],[879,251],[858,262],[553,266]]}

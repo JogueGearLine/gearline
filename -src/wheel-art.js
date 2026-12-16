@@ -29,7 +29,7 @@ const GearLineWheelArt=(()=>{
   const spec=refreshedCarSpecs[id];
   const drumX=index===1?spec?.rearDrumX:undefined;
   const defaultBrakeRatio=layered?(index===0?.48:.43):(index===0?.636:.581);
-  const brakeRatio=(index===0?spec?.frontDiscRatio:undefined)??defaultBrakeRatio;
+  const brakeRatio=(index===0?spec?.frontDiscRatio:spec?.rearDrumRatio)??defaultBrakeRatio;
   const brakeDiameter=diameter*brakeRatio;
   if(!layered){
    ctx.fillStyle='#1a1c20';
