@@ -168,7 +168,7 @@
  <div class="panel race-lobby">
   <form id="inviteForm">
    <label class="field"><span>NOME DO PILOTO</span><input id="invitePilot" required minlength="2" maxlength="18" autocomplete="off"></label>
-   <label class="field hidden" id="streetStakeField"><span>Aposta por piloto, em reais do jogo</span><input id="streetStake" type="text" inputmode="numeric" pattern="[0-9]+" autocomplete="off" aria-describedby="streetStakeHelp"><small id="streetStakeHelp">Ao propor, você concorda com o valor. A reserva acontece quando o outro piloto aceita. Sair depois de iniciada a corrida perde a aposta.</small></label>
+   <label class="field hidden" id="streetStakeField"><span>Aposta opcional por piloto, em reais do jogo</span><input id="streetStake" type="text" inputmode="numeric" pattern="[0-9]+" autocomplete="off" aria-describedby="streetStakeHelp"><small id="streetStakeHelp">Deixe em branco para convidar sem aposta. Com valor, a reserva acontece quando o outro piloto aceita. Sair após a largada perde a aposta.</small></label>
    <button class="btn" id="inviteSend" type="submit"><span id="inviteSendLabel">Convidar</span> · <span id="inviteDistance">402 m</span></button>
   </form>
   <p id="inviteStatus" class="muted" role="status"></p>
@@ -263,7 +263,7 @@
 </section>
 </main><aside id="raceNotice" class="race-notice hidden" aria-label="Convite de corrida" aria-live="polite"><div class="race-notice-copy"><span class="eyebrow">Convite de arrancada</span><strong id="raceNoticePilot"></strong><small id="raceNoticeDetail" class="muted"></small></div><div id="raceNoticeActions" class="row"><button id="raceNoticeAccept" class="btn" type="button">ACEITAR</button><button id="raceNoticeDecline" class="btn ghost" type="button">RECUSAR</button></div><p id="raceNoticeStatus" class="muted" role="status"></p></aside><div id="toast" class="toast hidden"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js" integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ" crossorigin="anonymous"></script>
-<script src="-src/accounts.js?v=20261214-freios"></script>
+<script src="-src/accounts.js?v=20261220-convites-rua"></script>
 <script src="-src/new-vehicles.js?v=20261215-chevette-sl"></script>
 <script src="-src/kadett-assets.js?v=20261211-sprites"></script>
 <script src="-src/civic-assets.js?v=20261215-piloto-compartilhado"></script>
@@ -272,10 +272,10 @@
 <script src="-src/body-art.js?v=20261215-chevette-sl"></script>
 <script src="-src/race-physics.js?v=20261212-ficha-cronometragem"></script>
 <script src="-src/pages-config.js?v=20261213-aposta-rua"></script>
-<script src="-src/race-online.js?v=20261213-aposta-rua"></script>
-<script src="-src/race-lobby.js?v=20261213-aposta-rua"></script>
+<script src="-src/race-online.js?v=20261220-convites-rua"></script>
+<script src="-src/race-lobby.js?v=20261220-convites-rua"></script>
 <script src="-src/community.js?v=20261207-v86"></script>
-<script src="-src/pilots.js?v=20261213-aposta-rua"></script>
+<script src="-src/pilots.js?v=20261220-convites-rua"></script>
 <script src="-src/free-online.js?v=20261207-v86"></script>
 <script src="-src/campaign-map.js?v=20261211-global"></script>
 <script src="-src/official-track.js?v=20261212-placas-dragway"></script>
@@ -284,4 +284,4 @@
 <script src="-src/-audio/mixer.js?v=20261213-synthpop"></script>
 <script src="-src/-audio/engine.js?v=20261213-turbo-original"></script>
 <script src="-src/-audio/exhaust.js?v=20261213-audio"></script>
-<script src="-src/game.js?v=20261215-chevette-sl"></script><script src="-src/login-scene.js?v=20261207-v86"></script><script src="-src/visual-feedback.js?v=20261207-v86"></script></body></html>
+<script src="-src/game.js?v=20261220-convites-rua"></script><script src="-src/login-scene.js?v=20261207-v86"></script><script src="-src/visual-feedback.js?v=20261207-v86"></script></body></html>

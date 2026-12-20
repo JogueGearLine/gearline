@@ -17,23 +17,29 @@ const GearLineOnlineRace=(()=>{
   // The duel server checks who is asking, and the browser sends the session
   // it already holds instead of a secret it could not keep.
   if(authorization)headers.Authorization='Bearer '+authorization;
-  const response=await fetch(duelUrl(path),{
-   method:'POST',headers,
-   body:JSON.stringify(body),signal:AbortSignal.timeout(5000)
-  });
+  let response;
+  try{
+   response=await fetch(duelUrl(path),{
+    method:'POST',headers,
+    body:JSON.stringify(body),signal:AbortSignal.timeout(5000)
+   });
+  }catch{
+   throw new Error('GL_DUEL_CONNECTION');
+  }
   const result=await response.json().catch(()=>({}));
-  if(!response.ok)throw new Error(result.error||'Abra a versão de teste da corrida online.');
+  if(!response.ok)throw new Error(result.error||({401:'GL_SIGN_IN',403:'GL_DUEL_SESSION',429:'GL_DUEL_BUSY'})[response.status]||'GL_DUEL_CONNECTION');
   return result;
  }
 
  async function join(api,inviteId,color=0){
   if(location.protocol==='file:')throw new Error('GL_DUEL_ADDRESS');
   const health=await fetch(duelUrl('health'),{cache:'no-store',signal:AbortSignal.timeout(3000)}).catch(()=>null);
-  if(!health?.ok)throw new Error('GL_DUEL_ADDRESS');
+  if(!health?.ok)throw new Error(configuredOrigin?'GL_DUEL_CONNECTION':'GL_DUEL_ADDRESS');
   await api.flush?.();
   const authorization=await api.duelAuthToken?.();
   const ticket=await api.duelTicket(inviteId);
   const {key,id,track,stake}=await request('join',{inviteId,ticket,color},authorization);
+  if(!key||!id)throw new Error('GL_DUEL_CONNECTION');
   let closed=false;
   let pending=false;
   let nextRequest=0;

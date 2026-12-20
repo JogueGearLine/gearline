@@ -67,7 +67,7 @@ function show(id){if(GearLineCommunity.busy)return;if(id==='garage'&&!data?.vehi
  // Trocar de tela e cortar seco. Um fade curto da a sensacao de painel de
  // fliperama sem custar quadro.
  const screen=$(id);
- if(screen){screen.classList.remove('screen-in');void screen.offsetWidth;screen.classList.add('screen-in');}if(id==='auth'){GearLinePilots.stop()}if(id==='home'){renderProfile();drawHomeCar()}if(id==='garage'){drawCar();renderGarage()}if(id==='dealer')renderDealer();if(id==='campaign')renderCampaign();if(id==='raceChoice')renderTrackRecords();if(id==='raceLobby')GearLineRaceLobby.open(accounts,raceTracks[selectedRaceTrack()],(connection,distance)=>startGame('race','online',connection.track==='street'?(distance===600?'street600':'street'):(distance===600?'dusk':'night'),connection),prepareOnlineRace,syncRaceWallet);else GearLineRaceLobby.close();if(id!=='driving'){stopGame();window.scrollTo(0,0)}if(id==='crew'||id==='exchange')GearLineCommunity.open(id,accounts,data);else GearLineCommunity.close();if(id==='pilots')GearLinePilots.open(accounts);else GearLinePilots.close();GearLinePilots.screen(id);syncHomeTutorial(id);
+ if(screen){screen.classList.remove('screen-in');void screen.offsetWidth;screen.classList.add('screen-in');}if(id==='auth'){GearLinePilots.stop()}if(id==='home'){renderProfile();drawHomeCar()}if(id==='garage'){drawCar();renderGarage()}if(id==='dealer')renderDealer();if(id==='campaign')renderCampaign();if(id==='raceChoice')renderTrackRecords();if(id==='raceLobby')GearLineRaceLobby.open(accounts,raceTracks[selectedRaceTrack()],(connection,distance,street)=>startGame('race','online',street||connection.track==='street'?(distance===600?'street600':'street'):(distance===600?'dusk':'night'),connection),prepareOnlineRace,syncRaceWallet);else GearLineRaceLobby.close();if(id!=='driving'){stopGame();window.scrollTo(0,0)}if(id==='crew'||id==='exchange')GearLineCommunity.open(id,accounts,data);else GearLineCommunity.close();if(id==='pilots')GearLinePilots.open(accounts);else GearLinePilots.close();GearLinePilots.screen(id);syncHomeTutorial(id);
  GearLineAudio.setScene(id,id==='result'?$('result').dataset.audioOutcome:undefined);
 }
 let toastTimer=0;
@@ -1104,10 +1104,8 @@ function renderTrackRecords(){
  const previewPath=previewImage+'?v=20261212-placas-dragway';
  if(preview.getAttribute('src')!==previewPath)preview.src=previewPath;
  const street=map==='street';
- $('raceInviteTrack').classList.toggle('hidden',street&&!streetWagersEnabled);
  $('raceClockDescription').textContent=street?'Corra sozinho e veja o tempo da passada.':'Corra sozinho para bater seu melhor tempo.';
- $('raceInviteTitle').textContent=street?'Apostar contra piloto':'Convidar piloto';
- $('raceInviteDescription').textContent=street?'Convide um piloto para disputar uma aposta em dinheiro do jogo.':'Envie ou aceite um convite para o teste privado.';
+ $('raceInviteDescription').textContent=street?'Convide um piloto para um duelo privado na Rua.':'Convide um piloto para um duelo privado na Dragway.';
 }
 
 for(const option of document.querySelectorAll('[name=raceTrack]'))option.addEventListener('change',()=>{

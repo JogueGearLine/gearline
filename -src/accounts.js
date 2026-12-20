@@ -22,6 +22,7 @@ function createGearLineAccounts() {
  const client=window.supabase.createClient(settings.url,settings.key,{auth:{storage,flowType:'pkce',detectSessionInUrl:false}});
  const table=()=>client.from('gearline_saves');
  let account=null;
+ let raceInviteFields=null;
  let recoveryPending=location.hash.includes('type=recovery');
 
  function check({data,error}){
@@ -253,19 +254,29 @@ function createGearLineAccounts() {
    const fields='id,sender_id,sender_name,recipient_name,distance,status,sender_ready,recipient_ready';
    const getInvites=columns=>client.from('gearline_race_invites').select(columns)
     .in('status',['pending','accepted']).order('created_at',{ascending:false}).limit(30);
-   let result=await getInvites(window.GEARLINE_STREET_WAGERS_AVAILABLE===false?fields:fields+',track,stake_text,escrow_state');
-   if(result.error?.code==='42703')result=await getInvites(fields);
-   const rows=check(result);
-   return rows.map(row=>({...row,outgoing:row.sender_id===account?.id}));
+   const courseFields=fields+',street_course';
+   const wagerFields=',track,stake_text,escrow_state';
+   const candidates=window.GEARLINE_STREET_WAGERS_AVAILABLE===false
+    ?[courseFields,fields]:[courseFields+wagerFields,courseFields,fields+wagerFields,fields];
+   for(const columns of raceInviteFields?[raceInviteFields]:candidates){
+    const result=await getInvites(columns);
+    if(result.error?.code==='42703'&&columns!==fields&&!raceInviteFields)continue;
+    const rows=check(result);
+    raceInviteFields=columns;
+    return rows.map(row=>({...row,outgoing:row.sender_id===account?.id}));
+   }
   },
-  async sendRaceInvite(pilot,distance,stake){
+  async sendRaceInvite(pilot,distance,{street=false,stake}={}){
    await waitForRaceInviteCleanup();
    if(stake!==undefined){
     if(window.GEARLINE_STREET_WAGERS_AVAILABLE===false)throw new Error('GL_WAGER_UNAVAILABLE');
     await flush();
     return check(await client.rpc('gearline_create_street_wager',{p_pilot:pilot,p_distance:distance,p_stake:stake}));
    }
-   return check(await client.rpc('gearline_create_race_invite',{p_pilot:pilot,p_distance:distance}));
+   const operation=street?'gearline_create_private_street_invite':'gearline_create_race_invite';
+   const result=await client.rpc(operation,{p_pilot:pilot,p_distance:distance});
+   if(street&&result.error?.code==='PGRST202')throw new Error('GL_STREET_INVITES_UNAVAILABLE');
+   return check(result);
   },
   async actOnRaceInvite(id,action){
    await flush();
