@@ -1,13 +1,14 @@
 // Loads the aligned body, paint, wheel and brake layers for the rebuilt sprites.
 const refreshedCarSpecs={
  gol:{
-  bodyPath:'-Assets/Veículos/-GolQuadrado/carroceria-traseira.webp',
-  maskPath:'-Assets/Veículos/-GolQuadrado/mascara-pintura-traseira.png',
-  wheelPath:'-Assets/Veículos/-GolQuadrado/roda.webp',
-  brakePath:'-Assets/Veículos/-GolQuadrado/disco-e-pincas.webp',
-  width:1600,height:533,sill:495,diameter:252,axles:[326,1301],
-  exhaust:[1528,467],tailLight:[1559,341,8,11],
-  cabin:{position:[725,58,145],glass:[[716,56],[742,46],[988,45],[994,197],[713,202]]}
+  bodyPath:'-Assets/Veículos/-GolQuadrado/-Blender/carroceria.png',
+  maskPath:'-Assets/Veículos/-GolQuadrado/-Blender/mascara-pintura.png',
+  wheelPath:'-Assets/Veículos/-GolQuadrado/-Blender/roda.png',
+  brakePath:'-Assets/Veículos/-GolQuadrado/-Blender/disco.png',
+  caliperPath:'-Assets/Veículos/-GolQuadrado/-Blender/pinca.png',
+  driverPath:'-Assets/Veículos/-GolQuadrado/-Blender/piloto.png',
+  width:1600,height:600,sill:492,diameter:244,axleY:448,axles:[331,1291],
+  exhaust:[1508,467],tailLight:[1541,326,8,12],wheelCanvas:256
  },
  peugeot206:{
   bodyPath:'-Assets/Veículos/-Peugeot206/carroceria-2011.webp',
@@ -23,7 +24,7 @@ const refreshedCarSpecs={
   maskPath:'-Assets/Veículos/-Astra2011/mascara-pintura-caixas.png',
   wheelPath:'-Assets/Veículos/-Astra2011/roda.webp',
   brakePath:'-Assets/Veículos/-Astra2011/freios-acabamento.webp',
-  rearDrumX:408,rearDrumRatio:.46,
+  rearDrumX:408,rearBrakeRatio:.46,
   width:1600,height:533,sill:519,diameter:258,axles:[328,1305],
   exhaust:[1513,497],tailLight:[1500,327,12,18],
   cabin:{position:[648,126,139],glass:[[520,253],[567,210],[622,174],[685,148],[755,126],[832,117],[893,117],[864,241],[620,267],[518,274]]}
@@ -33,10 +34,31 @@ const refreshedCarSpecs={
   maskPath:'-Assets/Veículos/-ChevetteSL/mascara-pintura-caixas-justas.png',
   wheelPath:'-Assets/Veículos/-ChevetteSL/roda-flanco.webp',
   brakePath:'-Assets/Veículos/-ChevetteSL/freios-acabamento.webp',
-  frontDiscRatio:.55,rearDrumX:408,rearDrumRatio:.48,
+  frontDiscRatio:.55,rearDrumX:408,rearBrakeRatio:.48,
   width:1600,height:533,sill:493,diameter:222,axles:[342,1207],
   exhaust:[1516,454],tailLight:[1524,344,13,13],
   cabin:{position:[660,121,143],glass:[[555,255],[604,211],[671,150],[705,124],[745,119],[885,117],[891,124],[879,251],[858,262],[553,266]]}
+ },
+ lancer:{
+  bodyPath:'-Assets/Veículos/-Lancer/carroceria-evo-x-caixas.webp',
+  maskPath:'-Assets/Veículos/-Lancer/mascara-pintura-evo-x-caixas.png',
+  wheelPath:'-Assets/Veículos/-Lancer/roda-evo-x.webp',
+  brakePath:'-Assets/Veículos/-Lancer/freios-evo-x.webp',
+  frontDiscRatio:.55,rearBrakeRatio:.52,
+  wheelWell:[.55,.54],
+  width:1600,height:533,sill:501,diameter:244,axles:[360,1283],
+  exhaust:[1527,474],tailLight:[1507,248,21,19],
+  cabin:{position:[682,108,120],glass:[[645,182],[702,148],[750,122],[812,110],[869,103],[892,109],[872,211],[859,221],[645,227]]}
+ },
+ kadett:{
+  bodyPath:'-Assets/Veículos/-Kadett/carroceria-gsi-1994.webp',
+  maskPath:'-Assets/Veículos/-Kadett/mascara-pintura-gsi-1994.png',
+  wheelPath:'-Assets/Veículos/-Kadett/roda-gsi-1994.webp',
+  brakePath:'-Assets/Veículos/-Kadett/freios-gsi-1994.webp',
+  frontDiscRatio:.50,rearBrakeRatio:.46,
+  width:1600,height:533,sill:494,diameter:246,axles:[322,1275],
+  exhaust:[1527,477],tailLight:[1508,278,13,30],
+  cabin:{position:[645,91,139],glass:[[641,207],[642,168],[684,128],[724,94],[746,84],[899,77],[918,82],[911,211],[899,220],[640,224]]}
  }
 };
 
@@ -45,6 +67,12 @@ if(typeof Image!=='undefined'){
  for(const [id,spec] of Object.entries(refreshedCarSpecs)){
   const body=new Image(),mask=new Image(),wheel=new Image(),brake=new Image();
   refreshedCarSprites[id]={body,mask,frontWheel:wheel,rearWheel:wheel,brake};
+  for(const key of ['driver','caliper']){
+   if(!spec[key+'Path'])continue;
+   const image=new Image();
+   refreshedCarSprites[id][key]=image;
+   image.src=spec[key+'Path'];
+  }
   body.src=spec.bodyPath;
   mask.src=spec.maskPath;
   wheel.src=spec.wheelPath;

@@ -467,11 +467,10 @@ function changeColor(d){
 }
 function ready(im){return im.complete&&im.naturalWidth>0}
 
-for(const image of [lancerBody,lancerMask,lancerFrontWheel,lancerRearWheel,kadettBody,kadettMask,kadettFrontWheel,kadettRearWheel,civicBody,civicMask,civicDetails,civicWheel,civicRearWheel]){
+for(const image of [civicBody,civicMask,civicDetails,civicWheel,civicRearWheel]){
  image.addEventListener('load',()=>{
   if(image===civicDetails)civic.paint.color=null;
   if(!$('garage').classList.contains('hidden'))drawCar();
-  if(image===kadettBody&&!$('dealer').classList.contains('hidden'))drawDealerCar('kadett');
   if(image===civicBody&&!$('dealer').classList.contains('hidden'))drawDealerCar('civic');
  });
 }
@@ -558,7 +557,7 @@ const gol={
  detail:'1.8 aspirado / tração dianteira / 5 marchas',weight:'980 kg',colorKey:'color',
  power:110,...vehiclePhysics.gol,
  body:refreshedCarSprites.gol.body,mask:refreshedCarSprites.gol.mask,
- paint:{},width:golSpriteSpec.width,height:golSpriteSpec.height,...stockWheelFit(golSpriteSpec.sill,golSpriteSpec.diameter),
+ paint:{},width:golSpriteSpec.width,height:golSpriteSpec.height,diameter:golSpriteSpec.diameter,axleY:golSpriteSpec.axleY,
  exhaustX:golSpriteSpec.exhaust[0],exhaustY:golSpriteSpec.exhaust[1],pipeHeight:23,
  brake:ctx=>drawNewBrakeLight(ctx,...golSpriteSpec.tailLight),
  wheels:preparedWheels(refreshedCarSprites.gol.frontWheel,refreshedCarSprites.gol.rearWheel,golSpriteSpec.axles)
@@ -600,8 +599,30 @@ const chevette={
  wheels:preparedWheels(refreshedCarSprites.chevette.frontWheel,refreshedCarSprites.chevette.rearWheel,chevetteSpriteSpec.axles),
  enginePitch:.84
 };
-const lancer={id:'lancer',name:'MITSUBISHI LANCER EVOLUTION X',shortName:'LANCER EVO X',chip:'LANCER EVO X',detail:'2.0 turbo / tração integral / 5 marchas',weight:'1.595 kg',traction:'Integral',colorKey:'lancerColor',power:295,...vehiclePhysics.lancer,body:lancerBody,mask:lancerMask,paint:{},width:1600,height:514,...stockWheelFit(509,282),exhaustX:1579,exhaustY:477,pipeHeight:29,brake:ctx=>drawNewBrakeLight(ctx,1538,234,17,12),wheels:preparedWheels(lancerFrontWheel,lancerRearWheel,[343,1305]),enginePitch:1.04};
-const kadett={id:'kadett',name:'CHEVROLET KADETT GSI',shortName:'KADETT GSI',chip:'KADETT GSI',detail:'2.0 aspirado / tração dianteira / 5 marchas',weight:'1.080 kg',traction:'Dianteira',colorKey:'kadettColor',power:121,...vehiclePhysics.kadett,body:kadettBody,mask:kadettMask,paint:{},width:1600,height:470,...stockWheelFit(461,254),exhaustX:1571,exhaustY:442,pipeHeight:23,brake:ctx=>drawNewBrakeLight(ctx,1550,205,20,65),wheels:preparedWheels(kadettFrontWheel,kadettRearWheel,[324,1307]),enginePitch:.91};
+const lancerSpriteSpec=refreshedCarSpecs.lancer;
+const lancer={
+ id:'lancer',name:'MITSUBISHI LANCER EVOLUTION X',shortName:'LANCER EVO X',chip:'LANCER EVO X',
+ detail:'2.0 turbo / tração integral / 5 marchas',weight:'1.595 kg',
+ traction:'Integral',colorKey:'lancerColor',power:295,...vehiclePhysics.lancer,
+ body:refreshedCarSprites.lancer.body,mask:refreshedCarSprites.lancer.mask,
+ paint:{},width:lancerSpriteSpec.width,height:lancerSpriteSpec.height,...stockWheelFit(lancerSpriteSpec.sill,lancerSpriteSpec.diameter),
+ exhaustX:lancerSpriteSpec.exhaust[0],exhaustY:lancerSpriteSpec.exhaust[1],pipeHeight:29,
+ brake:ctx=>drawNewBrakeLight(ctx,...lancerSpriteSpec.tailLight),
+ wheels:preparedWheels(refreshedCarSprites.lancer.frontWheel,refreshedCarSprites.lancer.rearWheel,lancerSpriteSpec.axles),
+ enginePitch:1.04
+};
+const kadettSpriteSpec=refreshedCarSpecs.kadett;
+const kadett={
+ id:'kadett',name:'CHEVROLET KADETT GSI',shortName:'KADETT GSI',chip:'KADETT GSI',
+ detail:'2.0 aspirado / tração dianteira / 5 marchas',weight:'1.080 kg',
+ traction:'Dianteira',colorKey:'kadettColor',power:121,...vehiclePhysics.kadett,
+ body:refreshedCarSprites.kadett.body,mask:refreshedCarSprites.kadett.mask,
+ paint:{},width:kadettSpriteSpec.width,height:kadettSpriteSpec.height,...stockWheelFit(kadettSpriteSpec.sill,kadettSpriteSpec.diameter),
+ exhaustX:kadettSpriteSpec.exhaust[0],exhaustY:kadettSpriteSpec.exhaust[1],pipeHeight:23,
+ brake:ctx=>drawNewBrakeLight(ctx,...kadettSpriteSpec.tailLight),
+ wheels:preparedWheels(refreshedCarSprites.kadett.frontWheel,refreshedCarSprites.kadett.rearWheel,kadettSpriteSpec.axles),
+ enginePitch:.91
+};
 const civic={id:'civic',name:'HONDA CIVIC',shortName:'CIVIC',chip:'CIVIC 2.0',detail:'2.0 aspirado / tração dianteira / 5 marchas',weight:'1.300 kg',traction:'Dianteira',colorKey:'civicColor',power:155,...vehiclePhysics.civic,body:civicBody,mask:civicMask,details:civicDetails,paint:{},width:1600,height:533,...stockWheelFit(491,270),exhaustX:1579,exhaustY:462,brake:ctx=>drawNewBrakeLight(ctx,1550,230,30,32),wheels:preparedWheels(civicWheel,civicRearWheel,[289,1278]),enginePitch:1.09};
 const vehicles={gol,peugeot206:peugeot,astra,chevette,lancer,kadett,civic};
 for(const [id,layers] of Object.entries(refreshedCarSprites)){
@@ -772,6 +793,9 @@ function vehicle(ctx,cx,ground,width,angle,tilt,braking=false,remote=null,speed=
  ctx.translate(-center,-axleY);
  GearLineBodyArt.drawTailpipe(ctx,model,Boolean((remote?remote.upgrades:activeSetup().upgrades)?.exhaust));
  const image=bodyForColor(model,remote?.color??(loanedTraining?0:undefined),remote?.paint);
+ // The Blender body, mask and driver face right. Keep the physics in game coordinates.
+ const driverLayer=refreshedCarSprites[model.id]?.driver;
+ if(driverLayer){ctx.save();ctx.translate(model.width,0);ctx.scale(-1,1)}
  const motionBlur=motionEffects?Math.min(.4,Math.max(0,(speed-50)/450)):0;
  if(motionBlur>.01){
   const copies=touchDisplay.matches?1:3;
@@ -784,7 +808,13 @@ function vehicle(ctx,cx,ground,width,angle,tilt,braking=false,remote=null,speed=
   ctx.globalAlpha=1;
  }
  ctx.drawImage(image,0,0,model.width,model.height);
- GearLineBodyArt.drawDriver(ctx,model.id);
+ if(driverLayer){
+  if(ready(driverLayer))ctx.drawImage(driverLayer,0,0,model.width,model.height);
+  ctx.restore();
+ }else{
+  GearLineBodyArt.drawGlass(ctx,model);
+  GearLineBodyArt.drawDriver(ctx,model.id);
+ }
  if(braking)model.brake(ctx);
  ctx.restore();
  ctx.restore();
