@@ -593,7 +593,7 @@ const chevette={
  detail:'1.6 aspirado / tração traseira / 5 marchas',weight:'910 kg',
  traction:'Traseira',colorKey:'chevetteColor',power:75,...vehiclePhysics.chevette,
  body:refreshedCarSprites.chevette.body,mask:refreshedCarSprites.chevette.mask,
- paint:{},width:chevetteSpriteSpec.width,height:chevetteSpriteSpec.height,...stockWheelFit(chevetteSpriteSpec.sill,chevetteSpriteSpec.diameter),
+ paint:{},width:chevetteSpriteSpec.width,height:chevetteSpriteSpec.height,diameter:chevetteSpriteSpec.diameter,axleY:chevetteSpriteSpec.axleY,
  exhaustX:chevetteSpriteSpec.exhaust[0],exhaustY:chevetteSpriteSpec.exhaust[1],pipeHeight:24,
  brake:ctx=>drawNewBrakeLight(ctx,...chevetteSpriteSpec.tailLight),
  wheels:preparedWheels(refreshedCarSprites.chevette.frontWheel,refreshedCarSprites.chevette.rearWheel,chevetteSpriteSpec.axles),

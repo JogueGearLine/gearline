@@ -32,14 +32,15 @@ const refreshedCarSpecs={
   exhaust:[1530,530],tailLight:[1504,331,12,18],wheelCanvas:256
  },
  chevette:{
-  bodyPath:'-Assets/Veículos/-ChevetteSL/carroceria-caixas-justas.webp',
-  maskPath:'-Assets/Veículos/-ChevetteSL/mascara-pintura-caixas-justas.png',
-  wheelPath:'-Assets/Veículos/-ChevetteSL/roda-flanco.webp',
-  brakePath:'-Assets/Veículos/-ChevetteSL/freios-acabamento.webp',
-  frontDiscRatio:.55,rearDrumX:408,rearBrakeRatio:.48,
-  width:1600,height:533,sill:493,diameter:222,axles:[342,1207],
-  exhaust:[1516,454],tailLight:[1524,344,13,13],
-  cabin:{position:[660,121,143],glass:[[555,255],[604,211],[671,150],[705,124],[745,119],[885,117],[891,124],[879,251],[858,262],[553,266]]}
+  bodyPath:'-Assets/Veículos/-ChevetteSL/-Blender/carroceria.png',
+  maskPath:'-Assets/Veículos/-ChevetteSL/-Blender/mascara-pintura.png',
+  wheelPath:'-Assets/Veículos/-ChevetteSL/-Blender/roda.png',
+  brakePath:'-Assets/Veículos/-ChevetteSL/-Blender/disco.png',
+  caliperPath:'-Assets/Veículos/-ChevetteSL/-Blender/pinca.png',
+  driverPath:'-Assets/Veículos/-ChevetteSL/-Blender/piloto.png',
+  drumPath:'-Assets/Veículos/-ChevetteSL/-Blender/tambor.png',
+  width:1600,height:660,sill:538,diameter:222,axleY:519,axles:[342,1207],
+  exhaust:[1521,503],tailLight:[1524,389,13,13],wheelCanvas:256
  },
  lancer:{
   bodyPath:'-Assets/Veículos/-Lancer/carroceria-evo-x-caixas.webp',
