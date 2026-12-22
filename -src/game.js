@@ -617,7 +617,7 @@ const kadett={
  detail:'2.0 aspirado / tração dianteira / 5 marchas',weight:'1.080 kg',
  traction:'Dianteira',colorKey:'kadettColor',power:121,...vehiclePhysics.kadett,
  body:refreshedCarSprites.kadett.body,mask:refreshedCarSprites.kadett.mask,
- paint:{},width:kadettSpriteSpec.width,height:kadettSpriteSpec.height,...stockWheelFit(kadettSpriteSpec.sill,kadettSpriteSpec.diameter),
+ paint:{},width:kadettSpriteSpec.width,height:kadettSpriteSpec.height,diameter:kadettSpriteSpec.diameter,axleY:kadettSpriteSpec.axleY,
  exhaustX:kadettSpriteSpec.exhaust[0],exhaustY:kadettSpriteSpec.exhaust[1],pipeHeight:23,
  brake:ctx=>drawNewBrakeLight(ctx,...kadettSpriteSpec.tailLight),
  wheels:preparedWheels(refreshedCarSprites.kadett.frontWheel,refreshedCarSprites.kadett.rearWheel,kadettSpriteSpec.axles),

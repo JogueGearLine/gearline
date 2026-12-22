@@ -54,14 +54,14 @@ const refreshedCarSpecs={
   cabin:{position:[682,108,120],glass:[[645,182],[702,148],[750,122],[812,110],[869,103],[892,109],[872,211],[859,221],[645,227]]}
  },
  kadett:{
-  bodyPath:'-Assets/Veículos/-Kadett/carroceria-gsi-1994.webp',
-  maskPath:'-Assets/Veículos/-Kadett/mascara-pintura-gsi-1994.png',
-  wheelPath:'-Assets/Veículos/-Kadett/roda-gsi-1994.webp',
-  brakePath:'-Assets/Veículos/-Kadett/freios-gsi-1994.webp',
-  frontDiscRatio:.50,rearBrakeRatio:.46,
-  width:1600,height:533,sill:494,diameter:246,axles:[322,1275],
-  exhaust:[1527,477],tailLight:[1508,278,13,30],
-  cabin:{position:[645,91,139],glass:[[641,207],[642,168],[684,128],[724,94],[746,84],[899,77],[918,82],[911,211],[899,220],[640,224]]}
+  bodyPath:'-Assets/Veículos/-Kadett/-Blender/carroceria.png',
+  maskPath:'-Assets/Veículos/-Kadett/-Blender/mascara-pintura.png',
+  wheelPath:'-Assets/Veículos/-Kadett/-Blender/roda.png',
+  brakePath:'-Assets/Veículos/-Kadett/-Blender/disco.png',
+  caliperPath:'-Assets/Veículos/-Kadett/-Blender/pinca.png',
+  driverPath:'-Assets/Veículos/-Kadett/-Blender/piloto.png',
+  width:1600,height:660,sill:550,diameter:234,axleY:513,axles:[322,1275],
+  exhaust:[1521,524],tailLight:[1508,334,13,16],wheelCanvas:256
  }
 };
 
