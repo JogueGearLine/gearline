@@ -53,6 +53,16 @@ const refreshedCarSpecs={
   width:1600,height:660,sill:549,diameter:242,axleY:509,axles:[380,1261],
   exhaust:[1507,522],tailLight:[1490,288,21,15],wheelCanvas:256
  },
+ civic:{
+  bodyPath:'-Assets/Veículos/-Civic/-Blender/carroceria.png',
+  maskPath:'-Assets/Veículos/-Civic/-Blender/mascara-pintura.png',
+  wheelPath:'-Assets/Veículos/-Civic/-Blender/roda.png',
+  brakePath:'-Assets/Veículos/-Civic/-Blender/disco.png',
+  caliperPath:'-Assets/Veículos/-Civic/-Blender/pinca.png',
+  driverPath:'-Assets/Veículos/-Civic/-Blender/piloto.png',
+  width:1600,height:660,diameter:244,axleY:508,axles:[306,1262],
+  exhaust:[1555,520],tailLight:[1505,317,18,19],wheelCanvas:256,lazy:true
+ },
  kadett:{
   bodyPath:'-Assets/Veículos/-Kadett/-Blender/carroceria.png',
   maskPath:'-Assets/Veículos/-Kadett/-Blender/mascara-pintura.png',
@@ -66,6 +76,13 @@ const refreshedCarSpecs={
 };
 
 const refreshedCarSprites={};
+function loadRefreshedLayers(id){
+ const spec=refreshedCarSpecs[id],layers=refreshedCarSprites[id];
+ for(const [key,image] of Object.entries(layers)){
+  if(key==='rearWheel'||image.src)continue;
+  image.src=spec[(key==='frontWheel'?'wheel':key)+'Path'];
+ }
+}
 if(typeof Image!=='undefined'){
  for(const [id,spec] of Object.entries(refreshedCarSpecs)){
   const body=new Image(),mask=new Image(),wheel=new Image(),brake=new Image();
@@ -74,12 +91,8 @@ if(typeof Image!=='undefined'){
    if(!spec[key+'Path'])continue;
    const image=new Image();
    refreshedCarSprites[id][key]=image;
-   image.src=spec[key+'Path'];
   }
-  body.src=spec.bodyPath;
-  mask.src=spec.maskPath;
-  wheel.src=spec.wheelPath;
-  brake.src=spec.brakePath;
+  if(!spec.lazy)loadRefreshedLayers(id);
  }
 }
 if(typeof module!=='undefined'&&module.exports)module.exports={specs:refreshedCarSpecs};

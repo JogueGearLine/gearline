@@ -467,14 +467,6 @@ function changeColor(d){
 }
 function ready(im){return im.complete&&im.naturalWidth>0}
 
-for(const image of [civicBody,civicMask,civicDetails,civicWheel,civicRearWheel]){
- image.addEventListener('load',()=>{
-  if(image===civicDetails)civic.paint.color=null;
-  if(!$('garage').classList.contains('hidden'))drawCar();
-  if(image===civicBody&&!$('dealer').classList.contains('hidden'))drawDealerCar('civic');
- });
-}
-
 function bodyForColor(model,color=data[model.colorKey],paint=model.paint){
  const {body,mask,details}=model;
  if(!color||!colors[color]||!ready(mask))return body;
@@ -623,7 +615,16 @@ const kadett={
  wheels:preparedWheels(refreshedCarSprites.kadett.frontWheel,refreshedCarSprites.kadett.rearWheel,kadettSpriteSpec.axles),
  enginePitch:.91
 };
-const civic={id:'civic',name:'HONDA CIVIC',shortName:'CIVIC',chip:'CIVIC 2.0',detail:'2.0 aspirado / tração dianteira / 5 marchas',weight:'1.300 kg',traction:'Dianteira',colorKey:'civicColor',power:155,...vehiclePhysics.civic,body:civicBody,mask:civicMask,details:civicDetails,paint:{},width:1600,height:533,...stockWheelFit(491,270),exhaustX:1579,exhaustY:462,brake:ctx=>drawNewBrakeLight(ctx,1550,230,30,32),wheels:preparedWheels(civicWheel,civicRearWheel,[289,1278]),enginePitch:1.09};
+const civicSpriteSpec=refreshedCarSpecs.civic;
+const civic={
+ id:'civic',name:'HONDA CIVIC',shortName:'CIVIC',chip:'CIVIC 2.0',detail:'2.0 aspirado / tração dianteira / 5 marchas',weight:'1.300 kg',traction:'Dianteira',colorKey:'civicColor',power:155,...vehiclePhysics.civic,
+ body:refreshedCarSprites.civic.body,mask:refreshedCarSprites.civic.mask,
+ paint:{},width:civicSpriteSpec.width,height:civicSpriteSpec.height,diameter:civicSpriteSpec.diameter,axleY:civicSpriteSpec.axleY,
+ exhaustX:civicSpriteSpec.exhaust[0],exhaustY:civicSpriteSpec.exhaust[1],pipeHeight:24,
+ brake:ctx=>drawNewBrakeLight(ctx,...civicSpriteSpec.tailLight),
+ wheels:preparedWheels(refreshedCarSprites.civic.frontWheel,refreshedCarSprites.civic.rearWheel,civicSpriteSpec.axles),
+ enginePitch:1.09
+};
 const vehicles={gol,peugeot206:peugeot,astra,chevette,lancer,kadett,civic};
 for(const [id,layers] of Object.entries(refreshedCarSprites)){
  for(const image of new Set(Object.values(layers)))image.addEventListener('load',()=>{
@@ -653,7 +654,7 @@ const newVehicleAvailable=id=>id==='lancer'?window.GEARLINE_LANCER_AVAILABLE===t
 // offered. With the flag off the card, the garage choice and the purchase are
 // all out, and the art is never fetched.
 const civicPublished=()=>window.GEARLINE_CIVIC_AVAILABLE===true;
-// The Civic arrives as a sheet that is cut the first time the car is shown.
+// Request the Civic layers only when the car is shown.
 // Asking for it wherever a car is drawn keeps the garage and the race from
 // waiting for an image that would never arrive.
 function ensureVehicleAssets(model){
