@@ -73,8 +73,10 @@ const GearLineWheelArt=(()=>{
   if(spec?.wheelCanvas){
    const size=diameter*spec.wheelCanvas/spec.diameter;
    drawWheelWell(ctx,id,diameter);
-   drawPart(ctx,brakeArt,size,angle,true);
-   if(modelArt.caliper.naturalWidth)drawPart(ctx,caliperArt(modelArt.caliper,finish),size,0,index===1);
+   const drum=index===1&&modelArt.drum;
+   if(drum&&!drum.naturalWidth)return false;
+   drawPart(ctx,drum||brakeArt,size,angle,true);
+   if(!drum&&modelArt.caliper.naturalWidth)drawPart(ctx,caliperArt(modelArt.caliper,finish),size,0,index===1);
    drawPart(ctx,rim,size,angle,true);
    return true;
   }

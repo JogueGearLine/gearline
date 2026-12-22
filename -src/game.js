@@ -581,7 +581,7 @@ const astra={
  detail:'2.0 aspirado / tração dianteira / 5 marchas',weight:'1.250 kg',
  traction:'Dianteira',colorKey:'astraColor',power:121,...vehiclePhysics.astra,
  body:refreshedCarSprites.astra.body,mask:refreshedCarSprites.astra.mask,
- paint:{},width:astraSpriteSpec.width,height:astraSpriteSpec.height,...stockWheelFit(astraSpriteSpec.sill,astraSpriteSpec.diameter),
+ paint:{},width:astraSpriteSpec.width,height:astraSpriteSpec.height,diameter:astraSpriteSpec.diameter,axleY:astraSpriteSpec.axleY,
  exhaustX:astraSpriteSpec.exhaust[0],exhaustY:astraSpriteSpec.exhaust[1],pipeHeight:24,
  brake:ctx=>drawNewBrakeLight(ctx,...astraSpriteSpec.tailLight),
  wheels:preparedWheels(refreshedCarSprites.astra.frontWheel,refreshedCarSprites.astra.rearWheel,astraSpriteSpec.axles),

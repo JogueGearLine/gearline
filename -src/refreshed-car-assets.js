@@ -21,14 +21,15 @@ const refreshedCarSpecs={
   exhaust:[1480,489],tailLight:[1440,268,24,14],wheelCanvas:256
  },
  astra:{
-  bodyPath:'-Assets/Veículos/-Astra2011/carroceria-caixas.webp',
-  maskPath:'-Assets/Veículos/-Astra2011/mascara-pintura-caixas.png',
-  wheelPath:'-Assets/Veículos/-Astra2011/roda.webp',
-  brakePath:'-Assets/Veículos/-Astra2011/freios-acabamento.webp',
-  rearDrumX:408,rearBrakeRatio:.46,
-  width:1600,height:533,sill:519,diameter:258,axles:[328,1305],
-  exhaust:[1513,497],tailLight:[1500,327,12,18],
-  cabin:{position:[648,126,139],glass:[[520,253],[567,210],[622,174],[685,148],[755,126],[832,117],[893,117],[864,241],[620,267],[518,274]]}
+  bodyPath:'-Assets/Veículos/-Astra2011/-Blender/carroceria.png',
+  maskPath:'-Assets/Veículos/-Astra2011/-Blender/mascara-pintura.png',
+  wheelPath:'-Assets/Veículos/-Astra2011/-Blender/roda.png',
+  brakePath:'-Assets/Veículos/-Astra2011/-Blender/disco.png',
+  caliperPath:'-Assets/Veículos/-Astra2011/-Blender/pinca.png',
+  driverPath:'-Assets/Veículos/-Astra2011/-Blender/piloto.png',
+  drumPath:'-Assets/Veículos/-Astra2011/-Blender/tambor.png',
+  width:1600,height:660,sill:545,diameter:244,axleY:508,axles:[344,1303],
+  exhaust:[1530,530],tailLight:[1504,331,12,18],wheelCanvas:256
  },
  chevette:{
   bodyPath:'-Assets/Veículos/-ChevetteSL/carroceria-caixas-justas.webp',
@@ -68,7 +69,7 @@ if(typeof Image!=='undefined'){
  for(const [id,spec] of Object.entries(refreshedCarSpecs)){
   const body=new Image(),mask=new Image(),wheel=new Image(),brake=new Image();
   refreshedCarSprites[id]={body,mask,frontWheel:wheel,rearWheel:wheel,brake};
-  for(const key of ['driver','caliper']){
+  for(const key of ['driver','caliper','drum']){
    if(!spec[key+'Path'])continue;
    const image=new Image();
    refreshedCarSprites[id][key]=image;
