@@ -11,13 +11,14 @@ const refreshedCarSpecs={
   exhaust:[1508,467],tailLight:[1541,326,8,12],wheelCanvas:256
  },
  peugeot206:{
-  bodyPath:'-Assets/Veículos/-Peugeot206/carroceria-2011.webp',
-  maskPath:'-Assets/Veículos/-Peugeot206/mascara-pintura-2011.png',
-  wheelPath:'-Assets/Veículos/-Peugeot206/roda.webp',
-  brakePath:'-Assets/Veículos/-Peugeot206/disco-e-pincas.webp',
-  width:1600,height:533,sill:502,diameter:254,axles:[366,1285],
-  exhaust:[1458,483],tailLight:[1430,257,22,13],
-  cabin:{position:[676,93,150],glass:[[559,230],[636,170],[705,128],[765,104],[833,87],[931,77],[939,83],[909,232],[642,249],[559,248]]}
+  bodyPath:'-Assets/Veículos/-Peugeot206/-Blender/carroceria.png',
+  maskPath:'-Assets/Veículos/-Peugeot206/-Blender/mascara-pintura.png',
+  wheelPath:'-Assets/Veículos/-Peugeot206/-Blender/roda.png',
+  brakePath:'-Assets/Veículos/-Peugeot206/-Blender/disco.png',
+  caliperPath:'-Assets/Veículos/-Peugeot206/-Blender/pinca.png',
+  driverPath:'-Assets/Veículos/-Peugeot206/-Blender/piloto.png',
+  width:1600,height:620,sill:500,diameter:244,axleY:468,axles:[366,1285],
+  exhaust:[1480,489],tailLight:[1440,268,24,14],wheelCanvas:256
  },
  astra:{
   bodyPath:'-Assets/Veículos/-Astra2011/carroceria-caixas.webp',

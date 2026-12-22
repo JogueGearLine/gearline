@@ -568,7 +568,7 @@ const peugeot={
  detail:'Hatch / tração dianteira / 5 marchas',weight:'—',colorKey:'peugeotColor',
  power:105,...vehiclePhysics.peugeot206,
  body:refreshedCarSprites.peugeot206.body,mask:refreshedCarSprites.peugeot206.mask,
- paint:{},width:peugeotSpriteSpec.width,height:peugeotSpriteSpec.height,...stockWheelFit(peugeotSpriteSpec.sill,peugeotSpriteSpec.diameter),
+ paint:{},width:peugeotSpriteSpec.width,height:peugeotSpriteSpec.height,diameter:peugeotSpriteSpec.diameter,axleY:peugeotSpriteSpec.axleY,
  exhaustX:peugeotSpriteSpec.exhaust[0],exhaustY:peugeotSpriteSpec.exhaust[1],pipeHeight:25,
  brake:ctx=>drawNewBrakeLight(ctx,...peugeotSpriteSpec.tailLight),
  wheels:preparedWheels(refreshedCarSprites.peugeot206.frontWheel,refreshedCarSprites.peugeot206.rearWheel,peugeotSpriteSpec.axles)

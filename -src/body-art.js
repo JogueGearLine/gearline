@@ -125,7 +125,7 @@ const GearLineBodyArt=(()=>{
  }
 
  function drawTailpipe(ctx,model,upgraded){
-  if(model.id==='gol'&&!upgraded)return; // Stock pipe is part of the Blender body.
+  if(refreshedCarSpecs[model.id]?.driverPath&&!upgraded)return; // Stock pipe is part of the Blender body.
   const art=model.id==='gol'?golPipe:pipe;
   if(!model.pipeHeight||!art.naturalWidth)return;
   const height=model.pipeHeight+(upgraded?4:0);
