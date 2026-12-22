@@ -41,13 +41,14 @@ function createGearLineAccounts() {
   base.wins=Math.floor(number(saved?.wins,0,1e6,0));
   base.xp=number(saved?.xp,0,1e9,0);
   base.maxSpeed=number(saved?.maxSpeed,0,500,0);
-  base.color=Math.floor(number(saved?.color,0,4,0));
-  base.peugeotColor=Math.floor(number(saved?.peugeotColor,0,4,0));
-  base.astraColor=Math.floor(number(saved?.astraColor,0,4,0));
-  base.chevetteColor=Math.floor(number(saved?.chevetteColor,0,4,0));
-  base.lancerColor=Math.floor(number(saved?.lancerColor,0,4,0));
-  base.kadettColor=Math.floor(number(saved?.kadettColor,0,4,0));
-  base.civicColor=Math.floor(number(saved?.civicColor,0,4,0));
+  // 0..4 are the original finishes. Custom paints store 5 + 24-bit RGB.
+  const validPaint=value=>Number.isInteger(value)&&value>=0&&value<=0xffffff+5;
+  for(const key of ['color','peugeotColor','astraColor','chevetteColor','lancerColor','kadettColor','civicColor']){
+   const value=saved?.[key];
+   base[key]=validPaint(value)?value:0;
+  }
+  base.paintFavorites=Array.isArray(saved?.paintFavorites)
+   ?[...new Set(saved.paintFavorites.filter(validPaint))].slice(0,6):[];
   const hasGarage=Object.hasOwn(saved??{},'ownedVehicles');
   base.usd=number(saved?.usd,0,1e9,hasGarage?base.usd:0);
   base.ownedVehicles=hasGarage

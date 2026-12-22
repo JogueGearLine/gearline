@@ -459,17 +459,11 @@ for(const [id,key,cost,label] of garageUpgrades){
  remove.onclick=()=>removeUpgrade(key);
 }
 
-function changeColor(d){
- const key=selectedVehicle().colorKey;
- data[key]=((data[key]||0)+d+colors.length)%colors.length;
- save();
- drawCar();
-}
 function ready(im){return im.complete&&im.naturalWidth>0}
 
 function bodyForColor(model,color=data[model.colorKey],paint=model.paint){
  const {body,mask,details}=model;
- if(!color||!colors[color]||!ready(mask))return body;
+ if(!color||!Number.isInteger(color)||color<0||color>16777220||!ready(mask))return body;
  const bodySource=body.src,maskSource=mask.src,detailSource=details&&ready(details)?details.src:null;
  if(paint.color===color&&paint.bodySource===bodySource&&paint.maskSource===maskSource&&paint.detailSource===detailSource)return paint.canvas;
  const width=body.naturalWidth,height=body.naturalHeight;
@@ -477,14 +471,16 @@ function bodyForColor(model,color=data[model.colorKey],paint=model.paint){
  canvas.width=width;
  canvas.height=height;
  const ctx=canvas.getContext('2d',{willReadFrequently:true});
- if(!paint.pixels||paint.maskSource!==maskSource){
+ const newMask=!paint.pixels||paint.maskSource!==maskSource||paint.bodySource!==bodySource;
+ if(newMask){
   ctx.drawImage(mask,0,0);
   paint.pixels=ctx.getImageData(0,0,width,height).data;
   ctx.clearRect(0,0,width,height);
  }
  ctx.drawImage(body,0,0);
  const frame=ctx.getImageData(0,0,width,height);
- const [red,green,blue]=colors[color].slice(1).match(/../g).map(hex=>parseInt(hex,16));
+ if(newMask)refinePaintMask(model.id,paint.pixels,frame.data,width,height);
+ const [red,green,blue]=paintHex(color).slice(1).match(/../g).map(hex=>parseInt(hex,16));
  tintBodyPixels(frame.data,paint.pixels,red,green,blue);
  ctx.putImageData(frame,0,0);
  if(detailSource){
@@ -502,11 +498,14 @@ function bodyForColor(model,color=data[model.colorKey],paint=model.paint){
 }
 
 function tintBodyPixels(pixels,mask,red,green,blue){
+ const darkGloss=Math.max(0,1-Math.max(red,green,blue)/42)*.23;
  for(let i=0;i<pixels.length;i+=4){
   const amount=mask[i+3]/255;
   if(!amount||!pixels[i+3])continue;
   const light=.2126*pixels[i]+.7152*pixels[i+1]+.0722*pixels[i+2];
-  const shade=light/210, highlight=Math.max(0,light-210)*.36;
+  const shade=light/210;
+  // A very dark pigment still reflects light on the raised panels.
+  const highlight=Math.max(0,light-210)*.36+darkGloss*Math.max(0,light-125);
   pixels[i]+=(Math.min(255,red*shade+highlight)-pixels[i])*amount;
   pixels[i+1]+=(Math.min(255,green*shade+highlight)-pixels[i+1])*amount;
   pixels[i+2]+=(Math.min(255,blue*shade+highlight)-pixels[i+2])*amount;
@@ -757,7 +756,7 @@ function drawNewBrakeLight(ctx,x,y,rx,ry){
  ctx.fillStyle='#ff452d';ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.fill();
 }
 
-function vehicle(ctx,cx,ground,width,angle,tilt,braking=false,remote=null,speed=0,rpm=0,suspension=null,steady=false){
+function vehicle(ctx,cx,ground,width,angle,tilt,braking=false,remote=null,speed=0,rpm=0,suspension=null,steady=false,previewColor=null){
  const model=remote?.model??selectedVehicle();
  ensureVehicleAssets(model);
  const {body,axleY,diameter,wheels}=model;
@@ -793,7 +792,7 @@ function vehicle(ctx,cx,ground,width,angle,tilt,braking=false,remote=null,speed=
  ctx.rotate(tilt+(remote?0:bodyRake(model))+(suspension?.pitch||0));
  ctx.translate(-center,-axleY);
  GearLineBodyArt.drawTailpipe(ctx,model,Boolean((remote?remote.upgrades:activeSetup().upgrades)?.exhaust));
- const image=bodyForColor(model,remote?.color??(loanedTraining?0:undefined),remote?.paint);
+ const image=bodyForColor(model,previewColor??remote?.color??(loanedTraining?0:undefined),remote?.paint);
  // The Blender body, mask and driver face right. Keep the physics in game coordinates.
  const driverLayer=refreshedCarSprites[model.id]?.driver;
  if(driverLayer){ctx.save();ctx.translate(model.width,0);ctx.scale(-1,1)}
@@ -1749,7 +1748,10 @@ function visibleFreeDrivers(width,center,t,dt){
 
 function drawFreeDriver(ctx,{peer,model,x,size,y}){
  const paintKey=model.id+':'+peer.color;
- if(!freeDriverPaint.has(paintKey))freeDriverPaint.set(paintKey,{});
+ if(!freeDriverPaint.has(paintKey)){
+  if(freeDriverPaint.size>=12)freeDriverPaint.delete(freeDriverPaint.keys().next().value);
+  freeDriverPaint.set(paintKey,{});
+ }
  ctx.save();
  ctx.fillStyle='#080c10aa';
  ctx.beginPath();ctx.ellipse(x,y,size*.45,8,0,0,Math.PI*2);ctx.fill();
@@ -2463,3 +2465,186 @@ function redrawVehicleArt(){
 GearLineWheelArt.load(redrawVehicleArt);
 GearLineBodyArt.load(redrawVehicleArt);
 initializeAccount();
+
+// Correções locais para as carrocerias Blender de 1600 × 660.
+// Executar apenas ao carregar a máscara, antes de aplicar a primeira cor.
+function refinePaintMask(id,mask,pixels,width,height){
+ if(width!==1600||height!==660||(id!=='kadett'&&id!=='chevette'))return;
+ // Recupera apenas metal neutro. A transição gradual mantém as bordas
+ // escuras das borrachas, o vidro, as lentes e as linhas das portas.
+ function cover(left,top,right,bottom,threshold=65){
+  for(let y=top;y<=bottom;y++){
+   for(let i=(y*width+left)*4,end=(y*width+right)*4;i<=end;i+=4){
+    if(mask[i+3]===255||!pixels[i+3])continue;
+    const v=Math.min(pixels[i],pixels[i+1],pixels[i+2]);
+    if(v<=threshold||Math.max(pixels[i],pixels[i+1],pixels[i+2])-v>25)continue;
+    const coverage=Math.min(1,(v-threshold)/30);
+    mask[i+3]=Math.max(mask[i+3],Math.round(255*coverage));
+   }
+  }
+ }
+ if(id==='kadett'){
+  // Teto, coluna traseira, aerofólio e contorno da lanterna.
+  cover(371,112,910,154,99);
+  cover(203,138,423,265,100);
+  cover(70,216,226,286,96);
+  cover(105,286,132,387);
+  cover(61,382,125,400);
+  // Base das janelas e capa do retrovisor.
+  cover(202,259,630,299,88);
+  cover(625,279,1065,311,63);
+  cover(964,238,1037,286,61);
+  cover(1471,344,1508,351);
+  return;
+ }
+ // Chevette: preservar a linha cromada no centro do friso e o emblema.
+ cover(263,214,401,290,102);
+ cover(362,305,1050,318,92);
+ cover(96,339,106,409);
+ cover(54,406,310,416);
+ cover(474,406,1177,417);
+ cover(68,455,276,464);
+ cover(510,452,1143,458);
+ // Extremidades inclinadas junto aos quatro arcos, sem cruzar os cromados.
+ cover(275,416,306,456,83);
+ cover(486,417,513,454,83);
+ cover(1144,417,1168,454,83);
+ cover(1358,418,1381,466,83);
+ cover(1354,415,1526,422,91);
+ cover(1380,466,1523,505);
+}
+
+// Presets keep their historical IDs. The next 24 bits of color space start at ID 5.
+function paintHex(id){
+ if(Number.isInteger(id)&&id>=5&&id<=16777220)return '#'+(id-5).toString(16).padStart(6,'0');
+ return colors[id]||colors[0];
+}
+function openPaintStudio(){
+ const model=selectedVehicle(),key=model.colorKey;
+ let choice=data[key]??0, favorites=[...(data.paintFavorites||[])],h=0,s=0,v=1,frame=0;
+ const panel=document.createElement('dialog');
+ panel.id='paintStudio';
+ panel.setAttribute('aria-label','Pintura de carroceria');
+ panel.innerHTML=`
+ <div class="ps-view">
+  <header><div><small>GARAGEM &nbsp; / &nbsp; PINTURA</small><h2></h2></div><button type="button" id="psClose" aria-label="Cancelar pintura">×</button></header>
+  <div class="garage-bay"><canvas width="1440" height="640" aria-label="Prévia da carroceria"></canvas></div>
+  <div class="ps-row"><small>ORIGINAIS</small><div id="psPresets"></div></div>
+  <div class="ps-row"><small>FAVORITAS</small><div id="psFavs"></div></div>
+ </div>
+ <form novalidate>
+  <div class="ps-head"><label for="psHex">HEX</label><input id="psHex" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="psError"><button type="button" id="psStar" aria-label="Favoritar cor">☆</button></div>
+  <div id="psError" role="alert" hidden>Use 6 dígitos de 0 a 9 ou A a F.</div>
+  <div class="ps-picker">
+   <div id="psSV" tabindex="0" role="group" aria-label="Saturação e brilho, ajuste com as setas"><i></i></div>
+   <div id="psHue" tabindex="0" role="slider" aria-label="Matiz" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="360"><i></i></div>
+  </div>
+  <div class="ps-actions"><button type="button" id="psCancel">Cancelar</button><button type="submit" id="psApply">Aplicar</button></div>
+ </form>`;
+ document.body.append(panel);
+ const q=selector=>panel.querySelector(selector),hex=q('#psHex'),sv=q('#psSV'),hue=q('#psHue'),star=q('#psStar');
+ q('h2').textContent=model.shortName;
+ const canvas=q('canvas'),ctx=canvas.getContext('2d');
+ function preview(){
+  frame=0;
+  if(!panel.open)return;
+  if(!ready(model.body)||!ready(model.mask)||!ready(model.wheels[0].image)){
+   frame=requestAnimationFrame(preview);return;
+  }
+  ctx.setTransform(1.6,0,0,1.6,0,0);
+  ctx.clearRect(0,0,900,400);
+  drawGarageShadow(ctx,model,450,344,750);
+  vehicle(ctx,450,344,750,0,0,false,null,0,0,null,true,choice);
+ }
+ function swatches(target,ids){
+  target.replaceChildren();
+  for(const id of ids){
+   const button=document.createElement('button');
+   button.type='button';
+   button.style.backgroundColor=paintHex(id);
+   button.title=id===0?'Prata original':paintHex(id).toUpperCase();
+   button.setAttribute('aria-label',button.title);
+   button.dataset.paint=id;
+   button.onclick=()=>select(id);
+   target.append(button);
+  }
+  if(!ids.length)target.textContent='Toque na estrela para guardar';
+ }
+ function valid(ok){
+  q('#psError').hidden=ok;
+  hex.setAttribute('aria-invalid',String(!ok));
+  q('#psApply').disabled=star.disabled=!ok;
+ }
+ function render(){
+  valid(true);
+  hex.value=paintHex(choice).toUpperCase();
+  hex.style.setProperty('--sample',hex.value);
+  sv.style.backgroundColor='hsl('+h+' 100% 50%)';
+  sv.firstChild.style.left=s*100+'%';
+  sv.firstChild.style.top=(1-v)*100+'%';
+  hue.firstChild.style.top=h/3.6+'%';
+  hue.setAttribute('aria-valuenow',Math.round(h));
+  star.setAttribute("aria-label",favorites.includes(choice)?"Remover das favoritas":"Favoritar cor");
+  star.textContent=favorites.includes(choice)?'★':'☆';
+  star.setAttribute('aria-pressed',String(favorites.includes(choice)));
+  for(const b of panel.querySelectorAll('[data-paint]'))b.setAttribute('aria-pressed',String(+b.dataset.paint===choice));
+  if(!frame)frame=requestAnimationFrame(preview);
+ }
+ function select(id){
+  choice=id;
+  const [r,g,b]=paintHex(id).slice(1).match(/../g).map(x=>parseInt(x,16)/255);
+  v=Math.max(r,g,b);
+  const d=v-Math.min(r,g,b);
+  s=v?d/v:0;
+  if(d)h=(360+60*(v===r?(g-b)/d:v===g?2+(b-r)/d:4+(r-g)/d))%360;
+  render();
+ }
+ function mix(){
+  const channel=n=>{
+   const k=(n+h/60)%6;
+   return Math.round(255*v*(1-s*Math.max(0,Math.min(k,4-k,1))));
+  };
+  choice=5+(channel(5)<<16)+(channel(3)<<8)+channel(1);
+  render();
+ }
+ for(const el of [sv,hue]){
+  const move=e=>{
+   const rect=el.getBoundingClientRect(),clip=x=>Math.min(1,Math.max(0,x));
+   const y=clip((e.clientY-rect.top)/rect.height);
+   if(el===hue)h=y*360;
+   else{s=clip((e.clientX-rect.left)/rect.width);v=1-y}
+   mix();
+  };
+  el.onpointerdown=e=>{el.setPointerCapture(e.pointerId);move(e)};
+  el.onpointermove=e=>{if(el.hasPointerCapture(e.pointerId))move(e)};
+  el.onkeydown=e=>{
+   if(!e.key.startsWith('Arrow'))return;
+   e.preventDefault();
+   const step=['ArrowUp','ArrowLeft'].includes(e.key)?-1:1;
+   if(el===hue)h=Math.max(0,Math.min(360,h+step));
+   else if(['ArrowUp','ArrowDown'].includes(e.key))v=Math.min(1,Math.max(0,v-step/100));
+   else s=Math.min(1,Math.max(0,s+step/100));
+   mix();
+  };
+ }
+ hex.onfocus=()=>hex.select();
+ hex.oninput=()=>{
+  if(!/^#?[0-9a-f]{6}$/i.test(hex.value.trim()))return valid(false);
+  select(5+parseInt(hex.value.replace('#',''),16));
+ };
+ star.onclick=()=>{
+  favorites=favorites.includes(choice)?favorites.filter(x=>x!==choice):[choice,...favorites].slice(0,6);
+  swatches(q('#psFavs'),favorites);render();
+ };
+ q('form').onsubmit=e=>{
+  e.preventDefault();
+  if(q('#psApply').disabled||selectedVehicle()!==model)return;
+  data[key]=choice;data.paintFavorites=favorites;
+  panel.close();save();drawCar();
+ };
+ q('#psClose').onclick=q('#psCancel').onclick=()=>panel.close();
+ panel.onclose=()=>{cancelAnimationFrame(frame);panel.remove()};
+ swatches(q('#psPresets'),colors.map((_,i)=>i));
+ swatches(q('#psFavs'),favorites);
+ panel.showModal();select(choice);
+}

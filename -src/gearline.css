@@ -393,3 +393,52 @@ body:has(#home:not(.hidden)){
 .campaign-stage .btn{grid-column:2;grid-row:1 / span 3}
 .campaign-reward{color:var(--lime);font-size:13px}
 @media(max-width:450px){.campaign-stage{grid-template-columns:1fr}.campaign-stage .btn{grid-column:1;grid-row:auto;margin-top:6px}}
+
+/* Oficina de pintura */
+#paintStudio{width:min(980px,97vw);max-width:none;max-height:96dvh;margin:auto;padding:0;color:#f4f7fb;background:#10181f;border:1px solid #43515b;border-radius:15px;overflow:auto;box-shadow:0 20px 80px #000b}
+#paintStudio[open]{display:grid;grid-template-columns:1.45fr 1fr}
+#paintStudio::backdrop{background:#04080bea}
+#paintStudio button,#paintStudio input{font:inherit;color:inherit;border:1px solid #44525c;background:#1c2831;border-radius:8px;cursor:pointer;min-height:38px;padding:0 12px}
+#paintStudio :focus-visible{outline:2px solid var(--lime);outline-offset:2px}
+#paintStudio header,.ps-head,.ps-row,.ps-actions,#psPresets,#psFavs{display:flex;align-items:center;gap:10px}
+#paintStudio header{padding:12px 18px;justify-content:space-between}
+#paintStudio small,.ps-head label{font:700 11px Inter,sans-serif;letter-spacing:1.35px;color:#b7c6cf}
+#paintStudio header small{color:var(--lime)}
+#paintStudio h2{font:italic 800 30px/1 'Barlow Condensed',sans-serif;margin:4px 0 0}
+#paintStudio .garage-bay{min-height:0;aspect-ratio:2.25}
+#paintStudio canvas{display:block;width:100%;height:auto}
+.ps-row{padding:8px 18px;min-height:50px;border-top:1px solid #26333d}
+.ps-row small{width:85px}
+#psFavs{font-size:12px;color:#adbec9}
+#paintStudio .ps-row button{width:30px;height:30px;min-height:0;border:1px solid #ffffff42;border-radius:50%;padding:0}
+#paintStudio .ps-row button[aria-pressed=true]{outline:2px solid var(--lime);outline-offset:2px}
+#paintStudio form{display:flex;flex-direction:column;gap:16px;padding:20px;background:#15212a;min-width:0}
+#paintStudio #psHex{width:0;min-width:0;flex:1;background:linear-gradient(var(--sample),var(--sample)) 9px center/24px 24px no-repeat #0b1219;padding-left:44px;letter-spacing:1px;font:600 17px monospace;cursor:text}
+#paintStudio #psStar,#paintStudio #psClose{font-size:24px;line-height:1}
+#paintStudio #psStar{color:var(--lime)}
+#psError{font-size:12px;color:#ffad96}
+.ps-picker{display:grid;grid-template-columns:1fr 32px;gap:18px;flex:1;min-height:145px;padding:4px}
+#psSV,#psHue{position:relative;touch-action:none;border-radius:7px;cursor:crosshair;box-shadow:inset 0 0 0 1px #fff3}
+#psSV{background-image:linear-gradient(transparent,#000),linear-gradient(90deg,white,transparent)}
+#psHue{background:linear-gradient(red,#ff0,#0f0,cyan,blue,#f0f,red)}
+.ps-picker i{position:absolute;pointer-events:none;box-shadow:0 0 0 1px #000a,0 2px 6px #0008;border:3px solid white}
+#psSV i{border-radius:50%;width:18px;height:18px;transform:translate(-50%,-50%)}
+#psHue i{left:-4px;right:-4px;height:11px;border-radius:4px;transform:translateY(-50%)}
+#paintStudio .ps-actions button{flex:1;font-weight:750;min-height:42px}
+#paintStudio #psApply{background:var(--lime);color:#101810;border-color:transparent}
+#paintStudio button:disabled{opacity:.45}
+@media(max-height:500px) and (orientation:landscape){
+ #paintStudio{width:min(96vw,214dvh);grid-template-columns:1.35fr 1fr}
+ #paintStudio header{padding:6px 14px}
+ #paintStudio h2{font-size:23px}
+ #paintStudio form{gap:10px;padding:14px}
+ .ps-row{padding:5px 14px;min-height:42px}
+}
+@media(max-width:680px) and (orientation:portrait){
+ #paintStudio[open]{grid-template-columns:1fr}
+ #paintStudio form{padding:14px;gap:10px}
+ .ps-picker{min-height:clamp(150px,26dvh,275px)}
+ .ps-row{padding:6px 12px;min-height:44px}
+ #psFavs,#psPresets{gap:7px;flex-wrap:wrap}
+ .ps-row small{width:74px}
+}

@@ -43,6 +43,7 @@ const GearLineFreeOnline=(()=>{
   const session=crypto.randomUUID();
   const drivers=new Map();
   const localHistory=[];
+  let sharedColor=vehicle.color;
   let offset=0, joined=false, closed=false, pending=false, timer;
   let oneWay=null;
   const leave=()=>api.leaveFreeDrive(session).catch(()=>{});
@@ -54,7 +55,7 @@ const GearLineFreeOnline=(()=>{
    pending=true;
    try{
     const result=await api.syncFreeDrive({
-     p_session:session,p_join:!joined,p_vehicle:vehicle.id,p_color:vehicle.color,p_exhaust:vehicle.exhaust,
+     p_session:session,p_join:!joined,p_vehicle:vehicle.id,p_color:sharedColor,p_exhaust:vehicle.exhaust,
      p_distance:offset+drive.dist,p_lane:drive.lane,p_speed:drive.speed,p_braking:drive.braking
     });
     if(!joined){joined=true;offset=result.distance-drive.dist;}
@@ -82,6 +83,12 @@ const GearLineFreeOnline=(()=>{
     onStatus(count===1?'1 piloto na pista':count+' pilotos na pista');
    }catch(error){
     if(closed)return;
+    // Older Avenida servers validate only the five presets on join.
+    if(!joined&&sharedColor>=5&&error.message?.includes('GL_VEHICLE_REQUIRED')){
+     sharedColor=0;
+     delay=0;
+     return;
+    }
     if(error.message?.includes('GL_DRIVE_SESSION_ENDED')){
      drivers.clear();
      closed=true;
