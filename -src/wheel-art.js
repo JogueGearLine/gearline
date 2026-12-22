@@ -76,7 +76,7 @@ const GearLineWheelArt=(()=>{
    const drum=index===1&&modelArt.drum;
    if(drum&&!drum.naturalWidth)return false;
    drawPart(ctx,drum||brakeArt,size,angle,true);
-   if(!drum&&modelArt.caliper.naturalWidth)drawPart(ctx,caliperArt(modelArt.caliper,finish),size,0,index===1);
+   if(!drum&&modelArt.caliper.naturalWidth)drawPart(ctx,caliperArt(modelArt.caliper,finish??factoryFinish(id)),size,0,index===1);
    drawPart(ctx,rim,size,angle,true);
    return true;
   }

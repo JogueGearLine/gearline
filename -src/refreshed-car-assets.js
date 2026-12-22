@@ -43,15 +43,15 @@ const refreshedCarSpecs={
   exhaust:[1521,503],tailLight:[1524,389,13,13],wheelCanvas:256
  },
  lancer:{
-  bodyPath:'-Assets/Veículos/-Lancer/carroceria-evo-x-caixas.webp',
-  maskPath:'-Assets/Veículos/-Lancer/mascara-pintura-evo-x-caixas.png',
-  wheelPath:'-Assets/Veículos/-Lancer/roda-evo-x.webp',
-  brakePath:'-Assets/Veículos/-Lancer/freios-evo-x.webp',
-  frontDiscRatio:.55,rearBrakeRatio:.52,
+  bodyPath:'-Assets/Veículos/-Lancer/-Blender/carroceria.png',
+  maskPath:'-Assets/Veículos/-Lancer/-Blender/mascara-pintura.png',
+  wheelPath:'-Assets/Veículos/-Lancer/-Blender/roda.png',
+  brakePath:'-Assets/Veículos/-Lancer/-Blender/disco.png',
+  caliperPath:'-Assets/Veículos/-Lancer/-Blender/pinca.png',
+  driverPath:'-Assets/Veículos/-Lancer/-Blender/piloto.png',
   wheelWell:[.55,.54],
-  width:1600,height:533,sill:501,diameter:244,axles:[360,1283],
-  exhaust:[1527,474],tailLight:[1507,248,21,19],
-  cabin:{position:[682,108,120],glass:[[645,182],[702,148],[750,122],[812,110],[869,103],[892,109],[872,211],[859,221],[645,227]]}
+  width:1600,height:660,sill:549,diameter:242,axleY:509,axles:[380,1261],
+  exhaust:[1507,522],tailLight:[1490,288,21,15],wheelCanvas:256
  },
  kadett:{
   bodyPath:'-Assets/Veículos/-Kadett/-Blender/carroceria.png',

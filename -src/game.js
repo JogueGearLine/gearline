@@ -605,7 +605,7 @@ const lancer={
  detail:'2.0 turbo / tração integral / 5 marchas',weight:'1.595 kg',
  traction:'Integral',colorKey:'lancerColor',power:295,...vehiclePhysics.lancer,
  body:refreshedCarSprites.lancer.body,mask:refreshedCarSprites.lancer.mask,
- paint:{},width:lancerSpriteSpec.width,height:lancerSpriteSpec.height,...stockWheelFit(lancerSpriteSpec.sill,lancerSpriteSpec.diameter),
+ paint:{},width:lancerSpriteSpec.width,height:lancerSpriteSpec.height,diameter:lancerSpriteSpec.diameter,axleY:lancerSpriteSpec.axleY,
  exhaustX:lancerSpriteSpec.exhaust[0],exhaustY:lancerSpriteSpec.exhaust[1],pipeHeight:29,
  brake:ctx=>drawNewBrakeLight(ctx,...lancerSpriteSpec.tailLight),
  wheels:preparedWheels(refreshedCarSprites.lancer.frontWheel,refreshedCarSprites.lancer.rearWheel,lancerSpriteSpec.axles),
