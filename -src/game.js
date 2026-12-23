@@ -481,7 +481,10 @@ function bodyForColor(model,color=data[model.colorKey],paint=model.paint){
  const frame=ctx.getImageData(0,0,width,height);
  if(newMask)refinePaintMask(model.id,paint.pixels,frame.data,width,height);
  const [red,green,blue]=paintHex(color).slice(1).match(/../g).map(hex=>parseInt(hex,16));
- tintBodyPixels(frame.data,paint.pixels,red,green,blue);
+ if(newMask)paint.darkCoverage=null;
+ const blackWeight=Math.max(0,1-Math.max(red,green,blue)/42);
+ if(blackWeight&&!paint.darkCoverage)paint.darkCoverage=darkPaintCoverage(model.id,paint.pixels,frame.data,width,height);
+ tintBodyPixels(frame.data,paint.pixels,red,green,blue,paint.darkCoverage,blackWeight);
  ctx.putImageData(frame,0,0);
  if(detailSource){
   ctx.save();
@@ -497,15 +500,58 @@ function bodyForColor(model,color=data[model.colorKey],paint=model.paint){
  return canvas;
 }
 
-function tintBodyPixels(pixels,mask,red,green,blue){
- const darkGloss=Math.max(0,1-Math.max(red,green,blue)/42)*.23;
+// Compute a separate coverage channel for very dark paint. The silver base is
+// visible through subpixel gaps in the masks, especially along panel seams.
+function darkPaintCoverage(id,mask,pixels,w,h){
+ const coverage=new Uint8ClampedArray(w*h);
+ const protectedParts={
+  gol:[[0,275,78,360],[1490,280,1599,368],[587,229,707,315]],
+  peugeot206:[[105,229,269,302],[1308,280,1490,349],[1414,423,1465,468],[1100,329,1136,358],[89,405,111,440]],
+  astra:[[962,383,1095,418],[0,255,173,399],[1360,316,1599,395],[1420,426,1579,505],[1135,309,1198,353]],
+  chevette:[[0,324,103,412],[1440,316,1599,423],[0,418,1599,449]],
+  kadett:[[0,284,110,387],[1473,343,1599,416],[1496,457,1550,504],[924,412,1096,438]],
+  lancer:[[0,249,182,354],[1316,329,1575,406],[1420,441,1530,510],[949,218,1039,267],[1030,319,1110,364]],
+  civic:[[0,255,174,379],[1350,308,1575,405],[989,210,1085,271],[478,420,598,480]]
+ }[id]||[];
+ // All current Blender layers have a transparent border wider than this radius.
+ const near=(i,step)=>{
+  for(let d=1;d<=6;d++)if(mask[i+3+d*step]>=230)return d;
+  return 0;
+ };
+ for(let y=6;y<h-6;y++)for(let x=6;x<w-6;x++){
+  const p=y*w+x,i=p*4;
+  if(!pixels[i+3]||mask[i+3]===255)continue;
+  const lo=Math.min(pixels[i],pixels[i+1],pixels[i+2]);
+  const hi=Math.max(pixels[i],pixels[i+1],pixels[i+2]);
+  if(lo<12||hi-lo>32)continue;
+  if(protectedParts.some(([l,t,r,b])=>x>=l&&x<=r&&y>=t&&y<=b))continue;
+  // Resolve narrow gaps from both sides, without spreading onto glazing.
+  const left=near(i,-4),right=near(i,4),top=near(i,-w*4),bottom=near(i,w*4);
+  const seam=(left&&right&&left+right<=8)||(top&&bottom&&top+bottom<=8);
+  const distance=Math.min(left||7,right||7,top||7,bottom||7);
+  if(seam||mask[i+3]>100)coverage[p]=255;
+  else if(distance<=6){
+   // Feather the unpainted side of a seam instead of leaving scattered silver pixels.
+   const intensity=Math.min(1,Math.max(0,(lo-28)/60));
+   coverage[p]=intensity*(distance<=2?252:lo>125?249:252*(7-distance)/5);
+  }
+  if(id==='peugeot206'&&lo>53&&((x>=1140&&x<1275&&y>214&&y<258)||
+      (x>1426&&y>349&&y<456&&!(x<1468&&y>422)&&!(x>1440&&y>364&&y<389&&lo<130))))coverage[p]=255;
+ }
+ return coverage;
+}
+
+function tintBodyPixels(pixels,mask,red,green,blue,coverage,blackWeight=0){
  for(let i=0;i<pixels.length;i+=4){
-  const amount=mask[i+3]/255;
-  if(!amount||!pixels[i+3])continue;
+  if(!pixels[i+3])continue;
+  let alpha=mask[i+3];
+  if(blackWeight&&coverage[i>>2]>alpha)alpha+=(coverage[i>>2]-alpha)*blackWeight;
+  if(!alpha)continue;
+  const amount=alpha/255;
   const light=.2126*pixels[i]+.7152*pixels[i+1]+.0722*pixels[i+2];
   const shade=light/210;
-  // A very dark pigment still reflects light on the raised panels.
-  const highlight=Math.max(0,light-210)*.36+darkGloss*Math.max(0,light-125);
+  // Black clear coat keeps broad, low-intensity reflections below the bright creases.
+  const highlight=Math.max(0,light-210)*.36+blackWeight*(light*.035+shade*shade*shade*16);
   pixels[i]+=(Math.min(255,red*shade+highlight)-pixels[i])*amount;
   pixels[i+1]+=(Math.min(255,green*shade+highlight)-pixels[i+1])*amount;
   pixels[i+2]+=(Math.min(255,blue*shade+highlight)-pixels[i+2])*amount;
