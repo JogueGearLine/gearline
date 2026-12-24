@@ -1539,7 +1539,7 @@ function renderHud(){
  renderRaceMap();
  hudText('speed',String(Math.round(car.speed)));
  hudText('rpmtext',Math.round(car.rpm)+' RPM');
- const maxRpm=selectedVehicle().maxRpm;
+ const maxRpm=Math.round(selectedVehicle().maxRpm*tuning.revGain[stageLevel(activeSetup().upgrades,'transmissionLevel','shortGearing',4)]);
  hudText('rpmmax',maxRpm.toLocaleString('pt-BR'));
  const rpmFill=Math.min(1,car.rpm/maxRpm);
  if(hudCache.rpmfill!==rpmFill){hudCache.rpmfill=rpmFill;$('rpmfill').style.setProperty('--race-rpm-progress',rpmFill);}
@@ -2020,7 +2020,11 @@ function updateOnlineRace(now,dt){
   return;
  }
  const state=connection.sample(now);
- if(!state||state.phase==='waiting')return;
+ if(!state||state.phase==='waiting'){
+  const revving=keys.w||keys.arrowup||touch.throttle;
+  car.rpm+=((revving?3400:900)-car.rpm)*Math.min(1,dt*5);
+  return;
+ }
  const own=state.players.find(player=>player.id===connection.id);
  const other=state.players.find(player=>player.id!==connection.id);
  if(!rival){
@@ -2037,7 +2041,11 @@ function updateOnlineRace(now,dt){
   const previous=driver.dist;
   driver.dist=Math.max(driver.dist,snapshot.distance);
   driver.speed=snapshot.speed;
-  driver.rpm=snapshot.rpm;
+  if(driver===car&&state.phase==='countdown'&&snapshot.gear===0){
+   // Immediate feedback while the authoritative countdown travels over the network.
+   const revving=keys.w||keys.arrowup||touch.throttle;
+   driver.rpm+=((revving?3400:900)-driver.rpm)*Math.min(1,dt*5);
+  }else driver.rpm=snapshot.rpm;
   driver.gear=snapshot.gear;
   driver.nitro=snapshot.nitro;
   driver.nitroActive=snapshot.nitroActive;

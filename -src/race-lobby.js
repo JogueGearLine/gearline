@@ -6,6 +6,52 @@ const GearLineRaceLobby=(()=>{
  const status=document.getElementById('inviteStatus');
  const list=document.getElementById('inviteList');
  let session=null;
+ let automaticId=null;
+
+ async function enter(current,row){
+  const color=current.prepare();
+  const connection=await GearLineOnlineRace.join(current.api,row.id,color);
+  if(session===current)current.launch(connection,row.distance,row.track==='street'||row.street_course===true);
+  else connection.close(true);
+ }
+
+ async function advance(current,rows){
+  const row=rows.find(item=>item.id===automaticId&&item.status==='accepted');
+  if(current.pending||document.hidden)return;
+  if(!row){
+   if(current.connecting){
+    current.connecting=false;
+    automaticId=null;
+    status.textContent=current.notice='Convite encerrado.';
+   }
+   return;
+  }
+  current.connecting=true;
+  current.pending=true;
+  current.notice='Preparando a largada…';
+  status.textContent=current.notice;
+  try{
+   if(!(row.outgoing?row.sender_ready:row.recipient_ready)){
+    await current.api.actOnRaceInvite(row.id,'ready');
+   }
+   if(session!==current||automaticId!==row.id)return;
+   if(row.outgoing?row.recipient_ready:row.sender_ready){
+    automaticId=null;
+    await enter(current,row);
+   }else{
+    current.notice='Aguardando conexão do rival…';
+    status.textContent=current.notice;
+   }
+  }catch(error){
+   if(session===current){
+    automaticId=null;
+    current.connecting=false;
+    current.signature=null;
+    render(rows,current);
+    status.textContent=current.notice=errorMessage(error,true);
+   }
+  }finally{current.pending=false;}
+ }
 
  function errorMessage(error,joining=false){
   if(error?.code==='PGRST301'||error?.status===401)return 'Sua sessão expirou. Entre novamente na conta.';
@@ -70,7 +116,12 @@ const GearLineRaceLobby=(()=>{
    const addAction=(label,action)=>actions.append(button(label,event=>{
     const control=event.currentTarget;
     control.disabled=true;
-    run(current,()=>current.api.actOnRaceInvite(row.id,action)).finally(()=>{control.disabled=false});
+    run(current,async()=>{
+     await current.api.actOnRaceInvite(row.id,action);
+     if(session!==current)return;
+     if(action==='accept')automaticId=row.id;
+     if(action==='cancel'&&automaticId===row.id){automaticId=null;current.connecting=false;}
+    }).finally(()=>{control.disabled=false});
    }));
    if(row.status==='pending'){
     detail.textContent=wagered?'Aposta por piloto: '+wager:row.outgoing?'Convite enviado':'Convite recebido';
@@ -85,18 +136,13 @@ const GearLineRaceLobby=(()=>{
     detail.textContent=ready&&otherReady?'Ambos prontos'
      :'Você: '+(ready?'pronto':'aguardando')+' · Rival: '+(otherReady?'pronto':'aguardando');
     if(wagered)detail.textContent+=' · '+wager+' reservado por piloto';
-    if(ready&&otherReady)actions.append(button('Entrar na corrida',event=>{
+    if(row.id!==automaticId&&ready&&otherReady)actions.append(button('Entrar na corrida',event=>{
      const control=event.currentTarget;
      control.disabled=true;
-     run(current,async()=>{
-      const color=current.prepare();
-      const connection=await GearLineOnlineRace.join(current.api,row.id,color);
-      if(session===current)current.launch(connection,row.distance,street);
-      else connection.close(true);
-     },'',true).finally(()=>{control.disabled=false});
+     run(current,()=>enter(current,row),'',true).finally(()=>{control.disabled=false});
     }));
     if(row.escrow_state!=='racing'){
-     addAction(ready?'Voltar a aguardar':'Estou pronto',ready?'unready':'ready');
+     if(row.id!==automaticId)addAction(ready?'Voltar a aguardar':'Estou pronto',ready?'unready':'ready');
      addAction('Sair da sala','cancel');
     }
    }
@@ -118,6 +164,7 @@ const GearLineRaceLobby=(()=>{
    if(session!==current)return;
    send.disabled=false;
    if(!current.notice)status.textContent=rows.length?'':'Nenhum convite ativo.';
+   await advance(current,rows);
   }catch(error){
    if(session!==current)return;
    send.disabled=true;
@@ -163,20 +210,22 @@ const GearLineRaceLobby=(()=>{
    return;
   }
   run(current,async()=>{
-   await current.api.sendRaceInvite(name,current.distance,{street:current.street,stake:amount||undefined});
-   if(session===current){pilot.value='';stake.value='';}
+   const sent=await current.api.sendRaceInvite(name,current.distance,{street:current.street,stake:amount||undefined});
+   if(session===current){automaticId=sent;pilot.value='';stake.value='';}
   },'Convite enviado.');
  });
 
  function close(){
   if(session){
-   clearInterval(session.timer);
+   clearTimeout(session.timer);
    pilot.value='';stake.value='';
   }
   session=null;
  }
 
  return {
+  arm(id){automaticId=id;},
+  target(){return automaticId;},
   open(api,track,launch,prepare,syncWallet){
    const {distance,street}=track;
    const wagers=street&&window.GEARLINE_STREET_WAGERS_AVAILABLE!==false;
@@ -190,7 +239,14 @@ const GearLineRaceLobby=(()=>{
    status.textContent='Carregando convites…';
    const current={api,distance,street,wagers,launch,prepare,syncWallet,signature:null,notice:''};
    session=current;
-   current.timer=setInterval(()=>{if(!document.hidden&&!current.pending)void refresh(current)},3000);
+   const schedule=()=>{
+   if(session!==current)return;
+   current.timer=setTimeout(async()=>{
+    if(!document.hidden&&!current.pending)await refresh(current);
+    schedule();
+   },current.connecting?750:automaticId?1300:3000);
+  };
+  schedule();
    void refresh(current);
   },
   close

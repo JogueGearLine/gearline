@@ -3,7 +3,7 @@ const GearLineRacePhysics=(()=>{
  const vehiclePhysics={
   gol:{maxRpm:6800,speedCap:238,driveForce:15.2,torquePeak:4000,roadLoad:.92,tuneGain:.85,turboAvailable:true,ratios:[0,3.55,1.97,1.32,1,.80]},
   peugeot206:{maxRpm:7000,speedCap:207,driveForce:13.2,torquePeak:4650,turboAvailable:true,tuneGain:1,ratios:[0,3.62,1.97,1.36,1.04,.80]},
-  astra:{maxRpm:6500,speedCap:224,driveForce:15.0,torquePeak:4250,roadLoad:1.02,turboAvailable:true,tuneGain:1,ratios:[0,3.58,1.87,1.27,.96,.76]},
+  astra:{maxRpm:6500,speedCap:224,driveForce:15.0,torquePeak:4250,roadLoad:1.02,turboAvailable:true,tuneGain:1,ratios:[0,3.58,1.87,1.27,.96,.88]},
   chevette:{maxRpm:6200,speedCap:178,driveForce:12.1,torquePeak:3400,roadLoad:.87,turboAvailable:true,tuneGain:1.05,ratios:[0,3.76,2.16,1.40,1,.82]},
   lancer:{maxRpm:7500,speedCap:256,driveForce:24,torquePeak:3900,roadLoad:1.18,factoryTurbo:true,turboAvailable:true,tuneGain:.9,ratios:[0,2.86,1.95,1.44,1.10,.76]},
   kadett:{maxRpm:6700,speedCap:216,driveForce:15.8,torquePeak:4200,roadLoad:.94,turboAvailable:true,tuneGain:1,ratios:[0,3.58,1.98,1.36,1.03,.80]},
@@ -154,7 +154,12 @@ const GearLineRacePhysics=(()=>{
   driver.nitroActive=nitroSeconds>0;
   const roadLoad=(model.roadLoad??1)*tuning.tireDrag[tires]*(lowered?tuning.suspensionDrag[1]:1);
   const decel=brake?32:1+(driver.speed*.012+driver.speed*driver.speed*.000035)*roadLoad;
-  driver.speed=Math.max(0,Math.min(speedCap,driver.speed+(force-decel)*dt+force*(tuning.nitroPower[nitroLevel]-1)*nitroSeconds));
+  // A single tick of boost must not propel a car through the current gear's limiter.
+  // Coasting above the limit (e.g. after nitro) loses speed through road load.
+  const ceiling=inGear?Math.min(speedCap,revLimit/(ratio*30)):speedCap;
+  const coast=Math.max(0,driver.speed-decel*dt);
+  const gain=force*(dt+(tuning.nitroPower[nitroLevel]-1)*nitroSeconds);
+  driver.speed=Math.max(coast,Math.min(ceiling,driver.speed-decel*dt+gain));
   driver.nitro=Math.max(0,driver.nitro-nitroSeconds*tuning.nitroDrain[nitroLevel]);
   driver.shiftLock=Math.max(0,driver.shiftLock-dt*tuning.shiftGain[transmission]);
   const meters=driver.speed/3.6*dt;

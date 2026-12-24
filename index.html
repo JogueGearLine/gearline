@@ -13,7 +13,7 @@
 <link rel="stylesheet" href="-src/campaign-map.css?v=20261207-v86">
 <link rel="stylesheet" href="-src/visual-refresh.css?v=20261213-miniaturas">
 <link rel="stylesheet" href="-src/official-race-hud.css?v=20261223-hud-rua">
-<link rel="stylesheet" href="-src/pilot-interface.css?v=20261213-aposta-rua">
+<link rel="stylesheet" href="-src/pilot-interface.css?v=20261223-largada">
 </head>
 <body>
 <header class="top"><div><div><button class="brand brand-home" id="brandHome" type="button" aria-label="GearLine — voltar à tela inicial" disabled>GEAR<b>LINE</b></button></div><small>RUA • MÁQUINA • PRECISÃO</small></div><div class="topright"><button class="btn ghost shop-button hidden" id="shopLink" type="button" aria-label="Loja" title="Loja" aria-controls="shop"><span class="shop-icon" aria-hidden="true"></span></button><details class="music-player hidden" id="musicHeader" data-audio-panel><summary>Áudio</summary><div class="music-panel audio-controls"><label><span>Geral</span><input type="range" data-audio-setting="master" min="0" max="100" value="85"><output aria-hidden="true">85%</output></label><label><span>Motor</span><input type="range" data-audio-setting="engine" min="0" max="100" value="72"><output aria-hidden="true">72%</output></label><label><span>Efeitos</span><input type="range" data-audio-setting="effects" min="0" max="100" value="76"><output aria-hidden="true">76%</output></label><label><span>Música</span><input type="range" data-audio-setting="music" min="0" max="100" value="42"><output aria-hidden="true">42%</output></label><label class="audio-mute"><input type="checkbox" data-audio-setting="muted"> Silenciar tudo</label></div></details><span id="topuser">MODO OFFLINE</span><button class="btn ghost" id="logout" style="padding:8px 11px">SAIR</button></div></header>
@@ -261,19 +261,19 @@
  </div>
  <div class="race-actions"><button class="btn" id="raceRetry">CORRER NOVAMENTE</button><button class="btn hidden" type="button" id="campaignNext">PRÓXIMA PROVA</button><button class="btn secondary hidden" type="button" id="campaignBack" onclick="show('campaign')">VOLTAR À CAMPANHA</button><button class="btn secondary" id="raceHome" onclick="show('home')">VOLTAR AO PERFIL</button></div>
 </section>
-</main><aside id="raceNotice" class="race-notice hidden" aria-label="Convite de corrida" aria-live="polite"><div class="race-notice-copy"><span class="eyebrow">Convite de arrancada</span><strong id="raceNoticePilot"></strong><small id="raceNoticeDetail" class="muted"></small></div><div id="raceNoticeActions" class="row"><button id="raceNoticeAccept" class="btn" type="button">ACEITAR</button><button id="raceNoticeDecline" class="btn ghost" type="button">RECUSAR</button></div><p id="raceNoticeStatus" class="muted" role="status"></p></aside><div id="toast" class="toast hidden"></div>
+</main><dialog id="raceNotice" class="race-notice hidden" aria-label="Convite de corrida" aria-live="polite"><div class="race-notice-copy"><span class="eyebrow">Convite de arrancada</span><strong id="raceNoticePilot"></strong><small id="raceNoticeDetail" class="muted"></small></div><div id="raceNoticeActions" class="row"><button id="raceNoticeAccept" class="btn" type="button">ACEITAR</button><button id="raceNoticeDecline" class="btn ghost" type="button">RECUSAR</button></div><p id="raceNoticeStatus" class="muted" role="status"></p></dialog><div id="toast" class="toast hidden"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js" integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ" crossorigin="anonymous"></script>
 <script src="-src/accounts.js?v=20261222-pintura-hex"></script>
 <script src="-src/civic-assets.js?v=20261222-civic-blender"></script>
 <script src="-src/refreshed-car-assets.js?v=20261222-civic-blender"></script>
 <script src="-src/wheel-art.js?v=20261222-civic-blender"></script>
 <script src="-src/body-art.js?v=20261222-civic-blender"></script>
-<script src="-src/race-physics.js?v=20261212-ficha-cronometragem"></script>
+<script src="-src/race-physics.js?v=20261223-largada"></script>
 <script src="-src/pages-config.js?v=20261220-convites-rua"></script>
 <script src="-src/race-online.js?v=20261223-entrada-online"></script>
-<script src="-src/race-lobby.js?v=20261223-entrada-online"></script>
+<script src="-src/race-lobby.js?v=20261223-largada"></script>
 <script src="-src/community.js?v=20261207-v86"></script>
-<script src="-src/pilots.js?v=20261220-convites-rua"></script>
+<script src="-src/pilots.js?v=20261223-largada"></script>
 <script src="-src/free-online.js?v=20261222-pintura-hex"></script>
 <script src="-src/campaign-map.js?v=20261211-global"></script>
 <script src="-src/official-track.js?v=20261212-placas-dragway"></script>
@@ -282,4 +282,4 @@
 <script src="-src/-audio/mixer.js?v=20261213-synthpop"></script>
 <script src="-src/-audio/engine.js?v=20261213-turbo-original"></script>
 <script src="-src/-audio/exhaust.js?v=20261213-audio"></script>
-<script src="-src/game.js?v=20261223-hud-rua"></script><script src="-src/login-scene.js?v=20261207-v86"></script><script src="-src/visual-feedback.js?v=20261207-v86"></script></body></html>
+<script src="-src/game.js?v=20261223-largada"></script><script src="-src/login-scene.js?v=20261207-v86"></script><script src="-src/visual-feedback.js?v=20261207-v86"></script></body></html>

@@ -1120,3 +1120,34 @@ body:not(.driving-active) .wrap > section:not(#driving) .btn:disabled {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Convite em destaque, sem capturar os controles de uma corrida em andamento. */
+dialog.race-notice { color: #f4f8fb; margin: 0; }
+dialog.race-notice:not([open]) { display: none; }
+dialog.race-notice::backdrop {
+  background: rgb(2 7 12 / 72%);
+  backdrop-filter: blur(9px);
+  -webkit-backdrop-filter: blur(9px);
+}
+dialog.race-notice:not(.passive) {
+  inset: 0;
+  margin: auto;
+  text-align: center;
+  width: min(540px, 92vw);
+  max-height: 92dvh;
+  padding: clamp(18px, 5vh, 38px) clamp(16px, 4vw, 38px);
+  gap: clamp(14px, 4vh, 30px);
+  border: 1px solid #47606b;
+  border-top: 3px solid var(--lime);
+  border-radius: 18px;
+  background: radial-gradient(ellipse at top, #263b40, transparent 74%), #0d161e;
+}
+.race-notice:not(.passive) .race-notice-copy { gap: 10px; }
+.race-notice:not(.passive) .eyebrow { color: var(--lime); letter-spacing: 3px; }
+.race-notice:not(.passive) strong { font-size: clamp(36px, 8vw, 64px); font-style: italic; line-height: 1; }
+.race-notice:not(.passive) small { color: #d1dde3; font-size: clamp(14px, 2vw, 17px); }
+.race-notice:not(.passive) #raceNoticeActions { display: grid; grid-template-columns: 1.6fr 1fr; gap: 12px; }
+.race-notice:not(.passive) .btn { min-height: 52px; white-space: normal; overflow-wrap: anywhere; }
+@media(max-width: 470px) {
+  .race-notice:not(.passive) #raceNoticeActions { grid-template-columns: 1fr; }
+}

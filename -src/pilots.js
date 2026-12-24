@@ -2,7 +2,7 @@ const GearLinePilots=(()=>{
  const el=id=>document.getElementById(id);
  const node=(tag,value='',cls='')=>{const n=document.createElement(tag);n.textContent=value;if(cls)n.className=cls;return n};
  const button=(label,action,cls='btn secondary')=>{const b=node('button',label,cls);b.type='button';b.onclick=action;return b};
- const message=error=>({GL_SIGN_IN:'Entre na sua conta.',GL_PILOT_NOT_FOUND:'Piloto não encontrado.',GL_INVALID_PILOT:'Selecione outro piloto.',GL_FRIEND_UNAVAILABLE:'Este pedido já mudou. Atualize a lista.',GL_FRIEND_LIMIT:'Você tem muitos pedidos pendentes.',GL_ALREADY_INVITED:'Já existe um convite ativo entre vocês.',GL_INVITE_LIMIT:'Aguarde um minuto para convidar novamente.',GL_INVITE_UNAVAILABLE:'O convite expirou ou foi cancelado.',GL_PROFILE_REQUIRED:'Abra seu perfil antes de convidar.'})[error?.message]||(['PGRST202','PGRST205','42P01'].includes(error?.code)?'Este sistema ainda precisa ser ativado no servidor.':'Não foi possível concluir. Confira a conexão.');
+ const message=error=>({GL_WAGER_INSUFFICIENT:'Saldo insuficiente para reservar a aposta.',GL_WAGER_TEST_ACCOUNT:'Perfis de teste não podem apostar.',GL_SIGN_IN:'Entre na sua conta.',GL_PILOT_NOT_FOUND:'Piloto não encontrado.',GL_INVALID_PILOT:'Selecione outro piloto.',GL_FRIEND_UNAVAILABLE:'Este pedido já mudou. Atualize a lista.',GL_FRIEND_LIMIT:'Você tem muitos pedidos pendentes.',GL_ALREADY_INVITED:'Já existe um convite ativo entre vocês.',GL_INVITE_LIMIT:'Aguarde um minuto para convidar novamente.',GL_INVITE_UNAVAILABLE:'O convite expirou ou foi cancelado.',GL_PROFILE_REQUIRED:'Abra seu perfil antes de convidar.'})[error?.message]||(['PGRST202','PGRST205','42P01'].includes(error?.code)?'Este sistema ainda precisa ser ativado no servidor.':'Não foi possível concluir. Confira a conexão.');
  const relation={self:'Seu perfil',friend:'Amigo',outgoing:'Pedido enviado',incoming:'Pedido recebido',none:''};
  const time=value=>Number.isFinite(Number(value))&&Number(value)>0?Number(value).toFixed(2)+'s':'—';
  let session=null,notifications=null,screen='auth';
@@ -56,7 +56,7 @@ const GearLinePilots=(()=>{
   if(pilot.relationship==='friend')add('REMOVER AMIGO','remove','Amizade removida.','btn ghost');
   content.append(actions,node('div','Convidar para arrancada','eyebrow pilot-invite-heading'));
   const invites=node('div','','pilot-actions');
-  for(const distance of [402,600])invites.append(button(distance+' m',()=>operate(current,async()=>{await current.api.invitePilot(pilot.id,distance);document.querySelector(`input[name="raceTrack"][value="${distance===600?'dusk':'night'}"]`).checked=true},'Convite de '+distance+' m enviado.')));
+  for(const distance of [402,600])invites.append(button(distance+' m',()=>operate(current,async()=>{const sent=await current.api.invitePilot(pilot.id,distance);if(session===current)GearLineRaceLobby.arm(sent);document.querySelector(`input[name="raceTrack"][value="${distance===600?'dusk':'night'}"]`).checked=true},'Convite de '+distance+' m enviado.')));
   invites.append(button('ABRIR CONVITES',()=>show('raceLobby'),'btn ghost'));content.append(invites);
  }
  function renderList(current,rows){
@@ -84,20 +84,37 @@ const GearLinePilots=(()=>{
  el('pilotSearchForm').onsubmit=event=>{event.preventDefault();if(session)operate(session,async()=>{})};
 
  // Poll the authenticated invite inbox even outside its screen. No race controls are interrupted.
+ function openLobby(invite){
+  const map=invite.track==='street'||invite.street_course?'street':'dragway';
+  document.querySelector('input[name="raceMapChoice"][value="'+map+'"]').checked=true;
+  document.querySelector('input[name="raceTrack"][value="'+(invite.distance===600?'dusk':'night')+'"]').checked=true;
+  show('raceLobby');
+ }
+ const notice=el('raceNotice');
+ notice.addEventListener('cancel',event=>{
+  event.preventDefault();
+  const current=notifications;
+  if(!current?.invite||current.busy)return;
+  current.dismissed.add(current.invite.id);
+  renderNotice(current);
+ });
  function renderNotice(current){
   if(notifications!==current)return;
-  const invite=current.rows.find(r=>!r.outgoing&&r.status==='pending');
+  const invite=current.rows.find(r=>!r.outgoing&&r.status==='pending'&&!current.dismissed.has(r.id));
   if(current.invite?.id!==invite?.id)el('raceNoticeStatus').textContent='';
   current.invite=invite??null;
-  const driving=screen==='driving',visible=!!invite&&screen!=='auth'&&screen!=='raceLobby';
+  const driving=screen==='driving',visible=!!invite&&screen!=='auth';
   el('raceNotice').classList.toggle('hidden',!visible);el('raceNotice').classList.toggle('passive',driving);
+  if(notice.open&&(!visible||driving!==current.passive))notice.close();
+  current.passive=driving;
   if(!visible)return;
   const venue=invite.track==='street'?'Rua · '+formatCash(BigInt(invite.stake_text??invite.stake))+' por piloto':invite.street_course?'Rua':'Dragway';
   const detail=venue+' · '+invite.distance+' m'+(driving?' · Responda ao sair da pista':current.rows.filter(r=>!r.outgoing&&r.status==='pending').length>1?' · Há mais convites':' · Quer correr com você.');
   if(el('raceNoticePilot').textContent!==invite.sender_name)el('raceNoticePilot').textContent=invite.sender_name;
   if(el('raceNoticeDetail').textContent!==detail)el('raceNoticeDetail').textContent=detail;
   el('raceNoticeActions').classList.toggle('hidden',driving);
-  el('raceNoticeAccept').textContent=invite.track==='street'?'Ver aposta':'Aceitar';
+  el('raceNoticeAccept').textContent=invite.track==='street'?'Aceitar e reservar '+formatCash(BigInt(invite.stake_text??invite.stake)):'Aceitar e correr';
+  if(!notice.open){if(driving)notice.show();else notice.showModal();}
   el('raceNoticeAccept').disabled=current.busy;el('raceNoticeDecline').disabled=current.busy;
  }
  async function poll(current){
@@ -113,26 +130,24 @@ const GearLinePilots=(()=>{
     current.lastRecovery=Date.now();
     void current.syncWallet?.(true).catch(()=>{});
    }
-   current.rows=rows;renderNotice(current);
+   current.rows=rows;
+   for(const id of current.dismissed)if(!rows.some(r=>r.id===id))current.dismissed.delete(id);
+   const accepted=rows.find(row=>row.id===GearLineRaceLobby.target()&&row.status==='accepted');
+   if(accepted&&screen!=='driving'&&screen!=='auth'&&screen!=='raceLobby'&&!GearLineCommunity.busy)openLobby(accepted);
+   renderNotice(current);
   }}catch{/* Existing lobby displays connection errors. */}finally{current.loading=false}
  }
  async function answer(action){
   const current=notifications,invite=current?.invite;
-  if(!invite||current.busy||screen==='driving'||screen==='raceLobby'||GearLineCommunity.busy)return;
-  const openLobby=()=>{
-   const map=invite.track==='street'||invite.street_course?'street':'dragway';
-   document.querySelector(`input[name="raceMapChoice"][value="${map}"]`).checked=true;
-   document.querySelector(`input[name="raceTrack"][value="${invite.distance===600?'dusk':'night'}"]`).checked=true;
-   show('raceLobby');
-  };
-  if(action==='accept'&&invite.track==='street'){
-   openLobby();
-   return;
+  if(!invite||current.busy||screen==='driving'||GearLineCommunity.busy)return;
+  if(action==='accept'){
+   try{prepareOnlineRace()}catch(error){el('raceNoticeStatus').textContent='Selecione um carro disponível na garagem.';return;}
   }
   current.busy=true;renderNotice(current);el('raceNoticeStatus').textContent='';
   try{await current.api.actOnRaceInvite(invite.id,action);if(notifications!==current)return;
+   current.dismissed.add(invite.id);
    current.rows=current.rows.filter(r=>r.id!==invite.id);renderNotice(current);
-   if(action==='accept'&&screen!=='driving'&&!GearLineCommunity.busy)openLobby();
+   if(action==='accept'&&screen!=='driving'&&!GearLineCommunity.busy){GearLineRaceLobby.arm(invite.id);openLobby(invite);}
   }catch(error){if(notifications===current)el('raceNoticeStatus').textContent=message(error)}
   finally{current.busy=false;if(notifications===current){renderNotice(current);void poll(current)}}
  }
@@ -147,7 +162,7 @@ const GearLinePilots=(()=>{
   start(api,syncWallet){
    this.stop();
    if(typeof api.raceInvites!=='function')return;
-   const current={api,syncWallet,rows:[],loading:false,busy:false,wagers:null,lastRecovery:Date.now()};
+   const current={api,syncWallet,dismissed:new Set(),rows:[],loading:false,busy:false,wagers:null,lastRecovery:Date.now()};
    notifications=current;
    current.timer=setInterval(()=>void poll(current),3000);
    if(typeof api.pilotPresence==='function'){
@@ -159,6 +174,8 @@ const GearLinePilots=(()=>{
   stop(){
    if(notifications){clearInterval(notifications.timer);clearInterval(notifications.presenceTimer)}
    notifications=null;
+   GearLineRaceLobby.arm(null);
+   if(notice.open)notice.close();
    el('raceNotice').classList.add('hidden');
    el('raceNoticeStatus').textContent='';
   }
