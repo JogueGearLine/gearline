@@ -55,7 +55,7 @@ const GearLineRacePhysics=(()=>{
   gol:{engine:[0,1750,1800,1850],transmission:[0,750,800,850,900],tires:[0,700,750,800],nitro:[0,1450,1500],turbo:[0,1650,1700,1750]},
   peugeot206:{engine:[0,2150,2200,2250],transmission:[0,1000,1050,1100,1150],tires:[0,850,900,950],nitro:[0,1500,1550],turbo:[0,2000,2050,2100]},
   astra:{engine:[0,2050,2100,2150],transmission:[0,950,1000,1050,1100],tires:[0,750,800,850],nitro:[0,1600,1650],turbo:[0,1750,1800,1850]},
-  chevrette:{engine:[0,2200,2250,2300],transmission:[0,800,850,900,950],tires:[0,850,900,950],nitro:[0,1550,1600],turbo:[0,1750,1850,1900]},
+  chevette:{engine:[0,2200,2250,2300],transmission:[0,800,850,900,950],tires:[0,850,900,950],nitro:[0,1550,1600],turbo:[0,1750,1850,1900]},
   lancer:{engine:[0,1350,1400,1450],transmission:[0,550,600,650,700],tires:[0,500,550,600],nitro:[0,1100,1150],turbo:[0,0,1400,1450]},
   kadett:{engine:[0,1900,1950,2000],transmission:[0,800,850,900,950],tires:[0,700,750,800],nitro:[0,1450,1500],turbo:[0,1700,1750,1800]},
   civic:{engine:[0,1850,1900,1950],transmission:[0,900,950,1000,1050],tires:[0,750,800,850],nitro:[0,1250,1300],turbo:[0,1800,1850,1900]}
@@ -95,7 +95,7 @@ const GearLineRacePhysics=(()=>{
  const splitDistances=[100,200,400];
 
  function newRun(gear=0){
-  return {speed:0,rpm:900,gear,nitro:100,dist:0,max:0,elapsed:0,shiftLock:0,boost:0,clutch:0,finishTime:null,reactionTime:null,split100:null};
+  return {speed:0,rpm:900,gear,nitro:100,dist:0,max:0,elapsed:0,shiftLock:0,boost:0,clutch:0,finishTime:null,reactionTime:null,split100:null,split200:null,split400:null};
  }
  function updateTurbo(boost,rpm,throttle,level,dt){
   if(!level)return Math.max(0,boost-dt*6);
