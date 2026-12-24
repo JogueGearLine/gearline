@@ -373,6 +373,27 @@ body:has(#driving[data-mode=race]:not(.hidden)) .top small {
   #driving[data-mode=race] .map-rival { background: var(--race-hud-rival); }
   #driving[data-mode=race] .map-player { background: var(--race-hud-signal); }
 
+  /* Rua: group progress and distance with the speedometer above the traffic. */
+  #driving[data-mode=race][data-street=true] .race-map {
+    top: calc(var(--race-hud-top) + 80px);
+    bottom: auto;
+    width: min(46%, 264px);
+    pointer-events: none;
+  }
+
+  #driving[data-mode=race][data-street=true] :is(.racemsg, .race-start-lights) {
+    top: calc(var(--race-hud-top) + 111px);
+  }
+
+  #driving[data-mode=race][data-street=true] .race-start-lights {
+    left: calc(50% - 36px);
+  }
+
+  #driving[data-mode=race][data-street=true]:has(.race-start-lights:not(.hidden)) .racemsg {
+    left: calc(50% + 28px);
+    transform: none;
+  }
+
   #driving[data-mode=race] .side :is(.shift, .pedals) {
     position: absolute;
     display: grid;

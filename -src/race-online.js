@@ -27,7 +27,13 @@ const GearLineOnlineRace=(()=>{
    throw new Error('GL_DUEL_CONNECTION');
   }
   const result=await response.json().catch(()=>({}));
-  if(!response.ok)throw new Error(result.error||({401:'GL_SIGN_IN',403:'GL_DUEL_SESSION',429:'GL_DUEL_BUSY'})[response.status]||'GL_DUEL_CONNECTION');
+  if(!response.ok){
+   const statusError=({401:'GL_SIGN_IN',403:'GL_DUEL_SESSION',429:'GL_DUEL_BUSY'})[response.status];
+   if(statusError)throw new Error(statusError);
+   if(response.status===409&&result?.error==='A entrada expirou ou o piloto precisa selecionar um carro.')throw new Error('GL_DUEL_TICKET');
+   if(response.status===409&&result?.error==='A sala já está ocupada.')throw new Error('GL_DUEL_FULL');
+   throw new Error(result?.error||'GL_DUEL_CONNECTION');
+  }
   return result;
  }
 
@@ -37,8 +43,15 @@ const GearLineOnlineRace=(()=>{
   if(!health?.ok)throw new Error(configuredOrigin?'GL_DUEL_CONNECTION':'GL_DUEL_ADDRESS');
   await api.flush?.();
   const authorization=await api.duelAuthToken?.();
-  const ticket=await api.duelTicket(inviteId);
-  const {key,id,track,stake}=await request('join',{inviteId,ticket,color},authorization);
+  const enter=async()=>{
+   const ticket=await api.duelTicket(inviteId);
+   return request('join',{inviteId,ticket,color},authorization);
+  };
+  // Only a rejected ticket guarantees that no seat was allocated. Never replay an ambiguous POST.
+  const {key,id,track,stake}=await enter().catch(error=>{
+   if(error.message!=='GL_DUEL_TICKET')throw error;
+   return enter();
+  });
   if(!key||!id)throw new Error('GL_DUEL_CONNECTION');
   let closed=false;
   let pending=false;

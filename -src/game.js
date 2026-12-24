@@ -1204,8 +1204,25 @@ let raceCameraLead=0;
 let finishWait=0;
 // O ceu e o sol sao os mesmos a cada quadro: o gradiente e feito uma vez so.
 
+// Keep the entire street car between the thumb controls, including at full camera lead.
+// Calculate the framing on layout changes only, in the same units as the road.
+let streetFrame=null;
+function measureStreetFrame(){
+ streetFrame=null;
+ if(!touchLandscape.matches||mode!=='race'||!raceTracks[trackId].street)return;
+ const road=roadCanvas.getBoundingClientRect();
+ if(!road.width)return;
+ const shift=$('up').parentElement.getBoundingClientRect();
+ const pedals=$('throttle').parentElement.getBoundingClientRect();
+ const scale=roadWidth/road.width;
+ const min=(shift.right-road.left+8)*scale+raceCarWidth/2;
+ const max=(pedals.left-road.left-8)*scale-raceCarWidth/2;
+ const start=Math.min(max,Math.max(raceCameraCenter,min+60));
+ streetFrame={start:max<min?(min+max)/2:start,lead:Math.max(0,Math.min(94,start-min))};
+}
 function raceScreenOffset(){
  const finishBlend=Math.max(0,Math.min(1,(raceDistance-car.dist)/40));
+ if(streetFrame)return streetFrame.start-raceCameraCenter-raceCameraLead/94*streetFrame.lead*finishBlend;
  return -raceCameraLead*finishBlend;
 }
 
@@ -1549,6 +1566,7 @@ function updateRoadResolution(width,height){
  const displayScale=Math.min(width/roadWidth,height/roadHeight);
  const maxPixels=isTouchDuel()?mobileDuelPixelBudget:freeConnection&&touchDisplay.matches?950000:undefined;
  resizeDrawingBuffer(roadCanvas,roadWidth,roadHeight,displayScale,maxPixels);
+ measureStreetFrame();
 }
 const roadViewport=new ResizeObserver(([{contentRect}])=>{
  updateRoadResolution(contentRect.width,contentRect.height);
@@ -2051,7 +2069,7 @@ function updateOnlineRace(now,dt){
  car.elapsed=Math.max(0,(state.tick-state.startsAtTick)*.02);
  penalty=own.falseStart;
  raceSignal();
- roadScroll=raceCameraDistance()*115;
+ roadScroll=raceCameraDistance()*115-raceScreenOffset();
  const raceMessage=penalty?'QUEIMOU!':countdown>0?String(Math.ceil(countdown))
   :own.time!==null?'Linha cruzada!':car.elapsed<1.2?'VAI!':Math.ceil(raceDistance-own.distance)+' m restantes';
  const messageElement=$('racemsg');
@@ -2156,6 +2174,7 @@ function startGame(which,raceKind='bot',selectedTrack=selectedRaceTrack(),connec
  if(street)GearLineStreetTrack.load();
  else if(mode==='race')GearLineOfficialTrack.load(trackId==='dusk');
  $('driving').dataset.mode=mode;
+ $('driving').dataset.street=String(Boolean(street));
  delete $('driving').dataset.freeOnline;
  car=newRun();
  trafficHitAt=-Infinity;
@@ -2196,6 +2215,7 @@ function startGame(which,raceKind='bot',selectedTrack=selectedRaceTrack(),connec
  $('mobileDisplayStatus').textContent='';
  $('nitrobtn').setAttribute('aria-disabled',String(nitroLevel()<1));
  show('driving');
+ measureStreetFrame();
  startAudio();
  if(window.matchMedia('(pointer:coarse)').matches){
   window.scrollTo(0,0);

@@ -7,7 +7,9 @@ const GearLineRaceLobby=(()=>{
  const list=document.getElementById('inviteList');
  let session=null;
 
- function errorMessage(error){
+ function errorMessage(error,joining=false){
+  if(error?.code==='PGRST301'||error?.status===401)return 'Sua sessão expirou. Entre novamente na conta.';
+  if(error?.message?.startsWith('O progresso foi alterado em outro aparelho'))return 'O progresso mudou em outro aparelho. Entre novamente para carregar a garagem atual.';
   if(['PGRST205','PGRST202','42P01'].includes(error?.code)){
    return 'Os convites ainda precisam ser ativados no servidor.';
   }
@@ -16,6 +18,9 @@ const GearLineRaceLobby=(()=>{
    GL_DUEL_CONNECTION:'Não foi possível se conectar ao servidor da corrida. Tente entrar novamente em instantes.',
    GL_DUEL_SESSION:'O servidor da corrida não conseguiu validar sua sessão. Entre de novo na sua conta.',
    GL_DUEL_BUSY:'Muitas tentativas de conexão. Aguarde um momento e tente de novo.',
+   GL_DUEL_TICKET:'Entrada recusada. Confirme o carro na garagem e crie outro convite.',
+   GL_DUEL_FULL:'A sala já está ocupada. Crie outro convite.',
+   GL_STALE_PROFILE:'A garagem mudou. Entre novamente na conta antes de correr.',
    GL_STREET_INVITES_UNAVAILABLE:'Os convites da Rua ainda precisam ser ativados no servidor.',
    GL_SIGN_IN:'Entre na sua conta para usar convites.',
    GL_INVALID_INVITE:'Confira o nome do piloto e a distância.',
@@ -32,7 +37,7 @@ const GearLineRaceLobby=(()=>{
    GL_INVITE_UNAVAILABLE:'Este convite expirou ou mudou de status.',
    GL_PROFILE_REQUIRED:'Abra seu perfil antes de convidar.',
    GL_VEHICLE_ONLINE_PENDING:'Astra e Chevette ainda estão em teste local. Selecione Gol ou Peugeot para duelos online.'
-  })[error?.message]||'Não foi possível acessar os convites. Tente novamente.';
+  })[error?.message]||(joining?'Não foi possível entrar na corrida. Volte à garagem e tente um novo convite.':'Não foi possível acessar os convites. Tente novamente.');
  }
 
  function button(text,action){
@@ -88,7 +93,7 @@ const GearLineRaceLobby=(()=>{
       const connection=await GearLineOnlineRace.join(current.api,row.id,color);
       if(session===current)current.launch(connection,row.distance,street);
       else connection.close(true);
-     }).finally(()=>{control.disabled=false});
+     },'',true).finally(()=>{control.disabled=false});
     }));
     if(row.escrow_state!=='racing'){
      addAction(ready?'Voltar a aguardar':'Estou pronto',ready?'unready':'ready');
@@ -122,7 +127,7 @@ const GearLineRaceLobby=(()=>{
   }
  }
 
- async function run(current,operation,success=''){
+ async function run(current,operation,success='',joining=false){
   if(session!==current||current.pending)return;
   current.pending=true;
   current.notice=success;
@@ -131,7 +136,7 @@ const GearLineRaceLobby=(()=>{
    if(session===current)status.textContent=success;
   }catch(error){
    if(session===current){
-    current.notice=errorMessage(error);
+    current.notice=errorMessage(error,joining);
     status.textContent=current.notice;
     if(error?.message==='GL_DUEL_ADDRESS'){
      const link=document.createElement('a');
