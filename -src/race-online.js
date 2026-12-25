@@ -37,10 +37,21 @@ const GearLineOnlineRace=(()=>{
   return result;
  }
 
- async function join(api,inviteId,color=0){
+ async function checkPhysics(){
   if(location.protocol==='file:')throw new Error('GL_DUEL_ADDRESS');
   const health=await fetch(duelUrl('health'),{cache:'no-store',signal:AbortSignal.timeout(3000)}).catch(()=>null);
   if(!health?.ok)throw new Error(configuredOrigin?'GL_DUEL_CONNECTION':'GL_DUEL_ADDRESS');
+  const report=await health.json().catch(()=>null);
+  if(report?.available!==true)throw new Error('GL_DUEL_CONNECTION');
+  const client=typeof GearLineRacePhysics==='undefined'?null:GearLineRacePhysics.physicsVersion;
+  const server=typeof report.physicsVersion==='string'?report.physicsVersion:null;
+  const status=!server||!client?'unknown':server===client?'match':'different';
+  return {status,client,server};
+ }
+
+ async function join(api,inviteId,color=0,onVersion){
+  const version=await checkPhysics();
+  onVersion?.(version);
   await api.flush?.();
   const authorization=await api.duelAuthToken?.();
   const enter=async()=>{
@@ -180,5 +191,5 @@ const GearLineOnlineRace=(()=>{
   };
   return connection;
  }
- return {join,testUrl};
+ return {join,testUrl,checkPhysics};
 })();

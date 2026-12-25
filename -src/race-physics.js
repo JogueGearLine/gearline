@@ -1,5 +1,10 @@
 // Shared vehicle simulation. No DOM, clock or network dependencies.
-const GearLineRacePhysics=(()=>{
+const GearLineRacePhysics=(function buildPhysics(){
+ // Deployment identifier only. Normalize Windows line endings for the Linux host.
+ let fingerprint=2166136261;
+ const source=buildPhysics.toString().replace(/\r\n?/g,'\n');
+ for(let i=0;i<source.length;i++)fingerprint=Math.imul(fingerprint^source.charCodeAt(i),16777619);
+ const physicsVersion='gl-'+(fingerprint>>>0).toString(16).padStart(8,'0');
  const vehiclePhysics={
   gol:{maxRpm:6800,speedCap:238,driveForce:15.2,torquePeak:4000,roadLoad:.92,tuneGain:.85,turboAvailable:true,ratios:[0,3.55,1.97,1.32,1,.80]},
   peugeot206:{maxRpm:7000,speedCap:207,driveForce:13.2,torquePeak:4650,turboAvailable:true,tuneGain:1,ratios:[0,3.62,1.97,1.36,1.04,.80]},
@@ -225,6 +230,6 @@ const GearLineRacePhysics=(()=>{
   return {steps,rest};
  }
 
- return {raceDistance,vehiclePhysics,vehiclePrices,tuning,stageLevel,turboLevelOf,gearRatio,newRun,advanceCar,stepRival,PHYSICS_STEP,MAX_PHYSICS_STEPS,stepAccumulator};
+ return {physicsVersion,raceDistance,vehiclePhysics,vehiclePrices,tuning,stageLevel,turboLevelOf,gearRatio,newRun,advanceCar,stepRival,PHYSICS_STEP,MAX_PHYSICS_STEPS,stepAccumulator};
 })();
 if(typeof module==='object'&&module.exports)module.exports=GearLineRacePhysics;

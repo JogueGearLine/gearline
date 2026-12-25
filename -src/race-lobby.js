@@ -5,12 +5,29 @@ const GearLineRaceLobby=(()=>{
  const send=document.getElementById('inviteSend');
  const status=document.getElementById('inviteStatus');
  const list=document.getElementById('inviteList');
+ const versionNote=document.createElement('p');
+ versionNote.className='muted hidden';
+ versionNote.setAttribute('role','status');
+ status.after(versionNote);
+ function showVersion(current,version){
+  if(session!==current)return;
+  const message={
+   different:'A física do jogo e a do servidor são diferentes. Atualize a página antes de correr.',
+   unknown:'Versão da física online não confirmada. O desempenho pode variar.',
+   offline:'Não foi possível conferir a física online. Tentaremos de novo na entrada.'
+  }[version.status]||'';
+  versionNote.textContent=message;
+  versionNote.classList.toggle('hidden',!message);
+ }
  let session=null;
  let automaticId=null;
 
  async function enter(current,row){
   const color=current.prepare();
-  const connection=await GearLineOnlineRace.join(current.api,row.id,color);
+  const connection=await GearLineOnlineRace.join(current.api,row.id,color,version=>{
+   current.checkedAtJoin=true;
+   showVersion(current,version);
+  });
   if(session===current)current.launch(connection,row.distance,row.track==='street'||row.street_course===true);
   else connection.close(true);
  }
@@ -239,6 +256,10 @@ const GearLineRaceLobby=(()=>{
    status.textContent='Carregando convites…';
    const current={api,distance,street,wagers,launch,prepare,syncWallet,signature:null,notice:''};
    session=current;
+   versionNote.classList.add('hidden');
+   GearLineOnlineRace.checkPhysics().catch(()=>({status:'offline'})).then(version=>{
+    if(!current.checkedAtJoin)showVersion(current,version);
+   });
    const schedule=()=>{
    if(session!==current)return;
    current.timer=setTimeout(async()=>{
