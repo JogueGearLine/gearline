@@ -68,7 +68,8 @@ body:has(#driving[data-mode=race]:not(.hidden)) {
   display: none;
 }
 
-#driving[data-mode=race].race-shift-ready #raceShiftPrompt {
+#driving[data-mode=race].race-shift-ready #raceShiftPrompt,
+#driving[data-mode=race].rev-limited #raceShiftPrompt {
   display: inline;
   color: var(--race-hud-signal);
 }

@@ -571,7 +571,7 @@ function drawBrakeLight(x){
  x.fill();
 }
 
-const {raceDistance:defaultRaceDistance,stageLevel,turboLevelOf,gearRatio,newRun,advanceCar,stepRival,vehiclePhysics,vehiclePrices,tuning,PHYSICS_STEP,MAX_PHYSICS_STEPS,stepAccumulator}=GearLineRacePhysics;
+const {raceDistance:defaultRaceDistance,stageLevel,turboLevelOf,gearRatio,newRun,advanceCountdown,advanceCar,stepRival,vehiclePhysics,vehiclePrices,tuning,PHYSICS_STEP,MAX_PHYSICS_STEPS,stepAccumulator}=GearLineRacePhysics;
 
 // Body measurements are in sprite pixels on the shared 1600 px reference scale.
 function stockWheelFit(sill,diameter,clearance=96){
@@ -832,7 +832,7 @@ function vehicle(ctx,cx,ground,width,angle,tilt,braking=false,remote=null,speed=
  // The Blender body, mask and driver face right. Keep the physics in game coordinates.
  const driverLayer=refreshedCarSprites[model.id]?.driver;
  if(driverLayer){ctx.save();ctx.translate(model.width,0);ctx.scale(-1,1)}
- const motionBlur=motionEffects?Math.min(.4,Math.max(0,(speed-50)/450)):0;
+ const motionBlur=motionEffects&&GearLineSettings.blur?Math.min(.4,Math.max(0,(speed-50)/450)):0;
  if(motionBlur>.01){
   const copies=touchDisplay.matches?1:3;
   for(let i=copies;i>=1;i--){
@@ -857,7 +857,7 @@ function vehicle(ctx,cx,ground,width,angle,tilt,braking=false,remote=null,speed=
 }
 function resizeDrawingBuffer(canvas,width,height,displayScale,maxPixels=2400000){
  const density=Math.min(window.devicePixelRatio||1,2);
- const budgetScale=Math.sqrt(maxPixels/(width*height));
+ const budgetScale=Math.sqrt(Math.min(maxPixels,GearLineSettings.pixels)/(width*height));
  const scale=Math.min(budgetScale,Math.max(1,displayScale*density));
  const pixelWidth=Math.round(width*scale),pixelHeight=Math.round(height*scale);
  if(canvas.width!==pixelWidth)canvas.width=pixelWidth;
@@ -1192,7 +1192,7 @@ const raceCameraCenter=410;
 const raceCarWidth=350;
 const rivalCarScale=.92;
 let streetCourse=null;
-const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
+const reducedMotion={get matches(){return GearLineSettings.reduceMotion}};
 let raceCameraLead=0;
 // Tempo que a corrida passou esperando o jogador terminar a rolagem depois da linha.
 let finishWait=0;
@@ -1313,35 +1313,36 @@ function rivalCandidateSetups(playerSetup){
  return setups;
 }
 
+let lastRivalModel=null;
 function createRival(playerUpgrades,random=Math.random){
  const playerSetup=rivalSetup(playerUpgrades,selectedVehicle());
  const stockMatch=rivalParts.every(part=>playerSetup[part.key]===0)&&
   !playerSetup.exhaust&&!playerSetup.lowered;
- const advanced=rivalParts.every(part=>playerSetup[part.key]>=part.max-(part.max>=3?1:0));
- let model=selectedVehicle();
- let upgrades=rivalSetup({},model);
- if(stockMatch){
-  const target=estimatedRaceTime(selectedVehicle(),{});
-  const stockModels=Object.values(vehicles).filter(candidate=>Math.abs(estimatedRaceTime(candidate,{})-target)<=1.5);
-  model=stockModels[Math.floor(random()*stockModels.length)]||model;
-  upgrades=rivalSetup({},model);
- }
- if(!stockMatch){
-  const target=estimatedRaceTime(selectedVehicle(),playerUpgrades)+(advanced?0:.15);
-  const candidates=[];
-  for(const candidateModel of Object.values(vehicles)){
-   for(const setup of rivalCandidateSetups(rivalSetup(playerUpgrades,candidateModel))){
-    const gap=Math.abs(estimatedRaceTime(candidateModel,setup)-target);
-    candidates.push({model:candidateModel,upgrades:setup,gap});
+ // Choose a car first so models with many equivalent builds do not dominate the draw.
+ const target=estimatedRaceTime(selectedVehicle(),playerSetup);
+ const matches=[];
+ for(const model of Object.values(vehicles)){
+  const setups=rivalCandidateSetups(rivalSetup(playerSetup,model));
+  // Let a lighter build face a faster stock car and vice versa.
+  for(let level=1;level<=3;level++){
+   setups.push({engineLevel:level,tireLevel:level,transmissionLevel:level,
+    turboLevel:level-1,nitroLevel:level-1,exhaust:level>1});
+  }
+  const builds=new Map();
+  for(const setup of setups){
+   const upgrades=rivalSetup(setup,model);
+   const gap=estimatedRaceTime(model,upgrades)-target;
+   if(gap>=(stockMatch?-1.95:-.6)&&gap<=(stockMatch?.85:.68)){
+    builds.set(rivalSetupKey(model,upgrades),upgrades);
    }
   }
-  candidates.sort((a,b)=>a.gap-b.gap);
-  const close=candidates.filter(candidate=>candidate.gap<=candidates[0].gap+(advanced?.12:.55));
-  ({model,upgrades}=close[Math.floor(random()*close.length)]);
-  // The chosen setup is normalized once more for the car that will run it, so a
-  // car without a turbo never receives a turbo level by accident.
-  upgrades=rivalSetup(upgrades,model);
+  if(builds.size)matches.push({model,builds:Array.from(builds.values())});
  }
+ const pick=list=>list[Math.floor(random()*list.length)];
+ const choices=matches.length>1?matches.filter(match=>match.model.id!==lastRivalModel):matches;
+ const {model,builds}=pick(choices);
+ lastRivalModel=model.id;
+ const upgrades=pick(builds);
  const owned=rivalParts.filter(part=>upgrades[part.key]>0);
  const extra=[];
  if(upgrades.exhaust)extra.push('Escape');
@@ -1350,15 +1351,23 @@ function createRival(playerUpgrades,random=Math.random){
  const fullBuild=model.turboAvailable||model.factoryTurbo?5:4;
  const buildName=owned.length===fullBuild&&extra.length===2?'Preparação completa'
   :labels.length>=4?'Preparação avançada':labels.join(' + ')||'Original';
- return {
+ const stockAdvantage=stockMatch?Math.max(0,target-estimatedRaceTime(model,upgrades)-.35):0;
+ const rival={
   ...newRun(1),model,upgrades,buildName,paint:{},
   color:1+Math.floor(random()*(colors.length-1)),wheelAngle:0,
-  earlyNitro:advanced,
-  reaction:advanced?.10+random()*.09:stockMatch?.36+random()*.22:.20+random()*.16,
-  shiftDelay:advanced?.22:stockMatch?.30+random()*.10:.20+random()*.08,
-  shiftLimit:advanced?.96+random()*.025:(stockMatch?.86:.92)+random()*.04,
-  launchRpm:stockMatch?2300:Math.min(3450,model.torquePeak*.76)
+  earlyNitro:upgrades.nitroLevel>0&&random()<.5,
+  reaction:.28,
+  shiftDelay:.22+random()*(stockMatch?.08:.04)+stockAdvantage/3,
+  shiftLimit:.92+random()*.055,
+  launchRpm:Math.min(3450,model.torquePeak*(.70+random()*.12))
  };
+ // Calibrate reaction before the race. Once the lights turn green the bot
+ // drives the same physics throughout the pass regardless of player position.
+ const trial={...rival};
+ while(trial.finishTime===null&&trial.elapsed<35)stepRival(trial,PHYSICS_STEP,raceDistance);
+ const margin=.14+random()*.42;
+ rival.reaction=Math.max(.16,rival.reaction+target+margin-(trial.finishTime??35));
+ return rival;
 }
 const campaignStages=[
  {title:'Primeira largada',track:'night',goal:'Complete a prova sem queimar a largada.',reward:750},
@@ -1422,7 +1431,7 @@ function update(dt,t){
   countdown=Math.max(0,countdown-dt);
   if(accel&&car.gear>0&&!penalty){penalty=true;toast('Queima de largada! Vitória e prêmio invalidados.')}
   hudText('racemsg',penalty?'QUEIMOU!':countdown>0?String(Math.ceil(countdown)):'VAI!');
-  car.rpm+=((accel?3400:900)-car.rpm)*Math.min(1,dt*5);
+  advanceCountdown(car,model,upgrades,accel,dt);
   raceSignal();
   if(!countdown&&!penalty)exhaustEffects.launchBurst();
   return;
@@ -1441,7 +1450,7 @@ function update(dt,t){
  }
  if(mode==='free')rewardFreeDrive();
  if(mode==='race'){
-  const targetLead=reducedMotion.matches?0:Math.min(94,car.speed*.55);
+  const targetLead=GearLineSettings.steadyCamera?0:Math.min(94,car.speed*.55);
   raceCameraLead+=(targetLead-raceCameraLead)*Math.min(1,dt*3.5);
   roadScroll=raceCameraDistance()*115-raceScreenOffset();
  }
@@ -1570,12 +1579,14 @@ const roadViewport=new ResizeObserver(([{contentRect}])=>{
  updateRoadResolution(contentRect.width,contentRect.height);
 });
 roadViewport.observe(roadCanvas.parentElement);
-window.addEventListener('resize',()=>{
+window.addEventListener('gearline-graphics',resizeGameViews);
+window.addEventListener('resize',resizeGameViews);
+function resizeGameViews(){
  updateRoadResolution(roadCanvas.clientWidth,roadCanvas.clientHeight);
  if(garageCanvas.clientWidth>0)drawCar();
  if(homeCarPreview&&!homeCarPreview.classList.contains('hidden'))drawHomeCar();
  for(const id of Object.keys(dealerPrices))drawDealerCar(id);
-});
+}
 
 function drawLaunchBurst(ctx,cx,ground,width,intensity){
  if(reducedMotion.matches||intensity<=0)return;
@@ -1855,7 +1866,7 @@ function drawRoad(t,dt){
  }
  x.fillStyle='#101e2b';x.fillRect(0,0,w,h);
  const impactAge=t-trafficHitAt;
- if(freeConnection&&!paused&&!reducedMotion.matches&&impactAge<180){
+ if(freeConnection&&!paused&&!GearLineSettings.steadyCamera&&impactAge<180){
   x.translate(0,Math.cos(impactAge*.085)*3.5*(1-impactAge/180));
  }
  function tile(im,y,hh,offset,ww){if(!ready(im))return;let start=-((offset%ww+ww)%ww);for(let i=start;i<w;i+=ww)x.drawImage(im,i,y,ww,hh)}
@@ -1893,13 +1904,13 @@ function drawRoad(t,dt){
  const width=freeConnection?GearLineFreeOnline.carWidth(laneY):mode==='free'?300+(laneY-360)*.18:raceCarWidth;
  const cx=mode==='race'?raceCarX(car):410;
  const launchIntensity=mode==='race'&&countdown<=0&&car.speed>0&&car.elapsed<.6?Math.max(0,1-car.elapsed/.6):0;
- if(!street&&launchIntensity>.01&&!reducedMotion.matches){
+ if(!street&&launchIntensity>.01&&!GearLineSettings.steadyCamera){
   const shakeAmp=launchIntensity*3.5;
   const shakeX=Math.sin(t*.037)*shakeAmp+Math.cos(t*.071)*shakeAmp*.5;
   const shakeY=Math.cos(t*.053)*shakeAmp*.6;
   x.translate(shakeX,shakeY);
  }
- if(!street&&!reducedMotion.matches&&car.speed>100){
+ if(!street&&!GearLineSettings.steadyCamera&&car.speed>100){
   const speedShake=(Math.random()-.5)*Math.min(2,(car.speed-100)/150)*.6;
   x.translate(speedShake,speedShake*.4);
  }
@@ -2020,7 +2031,7 @@ function updateOnlineRace(now,dt){
  const state=connection.sample(now);
  if(!state||state.phase==='waiting'){
   const revving=keys.w||keys.arrowup||touch.throttle;
-  car.rpm+=((revving?3400:900)-car.rpm)*Math.min(1,dt*5);
+  advanceCountdown(car,selectedVehicle(),activeSetup().upgrades,revving,dt);
   return;
  }
  const own=state.players.find(player=>player.id===connection.id);
@@ -2039,14 +2050,14 @@ function updateOnlineRace(now,dt){
   const previous=driver.dist;
   driver.dist=Math.max(driver.dist,snapshot.distance);
   driver.speed=snapshot.speed;
-  if(driver===car&&state.phase==='countdown'&&snapshot.gear===0){
-   // Immediate feedback while the authoritative countdown travels over the network.
-   const revving=keys.w||keys.arrowup||touch.throttle;
-   driver.rpm+=((revving?3400:900)-driver.rpm)*Math.min(1,dt*5);
-  }else driver.rpm=snapshot.rpm;
   driver.gear=snapshot.gear;
-  driver.revCut=snapshot.revCut;
-  driver.limiterActive=snapshot.limiterActive;
+  if(driver===car&&state.phase==='countdown'&&snapshot.gear===0){
+   advanceCountdown(driver,selectedVehicle(),activeSetup().upgrades,keys.w||keys.arrowup||touch.throttle,dt);
+  }else{
+   driver.rpm=snapshot.rpm;
+   driver.revCut=snapshot.revCut;
+   driver.limiterActive=snapshot.limiterActive;
+  }
   driver.nitro=snapshot.nitro;
   driver.nitroActive=snapshot.nitroActive;
   driver.boost=snapshot.boost??0;

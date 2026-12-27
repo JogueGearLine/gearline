@@ -8,8 +8,8 @@ function createExhaustEffects(playPop){
   playPop(strength,kind);
  }
  function backfire(installed,rpm){
-  if(!installed||rpm<=4750||cooldown>0)return;
-  emitPop(Math.min(1,.77+(rpm-4750)/6800));
+  if(!installed||rpm<=4300||cooldown>0)return;
+  emitPop(Math.min(1,.83+(rpm-4300)/8500));
   cooldown=.16;
   popsLeft=0;
  }
@@ -20,19 +20,21 @@ function createExhaustEffects(playPop){
   flame=Math.max(0,flame-dt);
   cooldown=Math.max(0,cooldown-dt);
   if(!canBackfire||accelerating||rpm<3600)popsLeft=0;
-  else if(wasAccelerating&&rpm>4750&&cooldown===0){
-   popsLeft=rpm>6300?2+Number(Math.random()>.55):1+Number(Math.random()>.60);
-   burstGain=.78+Math.random()*.12;
-   popTimer=.018+Math.random()*.026;
+  else if(wasAccelerating&&rpm>4000&&cooldown===0){
+   // One bounded burst per lift, independent of the rendering frame rate.
+   const roll=Math.random();
+   popsLeft=rpm>6000?3+Math.floor(roll*3):rpm>4800?2+Number(roll>.45):1+Number(roll>.65);
+   burstGain=.86+Math.random()*.13;
+   popTimer=.025+Math.random()*.036;
   }
   wasAccelerating=accelerating&&canBackfire;
   if(popsLeft>0){
    popTimer-=dt;
    if(popTimer<=0){
     emitPop(burstGain*Math.min(1,rpm/4800),'burble');
-    burstGain*=.65+Math.random()*.16;
+    burstGain*=.76+Math.random()*.12;
     popsLeft--;
-    popTimer=.078+Math.random()**2*.16;
+    popTimer=.09+Math.random()**2*.115;
     cooldown=.09;
    }
   }

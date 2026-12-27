@@ -25,5 +25,10 @@
       "type": "image/png",
       "purpose": "maskable"
     }
+  ],
+  "description": "Prepare seu carro e dispute arrancadas nas ruas e no autódromo.",
+  "categories": [
+    "games",
+    "sports"
   ]
 }

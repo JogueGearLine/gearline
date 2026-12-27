@@ -120,6 +120,8 @@ const GearLineAudio = (() => {
  }
  function play(name,{amount=1,rate=1,driving=false,output}={}){
   if(context?.state!=='running'||document.hidden||shots.size>=16)return;
+  // +3 dB before the compressor for the driver's exhaust only.
+  if(driving&&!output&&(name==='pop'||name==='burble'))amount*=Math.SQRT2;
   const voice=clip(name,output??(driving?driveFx:buses.effects),amount,{rate});
   if(voice)shots.set(voice.source,driving||output?voice:null);
  }

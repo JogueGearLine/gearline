@@ -1,0 +1,49 @@
+/* Existing GearLine logo and night street preview, shared with the login and map. */
+html.gl-launch::before,html.gl-launch::after{
+ content:"";position:fixed;inset:0;z-index:2147483646;pointer-events:auto;
+ animation:gl-launch-out .34s 1.38s ease-in both;
+}
+html.gl-launch::before{
+ background:linear-gradient(to bottom,#080d12 0%,#080d12c9 43%,transparent 78%,#080d1266),url('../-Assets/Texture/arrancada-previa-rua-giz.webp') 35% bottom/cover no-repeat,#080d12;
+}
+html.gl-launch::after{
+ content:"RUA   /   MÁQUINA   /   PRECISÃO";
+ text-align:center;padding-top:57vh;color:#e8f4ef;white-space:pre;
+ font:800 clamp(9px,1.65vmin,15px)/1.4 Inter,Arial,sans-serif;
+ letter-spacing:.2em;text-shadow:0 1px 6px #080d12;
+ --logo:min(76vw,67vh,580px);
+ background:url('../-Assets/-Brand/logo-gearline-original.png') center calc(55vh - var(--logo)*.51) / var(--logo) auto no-repeat,
+ repeating-linear-gradient(110deg,#c5f36b 0 11px,transparent 11px 15px) center 65vh/90px 4px no-repeat;
+ animation:gl-launch-in .42s ease-out both,gl-launch-out .34s 1.38s ease-in forwards;
+}
+@keyframes gl-launch-in{from{opacity:.1;transform:translateY(8px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes gl-launch-out{from{opacity:1}to{opacity:0}}
+@media(prefers-reduced-motion:reduce){
+ html.gl-launch::before,html.gl-launch::after{animation:none}
+}
+.gl-install{
+ margin:auto;box-sizing:border-box;width:min(400px,92vw);padding:22px;
+ max-height:88vh;max-height:88dvh;overflow:auto;
+ background:#10191f;color:#edf4f8;border:1px solid #44555f;border-radius:20px 12px;
+ font:500 14px/1.5 Inter,Arial,sans-serif;text-align:left;
+}
+.gl-install::backdrop{background:#010508c9;backdrop-filter:blur(8px)}
+.gl-install h2{margin:0;display:flex;align-items:center;gap:12px;font:italic 800 26px/1 'Barlow Condensed',Arial,sans-serif;text-transform:uppercase}
+.gl-install img{width:44px;height:44px;border-radius:12px}
+.gl-install ol{margin:18px 0 12px;padding-left:22px}
+.gl-install li+li{margin-top:8px}
+.gl-install li::marker{font-weight:800;color:#c5f36b}
+.gl-install p{font-size:12px;color:#b5c5d0;margin-bottom:16px}
+.gl-install button{width:100%}
+[data-install-game][hidden]{display:none!important}
+@media(orientation:portrait){
+ html.gl-launch::before{
+  background:linear-gradient(to bottom,#080d12 44%,#080d12aa 65%,transparent 86%,#080d1222),url('../-Assets/Texture/arrancada-previa-rua-giz.webp') 32% bottom/auto min(60vh,120vw) no-repeat,#080d12;
+ }
+ html.gl-launch::after{
+  padding-top:48vh;
+  background-position:center calc(46vh - var(--logo)*.51),center 53vh;
+ }
+}
+
+

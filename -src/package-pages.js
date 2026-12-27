@@ -5,13 +5,15 @@ const fs=require('node:fs');
 const path=require('node:path');
 const root=path.resolve(__dirname,'..');
 const release=process.argv.includes('--release');
-const output=path.join(root,release?'-LancamentoV83':'-PublicacaoV83');
+const output=path.join(root,process.argv.includes('--qa')?'-preview/-qa-2712':release?'-LancamentoV83':'-PublicacaoV83');
 const endpoint=new URL(process.argv[2]);
 if(endpoint.protocol!=='https:'||endpoint.pathname!=='/'||endpoint.search||endpoint.hash){
  throw new Error('Informe apenas o endereço HTTPS do servidor da corrida.');
 }
 
 const files=[
+ 'sw.js','-src/install.css','-src/install.js','-src/settings.js','-src/settings.css',
+ '-Assets/-Brand/app-192.png','-Assets/-Brand/app-512.png','-Assets/-Brand/app-maskable-512.png',
  'index.html', 'favicon.png', 'favicon.ico', 'manifest.webmanifest', '-src/civic-assets.js',
  '-src/campaign-map.js', '-src/campaign-map.css',
  '-src/login-scene.js', '-src/login-scene.css',

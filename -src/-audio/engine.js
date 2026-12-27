@@ -80,26 +80,58 @@ const GearLineEngine = (() => {
   };
  }
 
- // Kadett GSi 2.0 MPFI, heard from the cabin. The intake closes faster
- // than the exhaust decays on a lift or an upshift.
- function kadettCycle(context,voices,output,gain,filter){
+ // Synchronized exhaust and air tracks, one combustion per 480 samples at 3000 rpm.
+ function pressureTracks(context,voices,peugeot){
   const period=480,count=192;
   const buffer=context.createBuffer(2,period*count,48000);
   const gas=buffer.getChannelData(0),flow=buffer.getChannelData(1);
-  let seed=1994;
+  let seed=peugeot?2005:1994;
+  const strengths=peugeot?[1,.97,1.04,.94]:[1,.86,1.06,.93];
   const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/2147483648)-1;
   for(let n=0;n<count;n++){
-   const offset=n*period+Math.round(8*rand());
-   const pressure=[1,.86,1.06,.93][n%4]*(1+.12*rand());
+   const offset=n*period+Math.round((peugeot?5:8)*rand());
+   const pressure=strengths[n%4]*(1+(peugeot ? .075 : .12)*rand());
    for(let j=0;j<period*2;j++){
     const t=j/period,i=(offset+j+gas.length)%gas.length;
     const puff=(1-Math.exp(-36*t))*Math.exp(-5.4*t);
-    gas[i]+=pressure*(puff*(1-4.6*t)+.27*Math.sin(6.28*t)*Math.exp(-2.6*t));
+    gas[i]+=pressure*(peugeot
+     ? puff*(1-5*t)+.26*Math.sin(7.7*t)*Math.exp(-2.9*t)
+     : puff*(1-4.6*t)+.27*Math.sin(6.28*t)*Math.exp(-2.6*t));
     flow[i]+=pressure*(.09+puff)*rand();
    }
   }
   const source=context.createBufferSource(),split=context.createChannelSplitter(2);
   source.buffer=buffer;source.loop=true;source.connect(split);voices.push(source);
+  return {source,split};
+ }
+
+ // 206 1.6 16V. The upper intake band opens gradually under load.
+ function peugeotCycle(context,voices,output,gain,filter){
+  const {source,split}=pressureTracks(context,voices,true);
+  const exhaust=gain(0),intake=gain(0),air=gain(0);
+  const pipe=filter('peaking',185,1.05),box=filter('bandpass',550,1.42);
+  pipe.gain.value=3;
+  split.connect(pipe,0);
+  pipe.connect(filter('lowpass',710,.58)).connect(exhaust).connect(output);
+  split.connect(box,0);
+  box.connect(intake).connect(output);
+  const rush=filter('bandpass',890,.85);
+  split.connect(rush,1);
+  rush.connect(filter('lowpass',1650,.52)).connect(air).connect(output);
+  return (now,firing,attack,load,rev,idle,sport)=>{
+   const x=Math.min(1,Math.max(0,(firing*30-3250)/2350));
+   const high=x*x*(3-2*x);
+   source.playbackRate.setTargetAtTime(firing/100,now,attack);
+   exhaust.gain.setTargetAtTime(.2+.09*idle+(.24+.05*high)*load+.04*rev+(sport ? .12 : 0),now,.044);
+   box.frequency.setTargetAtTime(455+170*high+52*load,now,.055);
+   intake.gain.setTargetAtTime(.04+load*(.14+.24*high),now,.025);
+   air.gain.setTargetAtTime(.13+.13*rev+load*(.38+.89*rev),now,.032);
+  };
+ }
+
+ // Kadett GSi 2.0 MPFI, heard from the cabin.
+ function kadettCycle(context,voices,output,gain,filter){
+  const {source,split}=pressureTracks(context,voices,false);
   const exhaust=gain(0),intake=gain(0),air=gain(0);
   const cabin=filter('peaking',132,1.23),inlet=filter('bandpass',405,1.36);
   cabin.gain.value=4.2;
@@ -119,6 +151,50 @@ const GearLineEngine = (() => {
   };
  }
 
+ // Gol AP 1.8. A pressure pulse followed by a weaker rarefaction drives
+ // fixed exhaust resonances. Only the firing interval scales with rpm.
+ function golCycle(context,voices,output,gain,filter){
+  const period=480,count=160;
+  const buffer=context.createBuffer(2,period*count,48000);
+  const pulses=buffer.getChannelData(0),air=buffer.getChannelData(1);
+  let seed=1987,drift=0;
+  const random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/2147483648)-1;
+  for(let n=0;n<count;n++){
+   drift=.72*drift+.12*random();
+   const pressure=[1,.84,1.1,.96][n%4]*(1+drift+.15*random());
+   const start=n*period+Math.round(10*random());
+   for(let j=0;j<period;j++){
+    const t=j/period,i=(start+j+pulses.length)%pulses.length;
+    const wave=(1-Math.exp(-75*t))*Math.exp(-8.5*t);
+    pulses[i]+=pressure*(wave-.25*Math.exp(-72*(t-.26)**2)*Math.min(1,30*t));
+    air[i]+=pressure*(.06+wave)*random();
+   }
+  }
+  const source=context.createBufferSource(),split=context.createChannelSplitter(2);
+  source.buffer=buffer;source.loop=true;source.connect(split);voices.push(source);
+  const bass=filter('peaking',76,1.05),pipe=filter('peaking',117,1.45);
+  bass.gain.value=2.6;pipe.gain.value=2.1;
+  const tail=gain(0),throat=gain(0),breath=gain(0);
+  const low=filter('lowpass',420,.62),inlet=filter('bandpass',450,1.2);
+  split.connect(bass,0);
+  bass.connect(pipe).connect(filter('highpass',48,.6)).connect(low).connect(tail).connect(output);
+  split.connect(inlet,0);
+  inlet.connect(throat).connect(output);
+  const turbulence=filter('bandpass',740,.8);
+  split.connect(turbulence,1);
+  turbulence.connect(filter('lowpass',1510,.55)).connect(breath).connect(output);
+  return (now,firing,attack,load,rev,idle,sport)=>{
+   source.playbackRate.setTargetAtTime(firing/100,now,attack);
+   low.frequency.setTargetAtTime(290+160*rev+125*load+(sport?260:0),now,.042);
+   const rise=Math.min(1,Math.max(0,(firing-115)/78));
+   tail.gain.setTargetAtTime(.25+.07*idle+.19*load+.10*rev+rise*(.13+.21*load)+(sport ? .13 : 0),now,.04);
+   inlet.frequency.setTargetAtTime(370+245*rev,now,.045);
+   throat.gain.setTargetAtTime(.045+load*(.09+.17*rev),now,.021);
+   breath.gain.setTargetAtTime(.19+.21*rev+load*(.74+1.2*rev),now,.033);
+  };
+ }
+
+ const cycles={gol:golCycle,peugeot206:peugeotCycle,kadett:kadettCycle,astra:astraCycle};
  function create(context,model,output,fxOutput){
   const tone=tones[model.id]??tones.gol;
   const voices=[];
@@ -154,8 +230,7 @@ const GearLineEngine = (() => {
 
   const master=gain(0),cutoff=filter('lowpass',1300,.57);
   cutoff.connect(master).connect(output);
-  const kadett=model.id==='kadett';
-  const cycleFactory=kadett?kadettCycle:model.id==='astra'?astraCycle:null;
+  const cycleFactory=Object.hasOwn(cycles,model.id)?cycles[model.id]:null;
   const cycle=cycleFactory?.(context,voices,cutoff,gain,filter);
   const exhaust=pulse(.28,.29),exhaustGain=gain(0);
   const pipe=filter('peaking',tone.tube,.82);

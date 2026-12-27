@@ -105,6 +105,31 @@ const GearLineRacePhysics=(function buildPhysics(){
   return boost+(target-boost)*Math.min(1,dt*attack);
  }
 
+ function advanceCountdown(driver,model,upgrades,throttle,dt){
+  const level=stageLevel(upgrades,'transmissionLevel','shortGearing',4);
+  const revLimit=model.maxRpm*tuning.revGain[level];
+  const revving=driver.gear===0&&throttle;
+  updateEngineSpeed(driver,revLimit,revving?revLimit:900,0,revving,false,dt);
+ }
+
+ function updateEngineSpeed(driver,revLimit,target,coupled,accel,brake,dt){
+  const inGear=driver.gear>0;
+  // Keep the limiter on the same fixed clock as torque, including in neutral.
+  // In neutral the clock wraps to zero every 160 ms while the pedal is
+  // still held. Keep hysteresis through that tick to avoid a false release.
+  const held=driver.cutGear===driver.gear&&(driver.cutPhase>0||(!inGear&&driver.limiterActive));
+  const atLimit=inGear?coupled>=revLimit*(held ? .985 : 1-1e-9):driver.rpm>=revLimit*(held ? .94 : .995);
+  driver.limiterActive=!!(accel&&!brake&&(!inGear||driver.shiftLock<=0)&&atLimit);
+  driver.cutGear=driver.gear;
+  const phase=held?driver.cutPhase:0;
+  driver.revCut=driver.limiterActive&&phase<.08;
+  driver.cutPhase=driver.limiterActive?(phase+dt) % .16:0;
+  if(driver.limiterActive){
+   const dip=1-Math.abs(.08-phase)/.08;
+   driver.rpm=revLimit-(inGear?180:320)*dip;
+  }else driver.rpm+=(Math.min(revLimit,target)-driver.rpm)*Math.min(1,dt*9);
+ }
+
  function advanceCar(driver,model,upgrades,accel,brake,nitro,dt,{launchRpm=0,finishDistance=Infinity}={}){
   driver.nitroActive=false;
   driver.revCut=false;
@@ -143,18 +168,7 @@ const GearLineRacePhysics=(function buildPhysics(){
   const launchFloor=accel&&launching
    ?(takeoffRpm+(1-driver.clutch)*550)*launchBlend:0;
   const target=inGear?Math.max(900,coupled,launchFloor):accel?revLimit:900;
-  // Keep the limiter on the same fixed clock as torque, including in neutral.
-  const held=driver.cutGear===driver.gear&&driver.cutPhase>0;
-  const atLimit=inGear?coupled>=revLimit*(held ? .985 : 1-1e-9):driver.rpm>=revLimit*(held ? .94 : .995);
-  driver.limiterActive=!!(accel&&!brake&&driver.shiftLock<=0&&atLimit);
-  driver.cutGear=driver.gear;
-  const phase=held?driver.cutPhase:0;
-  driver.revCut=driver.limiterActive&&phase<.08;
-  driver.cutPhase=driver.limiterActive?(phase+dt) % .16:0;
-  if(driver.limiterActive){
-   const dip=1-Math.abs(.08-phase)/.08;
-   driver.rpm=revLimit-(inGear?180:320)*dip;
-  }else driver.rpm+=(Math.min(revLimit,target)-driver.rpm)*Math.min(1,dt*9);
+  updateEngineSpeed(driver,revLimit,target,coupled,accel,brake,dt);
   driver.boost=updateTurbo(driver.boost,driver.rpm,accel&&!brake,turboLevel,dt);
   const torque=engineTorque(driver.rpm,upgrades,model)*(1+tuning.turboBoost[turboLevel]*driver.boost);
   const pulling=inGear&&accel&&!brake&&driver.shiftLock<=0&&!driver.revCut&&coupled<revLimit;
@@ -242,6 +256,6 @@ const GearLineRacePhysics=(function buildPhysics(){
   return {steps,rest};
  }
 
- return {physicsVersion,raceDistance,vehiclePhysics,vehiclePrices,tuning,stageLevel,turboLevelOf,gearRatio,newRun,advanceCar,stepRival,PHYSICS_STEP,MAX_PHYSICS_STEPS,stepAccumulator};
+ return {physicsVersion,raceDistance,vehiclePhysics,vehiclePrices,tuning,stageLevel,turboLevelOf,gearRatio,newRun,advanceCountdown,advanceCar,stepRival,PHYSICS_STEP,MAX_PHYSICS_STEPS,stepAccumulator};
 })();
 if(typeof module==='object'&&module.exports)module.exports=GearLineRacePhysics;
