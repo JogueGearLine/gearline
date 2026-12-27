@@ -12,7 +12,7 @@ if(endpoint.protocol!=='https:'||endpoint.pathname!=='/'||endpoint.search||endpo
 }
 
 const files=[
- 'GearLine-8.3.0-beta.1.apk',
+ 'GearLine-8.3.0-beta.2.apk',
  'sw.js','-src/install.css','-src/install.js','-src/settings.js','-src/settings.css',
  '-Assets/-Brand/app-192.png','-Assets/-Brand/app-512.png','-Assets/-Brand/app-maskable-512.png',
  'index.html', 'favicon.png', 'favicon.ico', 'manifest.webmanifest', '-src/civic-assets.js',
