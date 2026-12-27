@@ -80,6 +80,45 @@ const GearLineEngine = (() => {
   };
  }
 
+ // Kadett GSi 2.0 MPFI, heard from the cabin. The intake closes faster
+ // than the exhaust decays on a lift or an upshift.
+ function kadettCycle(context,voices,output,gain,filter){
+  const period=480,count=192;
+  const buffer=context.createBuffer(2,period*count,48000);
+  const gas=buffer.getChannelData(0),flow=buffer.getChannelData(1);
+  let seed=1994;
+  const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/2147483648)-1;
+  for(let n=0;n<count;n++){
+   const offset=n*period+Math.round(8*rand());
+   const pressure=[1,.86,1.06,.93][n%4]*(1+.12*rand());
+   for(let j=0;j<period*2;j++){
+    const t=j/period,i=(offset+j+gas.length)%gas.length;
+    const puff=(1-Math.exp(-36*t))*Math.exp(-5.4*t);
+    gas[i]+=pressure*(puff*(1-4.6*t)+.27*Math.sin(6.28*t)*Math.exp(-2.6*t));
+    flow[i]+=pressure*(.09+puff)*rand();
+   }
+  }
+  const source=context.createBufferSource(),split=context.createChannelSplitter(2);
+  source.buffer=buffer;source.loop=true;source.connect(split);voices.push(source);
+  const exhaust=gain(0),intake=gain(0),air=gain(0);
+  const cabin=filter('peaking',132,1.23),inlet=filter('bandpass',405,1.36);
+  cabin.gain.value=4.2;
+  split.connect(cabin,0);
+  cabin.connect(filter('lowpass',635,.52)).connect(exhaust).connect(output);
+  split.connect(inlet,0);
+  inlet.connect(intake).connect(output);
+  const rush=filter('bandpass',535,.76);
+  split.connect(rush,1);
+  rush.connect(filter('lowpass',1330,.45)).connect(air).connect(output);
+  return (now,firing,attack,load,rev,idle,sport)=>{
+   source.playbackRate.setTargetAtTime(firing/100,now,attack);
+   exhaust.gain.setTargetAtTime(.23+.15*idle+.32*load+.085*rev+(sport ? .13 : 0),now,load ? .034 : .068);
+   inlet.frequency.setTargetAtTime(320+165*rev+57*load,now,.065);
+   intake.gain.setTargetAtTime(.05+load*(.16+.49*rev),now,.023);
+   air.gain.setTargetAtTime(.16+.16*rev+load*(.67+1.03*rev),now,.035);
+  };
+ }
+
  function create(context,model,output,fxOutput){
   const tone=tones[model.id]??tones.gol;
   const voices=[];
@@ -115,7 +154,9 @@ const GearLineEngine = (() => {
 
   const master=gain(0),cutoff=filter('lowpass',1300,.57);
   cutoff.connect(master).connect(output);
-  const astra=model.id==='astra'?astraCycle(context,voices,cutoff,gain,filter):null;
+  const kadett=model.id==='kadett';
+  const cycleFactory=kadett?kadettCycle:model.id==='astra'?astraCycle:null;
+  const cycle=cycleFactory?.(context,voices,cutoff,gain,filter);
   const exhaust=pulse(.28,.29),exhaustGain=gain(0);
   const pipe=filter('peaking',tone.tube,.82);
   pipe.gain.value=3.8;
@@ -170,10 +211,10 @@ const GearLineEngine = (() => {
    block.frequency.setTargetAtTime(firing*.50,now,attack);
    intake.frequency.setTargetAtTime(firing,now,attack);
    wobbleGain.gain.setTargetAtTime(tone.idle*idleStrength*.10,now,.11);
-   if(astra)astra(now,firing,attack,load,rev,idleStrength,sport);
-   exhaustGain.gain.setTargetAtTime(astra ? .035 : (.21+.23*load+.12*rev+(sport?.09:0))*tone.body,now,.045);
+   cycle?.(now,firing,attack,load,rev,idleStrength,sport);
+   exhaustGain.gain.setTargetAtTime(cycle ? .035 : (.21+.23*load+.12*rev+(sport?.09:0))*tone.body,now,.045);
    blockGain.gain.setTargetAtTime(.065+.07*idleStrength+.035*load,now,.05);
-   intakeGain.gain.setTargetAtTime(astra ? .009+.018*load : (.025+load*(.105+rev*.09))*tone.edge,now,.05);
+   intakeGain.gain.setTargetAtTime(cycle ? .009+.018*load : (.025+load*(.105+rev*.09))*tone.edge,now,.05);
    grit?.gain.gain.setTargetAtTime(.015+load*(.058+.05*rev),now,.055);
    cutoff.frequency.setTargetAtTime(660+rev*1350+load*1900+(sport?560:0),now,.083);
    pipe.gain.setTargetAtTime(sport?7:3.8,now,.13);
