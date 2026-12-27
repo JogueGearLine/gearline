@@ -1300,7 +1300,7 @@ function rivalCandidateSetups(playerSetup){
  for(const part of rivalParts)stock[part.key]=0;
  stock.exhaust=false;
  stock.lowered=false;
- const setups=[{...playerSetup},{...stock}];
+ const setups=[{...playerSetup},{...stock},{...stock,lowered:true},{...stock,exhaust:true}];
  for(const part of rivalParts){
   const up={...playerSetup};
   up[part.key]=Math.min(part.max,playerSetup[part.key]+1);
@@ -1313,17 +1313,39 @@ function rivalCandidateSetups(playerSetup){
  return setups;
 }
 
+// Each bracket defines allowed reference times, then the driver makes
+// independent decisions. No target-time correction after the draw.
+const rivalProfiles=[
+ {name:'easy',until:.40,min:0,max:2.6,reaction:.68,delay:.38,miss:.85},
+ {name:'medium',until:.75,min:0,max:1.05,reaction:.42,delay:.29,miss:.45},
+ {name:'hard',until:.95,min:-.08,max:.42,reaction:.28,delay:.23,miss:.15},
+ {name:'expert',until:1,min:-.12,max:.20,reaction:.19,delay:.20,miss:0}
+];
+function rivalInvestment(setup){
+ return rivalParts.reduce((sum,part)=>sum+setup[part.key],Number(setup.lowered)+Number(setup.exhaust));
+}
+function driveRival(bot,dt,distance){
+ if(!bot.profile)return stepRival(bot,dt,distance);
+ // The missed change costs clutch time only on the selected gear.
+ const missed=bot.gear===bot.missGear;
+ bot.shiftDelay=bot.baseDelay+(missed?bot.missDelay:0);
+ bot.shiftLimit=missed ? .99 : bot.baseLimit;
+ bot.earlyNitro=bot.speed>=bot.nitroAt;
+ return stepRival(bot,dt,distance);
+}
 let lastRivalModel=null;
 function createRival(playerUpgrades,random=Math.random){
+ const roll=random();
+ const profile=rivalProfiles.find(p=>roll<p.until);
  const playerSetup=rivalSetup(playerUpgrades,selectedVehicle());
- const stockMatch=rivalParts.every(part=>playerSetup[part.key]===0)&&
-  !playerSetup.exhaust&&!playerSetup.lowered;
- // Choose a car first so models with many equivalent builds do not dominate the draw.
+ const investment=rivalInvestment(playerSetup);
+ const stockEasy=!investment&&profile.name==='easy';
+ const minGap=stockEasy ? -2.2 : !investment&&profile.name==='medium' ? -.45 : profile.min;
+ const maxGap=stockEasy?4:profile.max;
  const target=estimatedRaceTime(selectedVehicle(),playerSetup);
  const matches=[];
  for(const model of Object.values(vehicles)){
   const setups=rivalCandidateSetups(rivalSetup(playerSetup,model));
-  // Let a lighter build face a faster stock car and vice versa.
   for(let level=1;level<=3;level++){
    setups.push({engineLevel:level,tireLevel:level,transmissionLevel:level,
     turboLevel:level-1,nitroLevel:level-1,exhaust:level>1});
@@ -1331,18 +1353,33 @@ function createRival(playerUpgrades,random=Math.random){
   const builds=new Map();
   for(const setup of setups){
    const upgrades=rivalSetup(setup,model);
+   const cost=rivalInvestment(upgrades);
+   if(profile.name==='easy'&&cost>investment)continue;
+   if(profile.name==='medium'&&Math.abs(cost-investment)>2)continue;
    const gap=estimatedRaceTime(model,upgrades)-target;
-   if(gap>=(stockMatch?-1.95:-.6)&&gap<=(stockMatch?.85:.68)){
-    builds.set(rivalSetupKey(model,upgrades),upgrades);
-   }
+   if(gap>=minGap&&gap<=maxGap)builds.set(rivalSetupKey(model,upgrades),upgrades);
   }
   if(builds.size)matches.push({model,builds:Array.from(builds.values())});
  }
+ // Prefer a lower build on easy and the highest compatible build on expert.
+ let pool=matches;
+ if(profile.name==='easy'||profile.name==='expert'){
+  const best=profile.name==='expert'?Math.max(...matches.flatMap(m=>m.builds.map(rivalInvestment))):0;
+  const preferred=matches.map(m=>({model:m.model,builds:m.builds.filter(u=>
+   profile.name==='easy'?rivalInvestment(u)<investment:rivalInvestment(u)===best
+  )})).filter(m=>m.builds.length);
+  if(preferred.length)pool=preferred;
+ }
  const pick=list=>list[Math.floor(random()*list.length)];
- const choices=matches.length>1?matches.filter(match=>match.model.id!==lastRivalModel):matches;
+ const choices=pool.length>1?pool.filter(match=>match.model.id!==lastRivalModel):pool;
  const {model,builds}=pick(choices);
  lastRivalModel=model.id;
  const upgrades=pick(builds);
+ // Faster stock alternatives get novice drivers instead of excluding
+ // every other model when the player owns the slowest stock car.
+ const advantage=target-estimatedRaceTime(model,upgrades);
+ const novice=stockEasy&&advantage>.25;
+ const hesitation=novice ? .75+advantage*.35 : Math.max(0,advantage-.1);
  const owned=rivalParts.filter(part=>upgrades[part.key]>0);
  const extra=[];
  if(upgrades.exhaust)extra.push('Escape');
@@ -1351,23 +1388,16 @@ function createRival(playerUpgrades,random=Math.random){
  const fullBuild=model.turboAvailable||model.factoryTurbo?5:4;
  const buildName=owned.length===fullBuild&&extra.length===2?'Preparação completa'
   :labels.length>=4?'Preparação avançada':labels.join(' + ')||'Original';
- const stockAdvantage=stockMatch?Math.max(0,target-estimatedRaceTime(model,upgrades)-.35):0;
- const rival={
-  ...newRun(1),model,upgrades,buildName,paint:{},
+ return {
+  ...newRun(1),model,upgrades,buildName,paint:{},profile:profile.name,
   color:1+Math.floor(random()*(colors.length-1)),wheelAngle:0,
-  earlyNitro:upgrades.nitroLevel>0&&random()<.5,
-  reaction:.28,
-  shiftDelay:.22+random()*(stockMatch?.08:.04)+stockAdvantage/3,
-  shiftLimit:.92+random()*.055,
+  nitroAt:32+random()*26,
+  reaction:profile.reaction+random()*profile.reaction*.50+hesitation,
+  baseDelay:profile.delay+random()*.05+(novice ? .32+advantage*.25 : 0),baseLimit:.915+random()*.055,
+  missGear:random()<profile.miss?1+Math.floor(random()*3):0,
+  missDelay:.22+random()*.38,
   launchRpm:Math.min(3450,model.torquePeak*(.70+random()*.12))
  };
- // Calibrate reaction before the race. Once the lights turn green the bot
- // drives the same physics throughout the pass regardless of player position.
- const trial={...rival};
- while(trial.finishTime===null&&trial.elapsed<35)stepRival(trial,PHYSICS_STEP,raceDistance);
- const margin=.14+random()*.42;
- rival.reaction=Math.max(.16,rival.reaction+target+margin-(trial.finishTime??35));
- return rival;
 }
 const campaignStages=[
  {title:'Primeira largada',track:'night',goal:'Complete a prova sem queimar a largada.',reward:750},
@@ -1465,7 +1495,7 @@ function update(dt,t){
   }
   if(rival){
    const rivalPreviousDistance=rival.dist;
-   const rivalMeters=stepRival(rival,dt,raceDistance)||0;
+   const rivalMeters=driveRival(rival,dt,raceDistance)||0;
    rival.wheelAngle=(rival.wheelAngle+rivalMeters*raceVisualSpeed/.29)%(Math.PI*2);
    if(streetCourse){
     const rivalWidth=raceCarWidth*rivalCarScale;
