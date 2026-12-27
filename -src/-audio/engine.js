@@ -10,6 +10,76 @@ const GearLineEngine = (() => {
   civic:{body:.71,edge:1.13,idle:5,tube:247}
  };
 
+ // Astra 2.0 8V. Model a repeating four-stroke cycle at 3000 rpm.
+ // Keep turbulence and individual cylinder pressure separate from RPM.
+ function astraCycle(context,voices,output,gain,filter){
+  const rate=48000,period=480,count=128;
+  const samples=context.createBuffer(3,period*count,rate);
+  const tail=samples.getChannelData(0),air=samples.getChannelData(1);
+  const runners=samples.getChannelData(2);
+  let seed=2011;
+  function noise(){
+   seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+   return seed/2147483648-1;
+  }
+  const pressure=[1,.94,1.035,.97]; // firing order 1, 3, 4, 2
+  for(let n=0;n<count;n++){
+   const amp=pressure[n%4]*(1+.095*noise());
+   const start=n*period+Math.round(9*noise());
+   for(let j=0;j<period*2;j++){
+    const i=(start+j+tail.length)%tail.length,t=j/period;
+    const puff=(1-Math.exp(-65*t))*Math.exp(-7*t);
+    tail[i]+=amp*(puff*(1-5*t)+.19*Math.sin(11*t)*Math.exp(-3*t)+.25*puff*noise());
+    air[i]+=amp*(.13+.95*puff)*noise();
+   }
+  }
+  // Unequal runner lengths change pulse shape without detuning the crank.
+  // Generate after the baseline layers to preserve the original idle.
+  for(let n=0;n<count;n++){
+   const start=n*period+[0,23,-8,13][n%4]+Math.round(6*noise());
+   const strength=[1,-.72,.54,-.88][n%4]+.44*noise();
+   for(let j=0;j<period;j++){
+    const t=j/period;
+    runners[(start+j+tail.length)%tail.length]=strength*Math.sin(10*t)*Math.exp(-5*t);
+   }
+  }
+  const source=context.createBufferSource(),split=context.createChannelSplitter(3);
+  source.buffer=samples;source.loop=true;source.connect(split);voices.push(source);
+  const body=gain(0),breath=gain(0),intake=filter('bandpass',530,1.1);
+  const growl=gain(0),manifold=filter('bandpass',390,.95);
+  split.connect(manifold,2);
+  manifold.connect(growl).connect(output);
+  const pipe=filter('peaking',158,1.15);
+  pipe.gain.value=4;
+  split.connect(pipe,0);
+  // A fixed intake resonance lets successive harmonics pass through it
+  // as the engine climbs. Only open this band under load.
+  const throat=filter('peaking',685,1.35);
+  throat.gain.value=0;
+  pipe.connect(filter('lowpass',850,.45)).connect(throat).connect(body).connect(output);
+  // Diffuse reflection from the silencer, delayed independently of crank speed.
+  const reflection=context.createDelay(.02),returnLevel=gain(0);
+  reflection.delayTime.value=.00465;
+  split.connect(reflection,0);
+  reflection.connect(filter('lowpass',1250,.6)).connect(returnLevel).connect(output);
+  split.connect(intake,1);
+  const rasp=filter('bandpass',1780,.82);
+  split.connect(rasp,1);
+  rasp.connect(gain(.21)).connect(breath);
+  intake.connect(breath).connect(output);
+  return (now,firing,attack,load,rev,idle,sport)=>{
+   const x=Math.max(0,Math.min(1,(firing*30-3700)/1700));
+   const high=x*x*(3-2*x);
+   growl.gain.setTargetAtTime(high*(.075+.245*load),now,.036);
+   source.playbackRate.setTargetAtTime(firing/100,now,attack);
+   throat.gain.setTargetAtTime(high*(1.3+2.1*load),now,.052);
+   returnLevel.gain.setTargetAtTime(high*(.054+.062*load),now,.058);
+   body.gain.setTargetAtTime((.26+.12*idle+.36*load+.06*rev+(sport?.16:0))*(1-.23*high),now,.032);
+   intake.frequency.setTargetAtTime(430+355*rev+115*load,now,.047);
+   breath.gain.setTargetAtTime((.23+.32*rev+load*(.94+1.1*rev))*(1-.3*high),now,.027);
+  };
+ }
+
  function create(context,model,output,fxOutput){
   const tone=tones[model.id]??tones.gol;
   const voices=[];
@@ -45,6 +115,7 @@ const GearLineEngine = (() => {
 
   const master=gain(0),cutoff=filter('lowpass',1300,.57);
   cutoff.connect(master).connect(output);
+  const astra=model.id==='astra'?astraCycle(context,voices,cutoff,gain,filter):null;
   const exhaust=pulse(.28,.29),exhaustGain=gain(0);
   const pipe=filter('peaking',tone.tube,.82);
   pipe.gain.value=3.8;
@@ -99,9 +170,10 @@ const GearLineEngine = (() => {
    block.frequency.setTargetAtTime(firing*.50,now,attack);
    intake.frequency.setTargetAtTime(firing,now,attack);
    wobbleGain.gain.setTargetAtTime(tone.idle*idleStrength*.10,now,.11);
-   exhaustGain.gain.setTargetAtTime((.21+.23*load+.12*rev+(sport?.09:0))*tone.body,now,.045);
+   if(astra)astra(now,firing,attack,load,rev,idleStrength,sport);
+   exhaustGain.gain.setTargetAtTime(astra ? .035 : (.21+.23*load+.12*rev+(sport?.09:0))*tone.body,now,.045);
    blockGain.gain.setTargetAtTime(.065+.07*idleStrength+.035*load,now,.05);
-   intakeGain.gain.setTargetAtTime((.025+load*(.105+rev*.09))*tone.edge,now,.05);
+   intakeGain.gain.setTargetAtTime(astra ? .009+.018*load : (.025+load*(.105+rev*.09))*tone.edge,now,.05);
    grit?.gain.gain.setTargetAtTime(.015+load*(.058+.05*rev),now,.055);
    cutoff.frequency.setTargetAtTime(660+rev*1350+load*1900+(sport?560:0),now,.083);
    pipe.gain.setTargetAtTime(sport?7:3.8,now,.13);
