@@ -51,19 +51,15 @@ const GearLineRacePhysics=(function buildPhysics(){
   suspensionGrip:[0,.08]
  };
 
- // Prices per car and per ladder, indexed by TARGET level: prices[1] is the
- // cost of going from level 0 to level 1, prices[2] the cost of level 2, and so
- // on. The value of every step was measured from the marginal gain of that
- // step (see -tests/derive-prices.js) and priced at a constant rate per second
- // of lap time, so every level of every ladder sells the same value.
+ // Prices indexed by target level. Higher stages carry a larger premium.
  const vehiclePrices={
-  gol:{engine:[0,1750,1800,1850],transmission:[0,750,800,850,900],tires:[0,700,750,800],nitro:[0,1450,1500],turbo:[0,1650,1700,1750]},
-  peugeot206:{engine:[0,2150,2200,2250],transmission:[0,1000,1050,1100,1150],tires:[0,850,900,950],nitro:[0,1500,1550],turbo:[0,2000,2050,2100]},
-  astra:{engine:[0,2050,2100,2150],transmission:[0,950,1000,1050,1100],tires:[0,750,800,850],nitro:[0,1600,1650],turbo:[0,1750,1800,1850]},
-  chevette:{engine:[0,2200,2250,2300],transmission:[0,800,850,900,950],tires:[0,850,900,950],nitro:[0,1550,1600],turbo:[0,1750,1850,1900]},
-  lancer:{engine:[0,1350,1400,1450],transmission:[0,550,600,650,700],tires:[0,500,550,600],nitro:[0,1100,1150],turbo:[0,0,1400,1450]},
-  kadett:{engine:[0,1900,1950,2000],transmission:[0,800,850,900,950],tires:[0,700,750,800],nitro:[0,1450,1500],turbo:[0,1700,1750,1800]},
-  civic:{engine:[0,1850,1900,1950],transmission:[0,900,950,1000,1050],tires:[0,750,800,850],nitro:[0,1250,1300],turbo:[0,1800,1850,1900]}
+  gol:{engine:[0,2625,3150,3700],transmission:[0,1125,1400,1700,2025],tires:[0,1050,1313,1600],nitro:[0,2175,2625],turbo:[0,2475,2975,3500]},
+  peugeot206:{engine:[0,3225,3850,4500],transmission:[0,1500,1838,2200,2588],tires:[0,1275,1575,1900],nitro:[0,2250,2713],turbo:[0,3000,3588,4200]},
+  astra:{engine:[0,3075,3675,4300],transmission:[0,1425,1750,2100,2475],tires:[0,1125,1400,1700],nitro:[0,2400,2888],turbo:[0,2625,3150,3700]},
+  chevette:{engine:[0,3300,3938,4600],transmission:[0,1200,1488,1800,2138],tires:[0,1275,1575,1900],nitro:[0,2325,2800],turbo:[0,2625,3238,3800]},
+  lancer:{engine:[0,2025,2450,2900],transmission:[0,825,1050,1300,1575],tires:[0,750,963,1200],nitro:[0,1650,2013],turbo:[0,0,2450,2900]},
+  kadett:{engine:[0,2850,3413,4000],transmission:[0,1200,1488,1800,2138],tires:[0,1050,1313,1600],nitro:[0,2175,2625],turbo:[0,2550,3063,3600]},
+  civic:{engine:[0,2775,3325,3900],transmission:[0,1350,1663,2000,2363],tires:[0,1125,1400,1700],nitro:[0,1875,2275],turbo:[0,2700,3238,3800]}
  };
 
  function stageLevel(upgrades,key,legacy,max){
@@ -111,6 +107,8 @@ const GearLineRacePhysics=(function buildPhysics(){
 
  function advanceCar(driver,model,upgrades,accel,brake,nitro,dt,{launchRpm=0,finishDistance=Infinity}={}){
   driver.nitroActive=false;
+  driver.revCut=false;
+  driver.limiterActive=false;
   const transmission=stageLevel(upgrades,'transmissionLevel','shortGearing',4);
   const turboLevel=turboLevelOf(upgrades,model);
   const nitroLevel=stageLevel(upgrades,'nitroLevel','nitro',2);
@@ -124,6 +122,7 @@ const GearLineRacePhysics=(function buildPhysics(){
   // gears only lower the achievable top speed and the later levels buy nothing.
   const revLimit=model.maxRpm*tuning.revGain[transmission];
   if(driver.finishTime!==null){
+   driver.cutPhase=0;
    const rolloutSpeed=Math.min(driver.finishSpeed,35);
    driver.speed=Math.max(rolloutSpeed,driver.speed-(4+driver.speed*.04)*dt);
    const meters=driver.speed/3.6*dt;
@@ -144,10 +143,21 @@ const GearLineRacePhysics=(function buildPhysics(){
   const launchFloor=accel&&launching
    ?(takeoffRpm+(1-driver.clutch)*550)*launchBlend:0;
   const target=inGear?Math.max(900,coupled,launchFloor):accel?revLimit:900;
-  driver.rpm+=(Math.min(revLimit,target)-driver.rpm)*Math.min(1,dt*9);
+  // Keep the limiter on the same fixed clock as torque, including in neutral.
+  const held=driver.cutGear===driver.gear&&driver.cutPhase>0;
+  const atLimit=inGear?coupled>=revLimit*(held ? .985 : 1-1e-9):driver.rpm>=revLimit*(held ? .94 : .995);
+  driver.limiterActive=!!(accel&&!brake&&driver.shiftLock<=0&&atLimit);
+  driver.cutGear=driver.gear;
+  const phase=held?driver.cutPhase:0;
+  driver.revCut=driver.limiterActive&&phase<.08;
+  driver.cutPhase=driver.limiterActive?(phase+dt) % .16:0;
+  if(driver.limiterActive){
+   const dip=1-Math.abs(.08-phase)/.08;
+   driver.rpm=revLimit-(inGear?180:320)*dip;
+  }else driver.rpm+=(Math.min(revLimit,target)-driver.rpm)*Math.min(1,dt*9);
   driver.boost=updateTurbo(driver.boost,driver.rpm,accel&&!brake,turboLevel,dt);
   const torque=engineTorque(driver.rpm,upgrades,model)*(1+tuning.turboBoost[turboLevel]*driver.boost);
-  const pulling=inGear&&accel&&!brake&&driver.shiftLock<=0&&coupled<revLimit;
+  const pulling=inGear&&accel&&!brake&&driver.shiftLock<=0&&!driver.revCut&&coupled<revLimit;
   const baseCap=model.speedCap+tuning.turboCap[turboLevel]+tuning.engineCap[engine]+tuning.transCap[transmission]+tuning.tireCap[tires];
   const nitroOvershoot=nitroLevel>1?12:0;
   const nitroSeconds=pulling&&nitro&&nitroLevel>0&&driver.speed<baseCap+nitroOvershoot
@@ -211,7 +221,9 @@ const GearLineRacePhysics=(function buildPhysics(){
     rival.shiftLock=rival.shiftDelay;
    }
   }
-  const nitro=stageLevel(upgrades,'nitroLevel','nitro',2)>0&&rival.gear>=2&&rival.shiftLock<=0&&rival.speed>58&&finishDistance-rival.dist>15;
+  // Experienced drivers deploy nitro as soon as the clutch engages.
+  const ready=rival.earlyNitro?rival.speed>=32:rival.gear>=2&&rival.speed>58;
+  const nitro=stageLevel(upgrades,'nitroLevel','nitro',2)>0&&ready&&rival.shiftLock<=0&&finishDistance-rival.dist>15;
   return advanceCar(rival,model,upgrades,true,false,nitro,dt,{launchRpm:rival.launchRpm,finishDistance});
  }
 

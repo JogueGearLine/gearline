@@ -223,16 +223,6 @@ function nitroBar(level=nitroLevel()){return level===2?'90%':level===1?'55%':'0%
 function formatCash(cash){return 'R$ '+cash.toLocaleString('pt-BR')}
 function displayCash(){return accounts?.unlimitedCash?'R$ ∞':formatCash(data.cash)}
 function renderProfile(){if(!data)return;$('cashUsd').textContent='US$ '+data.usd.toLocaleString('pt-BR');$('profileCarStats').classList.toggle('hidden',!data.vehicleId);$('profileGarage').classList.toggle('hidden',!data.vehicleId);const model=selectedVehicle();$('profileCarName').textContent=data.vehicleId?model.name:'GARAGEM VAZIA';$('profileCarDetail').textContent=data.vehicleId?model.detail:'Compre seu primeiro carro na concessionária.';$('pilotname').textContent=data.name;$('avatar').textContent=data.name.slice(0,2).toUpperCase();$('cash').textContent=displayCash();$('races').textContent=data.races;$('wins').textContent=data.wins;$('best').textContent=data.best?data.best.toFixed(2)+'s':'—';$('best600').textContent=data.best600?data.best600.toFixed(2)+'s':'—';$('level').textContent='NÍVEL '+(1+Math.floor(data.xp/500))+' • '+(data.xp>=500?'PILOTO EM EVOLUÇÃO':'NOVATO');$('powtxt').textContent=power()+' cv';$('powbar').style.width=Math.min(95,power()/2.3)+'%';$('nitxt').textContent=nitroLabel();$('nibar').style.width=nitroBar()}
-// Pricing while the previous duel simulation is live.
-const vehiclePrices={
-  gol:{engine:[0,2625,3150,3700],transmission:[0,1125,1400,1700,2025],tires:[0,1050,1313,1600],nitro:[0,2175,2625],turbo:[0,2475,2975,3500]},
-  peugeot206:{engine:[0,3225,3850,4500],transmission:[0,1500,1838,2200,2588],tires:[0,1275,1575,1900],nitro:[0,2250,2713],turbo:[0,3000,3588,4200]},
-  astra:{engine:[0,3075,3675,4300],transmission:[0,1425,1750,2100,2475],tires:[0,1125,1400,1700],nitro:[0,2400,2888],turbo:[0,2625,3150,3700]},
-  chevette:{engine:[0,3300,3938,4600],transmission:[0,1200,1488,1800,2138],tires:[0,1275,1575,1900],nitro:[0,2325,2800],turbo:[0,2625,3238,3800]},
-  lancer:{engine:[0,2025,2450,2900],transmission:[0,825,1050,1300,1575],tires:[0,750,963,1200],nitro:[0,1650,2013],turbo:[0,0,2450,2900]},
-  kadett:{engine:[0,2850,3413,4000],transmission:[0,1200,1488,1800,2138],tires:[0,1050,1313,1600],nitro:[0,2175,2625],turbo:[0,2550,3063,3600]},
-  civic:{engine:[0,2775,3325,3900],transmission:[0,1350,1663,2000,2363],tires:[0,1125,1400,1700],nitro:[0,1875,2275],turbo:[0,2700,3238,3800]}
- };
 const garageUpgrades=[
  ['buybackfire','backfire',3000,'Kit backfire'],
  ['buylowered','lowered',1200,'Suspensão']
@@ -581,7 +571,7 @@ function drawBrakeLight(x){
  x.fill();
 }
 
-const {raceDistance:defaultRaceDistance,stageLevel,turboLevelOf,gearRatio,newRun,advanceCar,stepRival,vehiclePhysics,tuning,PHYSICS_STEP,MAX_PHYSICS_STEPS,stepAccumulator}=GearLineRacePhysics;
+const {raceDistance:defaultRaceDistance,stageLevel,turboLevelOf,gearRatio,newRun,advanceCar,stepRival,vehiclePhysics,vehiclePrices,tuning,PHYSICS_STEP,MAX_PHYSICS_STEPS,stepAccumulator}=GearLineRacePhysics;
 
 // Body measurements are in sprite pixels on the shared 1600 px reference scale.
 function stockWheelFit(sill,diameter,clearance=96){
