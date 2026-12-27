@@ -63,7 +63,7 @@ document.addEventListener('fullscreenchange',()=>{
  $('mobileDisplayStatus').textContent='';
  (fullscreen?$('driving'):document.body).append($('toast'));
 });
-function show(id){if(GearLineCommunity.busy)return;if(id==='garage'&&!data?.vehicleId)id='dealer';if(id!=='driving')loanedTraining=false;document.body.classList.toggle('driving-active',id==='driving');if(id!=='driving')leaveDrivingFullscreen();$('brandHome').disabled=id==='auth';renderShopLink(id);['auth','home','carMenu','raceMenu','campaign','shop','communityMenu','garage','dealer','raceChoice','raceLobby','crew','exchange','pilots','driving','result'].forEach(x=>$(x).classList.toggle('hidden',x!==id));
+function show(id){if(GearLineCommunity.busy)return;if(id==='garage'&&!data?.vehicleId)id='dealer';if(id!=='driving')loanedTraining=false;document.body.classList.toggle('driving-active',id==='driving');if(id!=='driving')leaveDrivingFullscreen();$('brandHome').disabled=id==='auth';['auth','home','carMenu','raceMenu','campaign','communityMenu','garage','dealer','raceChoice','raceLobby','crew','exchange','pilots','driving','result'].forEach(x=>$(x).classList.toggle('hidden',x!==id));
  // Trocar de tela e cortar seco. Um fade curto da a sensacao de painel de
  // fliperama sem custar quadro.
  const screen=$(id);
@@ -86,14 +86,6 @@ async function syncRaceWallet(recover=false){
  if(data===profile&&!$('home').classList.contains('hidden'))renderProfile();
 }
 
-function renderShopLink(screen){
- const link=$('shopLink');
- link.classList.toggle('hidden',screen==='auth'||screen==='driving');
- if(screen==='shop')link.setAttribute('aria-current','page');
- else link.removeAttribute('aria-current');
-}
-
-$('shopLink').onclick=()=>show('shop');
 $('brandHome').onclick=()=>show('home');
 let accounts;
 let registering=false;
@@ -231,13 +223,21 @@ function nitroBar(level=nitroLevel()){return level===2?'90%':level===1?'55%':'0%
 function formatCash(cash){return 'R$ '+cash.toLocaleString('pt-BR')}
 function displayCash(){return accounts?.unlimitedCash?'R$ ∞':formatCash(data.cash)}
 function renderProfile(){if(!data)return;$('cashUsd').textContent='US$ '+data.usd.toLocaleString('pt-BR');$('profileCarStats').classList.toggle('hidden',!data.vehicleId);$('profileGarage').classList.toggle('hidden',!data.vehicleId);const model=selectedVehicle();$('profileCarName').textContent=data.vehicleId?model.name:'GARAGEM VAZIA';$('profileCarDetail').textContent=data.vehicleId?model.detail:'Compre seu primeiro carro na concessionária.';$('pilotname').textContent=data.name;$('avatar').textContent=data.name.slice(0,2).toUpperCase();$('cash').textContent=displayCash();$('races').textContent=data.races;$('wins').textContent=data.wins;$('best').textContent=data.best?data.best.toFixed(2)+'s':'—';$('best600').textContent=data.best600?data.best600.toFixed(2)+'s':'—';$('level').textContent='NÍVEL '+(1+Math.floor(data.xp/500))+' • '+(data.xp>=500?'PILOTO EM EVOLUÇÃO':'NOVATO');$('powtxt').textContent=power()+' cv';$('powbar').style.width=Math.min(95,power()/2.3)+'%';$('nitxt').textContent=nitroLabel();$('nibar').style.width=nitroBar()}
+// Pricing while the previous duel simulation is live.
+const vehiclePrices={
+  gol:{engine:[0,2625,3150,3700],transmission:[0,1125,1400,1700,2025],tires:[0,1050,1313,1600],nitro:[0,2175,2625],turbo:[0,2475,2975,3500]},
+  peugeot206:{engine:[0,3225,3850,4500],transmission:[0,1500,1838,2200,2588],tires:[0,1275,1575,1900],nitro:[0,2250,2713],turbo:[0,3000,3588,4200]},
+  astra:{engine:[0,3075,3675,4300],transmission:[0,1425,1750,2100,2475],tires:[0,1125,1400,1700],nitro:[0,2400,2888],turbo:[0,2625,3150,3700]},
+  chevette:{engine:[0,3300,3938,4600],transmission:[0,1200,1488,1800,2138],tires:[0,1275,1575,1900],nitro:[0,2325,2800],turbo:[0,2625,3238,3800]},
+  lancer:{engine:[0,2025,2450,2900],transmission:[0,825,1050,1300,1575],tires:[0,750,963,1200],nitro:[0,1650,2013],turbo:[0,0,2450,2900]},
+  kadett:{engine:[0,2850,3413,4000],transmission:[0,1200,1488,1800,2138],tires:[0,1050,1313,1600],nitro:[0,2175,2625],turbo:[0,2550,3063,3600]},
+  civic:{engine:[0,2775,3325,3900],transmission:[0,1350,1663,2000,2363],tires:[0,1125,1400,1700],nitro:[0,1875,2275],turbo:[0,2700,3238,3800]}
+ };
 const garageUpgrades=[
- ['buybackfire','backfire',2000,'Kit backfire'],
- ['buylowered','lowered',800,'Suspensão']
+ ['buybackfire','backfire',3000,'Kit backfire'],
+ ['buylowered','lowered',1200,'Suspensão']
 ];
-// Staged upgrades. Every level of every ladder is priced per car by the table
-// in race-physics.js, where the price of the level N is the marginal gain of
-// that level converted to a constant price per second of lap time.
+// Stage prices depend on the car and the level being purchased.
 const stageUpgrades=[
  {id:'buytune',key:'engineLevel',legacy:'tune',label:'Motor',kind:'engine'},
  {id:'buyshortgear',key:'transmissionLevel',legacy:'shortGearing',label:'Transmissão',kind:'transmission'},
@@ -581,7 +581,7 @@ function drawBrakeLight(x){
  x.fill();
 }
 
-const {raceDistance:defaultRaceDistance,stageLevel,turboLevelOf,gearRatio,newRun,advanceCar,stepRival,vehiclePhysics,vehiclePrices,tuning,PHYSICS_STEP,MAX_PHYSICS_STEPS,stepAccumulator}=GearLineRacePhysics;
+const {raceDistance:defaultRaceDistance,stageLevel,turboLevelOf,gearRatio,newRun,advanceCar,stepRival,vehiclePhysics,tuning,PHYSICS_STEP,MAX_PHYSICS_STEPS,stepAccumulator}=GearLineRacePhysics;
 
 // Body measurements are in sprite pixels on the shared 1600 px reference scale.
 function stockWheelFit(sill,diameter,clearance=96){
@@ -992,6 +992,10 @@ function sportExhaust(upgrades,model){
   stageLevel(upgrades,'engineLevel','tune',3)>=2;
 }
 
+function audioRevLimit(model,upgrades){
+ return model.maxRpm*tuning.revGain[stageLevel(upgrades,'transmissionLevel','shortGearing',4)];
+}
+
 function engineSound(now){
  if(!engineOsc)startAudio();
  if(!engineOsc)return;
@@ -1001,7 +1005,7 @@ function engineSound(now){
  if(active&&turboWasAccelerating&&!throttle)playTurboRelease();
  turboWasAccelerating=active&&throttle;
  const model=selectedVehicle(),upgrades=activeSetup().upgrades;
- engineOsc.update(car,throttle,active,boost,sportExhaust(upgrades,model));
+ engineOsc.update(car,throttle,active,boost,sportExhaust(upgrades,model),audioRevLimit(model,upgrades));
  const tires=stageLevel(upgrades,'tireLevel','tires',3);
  const launch=car.gear===1&&car.shiftLock<=0&&throttle&&countdown<=0&&car.finishTime===null;
  const launchSlip=launch
@@ -1048,12 +1052,12 @@ function updateRivalAudio(other,state,now){
   voice.enginePan?.pan.setTargetAtTime(pan,at,.08);
   voice.fxPan?.pan.setTargetAtTime(pan,at,.08);
   const throttle=other.throttle??(countdown<=0);
-  voice.engine.update(rival,throttle,active,active?rival.boost:0,sportExhaust(rival.upgrades,rival.model));
+  voice.engine.update(rival,throttle,active,active?rival.boost:0,sportExhaust(rival.upgrades,rival.model),audioRevLimit(rival.model,rival.upgrades));
  }
  if(active&&proximity&&voice.gear!==rival.gear)GearLineAudio.play('shift',{output:voice.effects,amount:.54});
  voice.gear=rival.gear;
  if(!state||!active||!proximity||previousTick<0||state.tick===previousTick)return;
- for(const [event,sound] of [['turboTick','blowoff'],['popTick','pop']]){
+ for(const [event,sound] of [['turboTick','blowoff'],['popTick',other.throttle?'pop':'burble']]){
   const eventTick=other[event];
   if(!Number.isInteger(eventTick)||eventTick<=previousTick||eventTick>state.tick||state.tick-eventTick>12)continue;
   GearLineAudio.play(sound,{output:voice.effects,amount:.74});
@@ -1079,8 +1083,8 @@ function raceSignal(){
   {rate:typeof signal==='number'&&signal>0?1+(3-signal)*.075:1,driving:true});
 }
 
-const exhaustEffects=createExhaustEffects(strength=>{
- GearLineAudio.play('pop',{amount:strength,rate:.89+Math.random()*.23,driving:true});
+const exhaustEffects=createExhaustEffects((strength,kind)=>{
+ GearLineAudio.play(kind,{amount:strength,rate:.955+Math.random()*.09,driving:true});
  GearLineAudio.duckEngine(strength);
 });
 let lastHudFrame=-Infinity;
@@ -1301,7 +1305,7 @@ function estimatedRaceTime(model,upgrades){
 // The setups a rival may run on a given car: the same investment as the player,
 // the bare car, one step above and one step below on each ladder, and the same
 // ladder with the exhaust and the lowered suspension fitted.
-function rivalCandidateSetups(model,playerSetup){
+function rivalCandidateSetups(playerSetup){
  const stock={};
  for(const part of rivalParts)stock[part.key]=0;
  stock.exhaust=false;
@@ -1323,6 +1327,7 @@ function createRival(playerUpgrades,random=Math.random){
  const playerSetup=rivalSetup(playerUpgrades,selectedVehicle());
  const stockMatch=rivalParts.every(part=>playerSetup[part.key]===0)&&
   !playerSetup.exhaust&&!playerSetup.lowered;
+ const advanced=rivalParts.every(part=>playerSetup[part.key]>=part.max-(part.max>=3?1:0));
  let model=selectedVehicle();
  let upgrades=rivalSetup({},model);
  if(stockMatch){
@@ -1332,16 +1337,16 @@ function createRival(playerUpgrades,random=Math.random){
   upgrades=rivalSetup({},model);
  }
  if(!stockMatch){
-  const target=estimatedRaceTime(selectedVehicle(),playerUpgrades)+.15;
+  const target=estimatedRaceTime(selectedVehicle(),playerUpgrades)+(advanced?0:.15);
   const candidates=[];
   for(const candidateModel of Object.values(vehicles)){
-   for(const setup of rivalCandidateSetups(rivalSetup(playerUpgrades,candidateModel),candidateModel)){
+   for(const setup of rivalCandidateSetups(rivalSetup(playerUpgrades,candidateModel))){
     const gap=Math.abs(estimatedRaceTime(candidateModel,setup)-target);
     candidates.push({model:candidateModel,upgrades:setup,gap});
    }
   }
   candidates.sort((a,b)=>a.gap-b.gap);
-  const close=candidates.filter(candidate=>candidate.gap<=candidates[0].gap+.55);
+  const close=candidates.filter(candidate=>candidate.gap<=candidates[0].gap+(advanced?.12:.55));
   ({model,upgrades}=close[Math.floor(random()*close.length)]);
   // The chosen setup is normalized once more for the car that will run it, so a
   // car without a turbo never receives a turbo level by accident.
@@ -1358,9 +1363,10 @@ function createRival(playerUpgrades,random=Math.random){
  return {
   ...newRun(1),model,upgrades,buildName,paint:{},
   color:1+Math.floor(random()*(colors.length-1)),wheelAngle:0,
-  reaction:stockMatch?.36+random()*.22:.20+random()*.16,
-  shiftDelay:stockMatch?.30+random()*.10:.20+random()*.08,
-  shiftLimit:(stockMatch?.86:.92)+random()*.04,
+  earlyNitro:advanced,
+  reaction:advanced?.10+random()*.09:stockMatch?.36+random()*.22:.20+random()*.16,
+  shiftDelay:advanced?.22:stockMatch?.30+random()*.10:.20+random()*.08,
+  shiftLimit:advanced?.96+random()*.025:(stockMatch?.86:.92)+random()*.04,
   launchRpm:stockMatch?2300:Math.min(3450,model.torquePeak*.76)
  };
 }
@@ -1543,6 +1549,8 @@ function renderHud(){
  hudText('rpmmax',maxRpm.toLocaleString('pt-BR'));
  const rpmFill=Math.min(1,car.rpm/maxRpm);
  if(hudCache.rpmfill!==rpmFill){hudCache.rpmfill=rpmFill;$('rpmfill').style.setProperty('--race-rpm-progress',rpmFill);}
+ hudToggle('driving','rev-limited',!!car.limiterActive);
+ hudText('raceShiftPrompt',car.limiterActive?'Corte':'Trocar');
  hudToggle('driving','race-shift-ready',mode==='race'&&countdown<=0&&car.gear>0&&car.gear<5&&rpmFill>=.90);
  const gear=car.gear||'N';
  if(hudCache.gear!==gear){hudCache.gear=gear;$('gear').innerHTML=gear+'<small>Marcha</small>';}
@@ -2047,6 +2055,8 @@ function updateOnlineRace(now,dt){
    driver.rpm+=((revving?3400:900)-driver.rpm)*Math.min(1,dt*5);
   }else driver.rpm=snapshot.rpm;
   driver.gear=snapshot.gear;
+  driver.revCut=snapshot.revCut;
+  driver.limiterActive=snapshot.limiterActive;
   driver.nitro=snapshot.nitro;
   driver.nitroActive=snapshot.nitroActive;
   driver.boost=snapshot.boost??0;

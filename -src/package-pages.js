@@ -93,6 +93,11 @@ const files=[
  '-Assets/Veículos/-Atualizados/freios-compartilhados.webp',
  '-Assets/Veículos/-Atualizados/ponteira-universal.webp',
  '-Sounds/-GearLine/studiokolomna-632665-menu.mp3',
+ '-Sounds/-GearLine/afterfire-1.wav',
+ '-Sounds/-GearLine/afterfire-2.wav',
+ '-Sounds/-GearLine/afterfire-3.wav',
+ '-Sounds/-GearLine/afterfire-4.wav',
+ '-Sounds/-GearLine/afterfire-5.wav',
  '-Sounds/-GearLine/turbo-flutter-original.wav'
 ];
 // The Civic stays behind a flag while its art is being finished. The car is

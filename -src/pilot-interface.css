@@ -516,7 +516,7 @@ body:not(.driving-active) .wrap > section:not(#driving) .btn:disabled {
   cursor: not-allowed;
 }
 
-:is(#campaign, #communityMenu, #crew, #pilots, #exchange, #shop, #raceLobby, #dealer) > .hero {
+:is(#campaign, #communityMenu, #crew, #pilots, #exchange, #raceLobby, #dealer) > .hero {
   position: relative;
   display: flex;
   align-items: center;
@@ -536,7 +536,7 @@ body:not(.driving-active) .wrap > section:not(#driving) .btn:disabled {
   background: linear-gradient(90deg, var(--pilot-shade) 30%, var(--pilot-clear)), url('../-Assets/Texture/gearline-rua-residencial.webp') center 54% / cover;
 }
 
-:is(#campaign, #communityMenu, #crew, #pilots, #exchange, #shop, #raceLobby, #dealer) > .hero h1 {
+:is(#campaign, #communityMenu, #crew, #pilots, #exchange, #raceLobby, #dealer) > .hero h1 {
   min-width: 0;
   margin: 0;
   font: 850 clamp(34px, 5vw, 64px)/.98 var(--pilot-display);
@@ -544,7 +544,7 @@ body:not(.driving-active) .wrap > section:not(#driving) .btn:disabled {
   text-wrap: balance;
 }
 
-:is(#campaign, #communityMenu, #crew, #pilots, #exchange, #shop, #raceLobby, #dealer) > .hero .btn {
+:is(#campaign, #communityMenu, #crew, #pilots, #exchange, #raceLobby, #dealer) > .hero .btn {
   font: 700 13px/1.2 var(--pilot-body);
   letter-spacing: normal;
   text-transform: none;
@@ -633,15 +633,6 @@ body:not(.driving-active) .wrap > section:not(#driving) .btn:disabled {
 
 :is(#crew, #pilots, #exchange, #raceLobby) :is(.social-status, #inviteStatus):empty {
   display: none;
-}
-
-#shop .shop-empty {
-  max-width: 580px;
-  padding: 24px;
-  border-color: var(--pilot-edge);
-  background: var(--pilot-panel);
-  color: var(--pilot-muted);
-  font: 500 15px/1.5 var(--pilot-body);
 }
 
 #dealer .dealer-grid {
@@ -959,7 +950,7 @@ body:not(.driving-active) .wrap > section:not(#driving) .btn:disabled {
 }
 
 @media (max-width: 640px) {
-  .wrap > :is(#auth, #campaign, #communityMenu, #crew, #pilots, #exchange, #shop, #raceLobby, #dealer, #garage, #result) {
+  .wrap > :is(#auth, #campaign, #communityMenu, #crew, #pilots, #exchange, #raceLobby, #dealer, #garage, #result) {
     min-width: 0;
   }
 
@@ -1148,6 +1139,14 @@ dialog.race-notice:not(.passive) {
 .race-notice:not(.passive) small { color: #d1dde3; font-size: clamp(14px, 2vw, 17px); }
 .race-notice:not(.passive) #raceNoticeActions { display: grid; grid-template-columns: 1.6fr 1fr; gap: 12px; }
 .race-notice:not(.passive) .btn { min-height: 52px; white-space: normal; overflow-wrap: anywhere; }
+#raceLobby.joining-race :is(#inviteForm, #inviteList) { display: none; }
+#raceLobby.joining-race #inviteStatus {
+  color: var(--lime);
+  padding-block: clamp(16px, 8vh, 70px);
+  text-align: center;
+  font-size: clamp(18px, 3vw, 24px);
+  font-weight: 800;
+}
 @media(max-width: 470px) {
   .race-notice:not(.passive) #raceNoticeActions { grid-template-columns: 1fr; }
 }

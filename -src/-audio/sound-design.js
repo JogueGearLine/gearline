@@ -1,8 +1,12 @@
-// Original GearLine sound design. No recordings or third-party sample material.
+// Synthesized fallbacks and processed effects from the project library. See AUDIO.md.
 const GearLineSoundDesign = (() => {
  const rate=24000, tau=2*Math.PI;
  // Optional paths relative to index.html. Leave a key absent to use synthesis.
- const effectFiles={blowoff:'-Sounds/-GearLine/turbo-flutter-original.wav'};
+ const effectFiles={
+  blowoff:'-Sounds/-GearLine/turbo-flutter-original.wav',
+  pop:['-Sounds/-GearLine/afterfire-1.wav','-Sounds/-GearLine/afterfire-2.wav'],
+  burble:['-Sounds/-GearLine/afterfire-3.wav','-Sounds/-GearLine/afterfire-4.wav','-Sounds/-GearLine/afterfire-5.wav']
+ };
  const musicFiles={menu:'-Sounds/-GearLine/studiokolomna-632665-menu.mp3'};
  const sine=cycles=>Math.sin(tau*cycles);
  const envelope=(t,d,attack,decay)=>Math.max(0,Math.min(1,t/attack,(d-t)/.012))*Math.exp(-t/decay);
@@ -25,12 +29,16 @@ const GearLineSoundDesign = (() => {
   return data;
  }
  function crack(seed){
-  const tuning=55+seed*7;
-  return voice(.31,seed,(t,n,l,b)=>{
-   const snap=(n*.19+(b-l)*.72)*envelope(t,.31,.0016,.018);
-   const punch=(sine(t*(tuning+32*Math.exp(-t*29)))*.48+l*.65)*envelope(t,.31,.004,.055);
-   const tail=(b-l)*.26*envelope(t,.31,.01,.09);
-   return Math.tanh((snap+punch+tail)*1.15);
+  // A short pressure front, then the exhaust resonance and a reflected crack.
+  // Keep some of the impact above 400 Hz for small phone speakers.
+  const tube=96+seed*3,reflection=.032+seed*.0011;
+  return voice(.32,seed,(t,n,l,b)=>{
+   const snap=(n*.56+(b-l)*1.65)*envelope(t,.32,.0005,.021);
+   const phase=t*tube+1.8*(1-Math.exp(-t*56));
+   const punch=(sine(phase)*.71+sine(phase*3.15)*.29+l)*envelope(t,.32,.0018,.054);
+   const echo=((b-l)*1.05+(n-b)*.16)*envelope(t-reflection,.32-reflection,.002,.031);
+   const tail=(b-l)*.50*envelope(t,.32,.014,.098);
+   return .94*Math.tanh((snap+punch+echo+tail)*1.85);
   });
  }
  function hiss(seed){

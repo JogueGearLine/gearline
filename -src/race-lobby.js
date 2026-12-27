@@ -21,6 +21,39 @@ const GearLineRaceLobby=(()=>{
  }
  let session=null;
  let automaticId=null;
+ let opening=null;
+ // Only invitations sent or accepted on this device may start a race here.
+ // Sending a second invite must not disarm the first one.
+ const armed=new Set();
+ function arm(id,invite=null){
+  opening=invite;
+  if(!id)armed.clear();
+  else armed.add(id);
+  automaticId=id;
+ }
+ function disarm(id){
+  if(opening?.id===id)opening=null;
+  armed.delete(id);
+  if(id===automaticId)automaticId=armed.values().next().value??null;
+ }
+ function accepted(rows){
+  const valid=row=>row.status==='accepted'&&armed.has(row.id);
+  return rows.find(row=>row.id===automaticId&&valid(row))||rows.find(valid);
+ }
+ function observe(rows,requested){
+  // A response may predate a send issued while the request was in flight.
+  for(const id of requested)if(!rows.some(r=>r.id===id))disarm(id);
+  return accepted(rows);
+ }
+ function transition(current,row){
+  current.connecting=row?.id??null;
+  document.getElementById('raceLobby').classList.toggle('joining-race',!!row);
+  send.disabled=!!row;
+  if(row){
+   status.textContent=current.notice='Indo para a pista…';
+   document.getElementById('raceLobbyTitle').textContent=(row.street_course||row.track==='street'?'Rua':'Dragway')+' · '+row.distance+' m';
+  }else document.getElementById('raceLobbyTitle').textContent=current.street?'Convites da Rua':'Convites da Dragway';
+ }
 
  async function enter(current,row){
   const color=current.prepare();
@@ -28,22 +61,26 @@ const GearLineRaceLobby=(()=>{
    current.checkedAtJoin=true;
    showVersion(current,version);
   });
-  if(session===current)current.launch(connection,row.distance,row.track==='street'||row.street_course===true);
+  if(session===current){
+   arm(null);
+   current.launch(connection,row.distance,row.track==='street'||row.street_course===true);
+  }
   else connection.close(true);
  }
 
  async function advance(current,rows){
-  const row=rows.find(item=>item.id===automaticId&&item.status==='accepted');
   if(current.pending||document.hidden)return;
+  const row=accepted(rows);
   if(!row){
    if(current.connecting){
-    current.connecting=false;
-    automaticId=null;
+    disarm(current.connecting);
+    transition(current,null);
     status.textContent=current.notice='Convite encerrado.';
    }
    return;
   }
-  current.connecting=true;
+  automaticId=row.id;
+  transition(current,row);
   current.pending=true;
   current.notice='Preparando a largada…';
   status.textContent=current.notice;
@@ -53,7 +90,6 @@ const GearLineRaceLobby=(()=>{
    }
    if(session!==current||automaticId!==row.id)return;
    if(row.outgoing?row.recipient_ready:row.sender_ready){
-    automaticId=null;
     await enter(current,row);
    }else{
     current.notice='Aguardando conexão do rival…';
@@ -61,8 +97,8 @@ const GearLineRaceLobby=(()=>{
    }
   }catch(error){
    if(session===current){
-    automaticId=null;
-    current.connecting=false;
+    disarm(row.id);
+    transition(current,null);
     current.signature=null;
     render(rows,current);
     status.textContent=current.notice=errorMessage(error,true);
@@ -134,10 +170,14 @@ const GearLineRaceLobby=(()=>{
     const control=event.currentTarget;
     control.disabled=true;
     run(current,async()=>{
+     if(action==='accept')current.prepare();
      await current.api.actOnRaceInvite(row.id,action);
      if(session!==current)return;
-     if(action==='accept')automaticId=row.id;
-     if(action==='cancel'&&automaticId===row.id){automaticId=null;current.connecting=false;}
+     if(action==='accept'){arm(row.id);transition(current,row);}
+     if(action==='cancel'){
+      disarm(row.id);
+      if(current.connecting===row.id)transition(current,null);
+     }
     }).finally(()=>{control.disabled=false});
    }));
    if(row.status==='pending'){
@@ -153,13 +193,13 @@ const GearLineRaceLobby=(()=>{
     detail.textContent=ready&&otherReady?'Ambos prontos'
      :'Você: '+(ready?'pronto':'aguardando')+' · Rival: '+(otherReady?'pronto':'aguardando');
     if(wagered)detail.textContent+=' · '+wager+' reservado por piloto';
-    if(row.id!==automaticId&&ready&&otherReady)actions.append(button('Entrar na corrida',event=>{
+    if(!armed.has(row.id)&&ready&&otherReady)actions.append(button('Entrar na corrida',event=>{
      const control=event.currentTarget;
      control.disabled=true;
      run(current,()=>enter(current,row),'',true).finally(()=>{control.disabled=false});
     }));
     if(row.escrow_state!=='racing'){
-     if(row.id!==automaticId)addAction(ready?'Voltar a aguardar':'Estou pronto',ready?'unready':'ready');
+     if(!armed.has(row.id))addAction(ready?'Voltar a aguardar':'Estou pronto',ready?'unready':'ready');
      addAction('Sair da sala','cancel');
     }
    }
@@ -169,17 +209,21 @@ const GearLineRaceLobby=(()=>{
  }
 
  async function refresh(current){
-  if(session!==current||current.loading)return;
+  if(session!==current)return;
+  if(current.loading){current.refreshAgain=true;return;}
   current.loading=true;
   try{
+   const requested=[...armed];
    const rows=await current.api.raceInvites();
    if(session!==current)return;
+   const next=!current.pending&&observe(rows,requested);
+   if(next&&!document.hidden)transition(current,next);
    const changed=current.signature!==JSON.stringify(rows);
    render(rows,current);
    if(changed&&(current.wagers||rows.some(row=>row.track==='street')||current.hadWager))await current.syncWallet(true).catch(()=>{});
    current.hadWager=rows.some(row=>row.track==='street');
    if(session!==current)return;
-   send.disabled=false;
+   send.disabled=!!current.connecting;
    if(!current.notice)status.textContent=rows.length?'':'Nenhum convite ativo.';
    await advance(current,rows);
   }catch(error){
@@ -188,6 +232,7 @@ const GearLineRaceLobby=(()=>{
    status.textContent=errorMessage(error);
   }finally{
    current.loading=false;
+   if(current.refreshAgain){current.refreshAgain=false;void refresh(current);}
   }
  }
 
@@ -213,6 +258,7 @@ const GearLineRaceLobby=(()=>{
   }finally{
    current.pending=false;
    await refresh(current);
+   if(session===current&&automaticId)current.schedule();
   }
  }
 
@@ -220,7 +266,7 @@ const GearLineRaceLobby=(()=>{
   event.preventDefault();
   const current=session;
   const name=pilot.value.trim();
-  if(!current||name.length<2)return;
+  if(!current||current.connecting||name.length<2)return;
   const amount=current.wagers?stake.value.trim():'';
   if(amount&&(!/^\d+$/.test(amount)||BigInt(amount)<=0n)){
    status.textContent='Informe um valor inteiro maior que zero.';
@@ -228,20 +274,24 @@ const GearLineRaceLobby=(()=>{
   }
   run(current,async()=>{
    const sent=await current.api.sendRaceInvite(name,current.distance,{street:current.street,stake:amount||undefined});
-   if(session===current){automaticId=sent;pilot.value='';stake.value='';}
+   if(session===current){arm(sent);pilot.value='';stake.value='';}
   },'Convite enviado.');
  });
 
  function close(){
   if(session){
    clearTimeout(session.timer);
+   if(session.connecting)disarm(session.connecting);
+   transition(session,null);
    pilot.value='';stake.value='';
   }
   session=null;
  }
 
  return {
-  arm(id){automaticId=id;},
+  arm,observe,
+  targets(){return [...armed];},
+  joining(){return !!session?.connecting;},
   target(){return automaticId;},
   open(api,track,launch,prepare,syncWallet){
    const {distance,street}=track;
@@ -256,18 +306,20 @@ const GearLineRaceLobby=(()=>{
    status.textContent='Carregando convites…';
    const current={api,distance,street,wagers,launch,prepare,syncWallet,signature:null,notice:''};
    session=current;
+   if(opening){transition(current,opening);opening=null;}
    versionNote.classList.add('hidden');
    GearLineOnlineRace.checkPhysics().catch(()=>({status:'offline'})).then(version=>{
     if(!current.checkedAtJoin)showVersion(current,version);
    });
-   const schedule=()=>{
-   if(session!==current)return;
-   current.timer=setTimeout(async()=>{
-    if(!document.hidden&&!current.pending)await refresh(current);
-    schedule();
-   },current.connecting?750:automaticId?1300:3000);
-  };
-  schedule();
+   current.schedule=()=>{
+    if(session!==current)return;
+    clearTimeout(current.timer);
+    current.timer=setTimeout(async()=>{
+     if(!document.hidden&&!current.pending)await refresh(current);
+     current.schedule();
+    },current.connecting?450:automaticId?750:3000);
+   };
+   current.schedule();
    void refresh(current);
   },
   close

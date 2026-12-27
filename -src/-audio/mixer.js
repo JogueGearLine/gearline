@@ -79,7 +79,11 @@ const GearLineAudio = (() => {
    buffers.set(name,versions.map(samples=>buffer([samples])));
   }
   for(const [name,path] of Object.entries(GearLineSoundDesign.effectFiles)){
-   loadFile(path).then(decoded=>buffers.set(name,[decoded])).catch(()=>{});
+   const paths=Array.isArray(path)?path:[path];
+   Promise.all(paths.map(url=>loadFile(url).catch(()=>null))).then(results=>{
+    const decoded=results.filter(Boolean);
+    if(decoded.length)buffers.set(name,decoded);
+   });
   }
   return context;
  }
@@ -99,6 +103,7 @@ const GearLineAudio = (() => {
   }catch{return null}
  }
  function clip(name,output,volume,{loop=false,rate=1}={}){
+  if(name==='burble'&&!buffers.has(name))name='pop';
   const variants=buffers.get(name);
   if(!context||!output||!variants?.length)return;
   const last=lastVariation.get(name)??-1;
@@ -220,11 +225,11 @@ const GearLineAudio = (() => {
   smoothed(driveFx.gain,0,.018);
  }
  function duckEngine(strength,delay=.12){
-  if(context?.state!=='running')return;
+  if(context?.state!=='running'||!settings.effects)return;
   const now=context.currentTime,param=buses.engine.gain,normal=level(settings.engine);
   param.cancelScheduledValues(now);
-  param.setTargetAtTime(normal*(1-.36*strength),now,.012);
-  param.setTargetAtTime(normal,now+delay,.095);
+  param.setTargetAtTime(normal*(1-.65*strength*Math.min(1,settings.effects/65)),now,.004);
+  param.setTargetAtTime(normal,now+delay,.054);
  }
  for(const panel of panels){
   panel.addEventListener('input',event=>{

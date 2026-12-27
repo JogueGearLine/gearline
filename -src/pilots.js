@@ -85,6 +85,7 @@ const GearLinePilots=(()=>{
 
  // Poll the authenticated invite inbox even outside its screen. No race controls are interrupted.
  function openLobby(invite){
+  GearLineRaceLobby.arm(invite.id,invite);
   const map=invite.track==='street'||invite.street_course?'street':'dragway';
   document.querySelector('input[name="raceMapChoice"][value="'+map+'"]').checked=true;
   document.querySelector('input[name="raceTrack"][value="'+(invite.distance===600?'dusk':'night')+'"]').checked=true;
@@ -103,7 +104,7 @@ const GearLinePilots=(()=>{
   const invite=current.rows.find(r=>!r.outgoing&&r.status==='pending'&&!current.dismissed.has(r.id));
   if(current.invite?.id!==invite?.id)el('raceNoticeStatus').textContent='';
   current.invite=invite??null;
-  const driving=screen==='driving',visible=!!invite&&screen!=='auth';
+  const driving=screen==='driving',visible=!!invite&&screen!=='auth'&&!GearLineRaceLobby.joining();
   el('raceNotice').classList.toggle('hidden',!visible);el('raceNotice').classList.toggle('passive',driving);
   if(notice.open&&(!visible||driving!==current.passive))notice.close();
   current.passive=driving;
@@ -119,7 +120,9 @@ const GearLinePilots=(()=>{
  }
  async function poll(current){
   if(notifications!==current||current.loading||document.hidden)return;
+  current.lastPoll=Date.now();
   current.loading=true;
+  const requested=GearLineRaceLobby.targets();
   try{const rows=await current.api.raceInvites();if(notifications===current&&!current.busy){
    const wagers=JSON.stringify(rows.filter(row=>row.track==='street'));
    if(current.wagers!==wagers){
@@ -132,7 +135,7 @@ const GearLinePilots=(()=>{
    }
    current.rows=rows;
    for(const id of current.dismissed)if(!rows.some(r=>r.id===id))current.dismissed.delete(id);
-   const accepted=rows.find(row=>row.id===GearLineRaceLobby.target()&&row.status==='accepted');
+   const accepted=screen!=='raceLobby'&&GearLineRaceLobby.observe(rows,requested);
    if(accepted&&screen!=='driving'&&screen!=='auth'&&screen!=='raceLobby'&&!GearLineCommunity.busy)openLobby(accepted);
    renderNotice(current);
   }}catch{/* Existing lobby displays connection errors. */}finally{current.loading=false}
@@ -147,7 +150,10 @@ const GearLinePilots=(()=>{
   try{await current.api.actOnRaceInvite(invite.id,action);if(notifications!==current)return;
    current.dismissed.add(invite.id);
    current.rows=current.rows.filter(r=>r.id!==invite.id);renderNotice(current);
-   if(action==='accept'&&screen!=='driving'&&!GearLineCommunity.busy){GearLineRaceLobby.arm(invite.id);openLobby(invite);}
+   if(action==='accept'){
+    GearLineRaceLobby.arm(invite.id);
+    if(screen!=='driving'&&!GearLineCommunity.busy)openLobby(invite);
+   }
   }catch(error){if(notifications===current)el('raceNoticeStatus').textContent=message(error)}
   finally{current.busy=false;if(notifications===current){renderNotice(current);void poll(current)}}
  }
@@ -164,7 +170,10 @@ const GearLinePilots=(()=>{
    if(typeof api.raceInvites!=='function')return;
    const current={api,syncWallet,dismissed:new Set(),rows:[],loading:false,busy:false,wagers:null,lastRecovery:Date.now()};
    notifications=current;
-   current.timer=setInterval(()=>void poll(current),3000);
+   current.timer=setInterval(()=>{
+    const waiting=screen!=='raceLobby'&&screen!=='driving'&&GearLineRaceLobby.target();
+    if(waiting||Date.now()-current.lastPoll>=2900)void poll(current);
+   },750);
    if(typeof api.pilotPresence==='function'){
     current.presenceTimer=setInterval(()=>void syncPresence(current),presenceIntervalMs);
     void syncPresence(current);

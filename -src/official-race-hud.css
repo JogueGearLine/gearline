@@ -21,6 +21,34 @@
   --race-hud-checkers: repeating-conic-gradient(var(--race-hud-text) 0% 25%, var(--race-hud-surface) 0% 50%) 0 0 / 8px 8px;
 }
 
+:is(#logout, .music-player > summary, #driving .hero .row .btn.ghost) {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--race-hud-line);
+  border-radius: 16px 10px;
+  background: var(--race-hud-glass);
+  box-shadow: var(--race-hud-shadow);
+  color: var(--race-hud-text);
+  font: 600 12px/1.2 var(--race-hud-body);
+  letter-spacing: normal;
+  text-transform: none;
+  white-space: nowrap;
+  touch-action: manipulation;
+}
+
+:is(#logout, .music-player > summary, #driving .hero .row .btn.ghost):active,
+.music-player[open] > summary {
+  background: var(--race-hud-hover);
+  border-color: var(--race-hud-signal);
+}
+
+@media (hover: hover) {
+  :is(#logout, .music-player > summary, #driving .hero .row .btn.ghost):hover {
+    border-color: var(--race-hud-signal);
+    transform: none;
+  }
+}
+
 .race-start-lights {
   display: none;
 }
@@ -43,6 +71,11 @@ body:has(#driving[data-mode=race]:not(.hidden)) {
 #driving[data-mode=race].race-shift-ready #raceShiftPrompt {
   display: inline;
   color: var(--race-hud-signal);
+}
+
+#driving.rev-limited #rpmtext,
+#driving[data-mode=race].rev-limited #raceShiftPrompt {
+  color: #ff755c;
 }
 
 #driving[data-mode=race] :is(button, summary, input):focus-visible {
@@ -90,7 +123,7 @@ body:has(#driving[data-mode=race]:not(.hidden)) .top small {
   text-transform: none;
 }
 
-#driving[data-mode=race] :is(.hero .row button, .pedal, .shift button, #nitrobtn) {
+#driving[data-mode=race] :is(.hero .row button, .music-driving summary, .pedal, .shift button, #nitrobtn) {
   min-height: 44px;
   height: 48px;
   font: 600 12px/1.2 var(--race-hud-body);
@@ -140,7 +173,7 @@ body:has(#driving[data-mode=race]:not(.hidden)) .top small {
     color: var(--race-hud-text);
   }
 
-  #driving[data-mode=race] .hero .row button {
+  #driving[data-mode=race] .hero .row :is(button, summary) {
     height: 44px;
     min-width: 44px;
     padding-inline: 12px;
@@ -150,6 +183,12 @@ body:has(#driving[data-mode=race]:not(.hidden)) .top small {
     content: '←';
     margin-inline-end: 6px;
     font-size: 16px;
+  }
+
+  @media (max-width: 660px) {
+    #driving[data-mode=race] .hero .row :is(button, summary) {
+      padding-inline: 7px;
+    }
   }
 
   #driving[data-mode=race] #fullscreenGame {

@@ -1,11 +1,11 @@
 function createExhaustEffects(playPop){
  const smoke=[];
  const flameDuration=.065;
- let emission=0,flame=0,cooldown=0,wasAccelerating=false,popTimer=0,popsLeft=0;
+ let emission=0,flame=0,cooldown=0,wasAccelerating=false,popTimer=0,popsLeft=0,burstGain=0;
 
- function emitPop(strength){
+ function emitPop(strength,kind='pop'){
   flame=flameDuration*strength;
-  playPop(strength);
+  playPop(strength,kind);
  }
  function backfire(installed,rpm){
   if(!installed||rpm<=4750||cooldown>0)return;
@@ -20,17 +20,19 @@ function createExhaustEffects(playPop){
   flame=Math.max(0,flame-dt);
   cooldown=Math.max(0,cooldown-dt);
   if(!canBackfire||accelerating||rpm<3600)popsLeft=0;
-  else if(wasAccelerating&&rpm>=5200&&cooldown===0){
+  else if(wasAccelerating&&rpm>4750&&cooldown===0){
    popsLeft=rpm>6300?2+Number(Math.random()>.55):1+Number(Math.random()>.60);
-   popTimer=.035+Math.random()*.055;
+   burstGain=.78+Math.random()*.12;
+   popTimer=.018+Math.random()*.026;
   }
   wasAccelerating=accelerating&&canBackfire;
   if(popsLeft>0){
    popTimer-=dt;
    if(popTimer<=0){
-    emitPop((.43+Math.random()*.27)*Math.min(1,rpm/5400));
+    emitPop(burstGain*Math.min(1,rpm/4800),'burble');
+    burstGain*=.65+Math.random()*.16;
     popsLeft--;
-    popTimer=.095+Math.random()*.18;
+    popTimer=.078+Math.random()**2*.16;
     cooldown=.09;
    }
   }

@@ -71,21 +71,27 @@ const GearLineEngine = (() => {
    turbo={whistle,whistleGain,volume:model.factoryTurbo?.012:.025};
   }
   for(const voice of voices)voice.start();
-  let previousGear=null,previousBoost=0,shiftUntil=0;
+  let previousGear=null,previousBoost=0,shiftUntil=0,limitStart=null;
 
-  function update({rpm,gear,shiftLock=0,speed=0},throttle,active,boost,sport){
+  function update({rpm,gear,shiftLock=0,speed=0,limiterActive,revCut},throttle,active,boost,sport,revLimit=model.maxRpm){
    const now=context.currentTime;
    if(!active){
     master.gain.setTargetAtTime(0,now,.057);
     turbo?.whistleGain.gain.setTargetAtTime(0,now,.04);
     previousGear=null;
+    limitStart=null;
     shiftUntil=0;
     return;
    }
    if(previousGear>0&&gear>0&&gear!==previousGear)shiftUntil=now+.14;
    const shifting=shiftLock>0||now<shiftUntil;
-   const load=throttle&&!shifting?(gear===0?.65:1):0;
-   const attack=shifting?.029:.052;
+   // Older online snapshots have RPM only. Hysteresis keeps one cycle running
+   // through the slight dip in RPM until the next ignition pulse.
+   const limiting=throttle&&!shifting&&(limiterActive??(rpm>=revLimit*(limitStart===null?.995:.96)));
+   limitStart=limiting?(limitStart??now):null;
+   const cut=limiting&&(revCut??((now-limitStart)%.16<.08));
+   const load=throttle&&!shifting&&!cut?(gear===0?.65:1):0;
+   const attack=limiting?.009:shifting?.029:.052;
    const rev=Math.min(1,Math.max(0,(rpm-900)/6500));
    const idleStrength=Math.max(0,1-(rpm-900)/1020);
    const firing=Math.max(21,rpm/30);
@@ -104,7 +110,7 @@ const GearLineEngine = (() => {
     turbo.whistleGain.gain.setTargetAtTime(boost*turbo.volume,now,.09);
    }
    const rolloff=!throttle&&gear>0&&speed>10?.76:1;
-   master.gain.setTargetAtTime((shifting?.70:1)*rolloff,now,.043);
+   master.gain.setTargetAtTime((cut?.18:shifting?.70:1)*rolloff,now,limiting?.005:.043);
    previousGear=gear;
    previousBoost=boost;
   }
