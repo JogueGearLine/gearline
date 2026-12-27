@@ -1316,10 +1316,10 @@ function rivalCandidateSetups(playerSetup){
 // Each bracket defines allowed reference times, then the driver makes
 // independent decisions. No target-time correction after the draw.
 const rivalProfiles=[
- {name:'easy',until:.40,min:0,max:2.6,reaction:.68,delay:.38,miss:.85},
- {name:'medium',until:.75,min:0,max:1.05,reaction:.42,delay:.29,miss:.45},
- {name:'hard',until:.95,min:-.08,max:.42,reaction:.28,delay:.23,miss:.15},
- {name:'expert',until:1,min:-.12,max:.20,reaction:.19,delay:.20,miss:0}
+ {name:'easy',until:.40,min:0,max:2.6,reaction:.95,delay:.52,miss:.85},
+ {name:'medium',until:.75,min:0,max:1.05,reaction:.65,delay:.38,miss:.45},
+ {name:'hard',until:.95,min:-.08,max:.42,reaction:.40,delay:.29,miss:.15},
+ {name:'expert',until:1,min:-.12,max:.20,reaction:.26,delay:.23,miss:0}
 ];
 function rivalInvestment(setup){
  return rivalParts.reduce((sum,part)=>sum+setup[part.key],Number(setup.lowered)+Number(setup.exhaust));
@@ -1328,7 +1328,9 @@ function driveRival(bot,dt,distance){
  if(!bot.profile)return stepRival(bot,dt,distance);
  // The missed change costs clutch time only on the selected gear.
  const missed=bot.gear===bot.missGear;
- bot.shiftDelay=bot.baseDelay+(missed?bot.missDelay:0);
+ // Gearbox upgrades shorten mechanical shifts, not the driver's hesitation.
+ const gain=tuning.shiftGain[bot.upgrades.transmissionLevel];
+ bot.shiftDelay=.22+gain*(bot.baseDelay-.22+(missed?bot.missDelay:0));
  bot.shiftLimit=missed ? .99 : bot.baseLimit;
  bot.earlyNitro=bot.speed>=bot.nitroAt;
  return stepRival(bot,dt,distance);
@@ -1338,9 +1340,13 @@ function createRival(playerUpgrades,random=Math.random){
  const roll=random();
  const profile=rivalProfiles.find(p=>roll<p.until);
  const playerSetup=rivalSetup(playerUpgrades,selectedVehicle());
+ // Match against a pass without the optional nitro button. Only experts
+ // can bring nitro, and only if the player has it installed.
+ const nitroAllowed=profile.name==='expert'&&playerSetup.nitroLevel>0;
+ playerSetup.nitroLevel=nitroAllowed?1:0;
  const investment=rivalInvestment(playerSetup);
  const stockEasy=!investment&&profile.name==='easy';
- const minGap=stockEasy ? -2.2 : !investment&&profile.name==='medium' ? -.45 : profile.min;
+ const minGap=stockEasy ? -2.2 : profile.name==='easy' ? -.6 : !investment&&profile.name==='medium' ? -.45 : profile.min;
  const maxGap=stockEasy?4:profile.max;
  const target=estimatedRaceTime(selectedVehicle(),playerSetup);
  const matches=[];
@@ -1348,11 +1354,12 @@ function createRival(playerUpgrades,random=Math.random){
   const setups=rivalCandidateSetups(rivalSetup(playerSetup,model));
   for(let level=1;level<=3;level++){
    setups.push({engineLevel:level,tireLevel:level,transmissionLevel:level,
-    turboLevel:level-1,nitroLevel:level-1,exhaust:level>1});
+    turboLevel:level-1,nitroLevel:Math.min(level-1,playerSetup.nitroLevel),exhaust:level>1});
   }
   const builds=new Map();
   for(const setup of setups){
    const upgrades=rivalSetup(setup,model);
+   if(upgrades.nitroLevel>playerSetup.nitroLevel)continue;
    const cost=rivalInvestment(upgrades);
    if(profile.name==='easy'&&cost>investment)continue;
    if(profile.name==='medium'&&Math.abs(cost-investment)>2)continue;
@@ -1375,10 +1382,10 @@ function createRival(playerUpgrades,random=Math.random){
  const {model,builds}=pick(choices);
  lastRivalModel=model.id;
  const upgrades=pick(builds);
- // Faster stock alternatives get novice drivers instead of excluding
+ // Faster alternatives get novice drivers instead of excluding
  // every other model when the player owns the slowest stock car.
  const advantage=target-estimatedRaceTime(model,upgrades);
- const novice=stockEasy&&advantage>.25;
+ const novice=profile.name==='easy'&&advantage>.25;
  const hesitation=novice ? .75+advantage*.35 : Math.max(0,advantage-.1);
  const owned=rivalParts.filter(part=>upgrades[part.key]>0);
  const extra=[];
@@ -1391,7 +1398,7 @@ function createRival(playerUpgrades,random=Math.random){
  return {
   ...newRun(1),model,upgrades,buildName,paint:{},profile:profile.name,
   color:1+Math.floor(random()*(colors.length-1)),wheelAngle:0,
-  nitroAt:32+random()*26,
+  nitro:upgrades.nitroLevel?15:0,nitroAt:32+random()*26,
   reaction:profile.reaction+random()*profile.reaction*.50+hesitation,
   baseDelay:profile.delay+random()*.05+(novice ? .32+advantage*.25 : 0),baseLimit:.915+random()*.055,
   missGear:random()<profile.miss?1+Math.floor(random()*3):0,
