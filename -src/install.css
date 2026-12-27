@@ -47,3 +47,19 @@ html.gl-launch::after{
 }
 
 
+
+[data-android-apk]{
+ display:inline-flex;align-items:center;justify-content:center;gap:7px;
+ padding:0 13px;min-height:42px;border-radius:10px;background:#c5f36b;
+ color:#0c1710;font:800 13px/1.2 Inter,Arial,sans-serif;text-decoration:none;
+ white-space:nowrap;touch-action:manipulation
+}
+[data-android-apk]:hover{background:#d7ff88}
+[data-android-apk]:focus-visible{outline:2px solid white;outline-offset:3px}
+.topright [data-android-apk]{display:none}
+body:has(#auth:not(.hidden)) .topright [data-android-apk]{display:inline-flex}
+body:has(#auth:not(.hidden)) #topuser{display:none}
+#gameSettings .settings-actions:has([data-android-apk]){flex-wrap:wrap}
+@media(max-width:520px){
+ [data-android-apk]{font-size:12px;padding:0 9px;gap:5px}
+}
