@@ -813,10 +813,11 @@ function vehicle(ctx,cx,ground,width,angle,tilt,braking=false,remote=null,speed=
   const scaleX=diameter/sprite.tireWidth,scaleY=diameter/sprite.tireHeight;
   ctx.save();
   ctx.translate(wheel.axle,axleY+(suspension?.axles[index].wheel||0)/scale);
-  // Use actual projected travel for the experimental Gol, including the rollout.
+  // Projected travel applies to both axles. Only driven wheels add slip.
   const roll=fx?2*(raceCourseCarX(car.dist,width)+width/2)/(diameter*scale):angle;
-  const spin=roll+(fx&&index===0?fx.spin:0);
-  const wheelSpeed=fx&&GearLineSettings.blur&&!reducedMotion.matches?speed+(index===0?fx.extra:0):0;
+  const driven=fx?.profile.axles.includes(index);
+  const spin=roll+(driven?fx.spin:0);
+  const wheelSpeed=fx&&GearLineSettings.blur&&!reducedMotion.matches?speed+(driven?fx.extra:0):0;
   if(GearLineWheelArt.draw(ctx,model.id,index,diameter,spin,caliperColor,wheelSpeed,fx?.heat)){
    ctx.restore();
    continue;
@@ -2001,15 +2002,21 @@ function drawRoad(t,dt){
  };
  const accelerating=Boolean(keys.w||keys.arrowup||touch.throttle);
  if(dt>0)exhaustEffects.update(dt,tailpipe,car.speed,accelerating,car.rpm,Boolean(activeSetup().upgrades.backfire)&&countdown<=0&&car.finishTime===null);
- const frontOrigin=launchFx?cx+(model.width/2-model.wheels[0].axle)*scale-car.dist*racePixelsPerMeter:0;
- if(launchFx&&!reducedMotion.matches)GearLineLaunch.rubber(x,launchFx,frontOrigin,ground);
+ const roadOrigin=cx+width/2-car.dist*racePixelsPerMeter;
+ if(launchFx&&!reducedMotion.matches)for(const axle of launchFx.profile.axles){
+  GearLineLaunch.rubber(x,launchFx,roadOrigin-model.wheels[axle].axle*scale,ground);
+ }
  exhaustEffects.draw(x,tailpipe);
  vehicle(x,cx,ground,width,wheelAngle,tilt,!paused&&brakePressed(),null,car.speed,car.rpm,suspension,street||!!launchFx,null,launchFx);
  if(launchFx){
-  const noseX=cx+width*.478;
-  const noseY=ground-226*scale+bodyDrop(model)*scale+(suspension?.heave||0)-bodyTilt*width*.478;
+  const [lampX,lampY]=launchFx.profile.lamp;
+  const dx=lampX-model.width/2,dy=lampY-model.axleY;
+  const noseX=cx+scale*(Math.cos(bodyTilt)*dx+Math.sin(bodyTilt)*dy);
+  const noseY=ground+(suspension?.heave||0)+scale*(bodyDrop(model)-model.diameter/2+Math.cos(bodyTilt)*dy-Math.sin(bodyTilt)*dx);
   GearLineLaunch.lights(x,noseX,noseY,ground,street);
-  if(!reducedMotion.matches)GearLineLaunch.smoke(x,launchFx,frontOrigin,ground);
+  if(!reducedMotion.matches)for(const axle of launchFx.profile.axles){
+   GearLineLaunch.smoke(x,launchFx,roadOrigin-model.wheels[axle].axle*scale,ground,axle);
+  }
  }
  for(const entry of freeDrivers)if(entry.y>=ground)drawFreeDriver(x,entry);
  for(const entry of freeDrivers)drawPilotTag(x,entry.peer,entry.x,entry.y,entry.size,entry.model,w);
@@ -2256,7 +2263,7 @@ function startGame(which,raceKind='bot',selectedTrack=selectedRaceTrack(),connec
  $('driving').dataset.street=String(Boolean(street));
  delete $('driving').dataset.freeOnline;
  car=newRun();
- launchFx=mode==='race'&&selectedVehicle().id==='gol'?GearLineLaunch.create():null;
+ launchFx=mode==='race'?GearLineLaunch.create(selectedVehicle().id):null;
  trafficHitAt=-Infinity;
  freeDrivePaid=0;
  freeDriveSaved=0;

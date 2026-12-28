@@ -62,10 +62,15 @@ const GearLineWheelArt=(()=>{
   ctx.drawImage(image,-size/2,-size/2,size,size);
   ctx.restore();
  }
- // Cache short angular exposures of the five-spoke Gol wheel, never the
+ // Repeating spoke groups and swept rotor radii measured in the 512px layers.
+ const wheelGeometry={
+  gol:[5,64,104],peugeot206:[5,59,104],astra:[8,64,104],
+  chevette:[10,82,121],lancer:[5,84,131],kadett:[6,70,117],civic:[5,72,121]
+ };
+ // Cache angular exposures across one spoke interval, never the
  // caliper. Add premultiplied samples to keep the openings translucent.
  const exposures=new WeakMap();
- function spinningRim(rim,kmh){
+ function spinningRim(rim,kmh,groups){
   const step=Math.min(10,Math.round(Math.abs(kmh)/15));
   if(!step)return rim;
   if(!exposures.has(rim))exposures.set(rim,[]);
@@ -76,7 +81,7 @@ const GearLineWheelArt=(()=>{
   const paint=layer.getContext('2d');
   paint.translate(64,64);
   paint.globalCompositeOperation='lighter';
-  const samples=32,arc=(Math.PI*2/5)*step/10;
+  const samples=32,arc=(Math.PI*2/groups)*step/10;
   paint.globalAlpha=1/samples;
   paint.rotate(-arc*(samples-1)/(2*samples));
   for(let i=0;i<samples;i++){
@@ -86,15 +91,16 @@ const GearLineWheelArt=(()=>{
   cache[step]=layer;
   return layer;
  }
- // Only the swept ring of the Gol rotor heats up (radii in its 512px PNG).
- let hotRotor;
- function drawRotorHeat(ctx,size,heat){
+ const hotRotors=new Map();
+ function drawRotorHeat(ctx,size,heat,geometry){
   if(!(heat>.15))return;
+  let hotRotor=hotRotors.get(geometry);
   if(!hotRotor){
    hotRotor=document.createElement('canvas');
    hotRotor.width=hotRotor.height=128;
    const paint=hotRotor.getContext('2d');
-   const ring=paint.createRadialGradient(64,64,16,64,64,26);
+   const [,inner,outer]=geometry;
+   const ring=paint.createRadialGradient(64,64,inner/4,64,64,outer/4);
    ring.addColorStop(0,'#99090000');
    ring.addColorStop(.18,'#ef2406');
    ring.addColorStop(.62,'#ff6811');
@@ -102,6 +108,7 @@ const GearLineWheelArt=(()=>{
    ring.addColorStop(1,'#c8180000');
    paint.fillStyle=ring;
    paint.fillRect(0,0,128,128);
+   hotRotors.set(geometry,hotRotor);
   }
   ctx.save();
   ctx.globalAlpha*=Math.min(1,(heat-.15)/.85);
@@ -122,9 +129,10 @@ const GearLineWheelArt=(()=>{
    const drum=index===1&&modelArt.drum;
    if(drum&&!drum.naturalWidth)return false;
    drawPart(ctx,drum||brakeArt,size,angle,true);
-   if(id==='gol'&&!drum)drawRotorHeat(ctx,size,brakeHeat*(index===0?1:.58));
+   const geometry=wheelGeometry[id];
+   if(geometry&&!drum)drawRotorHeat(ctx,size,brakeHeat*(index===0?1:.58),geometry);
    if(!drum&&modelArt.caliper.naturalWidth)drawPart(ctx,caliperArt(modelArt.caliper,finish??factoryFinish(id)),size,0,index===1);
-   drawPart(ctx,id==='gol'?spinningRim(rim,wheelSpeedKmh):rim,size,angle,true);
+   drawPart(ctx,geometry?spinningRim(rim,wheelSpeedKmh,geometry[0]):rim,size,angle,true);
    return true;
   }
   const drumX=index===1?spec?.rearDrumX:undefined;
