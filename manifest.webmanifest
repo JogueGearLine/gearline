@@ -10,17 +10,17 @@
   "background_color": "#080d12",
   "icons": [
     {
-      "src": "-Assets/-Brand/app-192.png",
+      "src": "-Assets/-Brand/gl-v2-192.png",
       "sizes": "192x192",
       "type": "image/png"
     },
     {
-      "src": "-Assets/-Brand/app-512.png",
+      "src": "-Assets/-Brand/gl-v2-512.png",
       "sizes": "512x512",
       "type": "image/png"
     },
     {
-      "src": "-Assets/-Brand/app-maskable-512.png",
+      "src": "-Assets/-Brand/gl-v2-maskable-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"

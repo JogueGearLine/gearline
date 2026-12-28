@@ -12,9 +12,9 @@ if(endpoint.protocol!=='https:'||endpoint.pathname!=='/'||endpoint.search||endpo
 }
 
 const files=[
- 'GearLine-8.3.0-beta.3.apk',
+ 'GearLine-8.3.0-beta.4.apk',
  'sw.js','-src/mobile-fit.css','-src/install.css','-src/install.js','-src/settings.js','-src/settings.css',
- '-Assets/-Brand/app-192.png','-Assets/-Brand/app-512.png','-Assets/-Brand/app-maskable-512.png',
+ '-Assets/-Brand/gl-v2-192.png','-Assets/-Brand/gl-v2-512.png','-Assets/-Brand/gl-v2-maskable-512.png',
  'index.html', 'favicon.png', 'favicon.ico', 'manifest.webmanifest', '-src/civic-assets.js',
  '-src/campaign-map.js', '-src/campaign-map.css',
  '-src/login-scene.js', '-src/login-scene.css',
