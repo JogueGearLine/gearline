@@ -65,21 +65,33 @@
    }
   }catch{instructions()}
  }
- window.GearLineInstall={open};
+ function intro(){
+  const dialog=document.getElementById('glIntro');
+  if(!dialog?.showModal||location.hash||location.search||window.top!==window)return;
+  const dismiss=()=>dialog.close();
+  const timer=setTimeout(dismiss,10000);
+  const observer=new MutationObserver(()=>{
+   if(document.querySelector('#raceNotice[open],body.driving-active'))dismiss();
+  });
+  dialog.addEventListener('close',()=>{
+   clearTimeout(timer);
+   observer.disconnect();
+   root.classList.remove('gl-launch');
+   dialog.remove();
+  },{once:true});
+  dialog.querySelector('button').onclick=dismiss;
+  root.classList.add('gl-launch');
+  dialog.showModal();
+  observer.observe(document.body,{attributes:true,attributeFilter:['class']});
+  document.addEventListener('DOMContentLoaded',()=>{
+   const invite=document.getElementById('raceNotice');
+   if(dialog.open&&invite)observer.observe(invite,{attributes:true,attributeFilter:['open']});
+  },{once:true});
+ }
+ window.GearLineInstall={open,intro};
  document.addEventListener('click',e=>{
   if(e.target.closest('[data-install-game]'))open();
  });
- if(!location.hash&&!location.search&&window.top===window){
-  root.classList.add('gl-launch');
-  function dismiss(){
-   root.classList.remove('gl-launch');
-   window.removeEventListener('pointerdown',dismiss);
-   window.removeEventListener('keydown',dismiss);
-  }
-  window.addEventListener('pointerdown',dismiss);
-  window.addEventListener('keydown',dismiss);
-  setTimeout(dismiss,matchMedia('(prefers-reduced-motion: reduce)').matches?750:1750);
- }
  document.addEventListener('DOMContentLoaded',refresh,{once:true});
  if('serviceWorker' in navigator && window.isSecureContext){
   window.addEventListener('load',()=>{

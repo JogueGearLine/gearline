@@ -1,0 +1,91 @@
+/* Preserve the driving canvas and HUD. Only menus use the compact layout. */
+@media(max-width:960px),(max-height:540px){
+ body:not(.driving-active) .top{padding:5px max(12px,env(safe-area-inset-right)) 5px max(12px,env(safe-area-inset-left));height:auto;min-height:52px;gap:6px}
+ .top small{display:none}
+ .top .brand{font-size:24px}
+ body:not(.driving-active) .wrap{padding:8px max(10px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
+ #musicHeader{min-height:40px;padding-inline:10px}
+ #topuser{max-width:30vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ #garage .garage-heading{padding:7px 12px}
+ #garage .garage-heading h1{font-size:clamp(23px,4vw,32px)}
+ #garage .garage-heading .eyebrow{font-size:9px;letter-spacing:.08em}
+ #garage .stagefoot{padding:6px 10px;gap:6px;flex-wrap:wrap}
+ #garageCarName{font-size:19px}
+ #garageCarDetail{font-size:10px}
+ #garage .carstage:has(#firstDrive:not(.hidden)) #garageCarDetail{display:none}
+ #garage .vehicle-picker select{max-width:42vw;min-height:40px}
+ #garage .specs{padding:12px;min-width:0}
+ #garage .specs h2{font-size:24px;margin:3px 0 8px}
+ #garage .spec{margin:6px 0}
+ #garage .upgrade{min-width:0;overflow-wrap:anywhere}
+ .group-menu>.hero,#raceChoice>.hero,#dealer>.hero,#campaign>.hero{padding:10px 14px;min-height:65px;margin-bottom:8px}
+ .group-menu>.hero h1,#raceChoice>.hero h1,#dealer>.hero h1,#campaign>.hero h1{font-size:clamp(24px,5vw,36px);margin:0}
+ .group-menu>.dealer-grid{gap:9px}
+ .group-menu>.dealer-grid .tile{min-height:118px;padding:12px}
+ .group-menu>.dealer-grid .tile::before{margin-bottom:6px}
+}
+@media(orientation:landscape) and (max-height:540px){
+ body:not(.driving-active) .top{min-height:48px;padding-block:3px}
+ #auth.login{grid-template-columns:1fr;max-width:490px;margin:0 auto}
+ #auth .login-art,#auth .login-footnote,#auth .login-access::before{display:none}
+ #auth .login-access{padding:clamp(8px,3vh,16px) 18px}
+ #auth .login-access h2{font-size:24px;margin:4px 0}
+ #auth .login-access p{margin:2px 0 6px}
+ #authForm{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px}
+ #authForm .field{min-width:0;margin:0}
+ #authForm input:not([type=checkbox]){width:100%;min-width:0;min-height:40px;padding:7px;font-size:16px}
+ #authForm .auth-options,#authForm #pilotField,#autherr{grid-column:1/-1;margin:0}
+ #authForm #enter,#authForm #authSwitch{grid-column:auto;min-height:42px;margin:0;padding:8px}
+ #garage .garagegrid{grid-template-columns:minmax(0,1.37fr) minmax(0,1fr);gap:10px;padding:0}
+ #garage .carstage{position:sticky;top:55px;--bay:clamp(95px,calc(100dvh - 182px),52dvh)}
+ #garage .carstage:has(#firstDrive:not(.hidden)){--bay:clamp(86px,calc(100dvh - 237px),47dvh)}
+ #garage #firstDrive{display:block;width:calc(100% - 16px);margin:0 8px 6px;min-height:36px;padding:6px;font-size:11px}
+ #garage #firstDrive.hidden{display:none}
+ #garage .stagefoot{padding-block:4px}
+ #garage .garage-heading{padding-block:4px}
+ #garage .garage-heading .btn{min-height:36px}
+ #garage .garage-heading h1{font-size:22px}
+ #garage .garage-display{right:0;left:0}
+ #garage .garagegrid .specs .upgrade{padding-inline:4px}
+ #raceMenu>.hero,#carMenu>.hero,#raceChoice>.hero,.group-menu>.hero{display:flex;align-items:center;min-height:0;padding:5px 12px;gap:6px}
+ #raceMenu>.hero h1,#carMenu>.hero h1,#raceChoice>.hero h1{font-size:28px;margin:0}
+ .group-menu>.hero .btn,#raceChoice>.hero .btn{font-size:11px;min-height:38px;margin:0;padding:8px 10px}
+ #raceMenu .dealer-grid .tile,#carMenu .dealer-grid .tile{min-height:0;padding:10px 13px}
+ #raceMenu .dealer-grid .tile h3,#carMenu .dealer-grid .tile h3{font-size:24px;margin:0 0 4px}
+ #raceMenu .dealer-grid .tile p,#carMenu .dealer-grid .tile p{font-size:12px;line-height:1.25;margin:0}
+ #raceMenu .dealer-grid .tile::before,#carMenu .dealer-grid .tile::before{display:none}
+ #garage .garage-bay{height:var(--bay);min-height:0;aspect-ratio:auto}
+ #garage .garage-display{width:min(100%,calc(var(--bay)*2.36));min-width:50%;margin:auto}
+ #garage .stagefoot{flex-wrap:nowrap}
+ #garage .vehicle-picker{font-size:0;gap:0}
+ #garage .vehicle-picker select{max-width:24vw;font-size:12px}
+ #home .home-intro{min-height:0;margin:0 0 8px;padding:14px 18px}
+ #home .home-intro h1{font-size:clamp(31px,10dvh,46px);margin:0 0 10px}
+ #home .home-intro p{display:none}
+ #home .home-intro-copy{max-width:66%}
+ #home .hero-quick-actions{gap:6px;margin-top:0}
+ #home .hero-quick-actions .btn{min-height:40px;padding:8px 12px;font-size:11px}
+ #home .profilegrid{grid-template-columns:1fr 1fr;gap:8px}
+ #home .profilegrid>.panel{padding:10px;min-width:0}
+ #home .menu{margin-top:8px;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}
+ #home .menu .tile{min-height:98px;padding:12px;grid-column:auto}
+ #raceMenu .dealer-grid,#carMenu .dealer-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(orientation:landscape) and (max-height:355px){
+ #raceMenu .dealer-grid,#carMenu .dealer-grid{gap:6px}
+ #raceMenu .dealer-grid .tile,#carMenu .dealer-grid .tile{padding-block:5px}
+ #auth .login-access .eyebrow,#auth .login-access p,#garageCarDetail{display:none}
+ #garage .garage-heading h1{font-size:20px}
+}
+@media(orientation:portrait) and (max-width:600px){
+ #home .home-intro{min-height:clamp(230px,35dvh,340px);padding:16px}
+ #home .home-intro h1{font-size:clamp(34px,10vw,48px);margin:0 0 8px}
+ #garage .garagegrid{padding-top:0;gap:10px}
+ #auth.login{margin:0 auto}
+ #auth .login-art{min-height:0;height:clamp(150px,27dvh,260px)}
+ #auth .login-access{padding:16px}
+ #auth .login-access h2{margin:6px 0;font-size:28px}
+ #auth .field{margin:9px 0}
+ #auth .field input{min-height:42px;font-size:16px}
+ #auth .login-footnote{display:none}
+}
