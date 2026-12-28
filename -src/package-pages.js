@@ -12,7 +12,7 @@ if(endpoint.protocol!=='https:'||endpoint.pathname!=='/'||endpoint.search||endpo
 }
 
 const files=[
- 'GearLine-8.3.0-beta.4.apk',
+ 'GearLine-8.4.0-beta.1.apk',
  'sw.js','-src/mobile-fit.css','-src/install.css','-src/install.js','-src/settings.js','-src/settings.css',
  '-Assets/-Brand/gl-v2-192.png','-Assets/-Brand/gl-v2-512.png','-Assets/-Brand/gl-v2-maskable-512.png',
  'index.html', 'favicon.png', 'favicon.ico', 'manifest.webmanifest', '-src/civic-assets.js',
@@ -20,7 +20,7 @@ const files=[
  '-src/login-scene.js', '-src/login-scene.css',
  '-src/accounts.js',
  '-src/-audio/sound-design.js','-src/-audio/music-worker.js','-src/-audio/mixer.js','-src/-audio/engine.js','-src/-audio/exhaust.js',
- '-src/race-physics.js','-src/race-online.js','-src/race-lobby.js','-src/community.js','-src/pilots.js','-src/free-online.js','-src/game.js',
+ '-src/race-physics.js','-src/race-online.js','-src/race-lobby.js','-src/community.js','-src/pilots.js','-src/free-online.js','-src/launch.js','-src/game.js',
  '-src/package-pages.js',
  '-src/refreshed-car-assets.js', '-src/visual-feedback.js', '-src/visual-refresh.css', '-src/official-track.js', '-src/official-race-hud.css', '-src/pilot-interface.css',
  '-src/wheel-art.js', '-src/body-art.js',

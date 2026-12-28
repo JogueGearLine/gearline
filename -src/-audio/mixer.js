@@ -16,7 +16,7 @@ const GearLineAudio = (() => {
  const panels=[...document.querySelectorAll('[data-audio-panel]')];
  const buffers=new Map(),trackBuffers=new Map(),lastVariation=new Map(),shots=new Map();
  let context,buses,driveFx,sessionGain,masterGain,desiredTrack=null,currentTrack=null,trackJob=0;
- let atmosphere=null,tire=null,scene='auth',resumePending=false;
+ let atmosphere=null,tire=null,wheelspin=null,scene='auth',resumePending=false;
  const level=value=>(value/100)**1.55;
  const busLevel=name=>name==='music'&&scene==='driving'?0:level(settings[name]);
 
@@ -35,6 +35,7 @@ const GearLineAudio = (() => {
  }
  function applyVolumes(){
   if(!context)return;
+  if(settings.muted||!settings.effects||!settings.master)setWheelspin(0);
   smoothed(masterGain.gain,settings.muted?0:level(settings.master));
   for(const bus of Object.keys(buses))smoothed(buses[bus].gain,busLevel(bus));
  }
@@ -203,8 +204,42 @@ const GearLineAudio = (() => {
    if((next==='driving')!==panel.classList.contains('music-driving'))panel.open=false;
   }
  }
+ // Shape the seamless friction noise into two moving tread resonances.
+ // Pitch follows tire slip, including when the car is stationary.
+ function setWheelspin(slip){
+  const amount=Number.isFinite(slip)?Math.min(1,slip):0;
+  if(amount<=.01||scene!=='driving'||document.hidden||settings.muted||
+    !settings.master||!settings.effects||context?.state!=='running'){
+   if(wheelspin)fadeOut(wheelspin,.09);
+   wheelspin=null;
+   return;
+  }
+  if(!wheelspin){
+   const tread=context.createBiquadFilter(),edge=context.createBiquadFilter();
+   tread.type=edge.type='peaking';
+   tread.Q.value=11;
+   edge.Q.value=16;
+   tread.connect(edge).connect(driveFx);
+   const voice=clip('air',tread,0,{loop:true});
+   if(!voice){tread.disconnect();edge.disconnect();return}
+   const cleanup=voice.source.onended;
+   voice.source.onended=()=>{cleanup();tread.disconnect();edge.disconnect()};
+   wheelspin={...voice,tread,edge};
+  }
+  const {source,gain,tread,edge}=wheelspin;
+  const t=context.currentTime;
+  const flutter=.026*Math.sin(43*t)+.017*Math.sin(74*t)+.034*Math.sin(19*t);
+  smoothed(source.playbackRate,.67+.57*amount,.045);
+  smoothed(tread.frequency,(635+475*amount)*(1+flutter),.016);
+  smoothed(edge.frequency,(1300+530*amount)*(1-flutter*.6),.023);
+  smoothed(tread.gain,6+12*amount,.025);
+  smoothed(edge.gain,3+11*amount,.036);
+  smoothed(gain.gain,.26*Math.pow(amount,.74),.022);
+ }
+ window.GearLineTireSound={set:setWheelspin};
  function road(city,slip,speed=0,paused=false){
   if(!context)return;
+  if(paused||scene!=='driving')setWheelspin(0);
   smoothed(driveFx.gain,scene==='driving'&&!paused?1:0,.022);
   if(city>0&&!atmosphere)atmosphere=clip('city',driveFx,0,{loop:true});
   if(slip>0&&!tire)tire=clip('tire',driveFx,0,{loop:true});
@@ -216,6 +251,7 @@ const GearLineAudio = (() => {
  }
  function stopRoad(){
   if(!context)return;
+  setWheelspin(0);
   fadeOut(atmosphere,.30);
   fadeOut(tire,.18);
   for(const [source,voice] of shots){
@@ -259,6 +295,7 @@ const GearLineAudio = (() => {
  },true);
  document.addEventListener('visibilitychange',()=>{
   if(!context)return;
+  if(document.hidden)setWheelspin(0);
   smoothed(sessionGain.gain,document.hidden?0:1,.018);
   if(!document.hidden){
    unlock();

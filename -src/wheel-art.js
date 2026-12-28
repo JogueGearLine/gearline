@@ -62,7 +62,53 @@ const GearLineWheelArt=(()=>{
   ctx.drawImage(image,-size/2,-size/2,size,size);
   ctx.restore();
  }
- function draw(ctx,id,index,diameter,angle,finish){
+ // Cache short angular exposures of the five-spoke Gol wheel, never the
+ // caliper. Add premultiplied samples to keep the openings translucent.
+ const exposures=new WeakMap();
+ function spinningRim(rim,kmh){
+  const step=Math.min(10,Math.round(Math.abs(kmh)/15));
+  if(!step)return rim;
+  if(!exposures.has(rim))exposures.set(rim,[]);
+  const cache=exposures.get(rim);
+  if(cache[step])return cache[step];
+  const layer=document.createElement('canvas');
+  layer.width=layer.height=128;
+  const paint=layer.getContext('2d');
+  paint.translate(64,64);
+  paint.globalCompositeOperation='lighter';
+  const samples=32,arc=(Math.PI*2/5)*step/10;
+  paint.globalAlpha=1/samples;
+  paint.rotate(-arc*(samples-1)/(2*samples));
+  for(let i=0;i<samples;i++){
+   paint.drawImage(rim,-64,-64,128,128);
+   paint.rotate(arc/samples);
+  }
+  cache[step]=layer;
+  return layer;
+ }
+ // Only the swept ring of the Gol rotor heats up (radii in its 512px PNG).
+ let hotRotor;
+ function drawRotorHeat(ctx,size,heat){
+  if(!(heat>.15))return;
+  if(!hotRotor){
+   hotRotor=document.createElement('canvas');
+   hotRotor.width=hotRotor.height=128;
+   const paint=hotRotor.getContext('2d');
+   const ring=paint.createRadialGradient(64,64,16,64,64,26);
+   ring.addColorStop(0,'#99090000');
+   ring.addColorStop(.18,'#ef2406');
+   ring.addColorStop(.62,'#ff6811');
+   ring.addColorStop(.9,'#ff3508');
+   ring.addColorStop(1,'#c8180000');
+   paint.fillStyle=ring;
+   paint.fillRect(0,0,128,128);
+  }
+  ctx.save();
+  ctx.globalAlpha*=Math.min(1,(heat-.15)/.85);
+  ctx.drawImage(hotRotor,-size/2,-size/2,size,size);
+  ctx.restore();
+ }
+ function draw(ctx,id,index,diameter,angle,finish,wheelSpeedKmh=0,brakeHeat=0){
   const row=rows.indexOf(id);
   const modelArt=refreshedCarSprites[id];
   const layered=Boolean(modelArt?.brake);
@@ -76,8 +122,9 @@ const GearLineWheelArt=(()=>{
    const drum=index===1&&modelArt.drum;
    if(drum&&!drum.naturalWidth)return false;
    drawPart(ctx,drum||brakeArt,size,angle,true);
+   if(id==='gol'&&!drum)drawRotorHeat(ctx,size,brakeHeat*(index===0?1:.58));
    if(!drum&&modelArt.caliper.naturalWidth)drawPart(ctx,caliperArt(modelArt.caliper,finish??factoryFinish(id)),size,0,index===1);
-   drawPart(ctx,rim,size,angle,true);
+   drawPart(ctx,id==='gol'?spinningRim(rim,wheelSpeedKmh):rim,size,angle,true);
    return true;
   }
   const drumX=index===1?spec?.rearDrumX:undefined;
