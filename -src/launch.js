@@ -12,12 +12,12 @@ const GearLineLaunch=(()=>{
   chevette:  {axles:[1],  lamp:[1521,392],pitch:.025,spin:1.07,smoke:1.12},
   lancer:    {axles:[0,1],lamp:[1474,367],pitch:.016,spin:.78, smoke:1.34}
  };
- function create(id='gol'){
+ function create(id='gol',free=false){
   const profile=profiles[id];
   if(!profile)return null;
-  return {profile,speed:0,pitch:0,rate:0,heat:0,spin:0,extra:0,slip:0,burn:false,smoke:[],marks:[],emit:0,nextAxle:0};
+  return {profile,free,speed:0,pitch:0,rate:0,heat:0,spin:0,extra:0,slip:0,burn:false,smoke:[],marks:[],emit:0,nextAxle:0};
  }
- function step(s,dt,car,throttle,brake,staging,tires,lowered,ppm,reduce){
+ function step(s,dt,car,throttle,brake,staging,tires,lowered,ppm,reduce,road=null){
   if(dt<=0)return;
   const v=car.speed,acc=(v-s.speed)/dt/3.6;
   // Damped load transfer. Body art is mirrored, so positive pitch lifts the nose.
@@ -32,8 +32,8 @@ const GearLineLaunch=(()=>{
   s.heat=clamp(s.heat*Math.exp(-dt/12)+loss/(185*185));
   s.speed=v;
   const rev=clamp((car.rpm-1800)/3000);
-  s.burn=!!(staging&&car.gear===0&&v<1&&brake&&throttle&&rev>.05);
-  const pulling=!staging&&throttle&&!brake&&car.gear===1&&car.finishTime===null;
+  s.burn=!!(car.finishTime===null&&car.gear===0&&v<1&&brake&&throttle&&rev>.05);
+  const pulling=!s.free&&!staging&&throttle&&!brake&&car.gear===1&&car.finishTime===null;
   const launch=pulling?clamp((acc-1.6)/8+.26*rev)*clamp(1-v/54)*(1-.15*tires):0;
   const demand=clamp((s.burn?rev:launch)*s.profile.spin);
   s.slip+=(demand-s.slip)*(1-Math.exp(-dt*(demand>s.slip?13:8)));
@@ -42,12 +42,12 @@ const GearLineLaunch=(()=>{
   s.spin=(s.spin+s.extra/3.6/.29*dt)%(2*Math.PI);
   if(reduce){s.smoke.length=s.marks.length=0;return}
   // Coordinates are in track pixels. A change of camera lead cannot drag the marks.
-  const x=car.dist*ppm;
+  const x=road?.scroll??car.dist*ppm;
   while(s.marks.length&&x-s.marks[0].end>1800)s.marks.shift();
   if(s.slip>.17){
    let last=s.marks[s.marks.length-1];
-   if(!last||x-last.end>38||x-last.start>160){
-    last={start:x-5,end:x,alpha:0};s.marks.push(last);
+   if(!last||x-last.end>38||x-last.start>160||(road&&Math.abs(road.y-last.y)>3)){
+    last={start:x-5,end:x,alpha:0,y:road?.y,width:road?.width};s.marks.push(last);
    }
    last.end=x;last.alpha=Math.max(last.alpha,s.slip);
   }
@@ -57,12 +57,12 @@ const GearLineLaunch=(()=>{
   while(s.emit>=1){
    s.emit--;
    const axle=s.profile.axles[s.nextAxle++ % s.profile.axles.length];
-   s.smoke.push({x,axle,age:0,drift:48+Math.random()*95,lift:22+Math.random()*41,
+   s.smoke.push({x,axle,y:road?.y,width:road?.width,age:0,drift:48+Math.random()*95,lift:22+Math.random()*41,
     r:18+Math.random()*25,alpha:Math.sqrt(s.slip)});
   }
  }
  let puff;
- function smoke(ctx,s,cx,y,axle){
+ function smoke(ctx,s,cx,y,axle,offset,width){
   if(!s.smoke.length)return;
   if(!puff){
    puff=document.createElement('canvas');puff.width=puff.height=96;
@@ -75,18 +75,19 @@ const GearLineLaunch=(()=>{
    if(p.axle!==axle)continue;
    const a=p.age/1.28,r=10+p.r*Math.sqrt(a)*2.3;
    ctx.globalAlpha=.36*p.alpha*(1-a)*(1-a);
-   ctx.drawImage(puff,cx+p.x-r,y-6-p.age*p.lift-r*.75,2*r,1.55*r);
+   ctx.drawImage(puff,cx+offset*(p.width??width)+p.x-r,(p.y??y)-6-p.age*p.lift-r*.75,2*r,1.55*r);
   }
   ctx.restore();
  }
- function rubber(ctx,s,origin,y){
+ function rubber(ctx,s,origin,y,offset,width){
   ctx.save();
   ctx.fillStyle='#100f0e';
   for(const m of s.marks){
+   const start=origin+offset*(m.width??width)+m.start,ground=m.y??y;
    ctx.globalAlpha=.42*m.alpha;
-   ctx.fillRect(origin+m.start,y-3,m.end-m.start+3,5);
+   ctx.fillRect(start,ground-3,m.end-m.start+3,5);
    ctx.globalAlpha*=.46;
-   ctx.fillRect(origin+m.start-2,y+3,m.end-m.start+5,1.4);
+   ctx.fillRect(start-2,ground+3,m.end-m.start+5,1.4);
   }
   ctx.restore();
  }

@@ -814,11 +814,11 @@ function vehicle(ctx,cx,ground,width,angle,tilt,braking=false,remote=null,speed=
   ctx.save();
   ctx.translate(wheel.axle,axleY+(suspension?.axles[index].wheel||0)/scale);
   // Projected travel applies to both axles. Only driven wheels add slip.
-  const roll=fx?2*(raceCourseCarX(car.dist,width)+width/2)/(diameter*scale):angle;
+  const roll=fx&&!fx.free?2*(raceCourseCarX(car.dist,width)+width/2)/(diameter*scale):angle;
   const driven=fx?.profile.axles.includes(index);
   const spin=roll+(driven?fx.spin:0);
-  const wheelSpeed=fx&&GearLineSettings.blur&&!reducedMotion.matches?speed+(driven?fx.extra:0):0;
-  if(GearLineWheelArt.draw(ctx,model.id,index,diameter,spin,caliperColor,wheelSpeed,fx?.heat)){
+  const wheelSpeed=fx&&GearLineSettings.blur&&!reducedMotion.matches?(fx.free?0:speed)+(driven?fx.extra:0):0;
+  if(GearLineWheelArt.draw(ctx,model.id,index,diameter,spin,caliperColor,wheelSpeed,fx?.free?0:fx?.heat)){
    ctx.restore();
    continue;
   }
@@ -1004,7 +1004,7 @@ function engineSound(now){
  engineOsc.update(car,throttle,active,boost,sportExhaust(upgrades,model),audioRevLimit(model,upgrades));
  const tires=stageLevel(upgrades,'tireLevel','tires',3);
  const launch=car.gear===1&&car.shiftLock<=0&&throttle&&countdown<=0&&car.finishTime===null;
- const launchSlip=launch&&!launchFx
+ const launchSlip=launch&&(!launchFx||launchFx.free)
   ?Math.min(1,Math.max(0,(car.rpm-1550)/1850))*Math.max(0,1-car.speed/44)*(1-tires*.15)
   :0;
  const brakeSlip=brakePressed()&&!launchFx?.burn?Math.min(.46,Math.max(0,(car.speed-47)/125)):0;
@@ -1139,7 +1139,8 @@ function loop(t){
   const setup=activeSetup().upgrades;
   const gas=Boolean(keys.w||keys.arrowup||touch.throttle);
   if(!paused)GearLineLaunch.step(launchFx,dt,car,gas,brakePressed(),countdown>0&&!penalty,
-   stageLevel(setup,'tireLevel','tires',3),setup.lowered,racePixelsPerMeter,reducedMotion.matches);
+   stageLevel(setup,'tireLevel','tires',3),setup.lowered,racePixelsPerMeter,reducedMotion.matches,
+   launchFx.free?freeRoadGeometry():null);
   window.GearLineTireSound?.set(paused||document.hidden?0:launchFx.slip);
  }
  drawRoad(t,paused?0:dt);
@@ -1452,6 +1453,11 @@ function createCampaignRival(stage){
 
 let rival=null;
 let laneY=470,lateral=0;
+function freeRoadGeometry(){
+ return freeConnection
+  ?{scroll:freeConnection.position(car.dist)*GearLineFreeOnline.pixelsPerMeter,y:GearLineFreeOnline.ground(laneY),width:GearLineFreeOnline.carWidth(laneY)}
+  :{scroll:roadScroll,y:laneY,width:300+(laneY-360)*.18};
+}
 let freeConnection=null;
 let trafficHitAt=-Infinity;
 const freeDriverPaint=new Map();
@@ -1951,8 +1957,9 @@ function drawRoad(t,dt){
  }
  if(starting)drawStartReflection(x,w/2,top,amberCount,signal);
  }
- const ground=freeConnection?GearLineFreeOnline.ground(laneY):mode==='free'?laneY:street?GearLineStreetTrack.playerGround:565;
- const width=freeConnection?GearLineFreeOnline.carWidth(laneY):mode==='free'?300+(laneY-360)*.18:raceCarWidth;
+ const freeRoad=mode==='free'?freeRoadGeometry():null;
+ const ground=freeRoad?.y??(street?GearLineStreetTrack.playerGround:565);
+ const width=freeRoad?.width??raceCarWidth;
  const cx=mode==='race'?raceCarX(car):410;
  const launchIntensity=mode==='race'&&countdown<=0&&car.speed>0&&car.elapsed<.6?Math.max(0,1-car.elapsed/.6):0;
  if(!launchFx&&!street&&launchIntensity>.01&&!GearLineSettings.steadyCamera){
@@ -1988,7 +1995,7 @@ function drawRoad(t,dt){
    else{x.font='bold 13px Arial';x.textAlign='center';x.fillStyle='#f5eddb';x.fillText('RIVAL',rivalX,286);x.textAlign='left';}
   }
  }
- const tilt=launchFx?(reducedMotion.matches?0:launchFx.pitch):pitch+(mode==='free'?lateral*.00045:0);
+ const tilt=launchFx&&!freeRoad?(reducedMotion.matches?0:launchFx.pitch):pitch+(mode==='free'?lateral*.00045:0);
  const model=selectedVehicle();
  const suspension=reducedMotion.matches?null:car.suspension;
  const bodyTilt=tilt+bodyRake(model)+(suspension?.pitch||0);
@@ -2002,21 +2009,21 @@ function drawRoad(t,dt){
  };
  const accelerating=Boolean(keys.w||keys.arrowup||touch.throttle);
  if(dt>0)exhaustEffects.update(dt,tailpipe,car.speed,accelerating,car.rpm,Boolean(activeSetup().upgrades.backfire)&&countdown<=0&&car.finishTime===null);
- const roadOrigin=cx+width/2-car.dist*racePixelsPerMeter;
+ const roadOrigin=cx-(freeRoad?.scroll??car.dist*racePixelsPerMeter);
  if(launchFx&&!reducedMotion.matches)for(const axle of launchFx.profile.axles){
-  GearLineLaunch.rubber(x,launchFx,roadOrigin-model.wheels[axle].axle*scale,ground);
+  GearLineLaunch.rubber(x,launchFx,roadOrigin,ground,.5-model.wheels[axle].axle/model.width,width);
  }
  exhaustEffects.draw(x,tailpipe);
- vehicle(x,cx,ground,width,wheelAngle,tilt,!paused&&brakePressed(),null,car.speed,car.rpm,suspension,street||!!launchFx,null,launchFx);
- if(launchFx){
+ vehicle(x,cx,ground,width,wheelAngle,tilt,!paused&&brakePressed(),null,car.speed,car.rpm,suspension,street||!!launchFx&&!freeRoad,null,launchFx);
+ if(launchFx&&!freeRoad){
   const [lampX,lampY]=launchFx.profile.lamp;
   const dx=lampX-model.width/2,dy=lampY-model.axleY;
   const noseX=cx+scale*(Math.cos(bodyTilt)*dx+Math.sin(bodyTilt)*dy);
   const noseY=ground+(suspension?.heave||0)+scale*(bodyDrop(model)-model.diameter/2+Math.cos(bodyTilt)*dy-Math.sin(bodyTilt)*dx);
   GearLineLaunch.lights(x,noseX,noseY,ground,street);
-  if(!reducedMotion.matches)for(const axle of launchFx.profile.axles){
-   GearLineLaunch.smoke(x,launchFx,roadOrigin-model.wheels[axle].axle*scale,ground,axle);
-  }
+ }
+ if(launchFx&&!reducedMotion.matches)for(const axle of launchFx.profile.axles){
+  GearLineLaunch.smoke(x,launchFx,roadOrigin,ground,axle,.5-model.wheels[axle].axle/model.width,width);
  }
  for(const entry of freeDrivers)if(entry.y>=ground)drawFreeDriver(x,entry);
  for(const entry of freeDrivers)drawPilotTag(x,entry.peer,entry.x,entry.y,entry.size,entry.model,w);
@@ -2263,7 +2270,7 @@ function startGame(which,raceKind='bot',selectedTrack=selectedRaceTrack(),connec
  $('driving').dataset.street=String(Boolean(street));
  delete $('driving').dataset.freeOnline;
  car=newRun();
- launchFx=mode==='race'?GearLineLaunch.create(selectedVehicle().id):null;
+ launchFx=GearLineLaunch.create(selectedVehicle().id,mode==='free');
  trafficHitAt=-Infinity;
  freeDrivePaid=0;
  freeDriveSaved=0;
