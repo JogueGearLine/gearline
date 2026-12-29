@@ -6,7 +6,41 @@ const GearLineOfficialTrack=(()=>{
  const loaded=image=>image.naturalWidth>0;
  const modulo=(value,period)=>((value%period)+period)%period;
 
+ // Blender sectors are 90 m wide at 24 px/m. Both gantries align with
+ // the front axle camera reference at the finish (410 + 350 / 2).
+ const sectorWidth=2160;
+ const art={
+  night:[
+   '-Assets/Texture/dragway-night-0.webp',
+   '-Assets/Texture/dragway-night-1.webp',
+   '-Assets/Texture/dragway-night-2.webp',
+   '-Assets/Texture/dragway-night-3.webp',
+   '-Assets/Texture/dragway-night-4.webp',
+   '-Assets/Texture/dragway-night-5.webp',
+  ],
+  dusk:[
+   '-Assets/Texture/dragway-dusk-0.webp',
+   '-Assets/Texture/dragway-dusk-1.webp',
+   '-Assets/Texture/dragway-dusk-2.webp',
+   '-Assets/Texture/dragway-dusk-3.webp',
+   '-Assets/Texture/dragway-dusk-4.webp',
+   '-Assets/Texture/dragway-dusk-5.webp',
+   '-Assets/Texture/dragway-dusk-6.webp',
+   '-Assets/Texture/dragway-dusk-7.webp',
+  ]
+ };
+ const sectors={};
+ const variant=dusk=>dusk?'dusk':'night';
+ const offsetFor=(scroll,dusk)=>scroll/115*(24-585/(dusk?600:402));
+ let lamp;
  function load(dusk){
+  const key=variant(dusk);
+  if(!sectors[key])sectors[key]=art[key].map((src,index)=>{
+   const image=new Image();
+   if(index===0)image.fetchPriority='high';
+   image.src=src;
+   return image;
+  });
   if(!panorama.src)panorama.src='-Assets/Texture/arrancada-cidade.webp';
   if(!stand.src)stand.src='-Assets/Texture/arrancada-arquibancada.webp';
   if(dusk&&!spectators.src)spectators.src='-Assets/Texture/arrancada-torcida.webp';
@@ -133,7 +167,58 @@ const GearLineOfficialTrack=(()=>{
   return busierStand;
  }
 
- function drawBackdrop(ctx,width,scroll,dusk,reduceMotion){
+ function lampGlow(){
+  if(lamp)return lamp;
+  lamp=document.createElement('canvas');
+  lamp.width=lamp.height=192;
+  const g=lamp.getContext('2d');
+  const halo=g.createRadialGradient(96,96,0,96,96,96);
+  halo.addColorStop(0,'#faffffdb');
+  halo.addColorStop(.28,'#bce5ff70');
+  halo.addColorStop(.58,'#96c7ff27');
+  halo.addColorStop(1,'#9bcfff00');
+  g.fillStyle=halo;g.fillRect(0,0,192,192);
+  return lamp;
+ }
+ function clockRow(ctx,x,y,driver,color){
+  if(!driver)return;
+  const seconds=driver.finishTime??driver.elapsed;
+  if(!Number.isFinite(seconds)||seconds<0)return;
+  ctx.fillStyle='#101016';ctx.fillRect(x-53,y-15,107,30);
+  ctx.font='bold 26px monospace';ctx.textBaseline='middle';ctx.textAlign='center';
+  ctx.fillStyle=color;
+  ctx.fillText(seconds.toFixed(2).padStart(5,'0'),x,y+1,104);
+ }
+ function drawSectors(ctx,width,scroll,dusk,player,opponent){
+  const images=sectors[variant(dusk)];
+  if(!images)return false;
+  const offset=offsetFor(scroll,dusk),scale=Math.abs(ctx.getTransform().a)||1;
+  const start=Math.max(0,Math.floor(offset/sectorWidth));
+  const end=Math.min(images.length,Math.ceil((offset+width)/sectorWidth));
+  for(let i=start;i<end;i++)if(!loaded(images[i]))return false;
+  ctx.save();
+  for(let i=start;i<end;i++){
+   const left=Math.round((i*sectorWidth-offset)*scale)/scale;
+   const right=Math.round(((i+1)*sectorWidth-offset)*scale)/scale;
+   ctx.drawImage(images[i],left,0,right-left,roadY);
+   const tower=[12.5,0,0,76,0,0,0,10][i];
+   if(tower){
+    const x=left+tower*24+20;
+    clockRow(ctx,x,180,player,'#ffae43');
+    clockRow(ctx,x,215,opponent,'#62e4ff');
+   }
+  }
+  ctx.globalCompositeOperation='screen';
+  ctx.globalAlpha=dusk?.63:.91;
+  for(let x=72-modulo(offset,720);x<width+110;x+=720){
+   ctx.drawImage(lampGlow(),x-105,-44,210,162);
+   ctx.drawImage(lampGlow(),x-100,25,200,24);
+  }
+  ctx.restore();
+  return true;
+ }
+
+ function drawBackdrop(ctx,width,scroll,dusk,reduceMotion,player,opponent){
   ctx.drawImage(sky(width,dusk),0,0);
   const cloudWidth=width*1.18;
   const cloudLeft=-modulo(reduceMotion?0:scroll*.012,cloudWidth);
@@ -148,6 +233,7 @@ const GearLineOfficialTrack=(()=>{
   verge.addColorStop(1,dusk?'#293437':'#172730');
   ctx.fillStyle=verge;
   ctx.fillRect(0,vergeY-17,width,roadY-vergeY+17);
+  if(drawSectors(ctx,width,scroll,dusk,player,opponent))return;
   if(loaded(stand)){
    const {left,standWidth}=standPosition(width,scroll,2);
    // Trim the end platforms so the roof and seating meet when panels repeat.
@@ -240,6 +326,12 @@ const GearLineOfficialTrack=(()=>{
   ctx.fillStyle=shade;
   ctx.fillRect(0,top,width,bottom-top);
   const pool=lightPool(dusk);
+  if(sectors[variant(dusk)]?.[0]?.naturalWidth){
+   for(let x=72-modulo(offsetFor(scroll,dusk),720);x<width+320;x+=720){
+    ctx.drawImage(pool,x-320,top+4,640,281);
+   }
+   return;
+  }
   const {left,standWidth}=standPosition(width,scroll);
   for(let x=left-standWidth;x<width;x+=standWidth){
    ctx.drawImage(pool,x+standWidth*.16-218,top+4,500,235);

@@ -1931,7 +1931,7 @@ function drawRoad(t,dt){
  const street=mode==='race'&&raceTracks[trackId].street;
  if(freeConnection)GearLineFreeOnline.drawScenery(x,w,freeConnection.position(car.dist)*GearLineFreeOnline.pixelsPerMeter,cleanAsphalt);
  else if(street)GearLineStreetTrack.drawBackdrop(x,w,roadScroll);
- else if(mode==='race')GearLineOfficialTrack.drawBackdrop(x,w,roadScroll,dusk,reducedMotion.matches);
+ else if(mode==='race')GearLineOfficialTrack.drawBackdrop(x,w,roadScroll,dusk,reducedMotion.matches,car,rival);
  else if(ready(scene.forest)){const ww=1560,parallaxSpeed=.035+Math.min(.08,car.speed*.0004),off=((roadScroll*parallaxSpeed)%(ww*2)+ww*2)%(ww*2);for(let i=-1;i<4;i++){let pos=i*ww-off; x.save();x.translate(pos+(i%2!==0?ww:0),0);x.scale(i%2!==0?-1:1,1);x.drawImage(scene.forest,0,0,ww,285);x.restore();}}
 
  const top=270, bottom=600;
