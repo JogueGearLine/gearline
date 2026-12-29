@@ -1,0 +1,199 @@
+// A part belongs to a model. Only its equipped copy affects the simulation.
+(function(scope,physics){
+ 'use strict';
+ const stages=[
+  ['turboLevel','turbo','Turbo','turbo'],
+  ['engineLevel','engine','Motor','tune'],
+  ['transmissionLevel','transmission','Transmissão','shortGearing'],
+  ['tireLevel','tires','Pneus','tires'],
+  ['nitroLevel','nitro','Nitro','nitro']
+ ];
+ const extras=[
+  ['exhaust','Escapamento',1800],
+  ['lowered','Suspensão',1200],
+  ['backfire','Backfire',3000]
+ ];
+ const turboSizes=['','Pequeno','Mediano','Grande'];
+ // Alternative swaps share the game's performance classes and duel protocol.
+ // The first engine of each class represents pre-swap purchases of that level.
+ const motors=[
+  [],
+  [['ap','AP 2.0'],['tu5','TU5JP4'],['chevette','Chevette 1.6']],
+  [['c20ne','C20NE'],['c20xe','C20XE'],['k20','K20']],
+  [['2jz','2JZ-GTE'],['4b11t','4B11T']]
+ ];
+ function matches(product,part){
+  if(product.key!==part.key||product.level!==part.level)return false;
+  const motor=part.key==='engineLevel'&&part.motor===undefined?motors[part.level]?.[0]?.[0]:part.motor;
+  return product.motor===motor;
+ }
+ function catalog(model){
+  if(!model||!Object.hasOwn(physics.vehiclePrices,model.id))throw Error('Modelo desconhecido.');
+  const prices=physics.vehiclePrices[model.id];
+  const result=[];
+  for(const [key,kind,group] of stages){
+   const turbo=kind==='turbo';
+   if(turbo&&!model.factoryTurbo&&!model.turboAvailable)continue;
+   // A single level replaces an entire chain of older upgrades.
+   let price=0;
+   for(let level=1;level<prices[kind].length;level++){
+    if(turbo&&model.factoryTurbo&&level===1)continue;
+    price+=prices[kind][level];
+    if(kind==='engine'){
+     for(const [motor,label] of motors[level])result.push({key,level,label,price,group,motor,art:motor});
+     continue;
+    }
+    const label=group+' '+level+(turbo?' · '+turboSizes[level]:'');
+    result.push({key,level,label,price,group});
+   }
+  }
+  for(const [key,group,price] of extras){
+   result.push({key,level:1,group,price,label:group==='backfire'?'Kit backfire':group});
+  }
+  return result;
+ }
+ function ownedModel(data,vehicles,id){
+  if(!data.ownedVehicles.includes(id)||!Object.hasOwn(vehicles,id)||vehicles[id]?.id!==id)
+   throw Error('Você precisa ter esse carro na garagem.');
+  return vehicles[id];
+ }
+ function setupFor(data,id){
+  if(id==='gol')return data;
+  return data[id==='peugeot206'?'peugeotSetup':id+'Setup']??={};
+ }
+ function newPart(vehicle,{key,level,motor},installed){
+  const id=scope.crypto.randomUUID?.()??Array.from(scope.crypto.getRandomValues(new Uint8Array(16)),
+   byte=>byte.toString(16).padStart(2,'0')).join('');
+  return {id,vehicle,key,level,installed,condition:100,...(motor?{motor}:{})};
+ }
+ function init(data,vehicles){
+  // Never infer ownership again after the first migration, even after selling every part.
+  if(Array.isArray(data.parts))return data.parts;
+  const parts=[];
+  for(const id of new Set(data.ownedVehicles)){
+   const model=ownedModel(data,vehicles,id);
+   const {upgrades={},ownedUpgrades={}}=setupFor(data,id);
+   const options=catalog(model);
+   for(const [key,kind,,legacy] of stages){
+    const factory=kind==='turbo'&&model.factoryTurbo;
+    const paidLevel=factory?2:1;
+    const numeric=Number.isInteger(upgrades[key]);
+    const installed=numeric?upgrades[key]:(upgrades[legacy]===true?paidLevel:0);
+    // An explicit factory turbo is standard equipment, not a second-hand kit.
+    if(factory&&installed===1)continue;
+    const level=installed||(ownedUpgrades[legacy]===true?paidLevel:0);
+    const item=options.find(product=>matches(product,{key,level}));
+    if(item)parts.push(newPart(id,item,installed>0));
+   }
+   for(const [key] of extras){
+    if(upgrades[key]===true||ownedUpgrades[key]===true)
+     parts.push(newPart(id,{key,level:1},upgrades[key]===true));
+   }
+  }
+  data.parts=parts;
+  return parts;
+ }
+ function restore(data,vehicles){
+  // The old upgrade fields are migration input only. Once an inventory exists,
+  // an empty inventory must clear obsolete upgrades instead of granting them again.
+  const saved=Object.hasOwn(data,'parts')?(Array.isArray(data.parts)?data.parts:[]):init(data,vehicles);
+  const ids=new Set(),slots=new Set(),options=new Map();
+  const restored=[];
+  for(const id of Object.keys(vehicles)){
+   if(!Object.hasOwn(physics.vehiclePrices,id))continue;
+   options.set(id,catalog(vehicles[id]));
+   const setup=setupFor(data,id);
+   setup.upgrades={};
+   setup.ownedUpgrades={};
+   for(const [key,,,legacy] of stages){
+    setup.upgrades[key]=0;
+    if(legacy!=='tires')setup.upgrades[legacy]=false;
+   }
+   for(const [key] of extras)setup.upgrades[key]=false;
+  }
+  for(const entry of saved){
+   if(!entry||typeof entry!=='object')continue;
+   const {id,vehicle,key,level,condition}=entry;
+   if(typeof id!=='string'||!id.trim()||id.length>128||ids.has(id))continue;
+   if(!Number.isFinite(condition)||condition<0||condition>100)continue;
+   const product=options.get(vehicle)?.find(p=>matches(p,entry));
+   if(!product)continue;
+   ids.add(id);
+   const slot=vehicle+'/'+key;
+   const installed=entry.installed===true&&condition>0&&data.ownedVehicles.includes(vehicle)&&!slots.has(slot);
+   const part={id,vehicle,key,level,condition,installed};
+   if(product.motor)part.motor=product.motor;
+   if(typeof entry.listing==='string'&&entry.listing)part.listing=entry.listing;
+   if(installed){
+    slots.add(slot);
+    apply(data,part,true);
+   }else{
+    const flag=stages.find(row=>row[0]===key)?.[3]??key;
+    if(flag!=='tires')setupFor(data,vehicle).ownedUpgrades[flag]=true;
+   }
+   restored.push(part);
+  }
+  data.parts=restored;
+  return restored;
+ }
+ function buy(data,vehicles,vehicle,key,level,unlimitedCash=false,motor){
+  const model=ownedModel(data,vehicles,vehicle);
+  const item=catalog(model).find(entry=>matches(entry,{key,level,motor}));
+  if(!item)throw Error('Peça incompatível com este carro.');
+  if(unlimitedCash!==true&&(!Number.isSafeInteger(data.cash)||data.cash<item.price))throw Error('Saldo insuficiente.');
+  const parts=init(data,vehicles);
+  const part=newPart(vehicle,item,false);
+  parts.push(part);
+  if(unlimitedCash!==true)data.cash-=item.price;
+  return part;
+ }
+ function apply(data,part,installed){
+  const setup=setupFor(data,part.vehicle);
+  const upgrades=setup.upgrades??={};
+  const owned=setup.ownedUpgrades??={};
+  const row=stages.find(([key])=>key===part.key);
+  const flag=row?row[3]:part.key;
+  part.installed=installed;
+  if(row)upgrades[part.key]=installed?part.level:0;
+  if(flag!=='tires'){
+   upgrades[flag]=installed;
+   owned[flag]=true;
+  }
+ }
+ function fit(data,vehicles,id,installed){
+  const parts=init(data,vehicles);
+  const part=parts.find(item=>item.id===id);
+  if(!part)throw Error('Peça ausente do inventário.');
+  if(typeof installed!=='boolean')throw Error('Escolha instalar ou retirar.');
+  if(part.listing)throw Error('Cancele o anúncio antes de alterar a peça.');
+  if(!Number.isFinite(part.condition)||part.condition<=0||part.condition>100)
+   throw Error('Peça sem condição de uso.');
+  const model=ownedModel(data,vehicles,part.vehicle);
+  if(!catalog(model).some(item=>matches(item,part)))
+   throw Error('Peça incompatível com este carro.');
+  if(part.installed===installed)return part;
+  if(installed){
+   const old=parts.find(item=>item.vehicle===part.vehicle&&item.key===part.key&&item.installed);
+   if(old?.listing)throw Error('A peça instalada está à venda.');
+   if(old)old.installed=false;
+  }
+  apply(data,part,installed);
+  return part;
+ }
+ function wear(data,vehicles,vehicle){
+  ownedModel(data,vehicles,vehicle);
+  const depleted=[];
+  for(const part of init(data,vehicles)){
+   if(!part.installed||part.vehicle!==vehicle||part.listing)continue;
+   part.condition=Math.max(0,part.condition-1);
+   if(!part.condition){
+    apply(data,part,false);
+    depleted.push(part);
+   }
+  }
+  return depleted;
+ }
+ const api={catalog,matches,init,restore,buy,fit,wear};
+ if(typeof module==='object'&&module.exports)module.exports=api;
+ else scope.GearParts=api;
+})(globalThis,typeof GearLineRacePhysics==='undefined'?require('./race-physics.js'):GearLineRacePhysics);

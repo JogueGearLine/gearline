@@ -1,0 +1,36 @@
+#workshop,#marketAccess{background:linear-gradient(140deg,#1b242b,#080c10);border:1px solid #58646a;color:#fff}
+#workshop{width:min(92vw,800px);padding:clamp(12px,2.5vw,26px)}
+#workshop form{justify-content:center;position:relative;height:44px;margin-bottom:16px;font-size:clamp(28px,4vw,38px)}
+#workshop form button{position:absolute;right:0}
+.workChoices{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.workChoices button{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:5px;min-height:clamp(145px,48dvh,260px);padding:18px;text-align:left;isolation:isolate;overflow:hidden;border:1px solid #48585e;background:linear-gradient(130deg,#25313b,#11191f);color:white;border-radius:12px;cursor:pointer}
+.workChoices button:before,.workChoices button:after{content:'';position:absolute;inset:0;z-index:-1}
+#performance:before{background:url('../-Assets/Texture/motor-loja.webp') 85% 4%/auto 91% no-repeat,radial-gradient(ellipse at 72% 38%,#586f7a,transparent 65%)}
+#appearance:before{background:url('../-Assets/-Brand/login-br.webp') 45% 79%/cover}
+.workChoices button:after{background:linear-gradient(0deg,#06090cee 2%,#080d12ba 30%,transparent 74%)}
+.workChoices b{font:italic 900 clamp(22px,3.6vw,37px)/1 'Barlow Condensed',Impact,sans-serif;text-transform:uppercase}
+.workChoices b:before{content:'';display:block;width:35px;height:4px;background:#c4ff21;transform:skew(-15deg);margin:0 0 10px}
+.workChoices span{font:600 clamp(12px,1.55vw,15px) Inter,Arial,sans-serif}
+.workChoices button:is(:hover,:focus-visible,:active){border-color:#c4ff21;color:#c4ff21}
+#marketAccess{width:min(92vw,480px)}
+#marketAccess p{line-height:1.5;color:#c3d1d9}
+#marketAccess .btn,#suspensionLink{margin-top:10px}
+#marketAccess a{display:flex;justify-content:center;text-decoration:none}
+#partsBay.bayDialog{padding:0;border-radius:0;max-width:none;max-height:100dvh;overflow:hidden;background-image:linear-gradient(#070a0dda,#090c10f2),url('../-Assets/Texture/garagem-br.webp')}
+#partsBay .partCard h3{color:white}
+#partsBay .noParts .lime{padding-inline:22px}
+#partsBay #partsCar{min-width:0;max-width:34vw}
+#partsBay #partsCash{margin-left:auto}
+#partsBay output:not(:empty){top:1%;bottom:auto}
+#partsBay .partFilters{scrollbar-width:thin;padding-bottom:4px;gap:.8vw}
+#partsBay #firstUpgrade402{margin-top:12px;padding:12px 16px;border-left:3px solid var(--accent);background:#121920}
+#partsBay .partCard footer button:disabled{opacity:.55}
+#partsBay header,#partsBay nav,#partsBody{padding-inline:max(3vw,env(safe-area-inset-left)) max(3vw,env(safe-area-inset-right))}
+#partsConfirm{max-height:90dvh}
+@media(orientation:portrait){
+ .workChoices{grid-template-columns:1fr}
+ .workChoices button{min-height:clamp(125px,27dvh,240px)}
+ #partsBay #partsCar{max-width:none}
+}
+@media(max-width:600px){#partsBay .partsGrid{grid-template-columns:1fr}}
+

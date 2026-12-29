@@ -56,6 +56,8 @@ function createGearLineAccounts() {
   ?['gol','peugeot206','astra','chevette','lancer','kadett','civic'].filter(id=>Array.isArray(saved.ownedVehicles)&&saved.ownedVehicles.includes(id))
   :['gol','peugeot206'];
   base.vehicleId=base.ownedVehicles.includes(saved?.vehicleId)?saved.vehicleId:base.ownedVehicles[0]??null;
+  // Absence means a legacy garage. An explicit empty array means no parts.
+  if(Object.hasOwn(saved??{},'parts'))base.parts=Array.isArray(saved.parts)?structuredClone(saved.parts):[];
   base.caliperColors={};
   for(const id of base.ownedVehicles){
    const finish=saved?.caliperColors?.[id];
@@ -227,14 +229,16 @@ function createGearLineAccounts() {
  return {
   load,save,flush,
   recoverStreetWagers,
-  async refreshDuelProfile(progress,fresh){
+  async refreshDuelProfile(progress,fresh,vehicles){
    const current=account;
    if(!current)return;
    await flush();
    const row=check(await table().select('progress,revision').eq('user_id',current.id).single());
    if(account!==current||current.pending||current.revision>=Number(row.revision))return;
+   const next=normalize(row.progress,fresh);
+   if(vehicles)GearParts.restore(next,vehicles);
    current.revision=Number(row.revision);
-   Object.assign(progress,normalize(row.progress,fresh));
+   Object.assign(progress,next);
   },
   exchange(lots,progress){return socialPurchase('gearline_exchange',{p_lots:lots},progress)},
   createCrew(name,tag,progress){return socialPurchase('gearline_crew_create',{p_name:name,p_tag:tag},progress)},

@@ -86,7 +86,7 @@ async function syncRaceWallet(recover=false){
  const profile=data;
  if(!profile)return;
  if(recover&&streetWagersEnabled)await accounts.recoverStreetWagers();
- await accounts.refreshDuelProfile(profile,fresh);
+ await accounts.refreshDuelProfile(profile,fresh,vehicles);
  if(data===profile&&!$('home').classList.contains('hidden'))renderProfile();
 }
 
@@ -114,6 +114,7 @@ function save(){
 
 async function openAccount(user){
  data=await accounts.load(user,fresh);
+ GearParts.restore(data,vehicles);
  await syncRaceWallet(true).catch(()=>{});
  data.upgrades=data.upgrades||{};
  $('topuser').textContent=data.name.toUpperCase()+' • ONLINE';
@@ -228,28 +229,6 @@ function nitroBar(level=nitroLevel()){return level===2?'90%':level===1?'55%':'0%
 function formatCash(cash){return 'R$ '+cash.toLocaleString('pt-BR')}
 function displayCash(){return accounts?.unlimitedCash?'R$ ∞':formatCash(data.cash)}
 function renderProfile(){if(!data)return;$('cashUsd').textContent='US$ '+data.usd.toLocaleString('pt-BR');$('profileCarStats').classList.toggle('hidden',!data.vehicleId);$('profileGarage').classList.toggle('hidden',!data.vehicleId);const model=selectedVehicle();$('profileCarName').textContent=data.vehicleId?model.name:'GARAGEM VAZIA';$('profileCarDetail').textContent=data.vehicleId?model.detail:'Compre seu primeiro carro na concessionária.';$('pilotname').textContent=data.name;renderPortrait();$('cash').textContent=displayCash();$('races').textContent=data.races;$('wins').textContent=data.wins;$('best').textContent=data.best?data.best.toFixed(2)+'s':'—';$('best600').textContent=data.best600?data.best600.toFixed(2)+'s':'—';$('level').textContent='NÍVEL '+(1+Math.floor(data.xp/500))+' • '+(data.xp>=500?'PILOTO EM EVOLUÇÃO':'NOVATO');$('powtxt').textContent=power()+' cv';$('powbar').style.width=Math.min(95,power()/2.3)+'%';$('nitxt').textContent=nitroLabel();$('nibar').style.width=nitroBar()}
-const garageUpgrades=[
- ['buybackfire','backfire',3000,'Kit backfire'],
- ['buylowered','lowered',1200,'Suspensão']
-];
-// Stage prices depend on the car and the level being purchased.
-const stageUpgrades=[
- {id:'buytune',key:'engineLevel',legacy:'tune',label:'Motor',kind:'engine'},
- {id:'buyshortgear',key:'transmissionLevel',legacy:'shortGearing',label:'Transmissão',kind:'transmission'},
- {id:'buytires',key:'tireLevel',legacy:'tires',label:'Pneus',kind:'tires'},
- {id:'buynitro',key:'nitroLevel',legacy:'nitro',label:'Nitro',kind:'nitro'},
- {id:'buyturbo',key:'turboLevel',legacy:'turbo',label:'Turbo',kind:'turbo'}
-];
-
-function showGarageCategory(style){
- $('garageMotorTab').setAttribute('aria-pressed',String(!style));
- $('garageStyleTab').setAttribute('aria-pressed',String(style));
- $('garageMotor').classList.toggle('hidden',style);
- $('garageStyle').classList.toggle('hidden',!style);
-}
-$('garageMotorTab').onclick=()=>showGarageCategory(false);
-$('garageStyleTab').onclick=()=>showGarageCategory(true);
-
 const suspensionLevels=[0,16,32,48];
 const suspensionOptions=['Original','Leve','Médio','Baixo'];
 
@@ -286,7 +265,6 @@ function renderGarage(){
  $('firstDrive').classList.toggle('hidden',data.races>0);
  const model=selectedVehicle();
  renderCaliperFinish(model.id);
- renderFirstUpgrade402(model.id);
  for(const option of $('vehicleChoice').options){option.hidden=!data.ownedVehicles.includes(option.value)||(option.value==='civic'&&!civicPublished());option.disabled=option.hidden;}
  $('vehicleChoice').value=model.id;
  $('garageCarProject').textContent=model.name;
@@ -294,7 +272,7 @@ function renderGarage(){
  $('garageCarDetail').textContent=model.detail;
  $('garageCarWeight').textContent=model.weight;
  $('garageCarTraction').textContent=model.traction||'Dianteira';
- $('peugeotTurbo').classList.toggle('hidden',!model.turboAvailable);
+
  const height=suspensionHeight();
  $('frontDrop').value=height.front;
  $('rearDrop').value=height.rear;
@@ -305,25 +283,7 @@ function renderGarage(){
  $('gpowbar').style.width=Math.min(95,p/2.3)+'%';
  $('gnit').textContent=nitroLabel();
  $('gnibar').style.width=nitroBar();
- for(const [id,key,cost] of garageUpgrades){
-  const installed=Boolean(activeSetup().upgrades[key]);
-  const button=$(id);
-  button.textContent=installed?'Instalado':activeSetup().ownedUpgrades?.[key]?'Reinstalar':formatCash(cost);
-  button.disabled=installed;
-  $('remove-'+id).classList.toggle('hidden',!installed);
- }
- for(const row of stageUpgrades){
-  const state=stageState(row);
-  const button=$(row.id);
-  const label=row.kind==='turbo'
-   ?(selectedVehicle().factoryTurbo?'Turbo de fábrica':'Kit turbo ('+selectedVehicle().chip+')')
-   :row.label;
-  button.closest('.upgrade').querySelector('span').textContent=label+' · nível '+state.level+'/'+state.max;
-  button.textContent=state.atMax?'MÁXIMO':'PRÓXIMO NÍVEL · '+formatCash(state.cost);
-  button.disabled=state.atMax;
- }
- // The staged parts are a permanent progression: there is nothing to take back.
- for(const id of ['buytune','buyshortgear','buynitro','buyturbo'])$('remove-'+id).classList.add('hidden');
+ $('suspensionLink').classList.toggle('hidden',!!activeSetup().upgrades.lowered);
 }
 
 const caliperButtons=GearLineWheelArt.finishes.map(({name,color},index)=>{
@@ -382,76 +342,24 @@ function renderFirstUpgrade402(vehicleId){
  $('firstUpgrade402Times').textContent=raceSeconds(before)+' → '+raceSeconds(after);
 }
 
-// State of one staged ladder for the car in the garage: how many levels the
-// player owns, how many exist, and what the next level costs. The price table
-// is indexed by target level, so the next purchase always costs prices[level+1].
-function stageState(row){
- const model=selectedVehicle();
- const prices=vehiclePrices[model.id]?.[row.kind]||[0];
- const max=prices.length-1;
- const upgrades=activeSetup().upgrades;
- const level=row.kind==='turbo'
-  ?turboLevelOf(upgrades,model)
-  :stageLevel(upgrades,row.key,row.legacy,max);
- return {prices,max,level,cost:prices[level+1]??0,atMax:level>=max};
-}
-
-function buyStage(row){
- const model=selectedVehicle();
- // Cars without turbo support must never be charged for one.
- if(row.kind==='turbo'&&!model.turboAvailable&&!model.factoryTurbo){toast('Este carro não recebe turbo.','error');return}
- const setup=activeSetup();
- const state=stageState(row);
- if(state.atMax){toast('Este item já está no nível máximo.','error');return}
- const cost=state.cost;
- if(!accounts?.unlimitedCash&&data.cash<cost){toast('Saldo insuficiente.','error');return}
- const before=firstUpgradeReference(model);
- if(!accounts?.unlimitedCash)data.cash-=cost;
- setup.upgrades[row.key]=state.level+1;
- if(row.legacy!=='tires'){
-  setup.upgrades[row.legacy]=true;
-  (setup.ownedUpgrades??={})[row.legacy]=true;
- }
- recordFirstUpgrade402(model,row.label,before);
- save();renderGarage();renderProfile();
- toast('Melhoria instalada: nível '+(state.level+1)+'!','install');
-}
-for(const row of stageUpgrades)$(row.id).onclick=()=>buyStage(row);
-
-function installUpgrade(key,cost,label){
- if(activeSetup().upgrades[key]||(key==='turbo'&&!selectedVehicle().turboAvailable))return;
- const owned=Boolean(activeSetup().ownedUpgrades?.[key]);
- if(!owned&&!accounts?.unlimitedCash){
-  if(data.cash<cost){toast('Saldo insuficiente.','error');return}
-  data.cash-=cost;
- }
- setUpgradeInstalled(key,true,owned?null:label);
- toast('Peça instalada na máquina!',owned?'install':'buy');
-}
-
-function removeUpgrade(key){
- if(!activeSetup().upgrades[key])return;
- setUpgradeInstalled(key,false);
- toast('Peça retirada e guardada.','confirm');
-}
-
-function setUpgradeInstalled(key,installed,purchasedPiece){
- const model=selectedVehicle();
- const before=purchasedPiece?firstUpgradeReference(model):null;
- (activeSetup().ownedUpgrades??={})[key]=true;
- activeSetup().upgrades[key]=installed;
- recordFirstUpgrade402(model,purchasedPiece,before);
+function purchasePart(key,level,motor){
+ const part=GearParts.buy(data,vehicles,data.vehicleId,key,level,accounts?.unlimitedCash,motor);
  save();
- renderGarage();
- renderProfile();
- drawCar();
+ return part;
 }
 
-for(const [id,key,cost,label] of garageUpgrades){
- $(id).onclick=()=>installUpgrade(key,cost,label);
- const remove=$('remove-'+id);
- remove.setAttribute('aria-label','Retirar '+$(id).closest('.upgrade').querySelector('span').textContent);
- remove.onclick=()=>removeUpgrade(key);
+function equipPart(id,installed){
+ const part=data.parts.find(p=>p.id===id);
+ if(!part||part.vehicle!==data.vehicleId)throw Error('Escolha uma peça comprada para este carro.');
+ const model=selectedVehicle();
+ const before=installed?firstUpgradeReference(model):null;
+ const result=GearParts.fit(data,vehicles,id,installed);
+ if(installed){
+  const item=GearParts.catalog(model).find(p=>GearParts.matches(p,part));
+  recordFirstUpgrade402(model,item.group,before);
+ }
+ save();
+ return result;
 }
 
 function ready(im){return im.complete&&im.naturalWidth>0}
@@ -761,7 +669,7 @@ function buyVehicle(id){
  data.ownedVehicles.push(id);
  data.vehicleId=id;
  save();
- show('garage');
+ show('home');
  toast('Carro adicionado à garagem.','buy');
 }
 
