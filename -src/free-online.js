@@ -251,37 +251,5 @@ const GearLineFreeOnline=(()=>{
   }
  }
 
- const traffic=[
-  {vehicle:'astra',color:0,lane:367,speed:52,offset:38,spacing:94},
-  {vehicle:'chevette',color:2,lane:430,speed:66,offset:66,spacing:120},
-  {vehicle:'gol',color:0,lane:548,speed:86,offset:27,spacing:112}
- ];
- function nearbyTraffic(position,seconds){
-  return traffic.map(car=>{
-   const travel=seconds*car.speed/3.6+car.offset;
-   const distance=travel+Math.round((position-travel)/car.spacing)*car.spacing;
-   return {...car,distance,wheelAngle:(travel/.29)%(Math.PI*2)};
-  });
- }
-
- function contactInterval(from,to,limit){
-  const delta=to-from;
-  if(delta===0)return Math.abs(from)<limit?[0,1]:null;
-  const a=(-limit-from)/delta,b=(limit-from)/delta;
-  const enter=Math.max(0,Math.min(a,b)), exit=Math.min(1,Math.max(a,b));
-  return enter<exit?[enter,exit]:null;
- }
-
- function hitsTraffic(previousPosition,position,previousLane,lane,seconds,dt){
-  const laneClearance=23;
-  return nearbyTraffic(position,seconds).some(car=>{
-   const length=(carWidth(lane)+carWidth(car.lane))*.43/pixelsPerMeter;
-   const fromX=previousPosition-(car.distance-car.speed/3.6*dt), toX=position-car.distance;
-   const fromY=previousLane-car.lane, toY=lane-car.lane;
-   if(Math.abs(fromX)<length&&Math.abs(fromY)<laneClearance)return false;
-   const along=contactInterval(fromX,toX,length), across=contactInterval(fromY,toY,laneClearance);
-   return along&&across&&Math.max(along[0],across[0])<Math.min(along[1],across[1]);
-  });
- }
- return {connect,recordPosition,relativePosition,loadScenery,drawScenery,nearbyTraffic,hitsTraffic,ground,carWidth,pixelsPerMeter,spawnLane};
+ return {connect,recordPosition,relativePosition,loadScenery,drawScenery,ground,carWidth,pixelsPerMeter,spawnLane};
 })();

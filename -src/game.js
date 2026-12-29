@@ -1459,7 +1459,21 @@ function freeRoadGeometry(){
   :{scroll:roadScroll,y:laneY,width:300+(laneY-360)*.18};
 }
 let freeConnection=null;
-let trafficHitAt=-Infinity;
+let avenueCenter=410;
+// Keep the closest (widest) vehicle between the two thumb zones.
+function measureAvenueFrame(){
+ avenueCenter=410;
+ if(mode!=='free'||!touchLandscape.matches||!$('driving').hasAttribute('data-free-online'))return;
+ const road=roadCanvas.getBoundingClientRect();
+ if(!road.width)return;
+ const left=Math.max($('steering').getBoundingClientRect().right,$('up').getBoundingClientRect().right);
+ const right=$('brake').getBoundingClientRect().left;
+ const scale=roadWidth/road.width;
+ const half=GearLineFreeOnline.carWidth(580)/2;
+ const min=(left-road.left+10)*scale+half;
+ const max=(right-road.left-10)*scale-half;
+ avenueCenter=min>max?(min+max)/2:Math.min(max,Math.max(410,min));
+}
 const freeDriverPaint=new Map();
 let freeDrivePaid=0,freeDriveSaved=0;
 const freeDriveMetersPerReal=15;
@@ -1495,16 +1509,10 @@ function update(dt,t){
  }
  const previousSpeed=car.speed;
  const hadFinished=car.finishTime!==null;
- const previousDistance=car.dist, previousLane=laneY;
+ const previousDistance=car.dist;
  const meters=advanceCar(car,model,upgrades,accel,brake,keys.n||touch.nitro,dt,{finishDistance:mode==='race'?raceDistance:Infinity});
  if(mode==='race'&&!hadFinished&&car.finishTime!==null)GearLineAudio.play('finish');
  if(mode==='free'){const steer=Number(!!(keys.d||keys.arrowright))-Number(!!(keys.a||keys.arrowleft));const target=steer*Math.min(105,car.speed*2.2);lateral+=(target-lateral)*Math.min(1,dt*5);laneY=Math.max(360,Math.min(580,laneY+lateral*dt));if((laneY<=360&&lateral<0)||(laneY>=580&&lateral>0))lateral=0;}
- if(freeConnection&&car.speed>15&&t-trafficHitAt>=650&&GearLineFreeOnline.hitsTraffic(
-  freeConnection.position(previousDistance),freeConnection.position(car.dist),previousLane,laneY,(performance.timeOrigin+t)/1000,dt
- )){
-  car.speed*=.76;
-  trafficHitAt=t;
- }
  if(mode==='free')rewardFreeDrive();
  if(mode==='race'){
   const targetLead=GearLineSettings.steadyCamera?0:Math.min(94,car.speed*.55);
@@ -1631,6 +1639,7 @@ function updateRoadResolution(width,height){
  const maxPixels=isTouchDuel()?mobileDuelPixelBudget:freeConnection&&touchDisplay.matches?950000:undefined;
  resizeDrawingBuffer(roadCanvas,roadWidth,roadHeight,displayScale,maxPixels);
  measureStreetFrame();
+ measureAvenueFrame();
 }
 const roadViewport=new ResizeObserver(([{contentRect}])=>{
  updateRoadResolution(contentRect.width,contentRect.height);
@@ -1872,7 +1881,6 @@ function visibleFreeDrivers(width,center,t,dt){
   peer.wheelAngle=(peer.wheelAngle+peer.speed/3.6*dt/.29)%(Math.PI*2);
   place(peer,origin+peer.shownGap,peer.shownLane);
  }
- for(const traffic of avenue.nearbyTraffic(origin,(performance.timeOrigin+t)/1000))place(traffic,traffic.distance,traffic.lane);
  return nearby.sort((a,b)=>a.y-b.y);
 }
 
@@ -1928,10 +1936,6 @@ function drawRoad(t,dt){
   if(raceStartLights.dataset.signal!==phase)raceStartLights.dataset.signal=phase;
  }
  x.fillStyle='#101e2b';x.fillRect(0,0,w,h);
- const impactAge=t-trafficHitAt;
- if(freeConnection&&!paused&&!GearLineSettings.steadyCamera&&impactAge<180){
-  x.translate(0,Math.cos(impactAge*.085)*3.5*(1-impactAge/180));
- }
  function tile(im,y,hh,offset,ww){if(!ready(im))return;let start=-((offset%ww+ww)%ww);for(let i=start;i<w;i+=ww)x.drawImage(im,i,y,ww,hh)}
  const dusk=mode==='race'&&trackId==='dusk';
  const street=mode==='race'&&raceTracks[trackId].street;
@@ -1966,7 +1970,7 @@ function drawRoad(t,dt){
  const freeRoad=mode==='free'?freeRoadGeometry():null;
  const ground=freeRoad?.y??(street?GearLineStreetTrack.playerGround:565);
  const width=freeRoad?.width??raceCarWidth;
- const cx=mode==='race'?raceCarX(car)+(dragway?bumperOffset(selectedVehicle(),width):0):410;
+ const cx=mode==='race'?raceCarX(car)+(dragway?bumperOffset(selectedVehicle(),width):0):(freeConnection?avenueCenter:410);
  const launchIntensity=mode==='race'&&countdown<=0&&car.speed>0&&car.elapsed<.6?Math.max(0,1-car.elapsed/.6):0;
  if(!launchFx&&!street&&launchIntensity>.01&&!GearLineSettings.steadyCamera){
   const shakeAmp=launchIntensity*3.5;
@@ -2243,6 +2247,7 @@ function startFreeOnline(){
  $('pauseHelp')?.classList.add('hidden');
  GearLineFreeOnline.loadScenery();
  $('driving').dataset.freeOnline='true';
+ measureAvenueFrame();
  $('gametype').textContent='Modo livre • avenida compartilhada';
  $('gametitle').innerHTML='AVENIDA <span style="color:var(--lime)">URBANA.</span>';
  $('modechip').textContent='Conectando à avenida…';
@@ -2282,7 +2287,6 @@ function startGame(which,raceKind='bot',selectedTrack=selectedRaceTrack(),connec
  delete $('driving').dataset.freeOnline;
  car=newRun();
  launchFx=GearLineLaunch.create(selectedVehicle().id,mode==='free');
- trafficHitAt=-Infinity;
  freeDrivePaid=0;
  freeDriveSaved=0;
  rival=campaign?createCampaignRival(campaign):mode==='race'&&raceKind==='bot'?createRival(activeSetup().upgrades):null;
