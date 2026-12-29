@@ -59,7 +59,7 @@ const GearLineOnlineRace=(()=>{
    return request('join',{inviteId,ticket,color},authorization);
   };
   // Only a rejected ticket guarantees that no seat was allocated. Never replay an ambiguous POST.
-  const {key,id,track,stake}=await enter().catch(error=>{
+  const {key,id,track,stake,motorVersion,motor}=await enter().catch(error=>{
    if(error.message!=='GL_DUEL_TICKET')throw error;
    return enter();
   });
@@ -79,7 +79,7 @@ const GearLineOnlineRace=(()=>{
   let presentationTick=null;
   let lastSampleAt=null;
   const connection={
-   id,track,stake,state:null,failed:false,
+   id,track,stake,motorVersion,motor,state:null,failed:false,
    finishInvite(){return api.finishRaceInvite(inviteId)},
    shift(direction){nextShift={direction,pressedAt:performance.now()}},
    sample(now){

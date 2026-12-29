@@ -144,7 +144,18 @@ function createGearLineAccounts() {
   return Number(check(result))||0;
  }
 
- async function load(user,fresh){
+ async function restoreGarage(profile,vehicles,saved){
+  GearParts.restore(profile,vehicles);
+  // Save engine identity for garages last saved before swap physics.
+  const changed=profile.parts.some(p=>{
+   if(!p.installed||!p.motor)return false;
+   const setup=p.vehicle==='gol'?saved:saved?.[p.vehicle==='peugeot206'?'peugeotSetup':p.vehicle+'Setup'];
+   return setup?.upgrades?.motor!==p.motor;
+  });
+  if(changed)await save(profile);
+ }
+
+ async function load(user,fresh,vehicles){
   account=null;
   let row=check(await table().select('progress,revision,unlimited_cash').eq('user_id',user.id).maybeSingle());
   if(!row){
@@ -155,7 +166,9 @@ function createGearLineAccounts() {
     :check(inserted);
   }
   account={id:user.id,revision:Number(row.revision),unlimitedCash:row.unlimited_cash===true,pending:null,queue:Promise.resolve(),conflict:false};
-  return normalize(row.progress,fresh);
+  const profile=normalize(row.progress,fresh);
+  if(vehicles)await restoreGarage(profile,vehicles,row.progress);
+  return profile;
  }
 
  function save(progress){
@@ -236,8 +249,9 @@ function createGearLineAccounts() {
    const row=check(await table().select('progress,revision').eq('user_id',current.id).single());
    if(account!==current||current.pending||current.revision>=Number(row.revision))return;
    const next=normalize(row.progress,fresh);
-   if(vehicles)GearParts.restore(next,vehicles);
+
    current.revision=Number(row.revision);
+   if(vehicles)await restoreGarage(next,vehicles,row.progress);
    Object.assign(progress,next);
   },
   exchange(lots,progress){return socialPurchase('gearline_exchange',{p_lots:lots},progress)},

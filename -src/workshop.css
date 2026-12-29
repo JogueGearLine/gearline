@@ -34,3 +34,14 @@
 }
 @media(max-width:600px){#partsBay .partsGrid{grid-template-columns:1fr}}
 
+@media (orientation:landscape) and (max-height:480px) {
+ #partsBay .partsGrid{margin-top:1vh}
+ #partsBay .partCard{padding:7px 12px}
+ #partsBay .partArt{height:17vh}
+ #partsBay .partCard p{margin:3px 0 4px}
+ #partsBay .partCard footer{padding-top:4px}
+ #partsBay .partCard meter{margin:auto 0 4px}
+ #partsBay .partCard:has(meter) footer{margin-top:0}
+ #partsBay .partCard h3{font-size:clamp(17px,2.65vw,24px)}
+ #partsBay #partsBody{padding-top:1.4vh}
+}

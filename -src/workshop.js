@@ -48,6 +48,11 @@ const openParts=(()=>{
  function stats(product,model){
   const hp=product.key==='turboLevel'?tuning.turboPower[product.level]-(model.factoryTurbo?tuning.turboPower[1]:0):
    product.key==='engineLevel'?[0,25,45,70][product.level]:product.key==='exhaust'?10:0;
+  if(product.motor){
+   const profile=GearLineRacePhysics.motorProfiles[product.motor];
+   const cut=Math.round(audioRevLimit(profile,activeSetup().upgrades));
+   return '+'+hp+' cv · Pico de torque a '+profile.torquePeak.toLocaleString('pt-BR')+' rpm · Corte a '+cut.toLocaleString('pt-BR')+' rpm';
+  }
   if(hp)return '+'+hp+' cv sobre o original';
   return {transmissionLevel:'Trocas mais rápidas',nitroLevel:'Potência extra na arrancada',lowered:'Regulagem de altura',backfire:'Chama e som no escape',tireLevel:'Mais aderência na saída'}[product.key];
  }

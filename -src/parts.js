@@ -154,6 +154,10 @@
   const row=stages.find(([key])=>key===part.key);
   const flag=row?row[3]:part.key;
   part.installed=installed;
+  if(part.key==='engineLevel'){
+   if(installed)upgrades.motor=part.motor;
+   else delete upgrades.motor;
+  }
   if(row)upgrades[part.key]=installed?part.level:0;
   if(flag!=='tires'){
    upgrades[flag]=installed;

@@ -113,8 +113,8 @@ function save(){
 }
 
 async function openAccount(user){
- data=await accounts.load(user,fresh);
- GearParts.restore(data,vehicles);
+ data=await accounts.load(user,fresh,vehicles);
+
  await syncRaceWallet(true).catch(()=>{});
  data.upgrades=data.upgrades||{};
  $('topuser').textContent=data.name.toUpperCase()+' • ONLINE';
@@ -356,7 +356,7 @@ function equipPart(id,installed){
  const result=GearParts.fit(data,vehicles,id,installed);
  if(installed){
   const item=GearParts.catalog(model).find(p=>GearParts.matches(p,part));
-  recordFirstUpgrade402(model,item.group,before);
+  recordFirstUpgrade402(selectedVehicle(),item.group,before);
  }
  save();
  return result;
@@ -675,7 +675,24 @@ function buyVehicle(id){
 
 for(const id of Object.keys(dealerPrices))$('buy-'+id).onclick=()=>buyVehicle(id);
 
-function selectedVehicle(){return loanedTraining?gol:(vehicles[data.vehicleId]||gol)}
+function selectedVehicle(){return loanedTraining?gol:equippedVehicle(vehicles[data.vehicleId]||gol)}
+let equippedCache;
+function equippedVehicle(base){
+ const upgrades=activeSetup().upgrades;
+ const motor=onlineRace?.motorVersion?onlineRace.motor:upgrades.motor;
+ if(!motor)return base;
+ const legacy=!!onlineRace&&!onlineRace.motorVersion;
+ const level=onlineRace?.motorVersion?undefined:upgrades.engineLevel;
+ if(equippedCache?.base===base&&equippedCache.motor===motor&&equippedCache.level===level&&equippedCache.legacy===legacy)return equippedCache.model;
+ const tuned=GearLineRacePhysics.withMotor(base,motor,level);
+ if(tuned===base)return base;
+ const label=GearParts.catalog(base).find(p=>p.motor===motor).label;
+ const model=legacy?{...base,motor}:tuned;
+ model.detail=label+' / '+model.maxRpm.toLocaleString('pt-BR')+' rpm de base / '+base.weight;
+ model.chip=base.shortName+' · '+label;
+ equippedCache={base,motor,level,legacy,model};
+ return model;
+}
 
 function bodyDrop(model){
  const {front,rear}=suspensionHeight();
@@ -894,7 +911,7 @@ function drawHomeCar(){
  $('bayXP').style.width=(data.xp%500/5)+'%';
  $('bayCash').textContent=displayCash();
  $('bayModel').textContent=hasCar?model.shortName:'Minha primeira máquina';
- $('bayPower').textContent=hasCar?power()+' cv   /   '+model.weight:'Escolha um carro na loja para começar.';
+ $('bayPower').textContent=hasCar?power()+' cv   /   '+(model.motor?model.detail.split(' / ')[0]:model.weight):'Escolha um carro na loja para começar.';
  $('bayPrimary').textContent=hasCar?'Correr':'Ir à loja';
  $('bayFree').classList.toggle('hidden',!hasCar);
  homeCarPreview.parentElement.classList.toggle('hidden',!hasCar);
@@ -1279,7 +1296,7 @@ function rivalSetup(upgrades,model){
 }
 
 function rivalSetupKey(model,setup){
- return model.id+':'+rivalParts.map(part=>setup[part.key]).join(':')+
+ return model.id+':'+(model.motor||'stock')+':'+rivalParts.map(part=>setup[part.key]).join(':')+
   ':'+(setup.exhaust?1:0)+(setup.lowered?1:0);
 }
 
@@ -2120,7 +2137,7 @@ function updateOnlineRace(now,dt){
  const own=state.players.find(player=>player.id===connection.id);
  const other=state.players.find(player=>player.id!==connection.id);
  if(!rival){
-  const model=vehicles[other.vehicleId]||gol;
+  const model=GearLineRacePhysics.withMotor(vehicles[other.vehicleId]||gol,other.motor);
   rival={...newRun(),model,upgrades:{exhaust:other.exhaust===true},buildName:'',color:other.color??0,paint:{},wheelAngle:0,
    name:other.name??'Rival',level:other.level,crewTag:other.crewTag};
   if(streetCourse)rival.suspension=GearLineStreetTrack.createSuspension();

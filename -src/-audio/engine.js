@@ -1,4 +1,4 @@
-// Inline-four firing rate, separate block/intake/exhaust paths, and a turbo air layer.
+// Four-stroke engines with separate block, intake, exhaust and turbo paths.
 const GearLineEngine = (() => {
  const tones={
   gol:{body:1,edge:.72,idle:15,tube:162},
@@ -195,8 +195,21 @@ const GearLineEngine = (() => {
  }
 
  const cycles={gol:golCycle,peugeot206:peugeotCycle,kadett:kadettCycle,astra:astraCycle};
+ // Swaps follow the installed engine, independently of the donor chassis.
+ // Reuse the synthesized pressure shapes where the existing family matches.
+ const swaps={
+  ap:{...tones.gol,cycle:golCycle},
+  tu5:{...tones.peugeot206,cycle:peugeotCycle},
+  c20ne:{...tones.astra,cycle:astraCycle},
+  chevette:{body:1.13,edge:.58,idle:24,tube:128,decay:.46,notch:.59,air:890,wobble:4.7},
+  c20xe:{body:.92,edge:1.13,idle:11,tube:198,decay:.22,notch:.58,air:1820},
+  k20:{body:.75,edge:.89,idle:6,tube:269,decay:.19,notch:.09,air:2350},
+  '2jz':{body:.95,edge:.63,idle:4,tube:165,decay:.40,notch:.14,air:1120,cylinders:6,spool:470},
+  '4b11t':{body:.78,edge:1.03,idle:8,tube:229,decay:.31,notch:.74,air:1640,spool:695}
+ };
  function create(context,model,output,fxOutput){
-  const tone=tones[model.id]??tones.gol;
+  const swap=Object.hasOwn(swaps,model.motor)?swaps[model.motor]:null;
+  const tone=swap??tones[model.id]??tones.gol;
   const voices=[];
   function gain(value){
    const node=context.createGain();
@@ -230,25 +243,25 @@ const GearLineEngine = (() => {
 
   const master=gain(0),cutoff=filter('lowpass',1300,.57);
   cutoff.connect(master).connect(output);
-  const cycleFactory=Object.hasOwn(cycles,model.id)?cycles[model.id]:null;
+  const cycleFactory=swap?swap.cycle:Object.hasOwn(cycles,model.id)?cycles[model.id]:null;
   const cycle=cycleFactory?.(context,voices,cutoff,gain,filter);
-  const exhaust=pulse(.28,.29),exhaustGain=gain(0);
+  const exhaust=pulse(tone.decay??.28,tone.notch??.29),exhaustGain=gain(0);
   const pipe=filter('peaking',tone.tube,.82);
   pipe.gain.value=3.8;
   exhaust.connect(pipe).connect(exhaustGain).connect(cutoff);
 
-  // One slower rotating layer gives the four-cylinder pulse weight at low RPM.
+  // Block runs at crankshaft frequency regardless of cylinder count.
   const block=pulse(.72,.15),blockGain=gain(0);
   block.connect(blockGain).connect(cutoff);
   const intake=pulse(.16,.43),intakeGain=gain(0);
   intake.connect(filter('highpass',340,.78)).connect(intakeGain).connect(cutoff);
 
-  const gritFilter=filter('bandpass',1480,.86);
+  const gritFilter=filter('bandpass',tone.air??1480,.86);
   gritFilter.connect(cutoff);
   const grit=GearLineAudio.layer('air',gritFilter);
 
   const wobble=oscillator('sine'),wobbleGain=gain(0);
-  wobble.frequency.value=model.id==='chevette'?4.7:6.2;
+  wobble.frequency.value=swap?(swap.wobble??6.2):model.id==='chevette'?4.7:6.2;
   wobble.connect(wobbleGain).connect(exhaust.frequency);
   wobbleGain.connect(block.frequency);
   let turbo=null;
@@ -281,20 +294,24 @@ const GearLineEngine = (() => {
    const attack=limiting?.009:shifting?.029:.052;
    const rev=Math.min(1,Math.max(0,(rpm-900)/6500));
    const idleStrength=Math.max(0,1-(rpm-900)/1020);
-   const firing=Math.max(21,rpm/30);
+   const crank=Math.max(10.5,rpm/60);
+   const firing=crank*(tone.cylinders??4)/2;
+   // Open the high-lift intake progressively as the K20 crosses 5,500 rpm.
+   const lift=swap===swaps.k20?load*Math.min(1,Math.max(0,(rpm-5400)/450)):0;
    exhaust.frequency.setTargetAtTime(firing,now,attack);
-   block.frequency.setTargetAtTime(firing*.50,now,attack);
+   block.frequency.setTargetAtTime(crank,now,attack);
    intake.frequency.setTargetAtTime(firing,now,attack);
    wobbleGain.gain.setTargetAtTime(tone.idle*idleStrength*.10,now,.11);
    cycle?.(now,firing,attack,load,rev,idleStrength,sport);
    exhaustGain.gain.setTargetAtTime(cycle ? .035 : (.21+.23*load+.12*rev+(sport?.09:0))*tone.body,now,.045);
-   blockGain.gain.setTargetAtTime(.065+.07*idleStrength+.035*load,now,.05);
-   intakeGain.gain.setTargetAtTime(cycle ? .009+.018*load : (.025+load*(.105+rev*.09))*tone.edge,now,.05);
+   const growl=swap===swaps['4b11t']?load*(.12+.075*rev):0;
+   blockGain.gain.setTargetAtTime(.065+.07*idleStrength+.035*load+growl,now,.05);
+   intakeGain.gain.setTargetAtTime(cycle ? .009+.018*load : (.025+load*(.105+rev*.09))*tone.edge+.26*lift,now,.05);
    grit?.gain.gain.setTargetAtTime(.015+load*(.058+.05*rev),now,.055);
-   cutoff.frequency.setTargetAtTime(660+rev*1350+load*1900+(sport?560:0),now,.083);
+   cutoff.frequency.setTargetAtTime(660+rev*1350+load*1900+(sport?560:0)+1800*lift,now,.083);
    pipe.gain.setTargetAtTime(sport?7:3.8,now,.13);
    if(turbo&&(boost!==previousBoost||previousGear===null)){
-    turbo.whistle.frequency.setTargetAtTime(540+boost*580,now,.08);
+    turbo.whistle.frequency.setTargetAtTime((tone.spool??540)+boost*580,now,.08);
     turbo.whistleGain.gain.setTargetAtTime(boost*turbo.volume,now,.09);
    }
    const rolloff=!throttle&&gear>0&&speed>10?.76:1;

@@ -17,7 +17,7 @@ const files=[
  '-Assets/Texture/motor-loja.webp','-Assets/Texture/pneus-loja.webp','-Assets/Texture/turbo-loja.webp',
  '-src/portraits.css','-Assets/-Brand/login-br.webp','-Assets/-Brand/pilotos-br.webp',
  '-src/home.css','-src/home-icons.svg','-Assets/Texture/garagem-br.webp',
- 'GearLine-8.4.0-beta.12.apk',
+ 'GearLine-8.4.0-beta.13.apk',
  'sw.js','-src/mobile-fit.css','-src/install.css','-src/install.js','-src/settings.js','-src/settings.css',
  '-Assets/-Brand/gl-v2-192.png','-Assets/-Brand/gl-v2-512.png','-Assets/-Brand/gl-v2-maskable-512.png',
  'index.html', 'favicon.png', 'favicon.ico', 'manifest.webmanifest', '-src/civic-assets.js',

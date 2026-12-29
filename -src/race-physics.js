@@ -258,4 +258,39 @@ const GearLineRacePhysics=(function buildPhysics(){
 
  return {physicsVersion,raceDistance,vehiclePhysics,vehiclePrices,tuning,stageLevel,turboLevelOf,gearRatio,newRun,advanceCountdown,advanceCar,stepRival,PHYSICS_STEP,MAX_PHYSICS_STEPS,stepAccumulator};
 })();
+// Optional engine-swap capability. Keep the stock simulation's fingerprint
+// independent so two legacy garages can still race on a stock-only host.
+(function addMotorProfiles(physics){
+ // Game calibrations, not factory specs. Each price class keeps a similar
+ // 402 m pace while trading low-end acceleration for usable rev range.
+ const motorProfiles={
+  ap:      {level:1,torquePeak:4000,maxRpm:6700,forceScale:1.01},
+  tu5:     {level:1,torquePeak:4400,maxRpm:7100,forceScale:.98},
+  chevette:{level:1,torquePeak:3700,maxRpm:6400,forceScale:1.04},
+  c20ne:   {level:2,torquePeak:3850,maxRpm:6500,forceScale:1.035},
+  c20xe:   {level:2,torquePeak:4450,maxRpm:7250,forceScale:.985},
+  k20:     {level:2,torquePeak:4900,maxRpm:8100,forceScale:.974},
+  '2jz':   {level:3,torquePeak:4250,maxRpm:7400,forceScale:.99},
+  '4b11t': {level:3,torquePeak:3950,maxRpm:7600,forceScale:1.01}
+ };
+ for(const profile of Object.values(motorProfiles))Object.freeze(profile);
+ physics.motorProfiles=Object.freeze(motorProfiles);
+ const bases=new WeakMap();
+ physics.withMotor=function withMotor(model,motor,level){
+  const base=bases.get(model)??model;
+  if(typeof motor!=='string'||!Object.hasOwn(motorProfiles,motor))return base;
+  const profile=motorProfiles[motor];
+  if(level!==undefined&&level!==profile.level)return base;
+  // The gearbox and turbo remain separate from the long block. Replacing
+  // a previously equipped motor must never multiply its force bonus twice.
+  const equipped={...base,motor,torquePeak:profile.torquePeak,maxRpm:profile.maxRpm,
+   driveForce:base.driveForce*profile.forceScale};
+  bases.set(equipped,base);
+  return equipped;
+ };
+ let fingerprint=2166136261;
+ const source=addMotorProfiles.toString().replace(/\r\n?/g,'\n');
+ for(let i=0;i<source.length;i++)fingerprint=Math.imul(fingerprint^source.charCodeAt(i),16777619);
+ physics.motorVersion='motor-'+(fingerprint>>>0).toString(16).padStart(8,'0');
+})(GearLineRacePhysics);
 if(typeof module==='object'&&module.exports)module.exports=GearLineRacePhysics;

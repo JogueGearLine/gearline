@@ -24,8 +24,8 @@
 <script src="-src/install.js?v=20261228-gl"></script>
 <link rel="stylesheet" href="-src/home.css?v=bay1">
 <link rel="stylesheet" href="-src/portraits.css?v=perfil1">
-<link rel="stylesheet" href="-src/parts-shop.css?v=work1">
-<link rel="stylesheet" href="-src/workshop.css?v=work1">
+<link rel="stylesheet" href="-src/parts-shop.css?v=motors13">
+<link rel="stylesheet" href="-src/workshop.css?v=motors13">
 </head>
 <body>
 <dialog id="glIntro" aria-label="Abertura GearLine">
@@ -35,7 +35,7 @@
  <button type="button" autofocus>Pular <span aria-hidden="true">››</span></button>
 </dialog>
 <script>GearLineInstall.intro()</script>
-<header class="top"><div><div><button class="brand brand-home" id="brandHome" type="button" aria-label="GearLine — voltar à tela inicial" disabled>GEAR<b>LINE</b></button></div><small>RUA • MÁQUINA • PRECISÃO</small></div><div class="topright"><a data-android-apk href="GearLine-8.4.0-beta.12.apk" download aria-label="Baixar GearLine para Android 8.4, beta 11, APK de 35 MB"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Baixar APK Android</a><span id="topuser">MODO OFFLINE</span><button type="button" id="musicHeader" class="hidden" aria-haspopup="dialog" aria-controls="gameSettings" data-audio-panel>
+<header class="top"><div><div><button class="brand brand-home" id="brandHome" type="button" aria-label="GearLine — voltar à tela inicial" disabled>GEAR<b>LINE</b></button></div><small>RUA • MÁQUINA • PRECISÃO</small></div><div class="topright"><a data-android-apk href="GearLine-8.4.0-beta.13.apk" download aria-label="Baixar GearLine para Android 8.4, beta 11, APK de 35 MB"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Baixar APK Android</a><span id="topuser">MODO OFFLINE</span><button type="button" id="musicHeader" class="hidden" aria-haspopup="dialog" aria-controls="gameSettings" data-audio-panel>
 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M10 2h4l.6 2.6 2 .9 2.4-1.3 2.8 3-1.3 2.3.7 1.8L23 12v2l-2.5.8-.9 2 1 2.2-2.8 2.2-2.2-1.3-1.4.6L14 23h-4l-.6-2.6-2-.9-2.4 1.2-2.8-3 1.3-2.3-.7-1.8L1 13v-2l2.5-.8.9-2-1-2.2 2.8-2.2 2.2 1.3 1.4-.6Z"/><circle cx="12" cy="12" r="3.6"/></svg>Configurações</button></div></header>
 <dialog id="gameSettings" aria-labelledby="settingsTitle">
  <div class="settings-head">
@@ -53,7 +53,7 @@
   <section data-audio-panel><h3>Som</h3><div class="audio-controls"><label><span>Geral</span><input type="range" data-audio-setting="master" min="0" max="100" value="85"><output aria-hidden="true">85%</output></label><label><span>Motor</span><input type="range" data-audio-setting="engine" min="0" max="100" value="72"><output aria-hidden="true">72%</output></label><label><span>Efeitos</span><input type="range" data-audio-setting="effects" min="0" max="100" value="76"><output aria-hidden="true">76%</output></label><label><span>Música</span><input type="range" data-audio-setting="music" min="0" max="100" value="42"><output aria-hidden="true">42%</output></label><label class="audio-mute"><input type="checkbox" data-audio-setting="muted"> Silenciar tudo</label></div></section>
  </div>
  <div class="settings-actions">
-  <a data-android-apk href="GearLine-8.4.0-beta.12.apk" download aria-label="Baixar GearLine para Android 8.4, beta 11, APK de 35 MB"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Baixar APK Android</a>
+  <a data-android-apk href="GearLine-8.4.0-beta.13.apk" download aria-label="Baixar GearLine para Android 8.4, beta 11, APK de 35 MB"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Baixar APK Android</a>
   <button type="button" id="logout">Logoff</button>
  </div>
 </dialog>
@@ -341,14 +341,14 @@
 </section>
 </main><dialog id="raceNotice" class="race-notice hidden" aria-label="Convite de corrida" aria-live="polite"><div class="race-notice-copy"><span class="eyebrow">Convite de arrancada</span><strong id="raceNoticePilot"></strong><small id="raceNoticeDetail" class="muted"></small></div><div id="raceNoticeActions" class="row"><button id="raceNoticeAccept" class="btn" type="button">ACEITAR</button><button id="raceNoticeDecline" class="btn ghost" type="button">RECUSAR</button></div><p id="raceNoticeStatus" class="muted" role="status"></p></dialog><div id="toast" class="toast hidden"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js" integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ" crossorigin="anonymous"></script>
-<script src="-src/accounts.js?v=work1"></script>
+<script src="-src/accounts.js?v=motors13"></script>
 <script src="-src/civic-assets.js?v=20261222-civic-blender"></script>
 <script src="-src/refreshed-car-assets.js?v=20261222-civic-blender"></script>
 <script src="-src/wheel-art.js?v=84-cars3"></script>
 <script src="-src/body-art.js?v=20261222-civic-blender"></script>
-<script src="-src/race-physics.js?v=20261227-settings"></script>
-<script src="-src/pages-config.js?v=20261225-fisica"></script>
-<script src="-src/race-online.js?v=20261225-fisica"></script>
+<script src="-src/race-physics.js?v=motors13"></script>
+<script src="-src/pages-config.js?v=motors13"></script>
+<script src="-src/race-online.js?v=motors13"></script>
 <script src="-src/race-lobby.js?v=20261226-corte"></script>
 <script src="-src/community.js?v=20261207-v86"></script>
 <script src="-src/pilots.js?v=bay1-20261226-corte"></script>
@@ -361,8 +361,8 @@
 <script src="-src/settings.js?v=20261227"></script>
 <script src="-src/-audio/sound-design.js?v=20261226-escape"></script>
 <script src="-src/-audio/mixer.js?v=84-gol1"></script>
-<script src="-src/-audio/engine.js?v=20261227-settings"></script>
+<script src="-src/-audio/engine.js?v=motors13"></script>
 <script src="-src/-audio/exhaust.js?v=20261227-settings"></script>
 <script src="-src/launch.js?v=84-burn4"></script>
-<script src="-src/parts.js?v=work1"></script>
-<script src="-src/game.js?v=work1"></script><script src="-src/workshop.js?v=work1"></script><script src="-src/visual-feedback.js?v=20261207-v86"></script></body></html>
+<script src="-src/parts.js?v=motors13"></script>
+<script src="-src/game.js?v=motors13"></script><script src="-src/workshop.js?v=motors13"></script><script src="-src/visual-feedback.js?v=20261207-v86"></script></body></html>
