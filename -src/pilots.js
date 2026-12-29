@@ -162,7 +162,7 @@ const GearLinePilots=(()=>{
   if(!document.hidden&&notifications){void poll(notifications);void syncPresence(notifications)}
  });
  return {
-  open(api){const current={api,scope:'all',selected:null,busy:false,ids:[],online:null};session=current;window.scrollTo(0,0);selectScope(current,'all');el('pilotDirectory').replaceChildren();renderCard(current,null);operate(current,async()=>{})},
+  open(api,scope='all'){const current={api,scope,selected:null,busy:false,ids:[],online:null};session=current;window.scrollTo(0,0);selectScope(current,scope);el('pilotDirectory').replaceChildren();renderCard(current,null);operate(current,async()=>{})},
   close(){session=null},
   screen(id){screen=id;const parent=id==='driving'?el('driving'):document.body;if(el('raceNotice').parentElement!==parent)parent.append(el('raceNotice'));if(notifications)renderNotice(notifications)},
   start(api,syncWallet){

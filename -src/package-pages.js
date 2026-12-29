@@ -12,7 +12,8 @@ if(endpoint.protocol!=='https:'||endpoint.pathname!=='/'||endpoint.search||endpo
 }
 
 const files=[
- 'GearLine-8.4.0-beta.9.apk',
+ '-src/home.css','-src/home-icons.svg','-Assets/Texture/garagem-br.webp',
+ 'GearLine-8.4.0-beta.10.apk',
  'sw.js','-src/mobile-fit.css','-src/install.css','-src/install.js','-src/settings.js','-src/settings.css',
  '-Assets/-Brand/gl-v2-192.png','-Assets/-Brand/gl-v2-512.png','-Assets/-Brand/gl-v2-maskable-512.png',
  'index.html', 'favicon.png', 'favicon.ico', 'manifest.webmanifest', '-src/civic-assets.js',

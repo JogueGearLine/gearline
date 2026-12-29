@@ -64,11 +64,14 @@ document.addEventListener('fullscreenchange',()=>{
  $('mobileDisplayStatus').textContent='';
  (fullscreen?$('driving'):document.body).append($('toast'));
 });
-function show(id){if(GearLineCommunity.busy)return;if(id==='garage'&&!data?.vehicleId)id='dealer';if(id!=='driving')loanedTraining=false;document.body.classList.toggle('driving-active',id==='driving');if(id!=='driving')leaveDrivingFullscreen();$('brandHome').disabled=id==='auth';['auth','home','carMenu','raceMenu','campaign','communityMenu','garage','dealer','raceChoice','raceLobby','crew','exchange','pilots','driving','result'].forEach(x=>$(x).classList.toggle('hidden',x!==id));
+function show(id,pilotScope){
+ if(GearLineCommunity.busy)return;
+ for(const panel of document.querySelectorAll('.bayDialog[open]'))panel.close();
+ if(id==='garage'&&!data?.vehicleId)id='dealer';if(id!=='driving')loanedTraining=false;document.body.classList.toggle('driving-active',id==='driving');if(id!=='driving')leaveDrivingFullscreen();$('brandHome').disabled=id==='auth';['auth','home','carMenu','raceMenu','campaign','communityMenu','garage','dealer','raceChoice','raceLobby','crew','exchange','pilots','driving','result'].forEach(x=>$(x).classList.toggle('hidden',x!==id));
  // Trocar de tela e cortar seco. Um fade curto da a sensacao de painel de
  // fliperama sem custar quadro.
  const screen=$(id);
- if(screen){screen.classList.remove('screen-in');void screen.offsetWidth;screen.classList.add('screen-in');}if(id==='auth'){GearLinePilots.stop()}if(id==='home'){renderProfile();drawHomeCar()}if(id==='garage'){drawCar();renderGarage()}if(id==='dealer')renderDealer();if(id==='campaign')renderCampaign();if(id==='raceChoice')renderTrackRecords();if(id==='raceLobby')GearLineRaceLobby.open(accounts,raceTracks[selectedRaceTrack()],(connection,distance,street)=>startGame('race','online',street||connection.track==='street'?(distance===600?'street600':'street'):(distance===600?'dusk':'night'),connection),prepareOnlineRace,syncRaceWallet);else GearLineRaceLobby.close();if(id!=='driving'){stopGame();window.scrollTo(0,0)}if(id==='crew'||id==='exchange')GearLineCommunity.open(id,accounts,data);else GearLineCommunity.close();if(id==='pilots')GearLinePilots.open(accounts);else GearLinePilots.close();GearLinePilots.screen(id);syncHomeTutorial(id);
+ if(screen){screen.classList.remove('screen-in');void screen.offsetWidth;screen.classList.add('screen-in');}if(id==='auth'){GearLinePilots.stop()}if(id==='home'){renderProfile();drawHomeCar()}if(id==='garage'){drawCar();renderGarage()}if(id==='dealer')renderDealer();if(id==='campaign')renderCampaign();if(id==='raceChoice')renderTrackRecords();if(id==='raceLobby')GearLineRaceLobby.open(accounts,raceTracks[selectedRaceTrack()],(connection,distance,street)=>startGame('race','online',street||connection.track==='street'?(distance===600?'street600':'street'):(distance===600?'dusk':'night'),connection),prepareOnlineRace,syncRaceWallet);else GearLineRaceLobby.close();if(id!=='driving'){stopGame();window.scrollTo(0,0)}if(id==='crew'||id==='exchange')GearLineCommunity.open(id,accounts,data);else GearLineCommunity.close();if(id==='pilots')GearLinePilots.open(accounts,pilotScope);else GearLinePilots.close();GearLinePilots.screen(id);syncHomeTutorial(id);
  GearLineAudio.setScene(id,id==='result'?$('result').dataset.audioOutcome:undefined);
 }
 let toastTimer=0;
@@ -878,7 +881,55 @@ function drawingContext(canvas,width,height){
 }
 
 const garageCanvas=$('carcanvas');
+function openBay(id){
+ $(id).showModal();
+}
+function openFleet(){
+ if(!data.vehicleId)return show('dealer');
+ const list=$('fleetList');
+ list.replaceChildren();
+ for(const id of data.ownedVehicles){
+  if(!vehicles[id]||(id==='civic'&&!civicPublished()))continue;
+  const button=document.createElement('button');
+  button.className='btn secondary';
+  button.textContent=vehicles[id].shortName+(id===data.vehicleId?' ✓':'');
+  button.onclick=()=>{
+   $('bayFleet').close();
+   if(id===data.vehicleId)return;
+   $('vehicleChoice').value=id;
+   $('vehicleChoice').onchange();
+   drawHomeCar();
+  };
+  list.append(button);
+ }
+ openBay('bayFleet');
+}
+function openMyTimes(){
+ const results=$('bayResults');
+ results.replaceChildren();
+ for(const distance of [402,600]){
+  const section=document.createElement('section');
+  const title=document.createElement('strong');
+  title.textContent=distance+' m';
+  section.append(title);
+  const times=Object.entries(data.carBests||{}).map(([id,best])=>[vehicles[id]?.shortName,best?.[distance]])
+   .filter(([name,time])=>name&&Number.isFinite(time)&&time>0).sort((a,b)=>a[1]-b[1]);
+  if(!times.length){
+   const empty=document.createElement('p');
+   empty.textContent='Sem tempos registrados';
+   section.append(empty);
+  }
+  times.forEach(([name,time],index)=>{
+   const row=document.createElement('p');
+   row.textContent=(index+1)+'º  '+name+' · '+raceSeconds(time);
+   section.append(row);
+  });
+  results.append(section);
+ }
+ openBay('bayTimes');
+}
 const homeCarPreview=$('homeCarPreview');
+new ResizeObserver(()=>drawHomeCar()).observe(homeCarPreview);
 if(homeCarPreview){
  for(const model of Object.values(vehicles)){
   for(const image of [model.body,model.mask,...model.wheels.map(wheel=>wheel.image)]){
@@ -895,25 +946,26 @@ function drawHomeCar(){
  tutorialButton.textContent=data.tutorialCompleted?'Tutorial concluído':'Tutorial';
 
  const hasCar=Boolean(data.vehicleId);
- $('homeGarageShortcut').textContent=hasCar?'Minha garagem':'Concessionária';
- const vehicleTile=$('homeVehicleTitle').closest('button');
- const raceTile=vehicleTile.parentElement.querySelector('.home-race');
- const featured=hasCar?raceTile:vehicleTile;
- if(featured.parentElement.firstElementChild!==featured)featured.parentElement.prepend(featured);
- vehicleTile.classList.toggle('home-featured',!hasCar);
- raceTile.classList.toggle('home-featured',hasCar);
- $('homeVehicleTitle').textContent=hasCar?'VEÍCULOS':'ESCOLHER MEU PRIMEIRO CARRO';
- $('homeVehicleLabel').textContent=hasCar?'Sua máquina':'Concessionária';
- $('homeVehicleDetail').textContent=hasCar?selectedVehicle().name:'Veja os modelos e compare os preços.';
- homeCarPreview.classList.toggle('hidden',!hasCar);
+ const model=selectedVehicle();
+ $('bayName').textContent=data.name;
+ $('bayLevel').textContent='Nív. '+(1+Math.floor(data.xp/500));
+ $('bayXP').style.width=(data.xp%500/5)+'%';
+ $('bayCash').textContent=displayCash();
+ $('bayModel').textContent=hasCar?model.shortName:'Minha primeira máquina';
+ $('bayPower').textContent=hasCar?power()+' cv   /   '+model.weight:'Escolha um carro na loja para começar.';
+ $('bayPrimary').textContent=hasCar?'Correr':'Ir à loja';
+ $('bayFree').classList.toggle('hidden',!hasCar);
+ homeCarPreview.parentElement.classList.toggle('hidden',!hasCar);
  if(!hasCar)return;
+ ensureVehicleAssets(model);
  // A tela do piloto e o primeiro desenho que o jogador ve. Um canvas de 1x
  // esticado pelo CSS fica borrado em tela retina: o buffer precisa acompanhar
  // o tamanho que o elemento ocupa de verdade.
  resizeDrawingBuffer(homeCarPreview,320,145,homeCarPreview.clientWidth/320);
  const ctx=drawingContext(homeCarPreview,320,145);
  ctx.clearRect(0,0,320,145);
- vehicle(ctx,160,132,294,0,0);
+ drawGarageShadow(ctx,model,160,132,310);
+ vehicle(ctx,160,132,310,0,0);
 }
 const garageWidth=900,garageHeight=400;
 const garageViewport=new ResizeObserver(([{contentRect}])=>{
@@ -2366,7 +2418,7 @@ $('homeTutorial').addEventListener('cancel',event=>{
  event.preventDefault();
  $('homeTutorialSkip').click();
 });
-$('homeFirstDrive').onclick=()=>startGame('race','loaned-training','night');
+$('homeFirstDrive').onclick=()=>{$('bayStats').close();startGame('race','loaned-training','night');};
 $('firstDrive').onclick=()=>startGame('race','training','night');
 function dtSafe(){return Math.min(.04,(performance.now()-last)/1000)}
 function renderCarRecord(time,valid,storeRecord){

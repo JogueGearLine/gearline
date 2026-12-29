@@ -22,6 +22,7 @@
 <link rel="stylesheet" href="-src/install.css?v=20261228-gl">
 <link rel="stylesheet" href="-src/mobile-fit.css?v=20261228">
 <script src="-src/install.js?v=20261228-gl"></script>
+<link rel="stylesheet" href="-src/home.css?v=bay1">
 </head>
 <body>
 <dialog id="glIntro" aria-label="Abertura GearLine">
@@ -31,7 +32,7 @@
  <button type="button" autofocus>Pular <span aria-hidden="true">››</span></button>
 </dialog>
 <script>GearLineInstall.intro()</script>
-<header class="top"><div><div><button class="brand brand-home" id="brandHome" type="button" aria-label="GearLine — voltar à tela inicial" disabled>GEAR<b>LINE</b></button></div><small>RUA • MÁQUINA • PRECISÃO</small></div><div class="topright"><a data-android-apk href="GearLine-8.4.0-beta.9.apk" download aria-label="Baixar GearLine para Android 8.4, beta 9, APK de 35 MB"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Baixar APK Android</a><span id="topuser">MODO OFFLINE</span><button type="button" id="musicHeader" class="hidden" aria-haspopup="dialog" aria-controls="gameSettings" data-audio-panel>
+<header class="top"><div><div><button class="brand brand-home" id="brandHome" type="button" aria-label="GearLine — voltar à tela inicial" disabled>GEAR<b>LINE</b></button></div><small>RUA • MÁQUINA • PRECISÃO</small></div><div class="topright"><a data-android-apk href="GearLine-8.4.0-beta.10.apk" download aria-label="Baixar GearLine para Android 8.4, beta 10, APK de 35 MB"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Baixar APK Android</a><span id="topuser">MODO OFFLINE</span><button type="button" id="musicHeader" class="hidden" aria-haspopup="dialog" aria-controls="gameSettings" data-audio-panel>
 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M10 2h4l.6 2.6 2 .9 2.4-1.3 2.8 3-1.3 2.3.7 1.8L23 12v2l-2.5.8-.9 2 1 2.2-2.8 2.2-2.2-1.3-1.4.6L14 23h-4l-.6-2.6-2-.9-2.4 1.2-2.8-3 1.3-2.3-.7-1.8L1 13v-2l2.5-.8.9-2-1-2.2 2.8-2.2 2.2 1.3 1.4-.6Z"/><circle cx="12" cy="12" r="3.6"/></svg>Configurações</button></div></header>
 <dialog id="gameSettings" aria-labelledby="settingsTitle">
  <div class="settings-head">
@@ -49,7 +50,7 @@
   <section data-audio-panel><h3>Som</h3><div class="audio-controls"><label><span>Geral</span><input type="range" data-audio-setting="master" min="0" max="100" value="85"><output aria-hidden="true">85%</output></label><label><span>Motor</span><input type="range" data-audio-setting="engine" min="0" max="100" value="72"><output aria-hidden="true">72%</output></label><label><span>Efeitos</span><input type="range" data-audio-setting="effects" min="0" max="100" value="76"><output aria-hidden="true">76%</output></label><label><span>Música</span><input type="range" data-audio-setting="music" min="0" max="100" value="42"><output aria-hidden="true">42%</output></label><label class="audio-mute"><input type="checkbox" data-audio-setting="muted"> Silenciar tudo</label></div></section>
  </div>
  <div class="settings-actions">
-  <a data-android-apk href="GearLine-8.4.0-beta.9.apk" download aria-label="Baixar GearLine para Android 8.4, beta 9, APK de 35 MB"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Baixar APK Android</a>
+  <a data-android-apk href="GearLine-8.4.0-beta.10.apk" download aria-label="Baixar GearLine para Android 8.4, beta 10, APK de 35 MB"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Baixar APK Android</a>
   <button type="button" id="logout">Logoff</button>
  </div>
 </dialog>
@@ -81,24 +82,51 @@
  </div>
 </section>
 <section id="home" class="hidden">
- <div class="hero home-intro"><div class="home-intro-copy"><h1>DOMINE A <span>LINHA.</span></h1><p>Prepare seu carro e dispute arrancadas de 402 ou 600 m.</p><div class="hero-quick-actions"><button class="btn" type="button" id="homeRaceMenu" onclick="show('raceMenu')">Ir para as corridas</button><button class="btn secondary" id="homeGarageShortcut" type="button" onclick="show(data?.vehicleId?'garage':'dealer')">Concessionária</button><button class="btn secondary hidden" type="button" id="homeFirstDrive">Tutorial</button></div></div></div>
+
+ <div class="bayHead">
+  <button class="bayProfile" onclick="openBay('bayStats')" aria-label="Meu perfil"><span><svg aria-hidden="true" viewBox="0 0 32 32"><use href="-src/home-icons.svg?v=1#helmet"/></svg></span><b id="bayName"></b><small><span id="bayLevel"></span><i><em id="bayXP"></em></i></small></button>
+  <img src="-Assets/-Brand/logo-gearline-original.png" alt="GearLine">
+  <div class="bayTools">
+   <button id="bayCash" onclick="show('exchange')" title="Saldo e câmbio"></button>
+   <button onclick="show('pilots','requests')" aria-label="Pedidos de amizade"><svg aria-hidden="true" viewBox="0 0 32 32"><use href="-src/home-icons.svg?v=1#bell"/></svg></button>
+   <button onclick="$('musicHeader').click()" aria-label="Configurações"><svg aria-hidden="true" viewBox="0 0 32 32"><use href="-src/home-icons.svg?v=1#gear"/></svg></button>
+  </div>
+ </div>
+ <div class="baySpecs"><h1 id="bayModel"></h1><div id="bayPower"></div></div>
+ <button class="bayCar" onclick="openFleet()" aria-label="Escolher carro"><canvas id="homeCarPreview" width="960" height="435"></canvas></button>
+ <div class="hero-quick-actions bayActions">
+  <button id="homeRaceMenu" onclick="show(data.vehicleId?'raceMenu':'dealer')"><svg aria-hidden="true" viewBox="0 0 32 32"><use href="-src/home-icons.svg?v=1#flag"/></svg><span id="bayPrimary">Correr</span></button>
+  <button id="bayFree" onclick="startFreeOnline()"><svg aria-hidden="true" viewBox="0 0 32 32"><use href="-src/home-icons.svg?v=1#road"/></svg><span>Modo livre</span></button>
+ </div>
+ <nav class="bayNav" aria-label="Menu principal">
+  <button type="button" onclick="openFleet()"><svg aria-hidden="true" viewBox="0 0 32 32"><use href="-src/home-icons.svg?v=1#car"/></svg>Garagem</button>
+  <button type="button" onclick="showGarageCategory(false);show('garage')"><svg aria-hidden="true" viewBox="0 0 32 32"><use href="-src/home-icons.svg?v=1#wrench"/></svg>Oficina</button>
+  <button type="button" onclick="showGarageCategory(true);show('garage')"><svg aria-hidden="true" viewBox="0 0 32 32"><use href="-src/home-icons.svg?v=1#paint"/></svg>Estética</button>
+  <button type="button" onclick="show('dealer')"><svg aria-hidden="true" viewBox="0 0 32 32"><use href="-src/home-icons.svg?v=1#shop"/></svg>Loja</button>
+  <button type="button" onclick="show('communityMenu')"><svg aria-hidden="true" viewBox="0 0 32 32"><use href="-src/home-icons.svg?v=1#friends"/></svg>Amigos</button>
+  <button type="button" onclick="openMyTimes()"><svg aria-hidden="true" viewBox="0 0 32 32"><use href="-src/home-icons.svg?v=1#trophy"/></svg>Ranking</button>
+ </nav>
+<dialog id="bayStats" class="bayDialog" aria-label="Perfil do piloto">
+ <form method="dialog"><strong>Meu perfil</strong><button aria-label="Fechar">×</button></form>
  <div class="profilegrid">
   <div class="panel" style="padding:16px"><div class="pilot"><div class="avatar" id="avatar">GL</div><div><div class="eyebrow">Perfil do piloto</div><h2 id="pilotname">Piloto</h2><div class="muted" id="level">NÍVEL 1 • NOVATO</div></div><div class="money"><div class="muted">SALDO</div><div class="money-values"><strong id="cashUsd">US$ 10</strong><strong id="cash">R$ 20.000</strong></div></div></div><div class="stats"><div class="stat"><strong id="races">0</strong><span>Corridas</span></div><div class="stat"><strong id="wins">0</strong><span>Vitórias</span></div><div class="stat"><strong id="best">—</strong><span>Melhor 402 m</span></div><div class="stat"><strong id="best600">—</strong><span>Melhor 600 m</span></div></div></div>
   <div class="panel specs"><div class="eyebrow">Sua máquina</div><h2 id="profileCarName">VOLKSWAGEN GOL G1</h2><div class="muted" id="profileCarDetail">Quadrado • 1.8 aspirado • Tração dianteira</div><div id="profileCarStats" style="margin-top:18px"><div class="spec"><label>Potência <b id="powtxt">110 cv</b></label><div class="bar"><i id="powbar" style="width:35%"></i></div></div><div class="spec"><label>Nitro <b id="nitxt">Base</b></label><div class="bar"><i id="nibar" style="width:20%"></i></div></div></div><button id="profileGarage" class="btn secondary full" onclick="show('garage')" style="margin-top:10px">ABRIR GARAGEM →</button></div>
  </div>
- <div class="menu">
-  <button class="tile home-race home-featured" type="button" onclick="show('raceMenu')">
-  <h3>Corridas</h3><p>Arrancada, modo livre e campanha.</p>
-  </button>
-  <button class="tile home-vehicles" type="button" onclick="show(data?.vehicleId?'carMenu':'dealer')">
-   <span class="eyebrow" id="homeVehicleLabel">Concessionária e garagem</span>
-   <h3 id="homeVehicleTitle">VEÍCULOS</h3><p id="homeVehicleDetail">Compre seu primeiro carro.</p>
-   <canvas id="homeCarPreview" class="hidden" width="320" height="145" aria-hidden="true"></canvas>
-  </button>
-  <button class="tile community-tile" onclick="show('communityMenu')"><h3>Comunidade</h3><p>Crews, perfis e amizades.</p></button>
-  <button class="tile community-tile" onclick="show('exchange')"><h3>Câmbio</h3><p>Converta reais em dólares do jogo.</p></button>
- </div>
+
+ <button class="btn" id="homeFirstDrive">Tutorial</button>
+ <button class="btn secondary" onclick="show('exchange')">Câmbio</button>
+</dialog>
 </section>
+<dialog id="bayFleet" class="bayDialog" aria-label="Minha garagem">
+ <form method="dialog"><strong>Minha garagem</strong><button aria-label="Fechar">×</button></form>
+ <div id="fleetList"></div>
+ <button class="btn" onclick="show('dealer')">Ver concessionária</button>
+</dialog>
+<dialog id="bayTimes" class="bayDialog" aria-label="Ranking pessoal">
+ <form method="dialog"><strong>Ranking pessoal</strong><button aria-label="Fechar">×</button></form>
+ <p>Melhores tempos dos seus carros contra o relógio ou bots.</p>
+ <div id="bayResults"></div>
+</dialog>
 <dialog id="homeTutorial" aria-labelledby="homeTutorialTitle" aria-describedby="homeTutorialDescription">
  <h2 id="homeTutorialTitle">Tutorial</h2>
  <p id="homeTutorialDescription">Aprenda a largar e trocar marchas nos 402 m. Você vai pilotar um Gol turbo emprestado, com câmbio e pneus preparados para a largada.</p>
@@ -205,7 +233,7 @@
  </div>
 </section>
 <section id="dealer" class="hidden">
- <div class="hero"><div><h1>CONCESSIONÁRIA</h1><p class="muted">Saldo <strong id="dealerCash"></strong> · <strong id="dealerUsd"></strong></p></div><button class="btn secondary" onclick="show('carMenu')">← CARRO</button></div>
+ <div class="hero"><div><h1>CONCESSIONÁRIA</h1><p class="muted">Saldo <strong id="dealerCash"></strong> · <strong id="dealerUsd"></strong></p></div><button class="btn secondary" onclick="show('home')">← INÍCIO</button></div>
  <div class="dealer-grid">
   <article class="panel specs"><div class="eyebrow">Volkswagen</div><h2>Gol Quadrado</h2><canvas class="dealer-car" id="preview-gol" width="560" height="240" aria-hidden="true"></canvas><p class="muted">1.8 aspirado • 110 cv</p><div class="dealer-card-footer"><div class="dealer-offer"><strong class="dealer-price" id="price-gol"></strong><small class="dealer-balance" id="balance-gol"></small></div><button class="btn full" id="buy-gol" type="button" aria-describedby="price-gol balance-gol">Comprar</button></div></article>
   <article class="panel specs"><div class="eyebrow">Peugeot</div><h2>Peugeot 206</h2><canvas class="dealer-car" id="preview-peugeot206" width="560" height="240" aria-hidden="true"></canvas><p class="muted">105 cv • aceita kit turbo</p><div class="dealer-card-footer"><div class="dealer-offer"><strong class="dealer-price" id="price-peugeot206"></strong><small class="dealer-balance" id="balance-peugeot206"></small></div><button class="btn full" id="buy-peugeot206" type="button" aria-describedby="price-peugeot206 balance-peugeot206">Comprar</button></div></article>
@@ -221,7 +249,7 @@
   <div class="panel carstage">
    <div class="garage-heading">
     <div><div class="eyebrow" id="garageCarProject"></div><h1>SUA <span>MÁQUINA.</span></h1></div>
-    <button class="btn secondary" type="button" onclick="show('carMenu')">← CARRO</button>
+    <button class="btn secondary" type="button" onclick="show('home')">← INÍCIO</button>
    </div>
    <div class="garage-bay">
     <div class="garage-display"><canvas id="carcanvas" width="900" height="400"></canvas></div>
@@ -302,7 +330,7 @@
 <script src="-src/race-online.js?v=20261225-fisica"></script>
 <script src="-src/race-lobby.js?v=20261226-corte"></script>
 <script src="-src/community.js?v=20261207-v86"></script>
-<script src="-src/pilots.js?v=20261226-corte"></script>
+<script src="-src/pilots.js?v=bay1-20261226-corte"></script>
 <script src="-src/free-online.js?v=avenida-hud1"></script>
 <script src="-src/campaign-map.js?v=20261211-global"></script>
 <script src="-src/drag-tree.js?v=reta2"></script>
@@ -315,4 +343,4 @@
 <script src="-src/-audio/engine.js?v=20261227-settings"></script>
 <script src="-src/-audio/exhaust.js?v=20261227-settings"></script>
 <script src="-src/launch.js?v=84-burn4"></script>
-<script src="-src/game.js?v=avenida-hud1"></script><script src="-src/login-scene.js?v=20261207-v86"></script><script src="-src/visual-feedback.js?v=20261207-v86"></script></body></html>
+<script src="-src/game.js?v=bay1"></script><script src="-src/login-scene.js?v=20261207-v86"></script><script src="-src/visual-feedback.js?v=20261207-v86"></script></body></html>
