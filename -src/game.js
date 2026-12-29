@@ -1909,12 +1909,18 @@ function drawPilotTag(ctx,pilot,x,ground,width,model,viewportWidth){
  ctx.restore();
 }
 
+// Right-hand transparent padding of each 1600 px Blender body at the bumper.
+const bumperInset={gol:31,peugeot206:72,astra:23,chevette:41,lancer:68,civic:29,kadett:40};
+function bumperOffset(model,width){
+ return (bumperInset[model.id]||0)*width/1600;
+}
 function drawRoad(t,dt){
  const w=roadWidth,h=roadHeight,x=drawingContext(roadCanvas,w,h);
  const starting=mode==='race'&&(countdown>0||car.elapsed<1.2||(loanedTraining&&car.gear===0&&car.reactionTime===null));
  const amberCount=countdown>0?Math.max(0,Math.min(3,4-Math.ceil(countdown))):0;
  const signal=penalty?'#ff504b':countdown<=0?'#77f783':null;
- const mobileStarting=starting&&touchLandscape.matches;
+ const dragway=mode==='race'&&!raceTracks[trackId].street;
+ const mobileStarting=starting&&!dragway&&touchLandscape.matches;
  hudToggle('raceStartLights','hidden',!mobileStarting);
  if(mobileStarting){
   const amber=String(amberCount),phase=penalty?'foul':countdown<=0?'go':'wait';
@@ -1931,7 +1937,7 @@ function drawRoad(t,dt){
  const street=mode==='race'&&raceTracks[trackId].street;
  if(freeConnection)GearLineFreeOnline.drawScenery(x,w,freeConnection.position(car.dist)*GearLineFreeOnline.pixelsPerMeter,cleanAsphalt);
  else if(street)GearLineStreetTrack.drawBackdrop(x,w,roadScroll);
- else if(mode==='race')GearLineOfficialTrack.drawBackdrop(x,w,roadScroll,dusk,reducedMotion.matches,car,rival);
+ else if(mode==='race')GearLineOfficialTrack.drawBackdrop(x,w,roadScroll,dusk);
  else if(ready(scene.forest)){const ww=1560,parallaxSpeed=.035+Math.min(.08,car.speed*.0004),off=((roadScroll*parallaxSpeed)%(ww*2)+ww*2)%(ww*2);for(let i=-1;i<4;i++){let pos=i*ww-off; x.save();x.translate(pos+(i%2!==0?ww:0),0);x.scale(i%2!==0?-1:1,1);x.drawImage(scene.forest,0,0,ww,285);x.restore();}}
 
  const top=270, bottom=600;
@@ -1955,12 +1961,12 @@ function drawRoad(t,dt){
  }else if(!hasDragAsphalt&&!street){
   x.fillStyle='#b99a39';x.fillRect(0,430,w,11);
  }
- if(starting)drawStartReflection(x,w/2,top,amberCount,signal);
+ if(starting&&!dragway)drawStartReflection(x,w/2,top,amberCount,signal);
  }
  const freeRoad=mode==='free'?freeRoadGeometry():null;
  const ground=freeRoad?.y??(street?GearLineStreetTrack.playerGround:565);
  const width=freeRoad?.width??raceCarWidth;
- const cx=mode==='race'?raceCarX(car):410;
+ const cx=mode==='race'?raceCarX(car)+(dragway?bumperOffset(selectedVehicle(),width):0):410;
  const launchIntensity=mode==='race'&&countdown<=0&&car.speed>0&&car.elapsed<.6?Math.max(0,1-car.elapsed/.6):0;
  if(!launchFx&&!street&&launchIntensity>.01&&!GearLineSettings.steadyCamera){
   const shakeAmp=launchIntensity*3.5;
@@ -1985,7 +1991,7 @@ function drawRoad(t,dt){
  x.fillStyle='#080c10aa';x.beginPath();x.ellipse(cx,ground,width*.45,9,0,0,7);x.fill();
  if(rival){
   const rivalWidth=width*rivalCarScale;
-  const rivalX=raceCarX(rival,rivalWidth);
+  const rivalX=raceCarX(rival,rivalWidth)+(dragway?bumperOffset(rival.model,rivalWidth):0);
   if(rivalX>-width/2&&rivalX<w+width/2){
    const rivalGround=street?GearLineStreetTrack.rivalGround:410;
    x.fillStyle='#080c10aa';x.beginPath();x.ellipse(rivalX,rivalGround,width*.42,8,0,0,Math.PI*2);x.fill();
@@ -1994,6 +2000,11 @@ function drawRoad(t,dt){
    if(onlineRace)drawPilotTag(x,rival,rivalX,410,rivalWidth,rival.model,w);
    else{x.font='bold 13px Arial';x.textAlign='center';x.fillStyle='#f5eddb';x.fillText('RIVAL',rivalX,286);x.textAlign='left';}
   }
+ }
+ // The starting tree is between the lanes, anchored to the painted line.
+ if(dragway){
+  const startX=finishX-raceDistance*racePixelsPerMeter;
+  GearLineDragTree.draw(x,startX,amberCount,signal,countdown,car.elapsed);
  }
  const tilt=launchFx&&!freeRoad?(reducedMotion.matches?0:launchFx.pitch):pitch+(mode==='free'?lateral*.00045:0);
  const model=selectedVehicle();
@@ -2027,7 +2038,7 @@ function drawRoad(t,dt){
  }
  for(const entry of freeDrivers)if(entry.y>=ground)drawFreeDriver(x,entry);
  for(const entry of freeDrivers)drawPilotTag(x,entry.peer,entry.x,entry.y,entry.size,entry.model,w);
- if(starting&&!mobileStarting)drawStartLights(x,w/2,amberCount,signal);
+ if(starting&&!dragway&&!mobileStarting)drawStartLights(x,w/2,amberCount,signal);
 }
 function shift(dir){
  if(!running||paused||car.finishTime!==null)return;
