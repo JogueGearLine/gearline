@@ -12,7 +12,7 @@ if(endpoint.protocol!=='https:'||endpoint.pathname!=='/'||endpoint.search||endpo
 }
 
 const files=[
- 'GearLine-8.4.0-beta.5.apk',
+ 'GearLine-8.4.0-beta.6.apk',
  'sw.js','-src/mobile-fit.css','-src/install.css','-src/install.js','-src/settings.js','-src/settings.css',
  '-Assets/-Brand/gl-v2-192.png','-Assets/-Brand/gl-v2-512.png','-Assets/-Brand/gl-v2-maskable-512.png',
  'index.html', 'favicon.png', 'favicon.ico', 'manifest.webmanifest', '-src/civic-assets.js',
@@ -48,6 +48,14 @@ const files=[
  '-Assets/Texture/vila-do-alto-8.webp',
  '-src/street-track.js',
  '-Assets/Texture/asfalto-arrancada-com-chegada.png',
+  '-Assets/Texture/avenida-sp-0.webp',
+  '-Assets/Texture/avenida-sp-1.webp',
+  '-Assets/Texture/avenida-sp-2.webp',
+  '-Assets/Texture/avenida-sp-3.webp',
+  '-Assets/Texture/avenida-sp-4.webp',
+  '-Assets/Texture/avenida-sp-5.webp',
+  '-Assets/Texture/avenida-sp-6.webp',
+  '-Assets/Texture/avenida-sp-7.webp',
  '-Assets/Texture/avenida-urbana-online.webp',
  '-Assets/Texture/tinta-home.webp',
  '-Assets/Texture/gearline-night-venue.webp',

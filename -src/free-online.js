@@ -129,9 +129,84 @@ const GearLineFreeOnline=(()=>{
  const pixelsPerMeter=46;
  const spawnLane=580;
  let skyline;
+ // Each Blender strip covers 120 m. Use shared world distance, including the join offset.
+ const avenueFiles=[
+  '-Assets/Texture/avenida-sp-0.webp',
+  '-Assets/Texture/avenida-sp-1.webp',
+  '-Assets/Texture/avenida-sp-2.webp',
+  '-Assets/Texture/avenida-sp-3.webp',
+  '-Assets/Texture/avenida-sp-4.webp',
+  '-Assets/Texture/avenida-sp-5.webp',
+  '-Assets/Texture/avenida-sp-6.webp',
+  '-Assets/Texture/avenida-sp-7.webp',
+ ];
+ const strips=[],blockWidth=2400;
+ const lights=new Map();
+ function glow(color){
+  if(lights.has(color))return lights.get(color);
+  const tile=document.createElement('canvas');
+  tile.width=tile.height=256;
+  const g=tile.getContext('2d'),fade=g.createRadialGradient(128,128,0,128,128,128);
+  fade.addColorStop(0,color+'ff');
+  fade.addColorStop(.16,color+'91');
+  fade.addColorStop(.53,color+'37');
+  fade.addColorStop(1,color+'00');
+  g.fillStyle=fade;g.fillRect(0,0,256,256);
+  lights.set(color,tile);
+  return tile;
+ }
+ // Sign centres, colours and spill radii in the orthographic render.
+ const signs=[
+  [[600,'#47cfff',320],[2020,'#38baff',220]],
+  [[1000,'#ff8541',225]],
+  [[960,'#51eeab',155]],
+  [[300,'#ff4245',275],[800,'#82baff',196],[2160,'#26cbef',206]],
+  [[1640,'#2beca0',223]],
+  [[640,'#ff6950',270]],
+  [[1340,'#ffbb40',235]],
+  [[1800,'#f196e6',207]]
+ ];
+ function drawFrontage(ctx,width,scroll){
+  const offset=scroll*20/pixelsPerMeter+285;
+  const scale=Math.abs(ctx.getTransform().a)||1;
+  const first=Math.floor(offset/blockWidth);
+  for(let n=first;n*blockWidth-offset<width;n++){
+   const i=(n%strips.length+strips.length)%strips.length;
+   const left=Math.round((n*blockWidth-offset)*scale)/scale;
+   const right=Math.round(((n+1)*blockWidth-offset)*scale)/scale;
+   if(strips[i].naturalWidth)ctx.drawImage(strips[i],left,0,right-left,228);
+  }
+  ctx.save();
+  ctx.globalCompositeOperation='screen';
+  const warm=glow('#ffb465');
+  for(let n=first-1;n*blockWidth-offset<width+320;n++){
+   const i=(n%strips.length+strips.length)%strips.length;
+   if(!strips[i].naturalWidth)continue;
+   const left=n*blockWidth-offset;
+   for(let x=left+190;x<left+blockWidth;x+=600){
+    if(x< -280||x>width+280)continue;
+    ctx.globalAlpha=.72;ctx.drawImage(warm,x-62,-10,124,124);
+    ctx.drawImage(warm,x-42,46,84,12);
+    ctx.globalAlpha=.17;ctx.drawImage(warm,x-264,190,528,312);
+   }
+   for(const [center,color,r] of signs[i]){
+    const x=left+center;
+    if(x< -r||x>width+r)continue;
+    const bloom=glow(color);
+    ctx.globalAlpha=.13;ctx.drawImage(bloom,x-r,187,r*2,205);
+    ctx.globalAlpha=.18;ctx.drawImage(bloom,x-r,85,r*2,68);
+   }
+  }
+  ctx.restore();
+ }
+
 
  function loadScenery(){
   if(skyline)return;
+  for(const src of avenueFiles){
+   const section=new Image();
+   section.src=src;strips.push(section);
+  }
   skyline=new Image();
   skyline.src='-Assets/Texture/avenida-urbana-online.webp';
  }
@@ -161,6 +236,10 @@ const GearLineFreeOnline=(()=>{
   ctx.fillStyle='#adb6bdad';
   for(let x=-(scroll%177);x<width;x+=177){
    for(const y of [323,399,475])ctx.fillRect(x,y,74,2);
+  }
+  if(strips.length&&strips.some(section=>section.naturalWidth)){
+   drawFrontage(ctx,width,scroll);
+   return;
   }
   for(let x=72-scroll%360;x<width+110;x+=360){
    ctx.strokeStyle='#334450';ctx.lineWidth=3;
