@@ -1,5 +1,22 @@
 const GearLineStreetTrack=(()=>{
- const houses=new Image();
+ const houses=new Image(),bairro=new Image();
+ const files=[
+  '-Assets/Texture/vila-do-alto.webp',
+  '-Assets/Texture/vila-do-alto-1.webp',
+  '-Assets/Texture/vila-do-alto-2.webp',
+  '-Assets/Texture/vila-do-alto-3.webp',
+  '-Assets/Texture/vila-do-alto-4.webp',
+  '-Assets/Texture/vila-do-alto-5.webp',
+  '-Assets/Texture/vila-do-alto-6.webp',
+  '-Assets/Texture/vila-do-alto-7.webp',
+  '-Assets/Texture/vila-do-alto-8.webp',
+ ];
+ const blocks=files.map((_,i)=>i?new Image():bairro);
+ const bairroReady=()=>bairro.naturalWidth>0&&typeof GearLineBairroSky!=='undefined';
+ // Blender: 80 m at 30 px/m, lamp heads every 20 m.
+ const span=2400,lampStep=600;
+ const bairroOffset=scroll=>modulo(scroll*.26+86,span*blocks.length);
+ let halo;
  const asphalt=new Image(),finishChalk=new Image();
  const roadY=270,roadBottom=600,blockWidth=1460;
  const streetParallax=.45;
@@ -9,6 +26,7 @@ const GearLineStreetTrack=(()=>{
  const playerGround=565,rivalGround=410;
 
  function load(){
+  blocks.forEach((block,i)=>{if(!block.src)block.src=files[i];});
   if(!houses.src)houses.src='-Assets/Texture/arrancada-rua-casas.webp';
   if(!asphalt.src)asphalt.src='-Assets/Texture/street-asphalt-real.webp';
   if(!finishChalk.src)finishChalk.src='-Assets/Texture/arrancada-rua-giz.webp';
@@ -45,7 +63,39 @@ const GearLineStreetTrack=(()=>{
   return sky;
  }
 
+ function drawBairro(ctx,width,scroll){
+  GearLineBairroSky.draw(ctx,width,scroll);
+  // Round shared edges in device pixels to prevent hairline gaps between renders.
+  const offset=bairroOffset(scroll),scale=Math.abs(ctx.getTransform().a)||1;
+  const first=Math.floor(offset/span);
+  let left=Math.round((first*span-offset)*scale)/scale;
+  for(let i=first;left<width;i++){
+   const right=Math.round(((i+1)*span-offset)*scale)/scale;
+   const block=blocks[i%blocks.length];
+   ctx.drawImage(block.naturalWidth?block:bairro,left,0,right-left,roadY);
+   left=right;
+  }
+  if(!halo){
+   halo=document.createElement('canvas');
+   halo.width=halo.height=160;
+   const c=halo.getContext('2d'),g=c.createRadialGradient(80,80,0,80,80,80);
+   g.addColorStop(0,'#fff3bccc');
+   g.addColorStop(.14,'#ffb25264');
+   g.addColorStop(.48,'#ff9d391f');
+   g.addColorStop(1,'#ff932600');
+   c.fillStyle=g;c.fillRect(0,0,160,160);
+  }
+  ctx.save();
+  ctx.globalCompositeOperation='screen';
+  for(let x=271-offset%lampStep;x<width+80;x+=lampStep){
+   ctx.drawImage(halo,x-80,-3);
+   ctx.drawImage(halo,x-44,71,88,12);
+  }
+  ctx.restore();
+ }
+
  function drawBackdrop(ctx,width,scroll){
+  if(bairroReady())return drawBairro(ctx,width,scroll);
   ctx.drawImage(nightSky(width),0,0);
   if(houses.naturalWidth){
    const sourceWidth=houses.naturalWidth,sourceHeight=houses.naturalHeight;
@@ -241,6 +291,12 @@ const GearLineStreetTrack=(()=>{
     finishX-chalkWidth/2,roadY+8,chalkWidth,chalkHeight);
   }
 
+  if(bairroReady()){
+   for(let x=271-bairroOffset(scroll)%lampStep;x<width+240;x+=lampStep){
+    ctx.drawImage(light(),x-240,roadY,480,274);
+   }
+   return;
+  }
   for(let index=-1,left=blockOffset(scroll)-blockWidth;left<width+240;index++,left+=blockWidth){
    for(const lamp of [.276,.756]){
     const x=left+(index%2===0?lamp:1-lamp)*blockWidth;

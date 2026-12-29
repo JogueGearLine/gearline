@@ -12,7 +12,7 @@ if(endpoint.protocol!=='https:'||endpoint.pathname!=='/'||endpoint.search||endpo
 }
 
 const files=[
- 'GearLine-8.4.0-beta.4.apk',
+ 'GearLine-8.4.0-beta.5.apk',
  'sw.js','-src/mobile-fit.css','-src/install.css','-src/install.js','-src/settings.js','-src/settings.css',
  '-Assets/-Brand/gl-v2-192.png','-Assets/-Brand/gl-v2-512.png','-Assets/-Brand/gl-v2-maskable-512.png',
  'index.html', 'favicon.png', 'favicon.ico', 'manifest.webmanifest', '-src/civic-assets.js',
@@ -36,6 +36,16 @@ const files=[
  '-Assets/Texture/arrancada-previa-dragway-402.webp',
  '-Assets/Texture/arrancada-previa-dragway-600.webp',
  '-Assets/Texture/arrancada-previa-rua-giz.webp',
+ '-src/bairro-sky.js',
+ '-Assets/Texture/vila-do-alto.webp',
+ '-Assets/Texture/vila-do-alto-1.webp',
+ '-Assets/Texture/vila-do-alto-2.webp',
+ '-Assets/Texture/vila-do-alto-3.webp',
+ '-Assets/Texture/vila-do-alto-4.webp',
+ '-Assets/Texture/vila-do-alto-5.webp',
+ '-Assets/Texture/vila-do-alto-6.webp',
+ '-Assets/Texture/vila-do-alto-7.webp',
+ '-Assets/Texture/vila-do-alto-8.webp',
  '-src/street-track.js',
  '-Assets/Texture/asfalto-arrancada-com-chegada.png',
  '-Assets/Texture/avenida-urbana-online.webp',
