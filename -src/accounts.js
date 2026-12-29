@@ -33,6 +33,7 @@ function createGearLineAccounts() {
  function normalize(saved,fresh){
   const base=fresh(String(saved?.name||'Piloto').trim().slice(0,18)||'Piloto');
   const number=(value,min,max,fallback)=>Number.isFinite(Number(value))?Math.min(max,Math.max(min,Number(value))):fallback;
+  base.portrait=Number.isInteger(saved?.portrait)&&saved.portrait>=0&&saved.portrait<9?saved.portrait:8;
   base.cash=number(saved?.cash,0,Number.MAX_VALUE,base.cash);
   base.campaignCompleted=Math.floor(number(saved?.campaignCompleted,0,1e6,0));
   base.races=Math.floor(number(saved?.races,0,1e6,0));

@@ -131,6 +131,7 @@ function setAuthMode(mode){
  registering=mode==='register';
  recovering=mode==='recover';
  const reset=mode==='reset';
+ $('accessTitle').textContent=registering?'Crie sua conta':recovering?'Recupere o acesso':reset?'Nova senha':'Bora pra rua?';
  $('pilotField').classList.toggle('hidden',!registering);
  $('username').required=registering;
  $('authOptions').classList.toggle('hidden',registering||recovering||reset);
@@ -226,7 +227,7 @@ function nitroLabel(level=nitroLevel()){return level===2?'Nitro II':level===1?'N
 function nitroBar(level=nitroLevel()){return level===2?'90%':level===1?'55%':'0%'}
 function formatCash(cash){return 'R$ '+cash.toLocaleString('pt-BR')}
 function displayCash(){return accounts?.unlimitedCash?'R$ ∞':formatCash(data.cash)}
-function renderProfile(){if(!data)return;$('cashUsd').textContent='US$ '+data.usd.toLocaleString('pt-BR');$('profileCarStats').classList.toggle('hidden',!data.vehicleId);$('profileGarage').classList.toggle('hidden',!data.vehicleId);const model=selectedVehicle();$('profileCarName').textContent=data.vehicleId?model.name:'GARAGEM VAZIA';$('profileCarDetail').textContent=data.vehicleId?model.detail:'Compre seu primeiro carro na concessionária.';$('pilotname').textContent=data.name;$('avatar').textContent=data.name.slice(0,2).toUpperCase();$('cash').textContent=displayCash();$('races').textContent=data.races;$('wins').textContent=data.wins;$('best').textContent=data.best?data.best.toFixed(2)+'s':'—';$('best600').textContent=data.best600?data.best600.toFixed(2)+'s':'—';$('level').textContent='NÍVEL '+(1+Math.floor(data.xp/500))+' • '+(data.xp>=500?'PILOTO EM EVOLUÇÃO':'NOVATO');$('powtxt').textContent=power()+' cv';$('powbar').style.width=Math.min(95,power()/2.3)+'%';$('nitxt').textContent=nitroLabel();$('nibar').style.width=nitroBar()}
+function renderProfile(){if(!data)return;$('cashUsd').textContent='US$ '+data.usd.toLocaleString('pt-BR');$('profileCarStats').classList.toggle('hidden',!data.vehicleId);$('profileGarage').classList.toggle('hidden',!data.vehicleId);const model=selectedVehicle();$('profileCarName').textContent=data.vehicleId?model.name:'GARAGEM VAZIA';$('profileCarDetail').textContent=data.vehicleId?model.detail:'Compre seu primeiro carro na concessionária.';$('pilotname').textContent=data.name;renderPortrait();$('cash').textContent=displayCash();$('races').textContent=data.races;$('wins').textContent=data.wins;$('best').textContent=data.best?data.best.toFixed(2)+'s':'—';$('best600').textContent=data.best600?data.best600.toFixed(2)+'s':'—';$('level').textContent='NÍVEL '+(1+Math.floor(data.xp/500))+' • '+(data.xp>=500?'PILOTO EM EVOLUÇÃO':'NOVATO');$('powtxt').textContent=power()+' cv';$('powbar').style.width=Math.min(95,power()/2.3)+'%';$('nitxt').textContent=nitroLabel();$('nibar').style.width=nitroBar()}
 const garageUpgrades=[
  ['buybackfire','backfire',3000,'Kit backfire'],
  ['buylowered','lowered',1200,'Suspensão']
@@ -881,6 +882,39 @@ function drawingContext(canvas,width,height){
 }
 
 const garageCanvas=$('carcanvas');
+function portraitPosition(node,id){
+ node.style.backgroundPosition=(id%3*50)+'% '+Math.floor(id/3)*50+'%';
+}
+function renderPortrait(){
+ const id=data.portrait??8;
+ portraitPosition($('avatar'),id);
+ portraitPosition(document.querySelector('.bayProfile > span'),id);
+}
+let pendingPortrait=8;
+const portraitChoices=Array.from({length:9},(_,index)=>{
+ const button=document.createElement('button');
+ button.type='button';
+ button.setAttribute('aria-label','Foto '+(index+1));
+ portraitPosition(button,index);
+ button.onclick=()=>selectPortrait(index);
+ $('portraitList').append(button);
+ return button;
+});
+function selectPortrait(id){
+ pendingPortrait=id;
+ portraitChoices.forEach((button,index)=>button.setAttribute('aria-pressed',String(index===id)));
+}
+$('avatar').onclick=()=>{
+ selectPortrait(data.portrait??8);
+ $('portraitPicker').showModal();
+ portraitChoices[pendingPortrait].focus();
+};
+$('applyPortrait').onclick=()=>{
+ data.portrait=pendingPortrait;
+ renderPortrait();
+ $('portraitPicker').close();
+ save();
+};
 function openBay(id){
  $(id).showModal();
 }
