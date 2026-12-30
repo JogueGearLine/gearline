@@ -1,11 +1,11 @@
 // Optional scene compositor. All coordinate inputs use the game's top-left origin.
 (function(root){
  'use strict';
- const features=['tone','bloom','noise','rim','shadow','vapor'];
+ const features=['tone','bloom','noise','rim','shadow','vapor','materials','refraction','scatter','caustics'];
  function quality(flags,reduce,blur){
   const q={};
   for(const name of features)q[name]=flags?.[name]===true;
-  if(reduce)q.vapor=false;
+  if(reduce){q.vapor=false;q.caustics=false}
   if(reduce||!blur)q.bloom=false;
   return features.some(k=>q[k])?q:null;
  }
@@ -29,9 +29,85 @@
  in vec2 uv;
  out vec4 color;
  uniform sampler2D src,aux,sky;
- uniform vec4 param,extra;
+ uniform vec4 param,extra,water;
  `;
  const shaders={
+  surface:`
+  float shine(vec3 n,vec3 light,float rough){
+   vec3 halfVector=normalize(normalize(light)+vec3(0.,0.,1.));
+   return pow(max(dot(n,halfVector),0.),mix(96.,9.,rough))*(1.-rough);
+  }
+  void main(){
+   vec4 packedMap=texture(src,uv);
+   if(packedMap.a<.015)discard;
+   vec2 screen=gl_FragCoord.xy/vec2(textureSize(aux,0));
+   vec4 pixel=texture(aux,screen);
+   if(pixel.a<.02)discard;
+   vec2 xy=packedMap.rg*2.-1.;
+   vec3 normal=normalize(vec3(xy,sqrt(max(.001,1.-dot(xy,xy)))));
+   float rough=packedMap.b,ao=packedMap.a;
+   if(param.x==0. && rough>=.20)discard;
+   vec3 c=pixel.rgb;
+   if(param.x>0.){
+    vec3 sun=vec3(param.z+(0.5-uv.x)*.78,-.55-uv.y*.4,.95);
+    float spec=shine(normal,sun,rough);
+    c*=mix(.83,1.,ao);
+    c+=ao*spec*vec3(.34,.30,.24);
+    // A narrow reflection travels along the shoulder as the street lamp passes.
+    float paint=smoothstep(.21,.33,rough)*(1.-smoothstep(.48,.72,rough));
+    float band=uv.y-.48-xy.y*.13-.045*(uv.x-.5);
+    float span=uv.x-.5-param.z*.56+xy.x*.12;
+    c+=vec3(.118,.089,.057)*ao*paint*exp(-band*band*195.-span*span*14.);
+    if(extra.z>0.){
+     vec2 delta=extra.xy-vec2(uv.x-.5,(uv.y-.7)*.4);
+     float light=(shine(normal,vec3(delta,.52),rough)+.12*paint)/(1.+5.*dot(delta,delta));
+     c+=ao*light*extra.z*mix(vec3(.61,.59,.45),vec3(.95,.075,.025),extra.w);
+    }
+   }
+   if(param.y>0. && rough<.20){
+    vec2 bend=vec2((uv.x-.46)*4.,.7-uv.y)+xy*2.;
+    vec2 offset=bend/vec2(textureSize(aux,0));
+    vec3 cabin=texture(aux,screen+offset).rgb;
+    vec3 behind=texture(sky,screen+offset*2.).rgb;
+    c=mix(c,cabin,.46)+behind*vec3(.042,.056,.063);
+   }
+   color=vec4(c,clamp(ao*pixel.a*1.3,0.,1.));
+  }`,
+  scatter:`
+  uniform vec4 regions[16];
+  vec3 emission(vec2 p){
+   vec3 c=texture(src,p).rgb;
+   float high=max(c.r,max(c.g,c.b));
+   float low=min(c.r,min(c.g,c.b));
+   float hot=smoothstep(.60,.98,high)*smoothstep(.26,.65,high-low);
+   // Only lit façade signs or small sources at the cars, never broad paint.
+   float signMask=step(p.y,.44)*step(c.r+.12,max(c.g,c.b));
+   float lamp=step(.44,p.y)*smoothstep(.62,.95,c.r)*step(c.b+.22,c.r);
+   return c*hot*max(signMask,lamp);
+  }
+  void main(){
+   color=vec4(0.);
+   // Limit the diffusion kernel to storefronts and the two ends of each car.
+   if(uv.y<.09)return;
+   if(uv.y>=.44){
+    bool covered=false;
+    for(int i=0;i<int(param.x);i++){
+     vec4 zone=regions[i];
+     if(all(lessThan(abs(uv-zone.xy),zone.zw))){covered=true;break;}
+    }
+    if(!covered)return;
+   }
+   vec2 d=1./vec2(textureSize(src,0));
+   vec3 core=emission(uv);
+   vec3 tissue=vec3(0.);
+   for(int i=0;i<8;i++){
+    float theta=float(i)*.785398;
+    vec2 offset=vec2(cos(theta),sin(theta))*d;
+    tissue+=emission(uv+offset*2.)*.09+emission(uv+offset*5.)*.035;
+   }
+   vec3 edge=max(tissue-core*.72,vec3(0.));
+   color=vec4(edge*vec3(.42,.33,.24),0.);
+  }`,
   world:`void main(){
    vec3 c=texture(src,uv).rgb;
    vec2 p=uv*param.xy;
@@ -52,6 +128,31 @@
     }else if(extra.y>0. && p.y<85. && c.b>c.r+.035){
      vec2 n=texture(sky,p/256.).rg;
      c+=((n.r-.5)*.06+n.g*.56)*(1.-smoothstep(38.,85.,p.y));
+    }
+   }
+   if(extra.w>0. && p.y>param.w+10.){
+    vec2 world=vec2(p.x+param.z,p.y);
+    // Elongated depressions close to the gutter, stable in road coordinates.
+    float block=floor((world.x+310.)/1040.);
+    vec2 cell=vec2(mod(world.x+310.,1040.)-520.+sin(block*3.7)*136.,
+                   world.y-489.+sin(block*1.35)*67.);
+    vec2 low=texture(aux,world/480.).gb-.5;
+    vec2 shape=(cell+low*vec2(65.,27.))/vec2(164.+cos(block*4.3)*48.,21.+sin(block*2.7)*6.);
+    float mask=1.-smoothstep(.70,1.04,dot(shape,shape));
+    if(mask>0.){
+     float t=water.x;
+     vec2 wave=vec2(sin(world.x*.035+t+world.y*.56),cos(world.y*.42-t+world.x*.023));
+     vec2 warp=(wave+low*3.)/param.xy;
+     if(water.y>0.){
+      vec3 wet=texture(src,uv+warp*.92).rgb;
+      vec2 reflected=vec2(uv.x,(152.-cell.y*3.)/param.y)+warp*1.7;
+      vec3 reflection=texture(src,reflected).rgb;
+      c=mix(c,wet*.64+reflection*vec3(.25,.31,.38),mask*.83);
+     }
+     if(water.z>0.){
+      float line=sin(world.x*.107+wave.y*2.+t)+cos(world.y*.36+wave.x*2.-t);
+      c+=mask*vec3(.065,.091,.105)*pow(max(0.,1.-abs(line)),3.);
+     }
     }
    }
    color=vec4(max(c,vec3(0.)),1.);
@@ -104,7 +205,7 @@
   const ctx=layer.getContext('2d');
   const gl=output.getContext('webgl2',{alpha:false,antialias:false,depth:false,stencil:false,failIfMajorPerformanceCaveat:true});
   if(!gl||!gl.getExtension('EXT_color_buffer_float'))throw Error('WebGL2 HDR indisponível');
-  const programs={},textures=[],targets=[],sprites=new Map();
+  const programs={},textures=[],targets=[],sprites=new Map(),materials=new Map();
   function shader(type,source){
    const s=gl.createShader(type);
    gl.shaderSource(s,source);gl.compileShader(s);
@@ -119,8 +220,9 @@
    if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));
    gl.useProgram(p);
    const u={p};
-   for(const key of ['param','extra','transform'])u[key]=gl.getUniformLocation(p,key);
+   for(const key of ['param','extra','transform','water'])u[key]=gl.getUniformLocation(p,key);
    ['src','aux','sky'].forEach((k,i)=>gl.uniform1i(gl.getUniformLocation(p,k),i));
+   if(name==='scatter')u.regions=gl.getUniformLocation(p,'regions[0]');
    return programs[name]=u;
   }
   function texture(repeat=false){
@@ -148,36 +250,54 @@
    gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t.tex,0);
    if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)throw Error('Framebuffer HDR incompleto');
   }
-  const scene=target(),a=target(),b=target(),source=texture();
+  const scene=target(),a=target(),b=target(),source=texture(),layerTexture=texture();
   let atlas,stars;
   const full=[1,0,0,0,1,0,0,0,1],zero=[0,0,0,0];
-  function quad(name,dest,src,param=zero,extra=zero,matrix=full){
+  function quad(name,dest,src,param=zero,extra=zero,matrix=full,water=zero){
    gl.bindFramebuffer(gl.FRAMEBUFFER,dest?.fbo??null);
    gl.viewport(0,0,dest?.w??output.width,dest?.h??output.height);
    const u=program(name);
    gl.useProgram(u.p);bind(src);
    gl.uniformMatrix3fv(u.transform,false,matrix);
-   gl.uniform4fv(u.param,param);gl.uniform4fv(u.extra,extra);
+   gl.uniform4fv(u.param,param);gl.uniform4fv(u.extra,extra);gl.uniform4fv(u.water,water);
    gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
   }
-  let sourceW=0,sourceH=0;
+  const uploadSizes=new WeakMap();
   function upload(t,img){
    bind(t);
-   if(t===source&&sourceW===img.width&&sourceH===img.height){
+   const size=uploadSizes.get(t);
+   if(size&&size.width===img.width&&size.height===img.height){
     gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,gl.RGBA,gl.UNSIGNED_BYTE,img);
     return;
    }
    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img);
-   if(t===source){sourceW=img.width;sourceH=img.height}
+   uploadSizes.set(t,{width:img.width,height:img.height});
   }
+  // Material maps are built once per original, never from the customized paint.
+  function material(body,id){
+   if(!materials.has(body)){
+    const tmp=document.createElement('canvas');
+    const w=tmp.width=512,h=tmp.height=Math.round(w*body.naturalHeight/body.naturalWidth);
+    const context=tmp.getContext('2d',{willReadFrequently:true});
+    context.drawImage(body,0,0,w,h);
+    const bytes=root.GearLineMaterials.derive(w,h,context.getImageData(0,0,w,h).data,id);
+    gl.activeTexture(gl.TEXTURE0);
+    const tex=texture();
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,bytes);
+    materials.set(body,tex);
+   }
+   return materials.get(body);
+  }
+  const regions=new Float32Array(16*4);
   function draw(base,f){
    const {width:w,height:h}=base.canvas,{W,H,q,scroll,top,night,forest,street}=f;
    if(output.width!==w||output.height!==h){output.width=w;output.height=h}
    allocate(scene,w,h);
    upload(source,base.canvas);
-   if(q.noise&&!atlas){atlas=tile(root.GearLineNoise.atlas());stars=tile(root.GearLineNoise.sky())}
+   const wet=night&&(q.refraction||q.caustics);
+   if((q.noise||wet)&&!atlas){atlas=tile(root.GearLineNoise.atlas());stars=tile(root.GearLineNoise.sky())}
    bind(atlas||null,1);bind(stars||null,2);
-   quad('world',scene,source,[W,H,scroll,top],[+q.noise,+night,+forest,0]);
+   quad('world',scene,source,[W,H,scroll,top],[+q.noise,+night,+forest,+wet],full,[f.time,+q.refraction,+q.caustics,0]);
    function rect(x,y,rx,ry){return [2*rx/W,0,0,0,2*ry/H,0,(x-rx)/W,(y-ry)/H,1]}
    gl.enable(gl.BLEND);
    if(q.bloom&&f.lamps){
@@ -190,7 +310,30 @@
    if(q.shadow)for(const car of f.cars){
     quad('shadow',scene,null,[-car.light*.22,0,0,0],zero,rect(car.x,car.y,car.size*.72,car.size*.078));
    }
-   upload(source,layer);quad('front',scene,source);
+   // Retain the original background for glass instead of copying the HDR framebuffer.
+   const foreground=q.refraction?layerTexture:source;
+   upload(foreground,layer);quad('front',scene,foreground);
+   if(q.materials||q.refraction){
+    bind(foreground,1);bind(source,2);
+    for(const c of f.cars){
+     const {body,m,bw,bh,light}=c;
+     // Opponent ahead presents its rear lamps. A following car presents its headlights.
+     let nearest=Infinity,lamp=zero;
+     for(const other of f.cars){
+      if(other===c)continue;
+      const rear=other.x>c.x;
+      const dx=(other.x+(rear?-.46:.46)*other.size-c.x)/c.size;
+      const dy=(other.y-c.y)/c.size;
+      const dist=Math.hypot(dx,dy);
+      if(dist<nearest){
+       nearest=dist;
+       lamp=[dx,dy,rear?(other.braking ? .70 : .16):.60,+rear];
+      }
+     }
+     quad('surface',scene,material(body,c.id),[+q.materials,+q.refraction,light,0],lamp,
+      [m.a*bw/w,m.b*bw/h,0,m.c*bh/w,m.d*bh/h,0,m.e/w,m.f/h,1]);
+    }
+   }
    gl.blendFunc(gl.ONE,gl.ONE);
    if(q.rim)for(const c of f.cars){
     const {body,m,bw,bh,light}=c;
@@ -204,15 +347,34 @@
     quad('cloud',scene,null,[...rgb,alpha],[depth,0,0,0],rect(x,y,rx,ry));
    }
    gl.disable(gl.BLEND);
+   const composite=scene.tex;
+   if(q.scatter){
+    allocate(a,Math.ceil(w/2),Math.ceil(h/2));
+    const u=program('scatter');
+    gl.useProgram(u.p);
+    let count=0;
+    for(const {x,y,size} of f.cars){
+     if(count===16)break;
+     regions.set([(x-.472*size)/W,(y-.195*size)/H,.11*size/W,.163*size/H,
+      (x+.45*size)/W,(y-.17*size)/H,.06*size/W,.082*size/H],count*4);
+     count+=2;
+    }
+    gl.uniform4fv(u.regions,regions);
+    // Reuse the half-resolution bloom target for the diffuse contribution.
+    quad('scatter',a,scene.tex,[count,0,0,0]);
+    gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);
+    quad('front',scene,a.tex);
+    gl.disable(gl.BLEND);
+   }
    if(q.bloom){
     const halfW=Math.ceil(w/2),halfH=Math.ceil(h/2);
     allocate(a,halfW,halfH);allocate(b,halfW,halfH);
-    quad('threshold',a,scene.tex);
+    quad('threshold',a,composite);
     quad('blur',b,a.tex,[1.5/halfW,0,0,0]);
     quad('blur',a,b.tex,[0,1.5/halfH,0,0]);
    }
    bind(q.bloom?a.tex:null,1);
-   quad('present',null,scene.tex,[+q.bloom,+q.tone,0,0]);
+   quad('present',null,composite,[+q.bloom,+q.tone,0,0]);
    if(gl.isContextLost()||gl.getError()!==gl.NO_ERROR)throw Error('Falha na composição');
    base.drawImage(output,0,0);
   }
@@ -253,18 +415,18 @@
    }
    ctx.resetTransform();ctx.clearRect(0,0,width,height);
    ctx.setTransform(base.getTransform());ctx.imageSmoothingQuality='high';
-   const f={ctx,W,H,q,cars:[],clouds:[],base};
+   const f={ctx,W,H,q,cars:[],clouds:[],base,time:reduce?0:t*.001};
    base.lampEmitters=false;
    ctx.gearFrame=f;
    return f;
   }catch(e){console.warn(e);fail('WebGL2 HDR indisponível.');return null}
  }
- function sprite(ctx,body,bw,bh,x,y,size){
+ function sprite(ctx,body,bw,bh,x,y,size,braking,id){
   const f=ctx.gearFrame;
-  if(!f||(!f.q.rim&&!f.q.shadow))return;
+  if(!f||(!f.q.rim&&!f.q.shadow&&!f.q.materials&&!f.q.refraction&&!f.q.scatter))return;
   // Light points towards the nearest street lamp. Cast its shadow away.
   const dx=f.street?Math.sin((271-f.lamp-x)*Math.PI/300):.65;
-  f.cars.push({body,bw,bh,m:ctx.getTransform(),x,y,size,light:dx});
+  f.cars.push({id,body,bw,bh,m:ctx.getTransform(),x,y,size,braking,light:dx});
  }
  function vapor(f,fx,origin,y,model,width,pipe,nitro,t){
   if(!f?.q.vapor)return;

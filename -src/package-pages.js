@@ -5,7 +5,9 @@ const fs=require('node:fs');
 const path=require('node:path');
 const root=path.resolve(__dirname,'..');
 const release=process.argv.includes('--release');
-const output=path.join(root,process.argv.includes('--stage14')?'-preview/-apk14':process.argv.includes('--qa')?'-preview/-qa-2712':release?'-LancamentoV83':'-PublicacaoV83');
+const androidOnly=process.argv.includes('--android');
+const apk='GearLine-8.4.0-beta.15.apk';
+const output=path.join(root,androidOnly?'-preview/-apk'+apk.split('.')[3]:process.argv.includes('--qa')?'-preview/-qa-2712':release?'-LancamentoV83':'-PublicacaoV83');
 const endpoint=new URL(process.argv[2]);
 if(endpoint.protocol!=='https:'||endpoint.pathname!=='/'||endpoint.search||endpoint.hash){
  throw new Error('Informe apenas o endereço HTTPS do servidor da corrida.');
@@ -18,7 +20,7 @@ const files=[
  '-Assets/Texture/motor-loja.webp','-Assets/Texture/pneus-loja.webp','-Assets/Texture/turbo-loja.webp',
  '-src/portraits.css','-Assets/-Brand/login-br.webp','-Assets/-Brand/pilotos-br.webp',
  '-src/home.css','-src/home-icons.svg','-Assets/Texture/garagem-br.webp',
- ...process.argv.includes('--stage14')?[]:['GearLine-8.4.0-beta.14.apk'],
+ ...(androidOnly?[]:[apk]),
  'sw.js','-src/mobile-fit.css','-src/install.css','-src/install.js','-src/settings.js','-src/settings.css',
  '-Assets/-Brand/gl-v2-192.png','-Assets/-Brand/gl-v2-512.png','-Assets/-Brand/gl-v2-maskable-512.png',
  'index.html', 'favicon.png', 'favicon.ico', 'manifest.webmanifest', '-src/civic-assets.js',
@@ -26,7 +28,7 @@ const files=[
  '-src/login-scene.js', '-src/login-scene.css',
  '-src/accounts.js',
  '-src/-audio/sound-design.js','-src/-audio/music-worker.js','-src/-audio/mixer.js','-src/-audio/engine.js','-src/-audio/exhaust.js',
- '-src/race-physics.js','-src/race-online.js','-src/race-lobby.js','-src/community.js','-src/pilots.js','-src/free-online.js','-src/launch.js','-src/render-noise.js','-src/render-webgl.js','-src/game.js',
+ '-src/race-physics.js','-src/race-online.js','-src/race-lobby.js','-src/community.js','-src/pilots.js','-src/free-online.js','-src/launch.js','-src/render-noise.js','-src/render-materials.js','-src/render-webgl.js','-src/game.js',
  '-src/package-pages.js',
  '-src/refreshed-car-assets.js', '-src/visual-feedback.js', '-src/visual-refresh.css', '-src/official-track.js', '-src/official-race-hud.css', '-src/pilot-interface.css',
  '-src/wheel-art.js', '-src/body-art.js',

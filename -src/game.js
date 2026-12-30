@@ -779,7 +779,7 @@ function vehicle(ctx,cx,ground,width,angle,tilt,braking=false,remote=null,speed=
   }
   ctx.globalAlpha=1;
  }
- if(ctx.gearFrame)globalThis.GearLineRender.sprite(ctx,body,model.width,model.height,cx,ground,width);
+ if(ctx.gearFrame)globalThis.GearLineRender.sprite(ctx,body,model.width,model.height,cx,ground,width,braking,model.id);
  ctx.drawImage(image,0,0,model.width,model.height);
  if(driverLayer){
   if(ready(driverLayer))ctx.drawImage(driverLayer,0,0,model.width,model.height);
@@ -2026,7 +2026,7 @@ function drawRoad(t,dt){
    const rivalGround=street?GearLineStreetTrack.rivalGround:410;
    if(!frame?.q.shadow){x.fillStyle='#080c10aa';x.beginPath();x.ellipse(rivalX,rivalGround,width*.42,8,0,0,Math.PI*2);x.fill();}
    drawRivalSpeedLines(x,rivalX,rivalWidth);
-   vehicle(x,rivalX,rivalGround,rivalWidth,rival.wheelAngle,0,false,rival,rival.speed,rival.rpm,reducedMotion.matches?null:rival.suspension,street);
+   vehicle(x,rivalX,rivalGround,rivalWidth,rival.wheelAngle,0,rival.braking===true,rival,rival.speed,rival.rpm,reducedMotion.matches?null:rival.suspension,street);
    rivalLabel=()=>{
     if(onlineRace)drawPilotTag(x,rival,rivalX,410,rivalWidth,rival.model,w);
     else{x.font='bold 13px Arial';x.textAlign='center';x.fillStyle='#f5eddb';x.fillText('RIVAL',rivalX,286);x.textAlign='left';}
@@ -2170,6 +2170,7 @@ function updateOnlineRace(now,dt){
   const previous=driver.dist;
   driver.dist=Math.max(driver.dist,snapshot.distance);
   driver.speed=snapshot.speed;
+  driver.braking=!state.result&&snapshot.braking===true;
   driver.gear=snapshot.gear;
   if(driver===car&&state.phase==='countdown'&&snapshot.gear===0){
    advanceCountdown(driver,selectedVehicle(),activeSetup().upgrades,keys.w||keys.arrowup||touch.throttle,dt);
