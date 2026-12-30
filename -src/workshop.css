@@ -48,3 +48,6 @@
  #partsBay .partCard h3{font-size:clamp(17px,2.65vw,24px)}
  #partsBay #partsBody{padding-top:1.4vh}
 }
+
+#partsConfirm .quotePower{color:#c4ff21;font-weight:800}
+@media(max-height:450px){#partsConfirm p{margin:7px 0;font-size:13px}}

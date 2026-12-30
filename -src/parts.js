@@ -222,7 +222,18 @@
   part.condition=100;
   return part;
  }
- const api={catalog,matches,init,restore,buy,fit,wear,repairCost,repair};
+ // Compare against the equipped part, including a factory turbo already in base power.
+ function quote(product,current,model,turboPower,hp,cash,free=false){
+  const gain=p=>{
+   if(!p)return 0;
+   if(p.key==='engineLevel')return [0,25,45,70][p.level];
+   if(p.key==='turboLevel')return Math.max(0,turboPower[p.level]-(model.factoryTurbo?turboPower[1]:0));
+   return p.key==='exhaust'?10:0;
+  };
+  const balance=cash-(free===true?0:product.price);
+  return {balance,affordable:Number.isSafeInteger(balance)&&balance>=0,after:hp+gain(product)-gain(current)};
+ }
+ const api={quote,catalog,matches,init,restore,buy,fit,wear,repairCost,repair};
  if(typeof module==='object'&&module.exports)module.exports=api;
  else scope.GearParts=api;
 })(globalThis,typeof GearLineRacePhysics==='undefined'?require('./race-physics.js'):GearLineRacePhysics);

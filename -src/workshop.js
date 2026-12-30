@@ -32,16 +32,24 @@ const openParts=(()=>{
   content.scrollTop=0;notify('');draw();
  }
  function purchase(product){
-  const id=data.vehicleId;
-  const confirm=action('Comprar',()=>{
+  const profile=data,id=data.vehicleId,model=selectedVehicle(),cash=data.cash;
+  const equipped=()=>data.parts.find(p=>p.vehicle===id&&p.installed&&p.key===product.key);
+  const current=equipped(),hp=power(),free=accounts?.unlimitedCash===true;
+  const previous=GearParts.catalog(model).find(p=>current&&GearParts.matches(p,current));
+  const q=GearParts.quote(product,current,model,tuning.turboPower,hp,cash,free);
+  const confirm=action('Comprar',q.affordable?()=>{
    checkout.close();
-   if(id!==data.vehicleId)throw Error('O carro selecionado mudou.');
+   if(profile!==data||id!==data.vehicleId||cash!==data.cash||current!==equipped()||hp!==power()||free!==(accounts?.unlimitedCash===true))
+    throw Error('A garagem mudou. Confira o orçamento novamente.');
    purchasePart(product.key,product.level,product.motor);
-   changeView('inventory');
+   changeView('inventory',product.group);
    notify('Peça guardada. Toque em Instalar para usá-la.');
-  },'lime');
-  checkout.replaceChildren(element('small','','LOJA  /  '+selectedVehicle().shortName),
-   element('h2','',product.label),element('p','',formatCash(product.price)+' · A peça vai para o inventário. A instalação é gratuita.'),
+  }:null,'lime');
+  checkout.replaceChildren(element('small','','LOJA  /  '+model.shortName),
+   element('h2','',product.label),
+   element('p','',previous?'Substitui '+previous.label+' ao instalar. A peça atual volta ao estoque.':'A peça vai para o inventário. Instalação gratuita.'),
+   element('p','quotePower',hp===q.after?stats(product,model):'Após instalar · '+hp+' → '+q.after+' cv'),
+   element('p','',free?'Sem custo':formatCash(product.price)+' · '+(q.affordable?'Saldo após compra '+formatCash(q.balance):'Faltam '+formatCash(-q.balance))),
    action('Cancelar',()=>checkout.close()),confirm);
   checkout.showModal();
  }

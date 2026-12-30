@@ -6,7 +6,7 @@ const path=require('node:path');
 const root=path.resolve(__dirname,'..');
 const release=process.argv.includes('--release');
 const androidOnly=process.argv.includes('--android');
-const apk='GearLine-8.4.0-beta.16.apk';
+const apk='GearLine-8.4.0-beta.17.apk';
 const output=path.join(root,androidOnly?'-preview/-apk'+apk.split('.')[3]:process.argv.includes('--qa')?'-preview/-qa-2712':release?'-LancamentoV83':'-PublicacaoV83');
 const endpoint=new URL(process.argv[2]);
 if(endpoint.protocol!=='https:'||endpoint.pathname!=='/'||endpoint.search||endpoint.hash){
@@ -14,7 +14,7 @@ if(endpoint.protocol!=='https:'||endpoint.pathname!=='/'||endpoint.search||endpo
 }
 
 const files=[
- '-src/economy.js',...(process.argv.includes('--qa')?['-src/player-market.js','-src/player-market.css']:[]),
+ '-src/economy.js','-src/player-market.js','-src/player-market.css',
  ...'cambio nitro escape suspensao backfire ap c20ne 2jz k20 4b11t tu5 chevette'.split(' ').map(id=>'-Assets/Texture/'+id+'-loja.webp'),
  '-src/parts.js','-src/parts-shop.css','-src/workshop.js','-src/workshop.css',
  '-Assets/Texture/motor-loja.webp','-Assets/Texture/pneus-loja.webp','-Assets/Texture/turbo-loja.webp',
@@ -174,12 +174,6 @@ html=html.replace(/<script src="-src\/race-online\.js[^"]*"><\/script>/,
  `<script src="-src/pages-config.js?v=${version}"></script>\n$&`);
 html=html.replace(/-src\/(race-online)\.js\?v=[^"]+/g,`-src/$1.js?v=${version}`);
 html=html.replace('<title>','<meta name="robots" content="noindex,nofollow">\n<title>');
-// Negotiations stay in the offline QA build until server-side validation is available.
-if(!process.argv.includes('--qa')){
- html=html.replace(/ *<button [^>]*onclick="openPlayerMarket\(\)"[^>]*>.*?<\/button>/,'')
-  .replace(/<script src="-src\/player-market.js[^"]*"><\/script>/,'')
-  .replace(/<link [^>]*href="-src\/player-market.css[^"]*">/,'');
-}
 fs.writeFileSync(entry,html);
 
 // The package is only good if every reference it serves resolves. A missing

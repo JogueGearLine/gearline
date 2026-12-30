@@ -211,7 +211,15 @@ function createGearLineAccounts() {
    if(action==='sell')Object.assign(args,{p_kind:params.kind,p_item:params.item,p_price:params.price});
    if(action==='buy'||action==='cancel')args.p_id=params.id;
    const rpc=action==='list'?'collect':action;
-   const result=check(await client.rpc('gearline_market_'+rpc,args));
+   const send=async()=>check(await client.rpc('gearline_market_'+rpc,args));
+   let result;
+   try{result=await send()}
+   catch(error){
+    // Only a purchase has an idempotent receipt. Reuse the original revision.
+    const uncertain=error?.name==='TypeError'||error?.code===''||error?.status===0;
+    if(action!=='buy'||!uncertain||account!==current||current.pending||current.conflict)throw error;
+    result=await send();
+   }
    if(result){
     // A newer local save must never overwrite a purchase we just committed.
     if(account!==current||current.pending||!result.progress||!(Number(result.revision)>current.revision)){
