@@ -6,7 +6,7 @@ const path=require('node:path');
 const root=path.resolve(__dirname,'..');
 const release=process.argv.includes('--release');
 const androidOnly=process.argv.includes('--android');
-const apk='GearLine-8.4.0-beta.17.apk';
+const apk='GearLine-8.4.0-beta.18.apk';
 const output=path.join(root,androidOnly?'-preview/-apk'+apk.split('.')[3]:process.argv.includes('--qa')?'-preview/-qa-2712':release?'-LancamentoV83':'-PublicacaoV83');
 const endpoint=new URL(process.argv[2]);
 if(endpoint.protocol!=='https:'||endpoint.pathname!=='/'||endpoint.search||endpoint.hash){
@@ -156,6 +156,7 @@ if(!process.argv.includes('--civic-online')){
 fs.writeFileSync(path.join(output,'.nojekyll'),'');
 fs.writeFileSync(path.join(output,'robots.txt'),'User-agent: *\nDisallow: /\n');
 fs.writeFileSync(path.join(output,'-src/pages-config.js'),
+ 'window.GEARLINE_SERVER_SHOP='+(process.argv.includes('--qa')&&process.argv.includes('--server-shop'))+';\n'+
  'window.GEARLINE_DUEL_ENDPOINT='+JSON.stringify(endpoint.origin)+';\n'+
  'window.GEARLINE_NEW_CARS_AVAILABLE='+process.argv.includes('--new-cars-online')+';\n'+
  'window.GEARLINE_NEW_CARS_ONLINE='+process.argv.includes('--new-cars-online')+';\n'+

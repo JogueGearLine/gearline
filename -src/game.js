@@ -659,10 +659,32 @@ function renderDealer(){
  }
 }
 
-function buyVehicle(id){
+let dealerPending=false;
+async function buyVehicle(id){
+ if(dealerPending)return;
  if(!data||data.marketCars?.includes(id)||!Object.hasOwn(dealerPrices,id)||data.ownedVehicles.includes(id)||!newVehicleAvailable(id))return;
  if(id==='civic'&&!civicPublished())return;
  const {price,currency}=dealerPrices[id];
+ if(accounts?.protectedShop===true){
+  const profile=data,button=$('buy-'+id);
+  dealerPending=true;
+  button.disabled=true;
+  button.textContent='Confirmando…';
+  try{
+   const receipt=await accounts.buyVehicle(id,profile,fresh,vehicles);
+   if(data!==profile)return;
+   if(receipt?.id!==id||!profile.ownedVehicles.includes(id))throw Error('Reabra a garagem para conferir a compra.');
+   if(!$('dealer').classList.contains('hidden'))show('home');
+   else renderProfile();
+   toast('Carro adicionado à garagem.','buy');
+  }catch(error){
+   if(data===profile)toast(error?.message||'Não foi possível confirmar a compra.','error');
+  }finally{
+   dealerPending=false;
+   if(data===profile&&!$('dealer').classList.contains('hidden'))renderDealer();
+  }
+  return;
+ }
  if(!dealerCurrencies[currency].unlimited()){
   if(data[currency]<price){toast('Saldo insuficiente.','error');return;}
   data[currency]-=price;
@@ -2257,7 +2279,7 @@ function finishOnlineRace(state,own,other){
   wagerStatus.classList.remove('hidden');
  }
  const validPass=!abandoned&&!own.falseStart&&Number.isFinite(own.time);
- void settleOnlineEquipment(validPass,Boolean(reward||wager||state.rewardPending));
+ void settleOnlineEquipment(validPass,Boolean(reward||wager||state.rewardPending),own.time);
  $('resulttitle').textContent=abandoned?'RIVAL SAIU':own.falseStart?'QUEIMA DE LARGADA'
   :tied?'EMPATE':won?'VOCÊ VENCEU!':winnerId?'RIVAL VENCEU':'TEMPO ESGOTADO';
  delete $('result').dataset.tutorial;
@@ -2538,13 +2560,14 @@ function finishRace(){
  const reachedTarget=stage?.limit==null||Number(car.finishTime.toFixed(2))<=stage.limit;
  const passed=Boolean(stage)&&!penalty&&(rival?won:reachedTarget);
  const firstCompletion=passed&&activeCampaignStage===data.campaignCompleted;
+ const protectedRace=typeof accounts!=='undefined'&&accounts?.protectedShop===true;
  const completedTutorial=training&&!data.tutorialCompleted&&!penalty&&Number.isFinite(car.finishTime);
  const reward=training?(completedTutorial?tutorialCashReward:0):stage?(firstCompletion?stage.reward:0):won?500:0;
  const xp=training?0:stage?(firstCompletion?120:0):won?120:0;
  const record=raceTracks[trackId].record;
  const newRecord=!training&&!street&&!penalty&&(!data[record]||car.finishTime<data[record]);
  if(training){
-  if(completedTutorial){
+  if(completedTutorial&&!protectedRace){
    data.tutorialCompleted=true;
    data.tutorialSeen=true;
    data.cash+=reward;
@@ -2554,19 +2577,21 @@ function finishRace(){
   $('trainingResult').textContent=completedTutorial?'Tutorial concluído. Você recebeu '+formatCash(reward)+'.':'Você completou os 402 m com o Gol emprestado.';
   $('trainingResult').classList.remove('hidden');
  }else if(street){
-  if(won){data.cash+=reward;data.xp+=xp;}
+  if(!protectedRace&&won){data.cash+=reward;data.xp+=xp;}
   $('carRecord').classList.add('hidden');
   $('trainingResult').textContent=rival?'Arrancada de rua.':'Treino de rua. O tempo vale para esta passada.';
   $('trainingResult').classList.remove('hidden');
  }else{
-  if(firstCompletion)data.campaignCompleted++;
-  data.races++;
-  if(won)data.wins++;
-  data.cash+=reward;
-  data.xp+=xp;
-  data.maxSpeed=Math.max(data.maxSpeed,car.max);
-  if(newRecord)data[record]=car.finishTime;
-  renderCarRecord(car.finishTime,!penalty,true);
+  if(!protectedRace){
+   if(firstCompletion)data.campaignCompleted++;
+   data.races++;
+   if(won)data.wins++;
+   data.cash+=reward;
+   data.xp+=xp;
+   data.maxSpeed=Math.max(data.maxSpeed,car.max);
+   if(newRecord)data[record]=car.finishTime;
+  }
+  renderCarRecord(car.finishTime,!penalty,!protectedRace);
  }
  renderRaceSplits('playerSplits',car,!penalty);
  renderRaceFeedback();
@@ -2596,6 +2621,16 @@ function finishRace(){
   :stage?(passed?'PROVA CONCLUÍDA':'OBJETIVO NÃO ATINGIDO')
   :!rival?(newRecord?'NOVO RECORDE!':'LINHA CRUZADA')
   :tied?'EMPATE':won?'VOCÊ VENCEU!':'RIVAL VENCEU';
+ if(protectedRace){
+  const snapshot=takeEquipment();
+  show('result');
+  if(!penalty&&Number.isFinite(car.finishTime)){
+   void settleProtectedRace(snapshot,{kind:training?'tutorial':street?'street':'track',
+    time:car.finishTime,distance:raceDistance,won,stage:stage?activeCampaignStage+1:null},
+    {stage,passed,speed:car.max});
+  }
+  return;
+ }
  if(!training){
   const worn=finishEquipment(!penalty&&Number.isFinite(car.finishTime));
   if(worn||won||!street)save();

@@ -43,24 +43,34 @@ async function marketAction(action,params={}){
 let raceEquipment=null;
 function rememberEquipment(){
  raceEquipment=null;
- if(mode!=='race'||loanedTraining)return;
+ if(mode!=='race')return;
+ if(loanedTraining){
+  if(accounts?.protectedShop)raceEquipment={profile:data,id:'gol',ids:[]};
+  return;
+ }
  const id=data.vehicleId;
  const ids=data.parts.filter(p=>p.vehicle===id&&p.installed).map(p=>p.id);
- if(ids.length)raceEquipment={profile:data,id,ids};
+ if(ids.length||accounts?.protectedShop)raceEquipment={profile:data,id,ids};
 }
 function takeEquipment(){
  const equipment=raceEquipment;
  raceEquipment=null;
  return equipment;
 }
-async function settleOnlineEquipment(valid,refreshWallet){
+async function settleOnlineEquipment(valid,refreshWallet,time){
  const snapshot=takeEquipment();
+ const protectedDuel=accounts?.protectedShop&&valid&&snapshot?.ids.length;
+ const meters=protectedDuel?raceDistance:null;
+ if(protectedDuel)$('result').inert=true;
  try{
   if(refreshWallet)await syncRaceWallet();
-  if(finishEquipment(valid,snapshot))await accounts.save(data);
+  if(accounts?.protectedShop){
+   if(protectedDuel&&snapshot.profile===data&&!running)
+    await settleProtectedRace(snapshot,{kind:'duel',distance:meters,time,won:false,stage:null});
+  }else if(finishEquipment(valid,snapshot))await accounts.save(data);
  }catch{
   toast('Confira o saldo e o inventário ao reabrir o perfil.');
- }
+ }finally{if(protectedDuel)$('result').inert=false}
 }
 function finishEquipment(valid,snapshot=takeEquipment()){
  if(!valid||!snapshot||snapshot.profile!==data)return false;
@@ -78,4 +88,47 @@ function finishEquipment(valid,snapshot=takeEquipment()){
  status.classList.toggle('repairSoon',low<=20);
  status.classList.remove('hidden');
  return true;
+}
+
+async function settleProtectedRace(snapshot,result,ui={}){
+ if(!snapshot||snapshot.profile!==data)return;
+ const duel=result.kind==='duel',tutorial=result.kind==='tutorial';
+ const screen=$('result'),wear=$('raceWear');
+ const active=()=>snapshot.profile===data&&!running&&!screen.classList.contains('hidden');
+ if(!duel){
+  $('resultcash').textContent=$('resultxp').textContent='Pendente';
+  if(ui.stage)$('campaignResult').textContent='Conferindo resultado…';
+  if(tutorial)$('trainingResult').textContent='Conferindo tutorial…';
+ }
+ screen.inert=true;
+ try{
+  const receipt=await accounts.settleRace({...result,vehicle:snapshot.id,ids:snapshot.ids},data,fresh,vehicles);
+  if(!active())return;
+  if(!duel){
+   $('resultcash').textContent='+'+formatCash(receipt.reward);
+   $('resultxp').textContent='+'+receipt.xp;
+   if(ui.stage)renderCampaignResult(ui.stage,ui.passed,receipt.reward);
+   if(tutorial)$('trainingResult').textContent=receipt.reward?'Tutorial concluído. Você recebeu '+formatCash(receipt.reward)+'.':'Tutorial concluído.';
+  }
+  if(snapshot.ids.length){
+   wear.textContent=receipt.broken?receipt.broken+' peça(s) retirada(s) por desgaste. Repare na Oficina.':
+    'Desgaste −1% · Menor vida útil '+receipt.low+'%'+(receipt.low<=20?' · Confira a Oficina.':'');
+   wear.classList.toggle('repairSoon',!!receipt.broken||receipt.low<=20);
+   wear.classList.remove('hidden');
+  }
+  if(result.kind==='track'){
+   data.maxSpeed=Math.max(data.maxSpeed||0,ui.speed);
+   renderCarRecord(result.time,true,true);
+   save();
+  }
+ }catch(error){
+  if(!active())return;
+  if(!duel){
+   $('resultcash').textContent=$('resultxp').textContent='—';
+   if(ui.stage){$('campaignNext').classList.add('hidden');$('campaignResult').textContent='Progresso não confirmado.'}
+   if(tutorial)$('trainingResult').textContent='Tutorial não confirmado.';
+  }
+  wear.textContent='Resultado não confirmado. Reabra o perfil para conferir saldo e peças.';
+  wear.classList.remove('hidden');
+ }finally{screen.inert=false}
 }

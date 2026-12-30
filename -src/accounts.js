@@ -166,7 +166,15 @@ function createGearLineAccounts() {
     ?check(await table().select('progress,revision,unlimited_cash').eq('user_id',user.id).single())
     :check(inserted);
   }
-  account={id:user.id,revision:Number(row.revision),unlimitedCash:row.unlimited_cash===true,pending:null,queue:Promise.resolve(),conflict:false};
+  // Only enable discovery on servers with the checkout migration. Never silently
+  // downgrade an enrolled account when the protection check fails.
+  let protectedShop=false;
+  if(window.GEARLINE_SERVER_SHOP===true){
+   const enrolled=check(await client.rpc('gearline_protected_profile'));
+   if(typeof enrolled!=='boolean')throw Error('Não foi possível verificar a loja.');
+   protectedShop=enrolled;
+  }
+  account={id:user.id,protectedShop,revision:Number(row.revision),unlimitedCash:row.unlimited_cash===true,pending:null,queue:Promise.resolve(),conflict:false};
   const profile=normalize(row.progress,fresh);
   if(vehicles)await restoreGarage(profile,vehicles,row.progress);
   return profile;
@@ -197,6 +205,56 @@ function createGearLineAccounts() {
    if(current.pending===snapshot)current.pending=null;
   });
   return current.queue;
+ }
+
+ async function transact(rpc,field,order,progress,fresh,vehicles){
+  const current=account;
+  if(!current?.protectedShop)throw Error('Loja online indisponível.');
+  if(current.purchasing)throw Error('Aguarde o pedido anterior.');
+  const request=crypto.randomUUID();
+  const payload=structuredClone(order);
+  const stale=()=>account!==current||current.conflict||current.pending;
+  const reload=()=>Error('Reabra o perfil para conferir o saldo e o inventário.');
+  current.purchasing=true;
+  try{
+   await flush();
+   if(stale())throw reload();
+   const task=async()=>{
+    if(stale())throw reload();
+    const args={p_request:request,[field]:payload,p_revision:current.revision};
+    let receipt;
+    for(let attempt=0;attempt<2;attempt++){
+     try{
+      const call=client.rpc(rpc,args);
+      const timed=typeof call.abortSignal==='function'&&typeof AbortSignal!=='undefined'&&AbortSignal.timeout;
+      receipt=check(await (timed?call.abortSignal(AbortSignal.timeout(10000)):call));
+      break;
+     }catch(error){
+      const uncertain=['TypeError','TimeoutError','AbortError'].includes(error?.name)||error?.code===''||error?.status===0;
+      if(uncertain&&!attempt&&!stale())continue;
+      if(error?.code==='P0001'&&error.message!=='GL_STALE_PROFILE'&&!attempt)
+       throw Error(error.message);
+      current.conflict=true;
+      throw reload();
+     }
+    }
+    if(stale()||!receipt?.progress||Number(receipt.revision)!==current.revision+1||
+       !Number.isSafeInteger(receipt.charged)||receipt.charged<0){
+     current.conflict=true;
+     throw reload();
+    }
+    // Keep saves blocked if the server committed but this build cannot parse its reply.
+    current.conflict=true;
+    const next=normalize(receipt.progress,fresh);
+    GearParts.restore(next,vehicles);
+    Object.assign(progress,next);
+    current.revision=Number(receipt.revision);
+    current.conflict=false;
+    return receipt;
+   };
+   current.queue=current.queue.then(task);
+   return await current.queue;
+  }finally{current.purchasing=false}
  }
 
  async function market(action,params,progress,fresh,vehicles){
@@ -281,6 +339,10 @@ function createGearLineAccounts() {
 
  return {
   load,save,flush,market,
+  checkout(...args){return transact('gearline_shop_checkout','p_order',...args)},
+  buyVehicle(...args){return transact('gearline_dealer_buy','p_vehicle',...args)},
+  settleRace(...args){return transact('gearline_race_checkout','p_result',...args)},
+  get protectedShop(){return account?.protectedShop===true},
   recoverStreetWagers,
   async refreshDuelProfile(progress,fresh,vehicles){
    const current=account;
