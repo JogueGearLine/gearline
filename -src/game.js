@@ -1940,6 +1940,7 @@ function drawRoad(t,dt){
  let x=drawingContext(roadCanvas,w,h);
  const renderer=globalThis.GearLineRender;
  const frame=renderer?.begin(x,w,h,t,reducedMotion.matches,GearLineSettings.blur);
+ if(frame)x=frame.world;
  x.screenBloom=!!frame?.q.bloom;
  let rivalLabel;
  const starting=mode==='race'&&(countdown>0||car.elapsed<1.2||(loanedTraining&&car.gear===0&&car.reactionTime===null));

@@ -6,7 +6,7 @@ const path=require('node:path');
 const root=path.resolve(__dirname,'..');
 const release=process.argv.includes('--release');
 const androidOnly=process.argv.includes('--android');
-const apk='GearLine-8.4.0-beta.15.apk';
+const apk='GearLine-8.4.0-beta.16.apk';
 const output=path.join(root,androidOnly?'-preview/-apk'+apk.split('.')[3]:process.argv.includes('--qa')?'-preview/-qa-2712':release?'-LancamentoV83':'-PublicacaoV83');
 const endpoint=new URL(process.argv[2]);
 if(endpoint.protocol!=='https:'||endpoint.pathname!=='/'||endpoint.search||endpoint.hash){

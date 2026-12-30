@@ -13,7 +13,30 @@
   if(!Number.isFinite(ms)||ms<=0||ms>3000)return 0;
   return ms>40?previous+1:Math.max(0,previous-2);
  }
- if(typeof module!=='undefined'){module.exports={quality,slowFrames};return}
+ // Only the internal shading buffers shrink. UI, controls and input canvases keep their dimensions.
+ function renderScale(slow,previous=1){
+  return Math.min(previous,slow>=12 ? .60 : slow>=6 ? .78 : 1);
+ }
+ // Recover one step only after three uninterrupted seconds with frame budget to spare.
+ function adaptiveFrame(state,ms){
+  if(ms>3000)return {slow:0,scale:1,stable:0};
+  const slow=slowFrames(state.slow,ms);
+  let scale=renderScale(slow,state.scale);
+  let stable=scale<1&&!slow&&ms>0&&ms<=25?state.stable+ms:0;
+  if(stable>=3000){scale=scale<.78 ? .78 : 1;stable=0}
+  return {slow,scale,stable};
+ }
+ function passes(q){
+  const list=['world','front','present'];
+  if(q.rim)list.push('rim');
+  if(q.shadow)list.push('shadow');
+  if(q.vapor||q.bloom)list.push('cloud');
+  if(q.materials||q.refraction)list.push('surface');
+  if(q.scatter)list.push('scatter');
+  if(q.bloom)list.push('threshold','blur');
+  return list;
+ }
+ if(typeof module!=='undefined'){module.exports={quality,slowFrames,renderScale,adaptiveFrame,passes};return}
  const vertex=`#version 300 es
  precision highp float;
  uniform mat3 transform;
@@ -40,7 +63,7 @@
   void main(){
    vec4 packedMap=texture(src,uv);
    if(packedMap.a<.015)discard;
-   vec2 screen=gl_FragCoord.xy/vec2(textureSize(aux,0));
+   vec2 screen=gl_FragCoord.xy/water.xy;
    vec4 pixel=texture(aux,screen);
    if(pixel.a<.02)discard;
    vec2 xy=packedMap.rg*2.-1.;
@@ -202,22 +225,35 @@
  };
  function create(){
   const output=document.createElement('canvas'),layer=document.createElement('canvas');
-  const ctx=layer.getContext('2d');
+  const ctx=layer.getContext('2d'),world=document.createElement('canvas').getContext('2d');
   const gl=output.getContext('webgl2',{alpha:false,antialias:false,depth:false,stencil:false,failIfMajorPerformanceCaveat:true});
   if(!gl||!gl.getExtension('EXT_color_buffer_float'))throw Error('WebGL2 HDR indisponível');
   const programs={},textures=[],targets=[],sprites=new Map(),materials=new Map();
   function shader(type,source){
    const s=gl.createShader(type);
    gl.shaderSource(s,source);gl.compileShader(s);
-   if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));
    return s;
   }
   const vs=shader(gl.VERTEX_SHADER,vertex);
+  const pending=new Map();
+  let checkFrame=true;
+  // Submit all links before waiting for a compiler result.
+  let prepared=null;
+  function prepare(q){
+   if(prepared&&features.every(k=>q[k]===prepared[k]))return;
+   prepared=q;
+   for(const name of passes(q)){
+    if(programs[name]||pending.has(name))continue;
+    const p=gl.createProgram(),fs=shader(gl.FRAGMENT_SHADER,header+shaders[name]);
+    gl.attachShader(p,vs);gl.attachShader(p,fs);gl.linkProgram(p);
+    pending.set(name,{p,fs});
+   }
+  }
   function program(name){
    if(programs[name])return programs[name];
-   const p=gl.createProgram(),fs=shader(gl.FRAGMENT_SHADER,header+shaders[name]);
-   gl.attachShader(p,vs);gl.attachShader(p,fs);gl.linkProgram(p);gl.deleteShader(fs);
-   if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));
+   const {p,fs}=pending.get(name);
+   if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p)||gl.getShaderInfoLog(fs)||gl.getShaderInfoLog(vs));
+   pending.delete(name);gl.deleteShader(fs);checkFrame=true;
    gl.useProgram(p);
    const u={p};
    for(const key of ['param','extra','transform','water'])u[key]=gl.getUniformLocation(p,key);
@@ -244,7 +280,7 @@
   }
   function allocate(t,w,h){
    if(t.w===w&&t.h===h)return;
-   t.w=w;t.h=h;bind(t.tex);
+   checkFrame=true;t.w=w;t.h=h;bind(t.tex);
    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA16F,w,h,0,gl.RGBA,gl.HALF_FLOAT,null);
    gl.bindFramebuffer(gl.FRAMEBUFFER,t.fbo);
    gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t.tex,0);
@@ -270,7 +306,7 @@
     gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,gl.RGBA,gl.UNSIGNED_BYTE,img);
     return;
    }
-   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img);
+   checkFrame=true;gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img);
    uploadSizes.set(t,{width:img.width,height:img.height});
   }
   // Material maps are built once per original, never from the customized paint.
@@ -290,10 +326,12 @@
   }
   const regions=new Float32Array(16*4);
   function draw(base,f){
-   const {width:w,height:h}=base.canvas,{W,H,q,scroll,top,night,forest,street}=f;
+   const {width,height}=f.world.canvas,{W,H,q,scroll,top,night,forest,street}=f;
+   const w=width,h=height;
+   prepare(q);
    if(output.width!==w||output.height!==h){output.width=w;output.height=h}
    allocate(scene,w,h);
-   upload(source,base.canvas);
+   upload(source,f.world.canvas);
    const wet=night&&(q.refraction||q.caustics);
    if((q.noise||wet)&&!atlas){atlas=tile(root.GearLineNoise.atlas());stars=tile(root.GearLineNoise.sky())}
    bind(atlas||null,1);bind(stars||null,2);
@@ -331,7 +369,7 @@
       }
      }
      quad('surface',scene,material(body,c.id),[+q.materials,+q.refraction,light,0],lamp,
-      [m.a*bw/w,m.b*bw/h,0,m.c*bh/w,m.d*bh/h,0,m.e/w,m.f/h,1]);
+      [m.a*bw/width,m.b*bw/height,0,m.c*bh/width,m.d*bh/height,0,m.e/width,m.f/height,1],[w,h,0,0]);
     }
    }
    gl.blendFunc(gl.ONE,gl.ONE);
@@ -341,7 +379,7 @@
      const t=texture();upload(t,body);sprites.set(body,t);
     }
     quad('rim',scene,sprites.get(body),[1.35/c.size,1.35*bw/(c.size*bh),light,street?1:0],zero,
-     [m.a*bw/w,m.b*bw/h,0,m.c*bh/w,m.d*bh/h,0,m.e/w,m.f/h,1]);
+     [m.a*bw/width,m.b*bw/height,0,m.c*bh/width,m.d*bh/height,0,m.e/width,m.f/height,1],[w,h,0,0]);
    }
    for(const [x,y,rx,ry,rgb,alpha,depth] of f.clouds){
     quad('cloud',scene,null,[...rgb,alpha],[depth,0,0,0],rect(x,y,rx,ry));
@@ -375,24 +413,27 @@
    }
    bind(q.bloom?a.tex:null,1);
    quad('present',null,composite,[+q.bloom,+q.tone,0,0]);
-   if(gl.isContextLost()||gl.getError()!==gl.NO_ERROR)throw Error('Falha na composição');
-   base.drawImage(output,0,0);
+   if(gl.isContextLost()||(checkFrame&&gl.getError()!==gl.NO_ERROR))throw Error('Falha na composição');
+   checkFrame=false;
+   if(f.scale<1)base.imageSmoothingQuality='low';
+   base.drawImage(output,0,0,base.canvas.width,base.canvas.height);
   }
   function dispose(){
    for(const t of textures)gl.deleteTexture(t);
    for(const t of targets)gl.deleteFramebuffer(t.fbo);
    for(const u of Object.values(programs))gl.deleteProgram(u.p);
-   gl.deleteShader(vs);output.width=layer.width=1;
+   for(const {p,fs} of pending.values()){gl.deleteProgram(p);gl.deleteShader(fs)}
+   gl.deleteShader(vs);output.width=layer.width=world.canvas.width=1;
   }
-  return {draw,ctx,dispose};
+  return {draw,ctx,world,dispose,prepare};
  }
 
- let renderer,blocked=false,last=0,slow=0;
+ let renderer,blocked=false,last=0,slow=0,scale=1,stable=0;
  function release(){
   renderer?.dispose();renderer=null;last=slow=0;
  }
  root.addEventListener('gearline-graphics',()=>{
-  blocked=false;last=slow=0;root.GearLineGraphics.status('');
+  blocked=false;last=slow=stable=0;scale=1;root.GearLineGraphics.status('');
   if(!quality(root.GearLineGraphics.current(),false,true))release();
  });
  function fail(reason){
@@ -405,18 +446,24 @@
   if(!flags||!features.some(k=>flags[k]))return null;
   const q=quality(flags,reduce,blur);
   if(!q)return null;
-  slow=slowFrames(slow,t-last);last=t;
+  ({slow,scale,stable}=adaptiveFrame({slow,scale,stable},last?t-last:Infinity));
+  last=t;
   if(slow>=24){fail('Desempenho abaixo do necessário.');return null}
   try{
    renderer??=create();
-   const {ctx}=renderer,{width,height}=base.canvas;
-   if(ctx.canvas.width!==width||ctx.canvas.height!==height){
-    ctx.canvas.width=width;ctx.canvas.height=height;
+   const {ctx}=renderer,world=scale<1?renderer.world:base;
+   const width=Math.max(1,Math.round(base.canvas.width*scale));
+   const height=Math.max(1,Math.round(base.canvas.height*scale));
+   for(const layer of [ctx,world]){
+    if(layer.canvas.width!==width||layer.canvas.height!==height){
+     layer.canvas.width=width;layer.canvas.height=height;
+    }
+    if(layer===ctx){layer.resetTransform();layer.clearRect(0,0,width,height)}
+    layer.setTransform(width/W,0,0,height/H,0,0);
+    layer.imageSmoothingQuality=scale<1?'low':'high';
    }
-   ctx.resetTransform();ctx.clearRect(0,0,width,height);
-   ctx.setTransform(base.getTransform());ctx.imageSmoothingQuality='high';
-   const f={ctx,W,H,q,cars:[],clouds:[],base,time:reduce?0:t*.001};
-   base.lampEmitters=false;
+   const f={ctx,world,W,H,q,scale,cars:[],clouds:[],base,time:reduce?0:t*.001};
+   world.lampEmitters=false;
    ctx.gearFrame=f;
    return f;
   }catch(e){console.warn(e);fail('WebGL2 HDR indisponível.');return null}
@@ -443,13 +490,36 @@
  function finish(f){
   if(!f)return;
   const {ctx,base}=f;
-  f.lamps=base.lampEmitters;
+  f.lamps=f.world.lampEmitters;
   ctx.gearFrame=null;
   base.save();base.resetTransform();
   try{renderer.draw(base,f)}
   catch(e){
-   base.drawImage(ctx.canvas,0,0);console.warn(e);fail('Efeitos desativados por falha gráfica.');
+   const {width,height}=base.canvas;
+   if(f.world!==base)base.drawImage(f.world.canvas,0,0,width,height);
+   base.drawImage(ctx.canvas,0,0,width,height);console.warn(e);fail('Efeitos desativados por falha gráfica.');
   }finally{base.restore()}
  }
+ function warmup(){
+  const settings=root.GearLineGraphics;
+  if(!settings||blocked||typeof GearLineSettings==='undefined')return;
+  const q=quality(settings.current(),GearLineSettings.reduceMotion,GearLineSettings.blur);
+  if(!q)return;
+  try{
+   renderer??=create();
+   renderer.prepare(q);
+   if((q.noise||q.refraction||q.caustics)&&root.requestIdleCallback){
+    const current=renderer;
+    root.requestIdleCallback(()=>{
+     if(current!==renderer||blocked)return;
+     root.GearLineNoise.atlas();
+     if(q.noise)root.GearLineNoise.sky();
+    });
+   }
+  }catch(e){console.warn(e);fail('WebGL2 HDR indisponível.')}
+ }
+ // The settings dialog and the initial menu are safe opportunities to queue compilation.
+ root.document?.getElementById('gameSettings')?.addEventListener('close',warmup);
+ root.addEventListener('load',warmup,{once:true});
  root.GearLineRender={begin,sprite,vapor,finish};
 })(globalThis);
