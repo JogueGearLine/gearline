@@ -32,6 +32,12 @@
 #gameSettings input[type=range]{width:100%;height:26px;touch-action:none}
 #gameSettings input[type=checkbox]{width:18px;height:18px;flex:none}
 #gameSettings output{color:var(--lime)}
+#gameSettings .graphics-effects{border-top:1px solid #2d404c}
+#gameSettings .effects-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(160px,100%),1fr));column-gap:12px}
+#gameSettings .effects-grid label{min-height:44px}
+#gameSettings .effects-note{font-size:13px;color:#adbec9;margin:6px 0 0}
+#effectsStatus{margin:0;font-size:13px;color:#ffcf8c}
+#effectsStatus:not(:empty){margin-top:8px}
 #gameSettings .settings-actions{border-top:1px solid #2d404c}
 #gameSettings #logout{margin-left:auto;color:#ffb3aa;border-color:#704540;background:#302124}
 #musicHeader:hover,#gameSettings button:hover{border-color:var(--lime)}

@@ -650,16 +650,17 @@ function renderDealer(){
   budget.textContent=owned||!available||hasUnlimitedBalance?''
    :shortfall>0?'Faltam '+format(shortfall):'Saldo restante · '+format(-shortfall);
   budget.classList.toggle('hidden',!budget.textContent);
-  button.disabled=owned||!available||!afford;
+  const listed=data.marketCars?.includes(id);
+  button.disabled=listed||owned||!available||!afford;
   button.closest('article').dataset.dealerState=owned?'owned':!available?'unavailable':!afford?'insufficient':'available';
   drawDealerCar(id);
-  button.textContent=owned?'Na garagem':!available?'Em breve':!afford?'Saldo insuficiente':'Comprar';
+  button.textContent=listed?'No mercado':owned?'Na garagem':!available?'Em breve':!afford?'Saldo insuficiente':'Comprar';
   button.setAttribute('aria-label',button.textContent+' · '+vehicles[id].shortName);
  }
 }
 
 function buyVehicle(id){
- if(!data||!Object.hasOwn(dealerPrices,id)||data.ownedVehicles.includes(id)||!newVehicleAvailable(id))return;
+ if(!data||data.marketCars?.includes(id)||!Object.hasOwn(dealerPrices,id)||data.ownedVehicles.includes(id)||!newVehicleAvailable(id))return;
  if(id==='civic'&&!civicPublished())return;
  const {price,currency}=dealerPrices[id];
  if(!dealerCurrencies[currency].unlimited()){
@@ -778,6 +779,7 @@ function vehicle(ctx,cx,ground,width,angle,tilt,braking=false,remote=null,speed=
   }
   ctx.globalAlpha=1;
  }
+ if(ctx.gearFrame)globalThis.GearLineRender.sprite(ctx,body,model.width,model.height,cx,ground,width);
  ctx.drawImage(image,0,0,model.width,model.height);
  if(driverLayer){
   if(ready(driverLayer))ctx.drawImage(driverLayer,0,0,model.width,model.height);
@@ -1902,8 +1904,8 @@ function drawFreeDriver(ctx,{peer,model,x,size,y}){
   freeDriverPaint.set(paintKey,{});
  }
  ctx.save();
- ctx.fillStyle='#080c10aa';
- ctx.beginPath();ctx.ellipse(x,y,size*.45,8,0,0,Math.PI*2);ctx.fill();
+ if(!ctx.gearFrame?.q.shadow){ctx.fillStyle='#080c10aa';
+ ctx.beginPath();ctx.ellipse(x,y,size*.45,8,0,0,Math.PI*2);ctx.fill();}
  vehicle(ctx,x,y,size,peer.wheelAngle,0,peer.braking,{model,color:peer.color,upgrades:{exhaust:peer.exhaust},paint:freeDriverPaint.get(paintKey)},peer.speed||0,peer.rpm||0);
  ctx.restore();
 }
@@ -1934,7 +1936,12 @@ function bumperOffset(model,width){
  return (bumperInset[model.id]||0)*width/1600;
 }
 function drawRoad(t,dt){
- const w=roadWidth,h=roadHeight,x=drawingContext(roadCanvas,w,h);
+ const w=roadWidth,h=roadHeight;
+ let x=drawingContext(roadCanvas,w,h);
+ const renderer=globalThis.GearLineRender;
+ const frame=renderer?.begin(x,w,h,t,reducedMotion.matches,GearLineSettings.blur);
+ x.screenBloom=!!frame?.q.bloom;
+ let rivalLabel;
  const starting=mode==='race'&&(countdown>0||car.elapsed<1.2||(loanedTraining&&car.gear===0&&car.reactionTime===null));
  const amberCount=countdown>0?Math.max(0,Math.min(3,4-Math.ceil(countdown))):0;
  const signal=penalty?'#ff504b':countdown<=0?'#77f783':null;
@@ -1978,6 +1985,14 @@ function drawRoad(t,dt){
  }
  if(starting&&!dragway)drawStartReflection(x,w/2,top,amberCount,signal);
  }
+ if(frame){
+  frame.scroll=freeConnection?freeConnection.position(car.dist)*GearLineFreeOnline.pixelsPerMeter:mode==='race'?-finishX:roadScroll;
+  frame.lamp=(roadScroll*.26+86)%600;
+  frame.street=street;frame.night=street||!!freeConnection;
+  frame.forest=mode==='free'&&!freeConnection;
+  frame.top=freeConnection?228:top;
+  x=frame.ctx;
+ }
  const freeRoad=mode==='free'?freeRoadGeometry():null;
  const ground=freeRoad?.y??(street?GearLineStreetTrack.playerGround:565);
  const width=freeRoad?.width??raceCarWidth;
@@ -2003,17 +2018,20 @@ function drawRoad(t,dt){
   drawWindStreaks(x,w,600);
  }
  for(const entry of freeDrivers)if(entry.y<ground)drawFreeDriver(x,entry);
- x.fillStyle='#080c10aa';x.beginPath();x.ellipse(cx,ground,width*.45,9,0,0,7);x.fill();
+ if(!frame?.q.shadow){x.fillStyle='#080c10aa';x.beginPath();x.ellipse(cx,ground,width*.45,9,0,0,7);x.fill();}
  if(rival){
   const rivalWidth=width*rivalCarScale;
   const rivalX=raceCarX(rival,rivalWidth)+(dragway?bumperOffset(rival.model,rivalWidth):0);
   if(rivalX>-width/2&&rivalX<w+width/2){
    const rivalGround=street?GearLineStreetTrack.rivalGround:410;
-   x.fillStyle='#080c10aa';x.beginPath();x.ellipse(rivalX,rivalGround,width*.42,8,0,0,Math.PI*2);x.fill();
+   if(!frame?.q.shadow){x.fillStyle='#080c10aa';x.beginPath();x.ellipse(rivalX,rivalGround,width*.42,8,0,0,Math.PI*2);x.fill();}
    drawRivalSpeedLines(x,rivalX,rivalWidth);
    vehicle(x,rivalX,rivalGround,rivalWidth,rival.wheelAngle,0,false,rival,rival.speed,rival.rpm,reducedMotion.matches?null:rival.suspension,street);
-   if(onlineRace)drawPilotTag(x,rival,rivalX,410,rivalWidth,rival.model,w);
-   else{x.font='bold 13px Arial';x.textAlign='center';x.fillStyle='#f5eddb';x.fillText('RIVAL',rivalX,286);x.textAlign='left';}
+   rivalLabel=()=>{
+    if(onlineRace)drawPilotTag(x,rival,rivalX,410,rivalWidth,rival.model,w);
+    else{x.font='bold 13px Arial';x.textAlign='center';x.fillStyle='#f5eddb';x.fillText('RIVAL',rivalX,286);x.textAlign='left';}
+   };
+   if(!frame)rivalLabel();
   }
  }
  // The starting tree is between the lanes, anchored to the painted line.
@@ -2048,10 +2066,12 @@ function drawRoad(t,dt){
   const noseY=ground+(suspension?.heave||0)+scale*(bodyDrop(model)-model.diameter/2+Math.cos(bodyTilt)*dy-Math.sin(bodyTilt)*dx);
   GearLineLaunch.lights(x,noseX,noseY,ground,street);
  }
- if(launchFx&&!reducedMotion.matches)for(const axle of launchFx.profile.axles){
+ if(frame)renderer.vapor(frame,launchFx,roadOrigin,ground,model,width,tailpipe,car.nitroActive,t);
+ if(!frame?.q.vapor&&launchFx&&!reducedMotion.matches)for(const axle of launchFx.profile.axles){
   GearLineLaunch.smoke(x,launchFx,roadOrigin,ground,axle,.5-model.wheels[axle].axle/model.width,width);
  }
  for(const entry of freeDrivers)if(entry.y>=ground)drawFreeDriver(x,entry);
+ if(frame){renderer.finish(frame);x=frame.base;rivalLabel?.()}
  for(const entry of freeDrivers)drawPilotTag(x,entry.peer,entry.x,entry.y,entry.size,entry.model,w);
  if(starting&&!dragway&&!mobileStarting)drawStartLights(x,w/2,amberCount,signal);
 }
@@ -2234,9 +2254,8 @@ function finishOnlineRace(state,own,other){
    :reward?'Você recebeu o total das duas apostas, incluindo a sua.':'Aposta de '+stake+' transferida ao vencedor.';
   wagerStatus.classList.remove('hidden');
  }
- if(reward||wager){
-  void syncRaceWallet().catch(()=>toast('Reabra o perfil para atualizar o saldo.'));
- }
+ const validPass=!abandoned&&!own.falseStart&&Number.isFinite(own.time);
+ void settleOnlineEquipment(validPass,Boolean(reward||wager||state.rewardPending));
  $('resulttitle').textContent=abandoned?'RIVAL SAIU':own.falseStart?'QUEIMA DE LARGADA'
   :tied?'EMPATE':won?'VOCÊ VENCEU!':winnerId?'RIVAL VENCEU':'TEMPO ESGOTADO';
  delete $('result').dataset.tutorial;
@@ -2284,6 +2303,8 @@ function startGame(which,raceKind='bot',selectedTrack=selectedRaceTrack(),connec
  $('firstDriveHint').classList.toggle('hidden',!guidedDrive);
  onlineRace=connection;
  mode=which==='race'?'race':'free';
+ $('raceWear').classList.add('hidden');
+ rememberEquipment();
  trackId=mode==='race'&&Object.hasOwn(raceTracks,selectedTrack)?selectedTrack:'night';
  if(raceTracks[trackId].street&&campaignIndex!==null){
   trackId=raceTracks[trackId].distance===600?'dusk':'night';
@@ -2531,7 +2552,7 @@ function finishRace(){
   $('trainingResult').textContent=completedTutorial?'Tutorial concluído. Você recebeu '+formatCash(reward)+'.':'Você completou os 402 m com o Gol emprestado.';
   $('trainingResult').classList.remove('hidden');
  }else if(street){
-  if(won){data.cash+=reward;data.xp+=xp;save();}
+  if(won){data.cash+=reward;data.xp+=xp;}
   $('carRecord').classList.add('hidden');
   $('trainingResult').textContent=rival?'Arrancada de rua.':'Treino de rua. O tempo vale para esta passada.';
   $('trainingResult').classList.remove('hidden');
@@ -2544,8 +2565,6 @@ function finishRace(){
   data.maxSpeed=Math.max(data.maxSpeed,car.max);
   if(newRecord)data[record]=car.finishTime;
   renderCarRecord(car.finishTime,!penalty,true);
-  save();
-  confirmRaceOnServer({distance:raceDistance,time:car.finishTime,won,penalty,stage:activeCampaignStage,reward,xp});
  }
  renderRaceSplits('playerSplits',car,!penalty);
  renderRaceFeedback();
@@ -2575,6 +2594,11 @@ function finishRace(){
   :stage?(passed?'PROVA CONCLUÍDA':'OBJETIVO NÃO ATINGIDO')
   :!rival?(newRecord?'NOVO RECORDE!':'LINHA CRUZADA')
   :tied?'EMPATE':won?'VOCÊ VENCEU!':'RIVAL VENCEU';
+ if(!training){
+  const worn=finishEquipment(!penalty&&Number.isFinite(car.finishTime));
+  if(worn||won||!street)save();
+  if(!street)confirmRaceOnServer({distance:raceDistance,time:car.finishTime,won,penalty,stage:activeCampaignStage,reward,xp});
+ }
  show('result');
 }
 $('raceRetry').onclick=()=>{

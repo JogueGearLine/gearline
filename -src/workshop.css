@@ -1,4 +1,4 @@
-#workshop,#marketAccess{background:linear-gradient(140deg,#1b242b,#080c10);border:1px solid #58646a;color:#fff}
+#workshop{background:linear-gradient(140deg,#1b242b,#080c10);border:1px solid #58646a;color:#fff}
 #workshop{width:min(92vw,800px);padding:clamp(12px,2.5vw,26px)}
 #workshop form{justify-content:center;position:relative;height:44px;margin-bottom:16px;font-size:clamp(28px,4vw,38px)}
 #workshop form button{position:absolute;right:0}
@@ -12,10 +12,7 @@
 .workChoices b:before{content:'';display:block;width:35px;height:4px;background:#c4ff21;transform:skew(-15deg);margin:0 0 10px}
 .workChoices span{font:600 clamp(12px,1.55vw,15px) Inter,Arial,sans-serif}
 .workChoices button:is(:hover,:focus-visible,:active){border-color:#c4ff21;color:#c4ff21}
-#marketAccess{width:min(92vw,480px)}
-#marketAccess p{line-height:1.5;color:#c3d1d9}
-#marketAccess .btn,#suspensionLink{margin-top:10px}
-#marketAccess a{display:flex;justify-content:center;text-decoration:none}
+#suspensionLink{margin-top:10px}
 #partsBay.bayDialog{padding:0;border-radius:0;max-width:none;max-height:100dvh;overflow:hidden;background-image:linear-gradient(#070a0dda,#090c10f2),url('../-Assets/Texture/garagem-br.webp')}
 #partsBay .partCard h3{color:white}
 #partsBay .noParts .lime{padding-inline:22px}
@@ -25,6 +22,12 @@
 #partsBay .partFilters{scrollbar-width:thin;padding-bottom:4px;gap:.8vw}
 #partsBay #firstUpgrade402{margin-top:12px;padding:12px 16px;border-left:3px solid var(--accent);background:#121920}
 #partsBay .partCard footer button:disabled{opacity:.55}
+#partsBay .partCard footer button{padding-inline:clamp(6px,1vw,14px);font-size:clamp(12px,1.55vw,14px)}
+#partsBay .partCard .repairPart{color:#caff63;background:#bfff2510;border:1px solid #bfff2545}
+#partsBay .partCard .repairSoon,#raceWear.repairSoon{color:#ffbd69;border-color:#ffbd6966}
+#partsBay .wearHint{color:#b4c4cb;font:500 13px/1.45 Inter,Arial,sans-serif;margin:14px 0}
+#partsConfirm button:disabled{opacity:.45;cursor:default}
+#raceWear{font-size:clamp(12px,1.4vw,16px);margin:5px auto}
 #partsBay header,#partsBay nav,#partsBody{padding-inline:max(3vw,env(safe-area-inset-left)) max(3vw,env(safe-area-inset-right))}
 #partsConfirm{max-height:90dvh}
 @media(orientation:portrait){

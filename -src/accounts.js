@@ -56,6 +56,7 @@ function createGearLineAccounts() {
   ?['gol','peugeot206','astra','chevette','lancer','kadett','civic'].filter(id=>Array.isArray(saved.ownedVehicles)&&saved.ownedVehicles.includes(id))
   :['gol','peugeot206'];
   base.vehicleId=base.ownedVehicles.includes(saved?.vehicleId)?saved.vehicleId:base.ownedVehicles[0]??null;
+  base.marketCars=Array.isArray(saved?.marketCars)?saved.marketCars.filter(id=>typeof id==='string'):[];
   // Absence means a legacy garage. An explicit empty array means no parts.
   if(Object.hasOwn(saved??{},'parts'))base.parts=Array.isArray(saved.parts)?structuredClone(saved.parts):[];
   base.caliperColors={};
@@ -152,7 +153,7 @@ function createGearLineAccounts() {
    const setup=p.vehicle==='gol'?saved:saved?.[p.vehicle==='peugeot206'?'peugeotSetup':p.vehicle+'Setup'];
    return setup?.upgrades?.motor!==p.motor;
   });
-  if(changed)await save(profile);
+  if(changed||!Array.isArray(saved?.parts))await save(profile);
  }
 
  async function load(user,fresh,vehicles){
@@ -198,6 +199,37 @@ function createGearLineAccounts() {
   return current.queue;
  }
 
+ async function market(action,params,progress,fresh,vehicles){
+  const current=account;
+  if(!current)throw Error('GL_SIGN_IN');
+  if(!['list','sell','buy','cancel'].includes(action))throw Error('GL_MARKET_ACTION');
+  await flush();
+  if(account!==current||current.conflict||current.pending)throw Error('GL_STALE_PROFILE');
+  const task=async()=>{
+   if(account!==current||current.conflict||current.pending)throw Error('GL_STALE_PROFILE');
+   const args={p_revision:current.revision};
+   if(action==='sell')Object.assign(args,{p_kind:params.kind,p_item:params.item,p_price:params.price});
+   if(action==='buy'||action==='cancel')args.p_id=params.id;
+   const rpc=action==='list'?'collect':action;
+   const result=check(await client.rpc('gearline_market_'+rpc,args));
+   if(result){
+    // A newer local save must never overwrite a purchase we just committed.
+    if(account!==current||current.pending||!result.progress||!(Number(result.revision)>current.revision)){
+     current.conflict=true;
+     throw Error('GL_STALE_PROFILE');
+    }
+    const next=normalize(result.progress,fresh);
+    GearParts.restore(next,vehicles);
+    Object.assign(progress,next);
+    current.revision=Number(result.revision);
+   }
+   if(action==='list')return check(await client.rpc('gearline_market_list'))??[];
+   return result?.id;
+  };
+  current.queue=current.queue.then(task);
+  return current.queue;
+ }
+
  async function socialPurchase(rpc,args,progress){
   const current=account;
   if(!current)throw new Error('GL_SIGN_IN');
@@ -240,7 +272,7 @@ function createGearLineAccounts() {
  }
 
  return {
-  load,save,flush,
+  load,save,flush,market,
   recoverStreetWagers,
   async refreshDuelProfile(progress,fresh,vehicles){
    const current=account;

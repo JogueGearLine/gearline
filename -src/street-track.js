@@ -75,6 +75,7 @@ const GearLineStreetTrack=(()=>{
    ctx.drawImage(block.naturalWidth?block:bairro,left,0,right-left,roadY);
    left=right;
   }
+  if(ctx.screenBloom){ctx.lampEmitters=true;return}
   if(!halo){
    halo=document.createElement('canvas');
    halo.width=halo.height=160;

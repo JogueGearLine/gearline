@@ -197,7 +197,32 @@
   }
   return depleted;
  }
- const api={catalog,matches,init,restore,buy,fit,wear};
+ function repairQuote(data,vehicles,id){
+  const part=init(data,vehicles).find(entry=>entry.id===id);
+  if(!part)throw Error('Peça ausente do inventário.');
+  if(part.listing)throw Error('Cancele o anúncio antes de reparar a peça.');
+  if(!Number.isFinite(part.condition)||part.condition<0||part.condition>100)
+   throw Error('Condição da peça inválida.');
+  const model=ownedModel(data,vehicles,part.vehicle);
+  const item=catalog(model).find(product=>matches(product,part));
+  if(!item)throw Error('Peça incompatível com este carro.');
+  // A full rebuild costs 40% of the catalog price. Round only the final bill.
+  return {part,cost:Math.ceil(item.price*(100-part.condition)*40/10000)};
+ }
+ function repairCost(data,vehicles,id){
+  return repairQuote(data,vehicles,id).cost;
+ }
+ function repair(data,vehicles,id,unlimitedCash=false){
+  const {part,cost}=repairQuote(data,vehicles,id);
+  if(!cost)throw Error('A peça já está em perfeito estado.');
+  if(unlimitedCash!==true){
+   if(!Number.isSafeInteger(data.cash)||data.cash<cost)throw Error('Saldo insuficiente.');
+   data.cash-=cost;
+  }
+  part.condition=100;
+  return part;
+ }
+ const api={catalog,matches,init,restore,buy,fit,wear,repairCost,repair};
  if(typeof module==='object'&&module.exports)module.exports=api;
  else scope.GearParts=api;
 })(globalThis,typeof GearLineRacePhysics==='undefined'?require('./race-physics.js'):GearLineRacePhysics);

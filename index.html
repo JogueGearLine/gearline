@@ -18,14 +18,15 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="GearLine">
 <link rel="apple-touch-icon" href="-Assets/-Brand/gl-v2-192.png">
-<link rel="stylesheet" href="-src/settings.css?v=20261227">
+<link rel="stylesheet" href="-src/settings.css?v=graphics1">
 <link rel="stylesheet" href="-src/install.css?v=20261228-gl">
 <link rel="stylesheet" href="-src/mobile-fit.css?v=20261228">
 <script src="-src/install.js?v=20261228-gl"></script>
 <link rel="stylesheet" href="-src/home.css?v=bay1">
 <link rel="stylesheet" href="-src/portraits.css?v=perfil1">
-<link rel="stylesheet" href="-src/parts-shop.css?v=motors13">
-<link rel="stylesheet" href="-src/workshop.css?v=motors13">
+<link rel="stylesheet" href="-src/parts-shop.css?v=service14">
+
+<link rel="stylesheet" href="-src/workshop.css?v=service14">
 </head>
 <body>
 <dialog id="glIntro" aria-label="Abertura GearLine">
@@ -35,7 +36,7 @@
  <button type="button" autofocus>Pular <span aria-hidden="true">››</span></button>
 </dialog>
 <script>GearLineInstall.intro()</script>
-<header class="top"><div><div><button class="brand brand-home" id="brandHome" type="button" aria-label="GearLine — voltar à tela inicial" disabled>GEAR<b>LINE</b></button></div><small>RUA • MÁQUINA • PRECISÃO</small></div><div class="topright"><a data-android-apk href="GearLine-8.4.0-beta.13.apk" download aria-label="Baixar GearLine para Android 8.4, beta 11, APK de 35 MB"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Baixar APK Android</a><span id="topuser">MODO OFFLINE</span><button type="button" id="musicHeader" class="hidden" aria-haspopup="dialog" aria-controls="gameSettings" data-audio-panel>
+<header class="top"><div><div><button class="brand brand-home" id="brandHome" type="button" aria-label="GearLine — voltar à tela inicial" disabled>GEAR<b>LINE</b></button></div><small>RUA • MÁQUINA • PRECISÃO</small></div><div class="topright"><a data-android-apk href="GearLine-8.4.0-beta.14.apk" download aria-label="Baixar GearLine para Android 8.4, beta 14, APK"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Baixar APK Android</a><span id="topuser">MODO OFFLINE</span><button type="button" id="musicHeader" class="hidden" aria-haspopup="dialog" aria-controls="gameSettings" data-audio-panel>
 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M10 2h4l.6 2.6 2 .9 2.4-1.3 2.8 3-1.3 2.3.7 1.8L23 12v2l-2.5.8-.9 2 1 2.2-2.8 2.2-2.2-1.3-1.4.6L14 23h-4l-.6-2.6-2-.9-2.4 1.2-2.8-3 1.3-2.3-.7-1.8L1 13v-2l2.5-.8.9-2-1-2.2 2.8-2.2 2.2 1.3 1.4-.6Z"/><circle cx="12" cy="12" r="3.6"/></svg>Configurações</button></div></header>
 <dialog id="gameSettings" aria-labelledby="settingsTitle">
  <div class="settings-head">
@@ -52,8 +53,21 @@
   </section>
   <section data-audio-panel><h3>Som</h3><div class="audio-controls"><label><span>Geral</span><input type="range" data-audio-setting="master" min="0" max="100" value="85"><output aria-hidden="true">85%</output></label><label><span>Motor</span><input type="range" data-audio-setting="engine" min="0" max="100" value="72"><output aria-hidden="true">72%</output></label><label><span>Efeitos</span><input type="range" data-audio-setting="effects" min="0" max="100" value="76"><output aria-hidden="true">76%</output></label><label><span>Música</span><input type="range" data-audio-setting="music" min="0" max="100" value="42"><output aria-hidden="true">42%</output></label><label class="audio-mute"><input type="checkbox" data-audio-setting="muted"> Silenciar tudo</label></div></section>
  </div>
+ <section class="graphics-effects" aria-labelledby="effectsTitle">
+  <h3 id="effectsTitle">Efeitos experimentais</h3>
+  <div class="effects-grid">
+   <label class="settings-toggle"><input type="checkbox" role="switch" data-effect="tone">Tons e contraste</label>
+   <label class="settings-toggle"><input type="checkbox" role="switch" data-effect="bloom">Brilho das luzes</label>
+   <label class="settings-toggle"><input type="checkbox" role="switch" data-effect="noise">Granulação</label>
+   <label class="settings-toggle"><input type="checkbox" role="switch" data-effect="rim">Luz de contorno</label>
+   <label class="settings-toggle"><input type="checkbox" role="switch" data-effect="shadow">Sombra do carro</label>
+   <label class="settings-toggle"><input type="checkbox" role="switch" data-effect="vapor">Vapor</label>
+  </div>
+  <p class="effects-note">Brilho das luzes requer qualidade alta. Movimento reduzido desativa brilho e vapor.</p>
+  <p id="effectsStatus" role="status"></p>
+ </section>
  <div class="settings-actions">
-  <a data-android-apk href="GearLine-8.4.0-beta.13.apk" download aria-label="Baixar GearLine para Android 8.4, beta 11, APK de 35 MB"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Baixar APK Android</a>
+  <a data-android-apk href="GearLine-8.4.0-beta.14.apk" download aria-label="Baixar GearLine para Android 8.4, beta 14, APK"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Baixar APK Android</a>
   <button type="button" id="logout">Logoff</button>
  </div>
 </dialog>
@@ -99,7 +113,7 @@
  <nav class="bayNav" aria-label="Menu principal">
   <button type="button" onclick="openFleet()"><svg aria-hidden="true" viewBox="0 0 32 32"><use href="-src/home-icons.svg?v=1#car"/></svg>Garagem</button>
   <button type="button" onclick="openWorkshop()"><svg aria-hidden="true" viewBox="0 0 32 32"><use href="-src/home-icons.svg?v=1#wrench"/></svg>Oficina</button>
-  <button type="button" onclick="openBay('marketAccess')"><svg aria-hidden="true" viewBox="0 0 32 32"><use href="-src/home-icons.svg?v=2#market"/></svg>Mercado</button>
+
   <button type="button" onclick="openParts('shop')"><svg aria-hidden="true" viewBox="0 0 32 32"><use href="-src/home-icons.svg?v=1#shop"/></svg>Loja</button>
   <button type="button" onclick="show('communityMenu')"><svg aria-hidden="true" viewBox="0 0 32 32"><use href="-src/home-icons.svg?v=1#friends"/></svg>Amigos</button>
   <button type="button" onclick="openMyTimes()"><svg aria-hidden="true" viewBox="0 0 32 32"><use href="-src/home-icons.svg?v=1#trophy"/></svg>Ranking</button>
@@ -126,12 +140,6 @@
   <button id="performance" onclick="openParts('inventory')"><b>Desempenho</b><span>Instalar e retirar peças</span></button>
   <button id="appearance" onclick="show('garage')"><b>Estética</b><span>Pintura, pinças e altura</span></button>
  </div>
-</dialog>
-<dialog id="marketAccess" class="bayDialog" aria-label="Mercado">
- <form method="dialog"><strong>Mercado de pilotos</strong><button aria-label="Fechar">×</button></form>
- <p>Teste a compra e venda de carros e peças com dois pilotos fictícios. Os negócios não afetam sua conta.</p>
- <a class="btn full" href="https://gearline.app.br/-mercado/Loja.html" target="_blank" rel="noopener noreferrer">Testar o mercado ↗</a>
- <button class="btn secondary full" onclick="openParts('shop')">Comprar peças para meu carro</button>
 </dialog>
 <dialog id="partsBay" class="bayDialog" aria-label="Loja e inventário">
  <header><button id="partsBack" aria-label="Voltar">←</button><h2>Loja</h2><select id="partsCar" aria-label="Carro"></select><b id="partsCash"></b></header>
@@ -325,6 +333,7 @@
   <p class="car-record hidden" id="carRecord"></p>
  </div>
  <p class="muted hidden" id="campaignResult"></p>
+ <p class="muted hidden" role="status" id="raceWear"></p>
  <p class="muted hidden" id="trainingResult"></p>
  <section id="raceFeedback402" class="hidden" aria-label="Análise da passada">
   <h2 class="eyebrow">Onde você perdeu tempo</h2>
@@ -341,7 +350,7 @@
 </section>
 </main><dialog id="raceNotice" class="race-notice hidden" aria-label="Convite de corrida" aria-live="polite"><div class="race-notice-copy"><span class="eyebrow">Convite de arrancada</span><strong id="raceNoticePilot"></strong><small id="raceNoticeDetail" class="muted"></small></div><div id="raceNoticeActions" class="row"><button id="raceNoticeAccept" class="btn" type="button">ACEITAR</button><button id="raceNoticeDecline" class="btn ghost" type="button">RECUSAR</button></div><p id="raceNoticeStatus" class="muted" role="status"></p></dialog><div id="toast" class="toast hidden"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js" integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ" crossorigin="anonymous"></script>
-<script src="-src/accounts.js?v=motors13"></script>
+<script src="-src/accounts.js?v=service14"></script>
 <script src="-src/civic-assets.js?v=20261222-civic-blender"></script>
 <script src="-src/refreshed-car-assets.js?v=20261222-civic-blender"></script>
 <script src="-src/wheel-art.js?v=84-cars3"></script>
@@ -357,12 +366,16 @@
 <script src="-src/drag-tree.js?v=reta2"></script>
 <script src="-src/official-track.js?v=reta1"></script>
 <script src="-src/bairro-sky.js?v=vila1"></script>
-<script src="-src/street-track.js?v=vila2"></script>
-<script src="-src/settings.js?v=20261227"></script>
+<script src="-src/street-track.js?v=graphics1"></script>
+<script src="-src/settings.js?v=graphics1"></script>
 <script src="-src/-audio/sound-design.js?v=20261226-escape"></script>
 <script src="-src/-audio/mixer.js?v=84-gol1"></script>
 <script src="-src/-audio/engine.js?v=motors13"></script>
-<script src="-src/-audio/exhaust.js?v=20261227-settings"></script>
-<script src="-src/launch.js?v=84-burn4"></script>
-<script src="-src/parts.js?v=motors13"></script>
-<script src="-src/game.js?v=motors13"></script><script src="-src/workshop.js?v=motors13"></script><script src="-src/visual-feedback.js?v=20261207-v86"></script></body></html>
+<script src="-src/-audio/exhaust.js?v=graphics1"></script>
+<script src="-src/launch.js?v=graphics1"></script>
+<script src="-src/parts.js?v=service14"></script>
+<script src="-src/economy.js?v=market1"></script>
+<script src="-src/render-noise.js?v=graphics1"></script>
+<script src="-src/render-webgl.js?v=graphics1"></script>
+<script src="-src/game.js?v=graphics1"></script><script src="-src/workshop.js?v=service14"></script>
+<script src="-src/visual-feedback.js?v=20261207-v86"></script></body></html>

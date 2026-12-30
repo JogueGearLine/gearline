@@ -45,6 +45,26 @@ const openParts=(()=>{
    action('Cancelar',()=>checkout.close()),confirm);
   checkout.showModal();
  }
+ function repair(part,product){
+  const profile=data;
+  const cost=GearParts.repairCost(profile,vehicles,part.id);
+  const free=accounts?.unlimitedCash===true;
+  const affordable=free||data.cash>=cost;
+  const charge=free?'Sem custo':formatCash(cost);
+  const confirm=action('Reparar',affordable?()=>{
+   checkout.close();
+   if(data!==profile||part.vehicle!==data.vehicleId||GearParts.repairCost(data,vehicles,part.id)!==cost)
+    throw Error('O inventário mudou. Confira o orçamento novamente.');
+   GearParts.repair(data,vehicles,part.id,free);
+   save();draw();
+   notify(part.installed?'Reparada · Vida útil 100%':'Reparada · Disponível para instalar');
+  }:null,'lime');
+  checkout.replaceChildren(element('small','','OFICINA  /  MANUTENÇÃO'),
+   element('h2','',product.label),element('p','',part.condition+'% → 100% · '+charge),
+   element('p','',affordable?(part.installed?'A peça continua instalada.':'A peça fica no estoque após o reparo.'):'Faltam '+formatCash(cost-data.cash)+' para o reparo.'),
+   action('Cancelar',()=>checkout.close()),confirm);
+  checkout.showModal();
+ }
  function stats(product,model){
   const hp=product.key==='turboLevel'?tuning.turboPower[product.level]-(model.factoryTurbo?tuning.turboPower[1]:0):
    product.key==='engineLevel'?[0,25,45,70][product.level]:product.key==='exhaust'?10:0;
@@ -72,7 +92,11 @@ const openParts=(()=>{
    const bar=element('meter','');
    bar.min=0;bar.max=100;bar.low=25;bar.high=50;bar.optimum=100;bar.value=part.condition;
    bar.setAttribute('aria-label','Vida útil');node.append(bar);
-   foot.append(element('b','',part.condition+'%'));
+   if(part.condition<100&&!part.listing){
+    const fix=action('Reparar · '+part.condition+'%',()=>repair(part,product),'repairPart');
+    fix.classList.toggle('repairSoon',part.condition<=20);
+    foot.append(fix);
+   }else foot.append(element('b','',part.condition+'%'));
    const toggle=()=>{
     const old=power();
     equipPart(part.id,!part.installed);
@@ -80,7 +104,7 @@ const openParts=(()=>{
     const delta=power()-old;
     notify((part.installed?'Instalada':'Retirada')+' · '+power()+' cv'+(delta?' ('+(delta>0?'+':'')+delta+' cv)':''));
    };
-   foot.append(action(part.listing?'Anunciada':!part.condition?'Sem uso':part.installed?'Retirar':product.motor&&owned.some(p=>p.motor&&p.installed)?'Trocar':'Instalar',
+   foot.append(action(part.listing?'Anunciada':!part.condition?'Inativa':part.installed?'Retirar':product.motor&&owned.some(p=>p.motor&&p.installed)?'Trocar':'Instalar',
     part.listing||!part.condition?null:toggle,part.installed?'':'lime'));
   }else{
    const has=owned.some(p=>GearParts.matches(product,p)&&p.condition>0);
@@ -118,6 +142,7 @@ const openParts=(()=>{
    }
   }
   $('partsList').replaceChildren(filters,grid);
+  if(!store&&owned.length)$('partsList').append(element('p','wearHint','Cada corrida concluída consome 1% das peças instaladas. Ao chegar a 0%, a peça volta ao estoque para reparo.'));
   if(store)$('firstUpgrade402').classList.add('hidden');
   else renderFirstUpgrade402(model.id);
   filters.querySelector('.on')?.scrollIntoView({block:'nearest',inline:'nearest'});

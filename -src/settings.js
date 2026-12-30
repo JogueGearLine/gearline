@@ -14,6 +14,23 @@ const GearLineSettings=(()=>{
  try{saved=JSON.parse(localStorage.getItem(key))}catch{}
  let quality=Object.hasOwn(limits,saved?.quality)?saved.quality:'high';
  toggle.checked=saved?.reduceShake===true;
+ let effects={};
+ const statusLine=document.getElementById('effectsStatus');
+ for(const input of dialog.querySelectorAll('[data-effect]')){
+  const name=input.dataset.effect;
+  effects[name]=input.checked=saved?.effects?.[name]===true;
+  input.onchange=()=>{
+   effects=Object.freeze({...effects,[name]:input.checked});
+   save();
+  };
+ }
+ Object.freeze(effects);
+ window.GearLineGraphics={
+  current:()=>effects,
+  status(text=''){
+   if(statusLine.textContent!==text)statusLine.textContent=text;
+  }
+ };
  function render(){
   for(const button of dialog.querySelectorAll('[data-quality]')){
    button.setAttribute('aria-pressed',String(button.dataset.quality===quality));
@@ -22,7 +39,7 @@ const GearLineSettings=(()=>{
  }
  function save(){
   render();
-  try{localStorage.setItem(key,JSON.stringify({quality,reduceShake:toggle.checked}))}catch{}
+  try{localStorage.setItem(key,JSON.stringify({quality,reduceShake:toggle.checked,effects}))}catch{}
   window.dispatchEvent(new Event('gearline-graphics'));
  }
  for(const button of dialog.querySelectorAll('[data-quality]')){

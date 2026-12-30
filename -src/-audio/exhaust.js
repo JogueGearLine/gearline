@@ -58,6 +58,10 @@ function createExhaustEffects(playPop){
   for(const puff of smoke){
    const life=puff.age/.75;
    const radius=1.5+life*8.5;
+   if(ctx.gearFrame?.q.vapor){
+    ctx.gearFrame.clouds.push([puff.x,puff.y,radius*1.5,radius*1.3,[.87,.91,.97],puff.opacity*(1-life)**2,life]);
+    continue;
+   }
    const fade=ctx.createRadialGradient(puff.x,puff.y,0,puff.x,puff.y,radius);
    fade.addColorStop(0,'#c1c9ce');
    fade.addColorStop(1,'#c1c9ce00');

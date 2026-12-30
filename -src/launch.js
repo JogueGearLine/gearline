@@ -105,6 +105,10 @@ const GearLineLaunch=(()=>{
   light.addColorStop(0,'#fff5cd5c');light.addColorStop(.3,'#ffe4a921');light.addColorStop(1,'#ffe2a000');
   ctx.fillStyle=light;ctx.beginPath();ctx.moveTo(x,y-5);ctx.lineTo(x+310,y+6);
   ctx.lineTo(x+310,ground);ctx.lineTo(x,y+5);ctx.fill();
+  if(ctx.gearFrame?.q.bloom){
+   ctx.gearFrame.clouds.push([x,y,13,9,[1,.89,.65],street?2.4:1.3,0]);
+   ctx.restore();return;
+  }
   const lens=ctx.createRadialGradient(x,y,0,x,y,32);
   lens.addColorStop(0,'#fffce9');lens.addColorStop(.14,'#ffecb6bc');lens.addColorStop(.48,'#ffd57a31');lens.addColorStop(1,'#ffbc4600');
   ctx.fillStyle=lens;ctx.fillRect(x-32,y-32,64,64);ctx.restore();
