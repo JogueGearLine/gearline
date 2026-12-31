@@ -28,7 +28,7 @@ const openPlayerMarket=(()=>{
  refresh.setAttribute('aria-label','Atualizar anúncios');refresh.title='Atualizar anúncios';
  header.append(close,el('h2','','Mercado'),balance,refresh);
  panel.append(header,nav,notice,body);
- const preview=true;
+ let preview=true;
  function sampleOffers(){
   const rows=[];
   for(const [i,vehicle] of Object.keys(dealerPrices).entries()){
@@ -48,13 +48,17 @@ const openPlayerMarket=(()=>{
   }
   return rows;
  }
- const tabs=preview?{part:'Peças',car:'Carros',sell:'Simular venda'}:{part:'Peças',car:'Carros',mine:'Meus anúncios',sell:'+ Anunciar'};
  const art={transmissionLevel:'cambio',nitroLevel:'nitro',lowered:'suspensao',exhaust:'escape',backfire:'backfire',turboLevel:'turbo',tireLevel:'pneus'};
  const options=new Map();
  let view='part',model='',group='',order='',eligible=false,offers=[],pending=false,failed=false,epoch=0;
- for(const [key,label] of Object.entries(tabs)){
-  const b=button(label,()=>switchView(key),key==='sell'?'pmLime':'');
-  b.dataset.tab=key;nav.append(b);
+ function configureMarket(){
+  preview=typeof accounts==='undefined'||accounts?.verifiedSolo!==true||accounts?.protectedShop!==true||accounts?.unlimitedCash===true;
+  nav.replaceChildren();
+  const tabs=preview?{part:'Peças',car:'Carros',sell:'Simular venda'}:{part:'Peças',car:'Carros',mine:'Meus anúncios',sell:'+ Anunciar'};
+  for(const [key,label] of Object.entries(tabs)){
+   const b=button(label,()=>switchView(key),key==='sell'?'pmLime':'');
+   b.dataset.tab=key;nav.append(b);
+  }
  }
  function switchView(key){
   view=key;model='';group='';order='';eligible=false;body.scrollTop=0;draw();
@@ -313,7 +317,8 @@ const openPlayerMarket=(()=>{
  return function(){
   if(panel.open||pending)return;
   for(const d of document.querySelectorAll('.bayDialog[open]'))d.close();
-  view='part';model='';group='';order='';eligible=false;
+  configureMarket();
+  offers=[];view='part';model='';group='';order='';eligible=false;
   panel.showModal();load();
  };
 })();

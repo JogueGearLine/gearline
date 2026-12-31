@@ -1517,6 +1517,9 @@ function rewardFreeDrive(){
  const earned=Math.floor(car.dist/freeDriveMetersPerReal);
  const delta=earned-freeDrivePaid;
  if(delta<=0)return;
+ // The server owns this balance and cannot verify distance driven. A local
+ // credit would make it reject every later save.
+ if(accounts?.protectedShop===true)return;
  data.cash+=delta;
  freeDrivePaid=earned;
  $('racemsg').textContent='Percurso: +'+formatCash(earned);
