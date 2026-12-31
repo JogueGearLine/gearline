@@ -63,7 +63,9 @@ async function settleOnlineEquipment(valid,refreshWallet,time){
  const meters=protectedDuel?raceDistance:null;
  if(protectedDuel)$('result').inert=true;
  try{
-  if(refreshWallet)await syncRaceWallet();
+  // The caller only closes the race after this call. Without a prize to read,
+  // wait one turn anyway, or running is still true and the wear is skipped.
+  await (refreshWallet?syncRaceWallet():null);
   if(accounts?.protectedShop){
    if(protectedDuel&&snapshot.profile===data&&!running)
     await settleProtectedRace(snapshot,{kind:'duel',distance:meters,time,won:false,stage:null});
