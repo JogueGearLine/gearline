@@ -120,6 +120,8 @@ async function openAccount(user){
  $('topuser').textContent=data.name.toUpperCase()+' • ONLINE';
  $('logout').classList.remove('hidden');
  show('home');
+ // Metres from a drive that ended without a proper exit.
+ if(accounts.protectedShop===true)void collectFreeDrive();
  GearLinePilots.start(accounts,syncRaceWallet);
 }
 
@@ -1517,19 +1519,28 @@ function rewardFreeDrive(){
  const earned=Math.floor(car.dist/freeDriveMetersPerReal);
  const delta=earned-freeDrivePaid;
  if(delta<=0)return;
- // The server owns this balance and cannot verify distance driven. A local
- // credit would make it reject every later save.
- if(accounts?.protectedShop===true)return;
- data.cash+=delta;
+ // The server owns this balance and counts the metres itself. A local credit
+ // would make it reject every later save, so this is only a preview.
+ const counted=accounts?.protectedShop===true;
+ if(!counted)data.cash+=delta;
  freeDrivePaid=earned;
  $('racemsg').textContent='Percurso: +'+formatCash(earned);
- if(freeDrivePaid-freeDriveSaved>=25)saveFreeDrive();
+ if(!counted&&freeDrivePaid-freeDriveSaved>=25)saveFreeDrive();
 }
 
 function saveFreeDrive(){
  if(freeDrivePaid===freeDriveSaved)return;
- save();
  freeDriveSaved=freeDrivePaid;
+ if(accounts?.protectedShop===true)void collectFreeDrive();
+ else save();
+}
+
+async function collectFreeDrive(){
+ const profile=data;
+ const reward=await accounts.claimFreeDrive(profile).catch(()=>0);
+ if(!reward||profile!==data)return;
+ renderProfile();
+ toast('Modo livre: +'+formatCash(reward)+'.');
 }
 
 // One entry per changed physics step, never per rendered frame. Accepted

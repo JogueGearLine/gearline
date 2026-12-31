@@ -294,6 +294,37 @@ function createGearLineAccounts() {
   }finally{current.purchasing=false}
  }
 
+ // Pays the free-drive metres the server counted. It shares the save queue, so
+ // a save made meanwhile waits and then carries the new balance.
+ function claimFreeDrive(progress){
+  const current=account;
+  if(!current?.protectedShop)return Promise.resolve(0);
+  const claim=current.queue=current.queue.catch(()=>{}).then(async()=>{
+   if(account!==current||current.conflict)return 0;
+   // An unanswered request keeps its ID, so the server never pays it twice.
+   const request=current.freeRequest??=crypto.randomUUID();
+   let receipt;
+   for(let attempt=0;attempt<2&&!receipt;attempt++){
+    try{
+     const call=client.rpc('gearline_free_checkout',{p_request:request,p_revision:current.revision});
+     receipt=check(await (typeof AbortSignal!=='undefined'&&AbortSignal.timeout?call.abortSignal(AbortSignal.timeout(8000)):call));
+    }catch(error){
+     const uncertain=['TypeError','TimeoutError','AbortError'].includes(error?.name)||error?.code===''||error?.status===0;
+     if(!uncertain){current.freeRequest=null;return 0}
+    }
+   }
+   if(!receipt)return 0;
+   current.freeRequest=null;
+   if(!receipt.reward)return 0;
+   if(Number(receipt.revision)!==current.revision+1){current.conflict=true;return 0}
+   current.revision=Number(receipt.revision);
+   progress.cash=Number(receipt.cash);
+   if(current.pending)current.pending.cash=progress.cash;
+   return Number(receipt.reward);
+  });
+  return claim;
+ }
+
  async function market(action,params,progress,fresh,vehicles){
   const current=account;
   if(!current)throw Error('GL_SIGN_IN');
@@ -375,7 +406,7 @@ function createGearLineAccounts() {
  }
 
  return {
-  load,save,flush,market,
+  load,save,flush,market,claimFreeDrive,
   checkout(...args){return transact('gearline_shop_checkout','p_order',...args)},
   buyVehicle(...args){return transact('gearline_dealer_buy','p_vehicle',...args)},
   beginSolo,
