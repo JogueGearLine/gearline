@@ -174,7 +174,16 @@ function createGearLineAccounts() {
    if(typeof enrolled!=='boolean')throw Error('Não foi possível verificar a loja.');
    protectedShop=enrolled;
   }
-  account={id:user.id,protectedShop,revision:Number(row.revision),unlimitedCash:row.unlimited_cash===true,pending:null,queue:Promise.resolve(),conflict:false};
+  let verifiedSolo=protectedShop&&window.GEARLINE_SOLO_VERIFIED===true
+   ?check(await client.rpc('gearline_replay_profile')):false;
+  if(window.GEARLINE_REPLAY_DISCOVERY===true){
+   const response=await client.rpc('gearline_replay_profile');
+   // Before the initial rollout PostgREST has no discovery function.
+   verifiedSolo=response.error?.code==='PGRST202'?false:check(response);
+   protectedShop=verifiedSolo;
+  }
+  if(typeof verifiedSolo!=='boolean')throw Error('Não foi possível verificar as corridas.');
+  account={id:user.id,verifiedSolo,protectedShop,revision:Number(row.revision),unlimitedCash:row.unlimited_cash===true,pending:null,queue:Promise.resolve(),conflict:false};
   const profile=normalize(row.progress,fresh);
   if(vehicles)await restoreGarage(profile,vehicles,row.progress);
   return profile;
@@ -207,6 +216,30 @@ function createGearLineAccounts() {
   return current.queue;
  }
 
+ async function soloPost(route,body,current){
+  const token=check(await client.auth.getSession()).session?.access_token;
+  if(!token||current!==account)throw Error('Entre novamente para correr.');
+  const endpoint=new URL('/duel/solo/'+route,window.GEARLINE_DUEL_ENDPOINT);
+  const response=await fetch(endpoint,{method:'POST',redirect:'error',credentials:'omit',
+   headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},
+   body:JSON.stringify(body),signal:AbortSignal.timeout(12000)});
+  if(!response.ok){
+   if(response.status>=500)throw TypeError('Servidor indisponível.');
+   throw Error('A corrida não foi confirmada pelo servidor.');
+  }
+  return response.json();
+ }
+ async function beginSolo(spec){
+  const current=account;
+  if(!current?.verifiedSolo)throw Error('Validação indisponível.');
+  await flush();
+  if(current!==account||current.pending||current.conflict||current.purchasing)throw Error('Aguarde a garagem.');
+  const revision=current.revision;
+  const session=await soloPost('start',{...spec,revision},current);
+  if(!session?.id||current!==account||current.revision!==revision||current.pending)
+   throw Error('O perfil mudou. Tente novamente.');
+  return session;
+ }
  async function transact(rpc,field,order,progress,fresh,vehicles){
   const current=account;
   if(!current?.protectedShop)throw Error('Loja online indisponível.');
@@ -225,6 +258,10 @@ function createGearLineAccounts() {
     let receipt;
     for(let attempt=0;attempt<2;attempt++){
      try{
+      if(rpc==='solo'){
+       receipt=await soloPost('finish',payload,current);
+       break;
+      }
       const call=client.rpc(rpc,args);
       const timed=typeof call.abortSignal==='function'&&typeof AbortSignal!=='undefined'&&AbortSignal.timeout;
       receipt=check(await (timed?call.abortSignal(AbortSignal.timeout(10000)):call));
@@ -341,7 +378,15 @@ function createGearLineAccounts() {
   load,save,flush,market,
   checkout(...args){return transact('gearline_shop_checkout','p_order',...args)},
   buyVehicle(...args){return transact('gearline_dealer_buy','p_vehicle',...args)},
-  settleRace(...args){return transact('gearline_race_checkout','p_result',...args)},
+  beginSolo,
+  get verifiedSolo(){return account?.verifiedSolo===true},
+  settleRace(result,...args){
+   if(account?.verifiedSolo&&result.kind!=='duel'){
+    if(!result.proof)throw Error('Faltam os dados da corrida.');
+    return transact('solo',null,{...result.proof,time:result.time,won:result.won},...args);
+   }
+   return transact('gearline_race_checkout','p_result',result,...args);
+  },
   get protectedShop(){return account?.protectedShop===true},
   recoverStreetWagers,
   async refreshDuelProfile(progress,fresh,vehicles){

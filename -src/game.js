@@ -1529,10 +1529,35 @@ function saveFreeDrive(){
  freeDriveSaved=freeDrivePaid;
 }
 
+// One entry per changed physics step, never per rendered frame. Accepted
+// shifts between steps are replayed in order before the next pedal sample.
+function beginSoloCapture(){
+ update.capture={tick:0,buttons:0,shifts:[],events:[]};
+}
+function finishSoloCapture(){
+ const capture=update.capture;
+ update.capture=null;
+ return capture?.events??[];
+}
+function captureSoloTick(accel,brake,nitro){
+ const c=update.capture;
+ const tick=c.tick++;
+ if(tick>=Math.round((raceCountdownSeconds+(raceDistance===402?300:400))/PHYSICS_STEP)){
+  update.capture=null;
+  return;
+ }
+ const buttons=(accel?1:0)|(brake?2:0)|(nitro?4:0);
+ if(buttons===c.buttons&&!c.shifts.length)return;
+ c.events.push({tick,buttons,shifts:c.shifts});
+ c.buttons=buttons;
+ c.shifts=[];
+}
+
 function update(dt,t){
  const model=selectedVehicle(),upgrades=activeSetup().upgrades;
  const accel=keys.w||keys.arrowup||touch.throttle, brake=brakePressed();
  if(loanedTraining&&countdown===raceCountdownSeconds&&!accel)return;
+ if(update.capture&&mode==='race'&&car.finishTime===null)captureSoloTick(accel,brake,keys.n||touch.nitro);
  if(mode==='race'&&countdown>0){
   countdown=Math.max(0,countdown-dt);
   if(accel&&car.gear>0&&!penalty){penalty=true;toast('Queima de largada! Vitória e prêmio invalidados.')}
@@ -2112,6 +2137,11 @@ function shift(dir){
   playTurboRelease();
   exhaustEffects.backfire(activeSetup().upgrades.backfire,car.rpm);
  }
+ if(update.capture&&mode==='race'){
+  // Invalidate an unrepresentable recording rather than dropping inputs.
+  if(update.capture.shifts.length===8)update.capture=null;
+  else update.capture.shifts.push(dir);
+ }
  car.shiftLock=car.gear===0?0:.22;
  car.gear=next;
  if(next===0)car.clutch=0;
@@ -2119,6 +2149,8 @@ function shift(dir){
  renderHud();
 }
 function stopGame(){
+ if(startGame.solo){finishSoloCapture();startGame.solo=null}
+ startGame.waiting=null;
  launchFx=null;
  window.GearLineTireSound?.set(0);
  stopRivalAudio();
@@ -2312,12 +2344,30 @@ function startFreeOnline(){
  }),status=>{if($('modechip').textContent!==status)$('modechip').textContent=status;});
 }
 
-function startGame(which,raceKind='bot',selectedTrack=selectedRaceTrack(),connection=null,campaignIndex=null){
+function startGame(which,raceKind='bot',selectedTrack=selectedRaceTrack(),connection=null,campaignIndex=null,verified=null){
  if(!data){toast('Entre no perfil antes de dirigir.');return}
  const useLoanedGol=which==='race'&&raceKind==='loaned-training';
  if(useLoanedGol&&data.tutorialCompleted)return;
  if(!data.vehicleId&&!useLoanedGol){show('dealer');return;}
+ if(which==='race'&&!connection&&accounts?.verifiedSolo&&!verified){
+  if(startGame.waiting)return;
+  const profile=data,vehicle=useLoanedGol?'gol':data.vehicleId;
+  const track=raceTracks[selectedTrack];
+  if(!track)return;
+  const spec={vehicle,distance:track.distance,bot:raceKind==='bot',stage:campaignIndex===null?null:campaignIndex+1,
+   kind:useLoanedGol?'tutorial':track.street?'street':'track'};
+  const token=startGame.waiting={};
+  toast('Preparando corrida…');
+  return accounts.beginSolo(spec).then(session=>{
+   if(startGame.waiting!==token||profile!==data||(!useLoanedGol&&vehicle!==data.vehicleId))return;
+   if(session.physicsVersion!==GearLineRacePhysics.physicsVersion||session.motorVersion!==GearLineRacePhysics.motorVersion||
+      Boolean(session.rival)!==spec.bot)throw Error('Atualize o jogo para correr.');
+   startGame(which,raceKind,selectedTrack,null,campaignIndex,session);
+  }).catch(()=>{if(startGame.waiting===token)toast('Não foi possível preparar a corrida. Tente novamente.')})
+    .finally(()=>{if(startGame.waiting===token)startGame.waiting=null});
+ }
  stopGame();
+ if(verified){startGame.solo=verified;beginSoloCapture()}
  loanedTraining=useLoanedGol;
  $('trainingResult').classList.add('hidden');
  $('raceFeedback402').classList.add('hidden');
@@ -2345,7 +2395,8 @@ function startGame(which,raceKind='bot',selectedTrack=selectedRaceTrack(),connec
  launchFx=GearLineLaunch.create(selectedVehicle().id,mode==='free');
  freeDrivePaid=0;
  freeDriveSaved=0;
- rival=campaign?createCampaignRival(campaign):mode==='race'&&raceKind==='bot'?createRival(activeSetup().upgrades):null;
+ rival=verified?.rival?{...newRun(1),...verified.rival,model:vehicles[verified.rival.vehicle]}:
+  campaign?createCampaignRival(campaign):mode==='race'&&raceKind==='bot'?createRival(activeSetup().upgrades):null;
  if(streetCourse){
   car.suspension=GearLineStreetTrack.createSuspension();
   if(rival)rival.suspension=GearLineStreetTrack.createSuspension();
@@ -2552,6 +2603,7 @@ function finishRace(){
  if(!running)return;
  const training=loanedTraining;
  const street=raceTracks[trackId].street;
+ const proof=typeof startGame!=='undefined'&&startGame.solo?{id:startGame.solo.id,events:finishSoloCapture()}:null;
  stopGame();
  const gap=rival&&Number.isFinite(car.finishTime)&&Number.isFinite(rival.finishTime)?car.finishTime-rival.finishTime:null;
  const tied=gap!==null&&Math.abs(gap)<.005;
@@ -2626,7 +2678,7 @@ function finishRace(){
   show('result');
   if(!penalty&&Number.isFinite(car.finishTime)){
    void settleProtectedRace(snapshot,{kind:training?'tutorial':street?'street':'track',
-    time:car.finishTime,distance:raceDistance,won,stage:stage?activeCampaignStage+1:null},
+    time:car.finishTime,distance:raceDistance,won,stage:stage?activeCampaignStage+1:null,...(proof?{proof}:{})},
     {stage,passed,speed:car.max});
   }
   return;

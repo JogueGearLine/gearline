@@ -6,7 +6,7 @@ const path=require('node:path');
 const root=path.resolve(__dirname,'..');
 const release=process.argv.includes('--release');
 const androidOnly=process.argv.includes('--android');
-const apk='GearLine-8.4.0-beta.18.apk';
+const apk='GearLine-8.4.0-beta.19.apk';
 const output=path.join(root,androidOnly?'-preview/-apk'+apk.split('.')[3]:process.argv.includes('--qa')?'-preview/-qa-2712':release?'-LancamentoV83':'-PublicacaoV83');
 const endpoint=new URL(process.argv[2]);
 if(endpoint.protocol!=='https:'||endpoint.pathname!=='/'||endpoint.search||endpoint.hash){
@@ -156,6 +156,8 @@ if(!process.argv.includes('--civic-online')){
 fs.writeFileSync(path.join(output,'.nojekyll'),'');
 fs.writeFileSync(path.join(output,'robots.txt'),'User-agent: *\nDisallow: /\n');
 fs.writeFileSync(path.join(output,'-src/pages-config.js'),
+ 'window.GEARLINE_REPLAY_DISCOVERY='+(!process.argv.includes('--qa'))+';\n'+
+ 'window.GEARLINE_SOLO_VERIFIED='+(process.argv.includes('--qa')&&process.argv.includes('--verified-solo'))+';\n'+
  'window.GEARLINE_SERVER_SHOP='+(process.argv.includes('--qa')&&process.argv.includes('--server-shop'))+';\n'+
  'window.GEARLINE_DUEL_ENDPOINT='+JSON.stringify(endpoint.origin)+';\n'+
  'window.GEARLINE_NEW_CARS_AVAILABLE='+process.argv.includes('--new-cars-online')+';\n'+
@@ -172,7 +174,7 @@ let html=fs.readFileSync(entry,'utf8');
 // enquanto os outros receberiam a versao nova.
 const version=(html.match(/-src\/race-online\.js\?v=([0-9A-Za-z._-]+)/)||[])[1]||'v83';
 html=html.replace(/<script src="-src\/race-online\.js[^"]*"><\/script>/,
- `<script src="-src/pages-config.js?v=${version}"></script>\n$&`);
+ `<script src="-src/pages-config.js?v=beta19-${version}"></script>\n$&`);
 html=html.replace(/-src\/(race-online)\.js\?v=[^"]+/g,`-src/$1.js?v=${version}`);
 html=html.replace('<title>','<meta name="robots" content="noindex,nofollow">\n<title>');
 fs.writeFileSync(entry,html);

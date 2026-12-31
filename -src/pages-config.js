@@ -1,3 +1,5 @@
+window.GEARLINE_REPLAY_DISCOVERY=true;
+window.GEARLINE_SOLO_VERIFIED=false;
 window.GEARLINE_SERVER_SHOP=false;
 window.GEARLINE_DUEL_ENDPOINT="https://vps75054.publiccloud.com.br";
 window.GEARLINE_NEW_CARS_AVAILABLE=true;
