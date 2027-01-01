@@ -22,7 +22,7 @@ const GearLineSuspension=(()=>{
  function create(){
   return {
    z:[0,0],v:[0,0],rest:0,ready:false,speed:0,follow:0,pull:0,rpm:0,x:0,gear:0,gas:false,
-   shiftAge:9,shiftSign:0,shiftPower:0,pedalAge:9,pedal:0,acc:0,
+   shiftAge:9,shiftSign:0,hold:0,shiftPower:0,pedalAge:9,pedal:0,acc:0,
    out:{axles:[{wheel:0},{wheel:0}],heave:0,pitch:0,front:0,rear:0}
   };
  }
@@ -41,9 +41,12 @@ const GearLineSuspension=(()=>{
    s.ready=true;s.speed=s.follow=drive.speed;s.rpm=drive.rpm||0;s.x=drive.x;s.gear=drive.gear;s.gas=drive.gas;
   }
   if(drive.gear!==s.gear){
-   // Clutch in, torque gone, then the next gear bites.
+   // Clutch in, torque gone, then the next gear bites. A cut in torque only
+   // lets the nose come back towards level: it is not a brake, so the body keeps
+   // most of its squat until the next gear pulls.
    s.shiftAge=s.gear===0?.16:0;
    s.shiftSign=drive.gear>s.gear?1:-.75;
+   s.hold=drive.gear>s.gear&&s.gear>0&&drive.gas?Math.max(0,s.pull):0;
    s.shiftPower=spec.bite*(gearPull[drive.gear]||.8)*(drive.gas||drive.gear<s.gear?1:.35)*(drive.speed>2||drive.gas?1:.3);
    s.gear=drive.gear;
   }
@@ -65,8 +68,9 @@ const GearLineSuspension=(()=>{
    s.follow+=(speed-s.follow)*(STEP*13);
    s.pull+=((speed-s.follow)*13/3.6-s.pull)*(STEP*20);
    s.shiftAge+=STEP;s.pedalAge+=STEP;
-   const jolt=s.shiftPower*s.shiftSign*(-6*hump(s.shiftAge,0,.13)+9*hump(s.shiftAge,.17,.34));
-   const acc=s.pull+jolt+s.pedal*hump(s.pedalAge,0,.16);
+   const held=s.hold*.72*clamp((.62-s.shiftAge)/.25,0,1);
+   const jolt=s.shiftPower*(s.shiftSign>0?1.5*hump(s.shiftAge,.2,.42):s.shiftSign*3*hump(s.shiftAge,.1,.34));
+   const acc=(drive.gas&&!drive.brake?Math.max(s.pull,held):s.pull)+jolt+s.pedal*hump(s.pedalAge,0,.16);
    s.acc=acc;
    const rock=drive.gear===0?revs*4:0;
    const load=clamp(acc*gain+rock+steer*16,-travel*1.7,travel*1.7);

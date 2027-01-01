@@ -805,7 +805,7 @@ function vehicle(ctx,cx,ground,width,angle,tilt,braking=false,remote=null,speed=
   const roll=fx&&!fx.free?2*(raceCourseCarX(car.dist,width)+width/2)/(diameter*scale):angle;
   const driven=fx?.profile.axles.includes(index);
   const spin=roll+(driven?fx.spin:0);
-  const wheelSpeed=fx&&GearLineSettings.blur&&!reducedMotion.matches?(fx.free?0:speed)+(driven?fx.extra:0):0;
+  const wheelSpeed=fx&&GearLineSettings.motionBlur?(fx.free?0:speed)+(driven?fx.extra:0):0;
   if(GearLineWheelArt.draw(ctx,model.id,index,diameter,spin,caliperColor,wheelSpeed,fx?.free?0:fx?.heat)){
    ctx.restore();
    continue;
@@ -827,19 +827,6 @@ function vehicle(ctx,cx,ground,width,angle,tilt,braking=false,remote=null,speed=
  // The Blender body, mask and driver face right. Keep the physics in game coordinates.
  const driverLayer=refreshedCarSprites[model.id]?.driver;
  if(driverLayer){ctx.save();ctx.translate(model.width,0);ctx.scale(-1,1)}
- const motionBlur=motionEffects&&GearLineSettings.blur?Math.min(.4,Math.max(0,(speed-50)/450)):0;
- if(motionBlur>.01){
-  ctx.save();
-  if(image.getContext)ctx.imageSmoothingQuality='low';
-  const copies=touchDisplay.matches?1:3;
-  for(let i=copies;i>=1;i--){
-   ctx.globalAlpha=motionBlur*(1-i/(copies+1))*.38;
-   const offsetX=i*scale*motionBlur*width*.35;
-   ctx.drawImage(image,-offsetX,0,model.width,model.height);
-   ctx.drawImage(image,offsetX,0,model.width,model.height);
-  }
-  ctx.restore();
- }
  if(ctx.gearFrame)globalThis.GearLineRender.sprite(ctx,body,model.width,model.height,cx,ground,width,braking,model.id);
  const smoothing=ctx.imageSmoothingQuality;
  if(image.getContext)ctx.imageSmoothingQuality='low';
@@ -1279,9 +1266,9 @@ for(const option of document.querySelectorAll('[name=raceTrack]'))option.addEven
 });
 for(const option of document.querySelectorAll('[name=raceMapChoice]'))option.addEventListener('change',renderTrackRecords);
 
-const raceVisualSpeed=2;
-const racePixelsPerMeter=22*raceVisualSpeed;
-const rolloutPixelsPerMeter=32*raceVisualSpeed;
+// The car is drawn at about 90 px per metre. The road used 44 and looked half as fast.
+const racePixelsPerMeter=66;
+const rolloutPixelsPerMeter=96;
 const raceCameraCenter=410;
 const raceCarWidth=350;
 const rivalCarScale=.92;
@@ -1310,7 +1297,7 @@ function measureStreetFrame(){
 }
 function raceScreenOffset(){
  const finishBlend=Math.max(0,Math.min(1,(raceDistance-car.dist)/40));
- if(streetFrame)return streetFrame.start-raceCameraCenter-raceCameraLead/94*streetFrame.lead*finishBlend;
+ if(streetFrame)return streetFrame.start-raceCameraCenter-Math.max(0,raceCameraLead)/94*streetFrame.lead*finishBlend;
  return -raceCameraLead*finishBlend;
 }
 
@@ -1633,12 +1620,14 @@ function update(dt,t){
  if(mode==='free'){const steer=Number(!!(keys.d||keys.arrowright))-Number(!!(keys.a||keys.arrowleft));const target=steer*Math.min(105,car.speed*2.2);lateral+=(target-lateral)*Math.min(1,dt*5);laneY=Math.max(360,Math.min(580,laneY+lateral*dt));if((laneY<=360&&lateral<0)||(laneY>=580&&lateral>0))lateral=0;}
  if(mode==='free')rewardFreeDrive();
  if(mode==='race'){
-  const targetLead=GearLineSettings.steadyCamera?0:Math.min(94,car.speed*.55);
+  // Under power the car surges ahead and the camera catches up with it.
+  const surge=car.finishTime===null&&dt>0?Math.max(0,Math.min(78,(car.speed-previousSpeed)/dt*2.6)):0;
+  const targetLead=GearLineSettings.steadyCamera?0:Math.min(94,car.speed*.55)-surge;
   raceCameraLead+=(targetLead-raceCameraLead)*Math.min(1,dt*3.5);
   roadScroll=raceCameraDistance()*115-raceScreenOffset();
  }
  else roadScroll+=meters*115*(1+Math.min(.5,car.speed/500));
- wheelAngle=(wheelAngle+meters*(mode==='race'?raceVisualSpeed:1)/.29)%(Math.PI*2);
+ wheelAngle=(wheelAngle+meters/.29)%(Math.PI*2);
  const acceleration=dt>0?(car.speed-previousSpeed)/dt:0;
  const targetPitch=Math.max(-.014,Math.min(.014,acceleration*.00095));
  pitch+=(targetPitch-pitch)*Math.min(1,dt*7);
@@ -1649,7 +1638,7 @@ function update(dt,t){
   if(rival){
    const rivalPreviousDistance=rival.dist;
    const rivalMeters=driveRival(rival,dt,raceDistance)||0;
-   rival.wheelAngle=(rival.wheelAngle+rivalMeters*raceVisualSpeed/.29)%(Math.PI*2);
+   rival.wheelAngle=(rival.wheelAngle+rivalMeters/.29)%(Math.PI*2);
    if(streetCourse){
     const rivalWidth=raceCarWidth*rivalCarScale;
     updateStreetSuspension(rival,rivalPreviousDistance,rival.model,rivalWidth,GearLineStreetTrack.rivalGround,rival.upgrades.lowered,dt);
@@ -2116,6 +2105,11 @@ function paintRoad(t,dt){
  const stage={width:w,t,dt,cx,groundY:ground,carWidth:width,freeDrivers,street,dusk,dragway,finishX,composited:Boolean(frame?.q.shadow)};
  const poses=GearLineRoadLife.ground(frame?frame.world:x,stage);
  if(frame){frame.puddles=stage.puddles;frame.origin=stage.origin;}
+ if(GearLineSettings.motionBlur){
+  const ppm=mode==='race'?racePixelsPerMeter:freeConnection?GearLineFreeOnline.pixelsPerMeter:115;
+  const smear=GearLineMotionBlur.length(car.speed,ppm),edge=freeConnection?228:top;
+  GearLineMotionBlur.draw(frame?frame.world:x,w,h,smear,[[0,edge,.42],[edge,h,1]]);
+ }
  if(dragway)GearLineRoadLife.treeShadow(frame?frame.world:x,finishX-raceDistance*racePixelsPerMeter,dusk);
  for(const entry of freeDrivers)if(entry.y<ground)drawFreeDriver(x,entry);
  if(rival){
@@ -2291,7 +2285,7 @@ function updateOnlineRace(now,dt){
    updateStreetSuspension(driver,previous,isPlayer?selectedVehicle():rival.model,
     isPlayer?raceCarWidth:raceCarWidth*rivalCarScale,isPlayer?playerGround:rivalGround,isPlayer&&activeSetup().upgrades.lowered,dt);
   }
-  return (driver.dist-previous)*raceVisualSpeed/.29;
+  return (driver.dist-previous)/.29;
  };
  if(car.gear!==own.gear){
   if(car.gear>0&&own.gear>car.gear&&countdown<=0&&(keys.w||keys.arrowup||touch.throttle)){

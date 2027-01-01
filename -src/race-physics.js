@@ -5,14 +5,16 @@ const GearLineRacePhysics=(function buildPhysics(){
  const source=buildPhysics.toString().replace(/\r\n?/g,'\n');
  for(let i=0;i<source.length;i++)fingerprint=Math.imul(fingerprint^source.charCodeAt(i),16777619);
  const physicsVersion='gl-'+(fingerprint>>>0).toString(16).padStart(8,'0');
+ // Stock cars are calibrated against road tests: 0-100, 402 m and top speed.
+ // grip: what the street tyre holds at launch, in g.
  const vehiclePhysics={
-  gol:{maxRpm:6800,speedCap:238,driveForce:15.2,torquePeak:4000,roadLoad:.92,tuneGain:.85,turboAvailable:true,ratios:[0,3.55,1.97,1.32,1,.80]},
-  peugeot206:{maxRpm:7000,speedCap:207,driveForce:13.2,torquePeak:4650,turboAvailable:true,tuneGain:1,ratios:[0,3.62,1.97,1.36,1.04,.80]},
-  astra:{maxRpm:6500,speedCap:224,driveForce:15.0,torquePeak:4250,roadLoad:1.02,turboAvailable:true,tuneGain:1,ratios:[0,3.58,1.87,1.27,.96,.88]},
-  chevette:{maxRpm:6200,speedCap:178,driveForce:12.1,torquePeak:3400,roadLoad:.87,turboAvailable:true,tuneGain:1.05,ratios:[0,3.76,2.16,1.40,1,.82]},
-  lancer:{maxRpm:7500,speedCap:256,driveForce:24,torquePeak:3900,roadLoad:1.18,factoryTurbo:true,turboAvailable:true,tuneGain:.9,ratios:[0,2.86,1.95,1.44,1.10,.76]},
-  kadett:{maxRpm:6700,speedCap:216,driveForce:15.8,torquePeak:4200,roadLoad:.94,turboAvailable:true,tuneGain:1,ratios:[0,3.58,1.98,1.36,1.03,.80]},
-  civic:{maxRpm:7200,speedCap:229,driveForce:17.0,torquePeak:5000,roadLoad:1.03,turboAvailable:true,tuneGain:.95,ratios:[0,3.27,2.13,1.52,1.15,.87]}
+  gol:{grip:0.56,maxRpm:6800,speedCap:238,driveForce:19.1,torquePeak:4000,roadLoad:.92,tuneGain:.85,turboAvailable:true,ratios:[0,3.55,1.97,1.32,1,.80]},
+  peugeot206:{grip:0.55,maxRpm:7000,speedCap:207,driveForce:17.2,torquePeak:4650,turboAvailable:true,tuneGain:1,ratios:[0,3.62,1.97,1.36,1.04,.80]},
+  astra:{grip:0.55,maxRpm:6500,speedCap:224,driveForce:18.6,torquePeak:4250,roadLoad:1.02,turboAvailable:true,tuneGain:1,ratios:[0,3.58,1.87,1.27,.96,.88]},
+  chevette:{grip:0.56,maxRpm:6200,speedCap:178,driveForce:15.3,torquePeak:3400,roadLoad:.87,turboAvailable:true,tuneGain:1.05,ratios:[0,3.76,2.16,1.40,1,.82]},
+  lancer:{grip:.85,maxRpm:7500,speedCap:256,driveForce:32.8,torquePeak:3900,roadLoad:1.18,factoryTurbo:true,turboAvailable:true,tuneGain:.9,ratios:[0,2.86,1.95,1.44,1.10,.76]},
+  kadett:{grip:0.57,maxRpm:6700,speedCap:216,driveForce:19.7,torquePeak:4200,roadLoad:.94,turboAvailable:true,tuneGain:1,ratios:[0,3.58,1.98,1.36,1.03,.80]},
+  civic:{grip:0.6,maxRpm:7200,speedCap:229,driveForce:21,torquePeak:5000,roadLoad:1.03,turboAvailable:true,tuneGain:.95,ratios:[0,3.27,2.13,1.52,1.15,.87]}
  };
 
  const ratios=[0,3.45,1.94,1.29,.97,.80];
@@ -38,6 +40,8 @@ const GearLineRacePhysics=(function buildPhysics(){
   transCap:[0,5,12,22,34],
   shiftGain:[1,1.60,1.80,2.00,2.20],
   tireGrip:[0,.16,.36,.62],
+  // Traction limit of each tyre level, over the street tyre of model.grip (in g).
+  tireTraction:[1,1.45,2,2.75],
   tireDrag:[1,.93,.85,.76],
   tireCap:[0,2,5,9],
   turboBoost:[0,.28,.62,1.05],
@@ -178,8 +182,13 @@ const GearLineRacePhysics=(function buildPhysics(){
    ?Math.min(dt,driver.nitro/tuning.nitroDrain[nitroLevel]):0;
   const speedCap=baseCap+(nitroSeconds>0?nitroOvershoot:0);
   const tunedForce=(1+tuning.driveGain[engine])*(1+tuning.transGain[transmission]);
-  const launchGrip=1+tuning.tireGrip[tires]*Math.max(0,1-driver.speed/100)+(lowered?tuning.suspensionGrip[1]:0);
+  const launchGrip=1+tuning.tireGrip[tires]*Math.max(0,1-driver.speed/100)+(lowered?tuning.suspensionGrip[1]:0)
+   // Flywheel and clutch slip add a shove off the line.
+   +.22*Math.max(0,1-driver.speed/45);
   const force=pulling?model.driveForce*tunedForce*ratio/3.45*torque*driver.clutch*launchGrip:0;
+  // The tyre, not the engine, decides the launch: no car pushes harder than its
+  // grip allows. 35.3 km/h per second is 1 g.
+  const traction=model.grip*35.3*(tuning.tireTraction[tires]+(lowered?tuning.suspensionGrip[1]:0));
   driver.nitroActive=nitroSeconds>0;
   const roadLoad=(model.roadLoad??1)*tuning.tireDrag[tires]*(lowered?tuning.suspensionDrag[1]:1);
   const decel=brake?32:1+(driver.speed*.012+driver.speed*driver.speed*.000035)*roadLoad;
@@ -187,7 +196,7 @@ const GearLineRacePhysics=(function buildPhysics(){
   // Coasting above the limit (e.g. after nitro) loses speed through road load.
   const ceiling=inGear?Math.min(speedCap,revLimit/(ratio*30)):speedCap;
   const coast=Math.max(0,driver.speed-decel*dt);
-  const gain=force*(dt+(tuning.nitroPower[nitroLevel]-1)*nitroSeconds);
+  const gain=Math.min(traction*dt,force*(dt+(tuning.nitroPower[nitroLevel]-1)*nitroSeconds));
   driver.speed=Math.max(coast,Math.min(ceiling,driver.speed-decel*dt+gain));
   driver.nitro=Math.max(0,driver.nitro-nitroSeconds*tuning.nitroDrain[nitroLevel]);
   driver.shiftLock=Math.max(0,driver.shiftLock-dt*tuning.shiftGain[transmission]);

@@ -3,7 +3,7 @@ const GearLineSettings=(()=>{
  const limits={low:480000,medium:900000,high:2400000};
  const hints={
   low:'Menor resolução, sem rastros de velocidade e com menos movimento.',
-  medium:'Resolução intermediária e efeitos de velocidade sem desfoque.',
+  medium:'Resolução intermediária e desfoque só no cenário.',
   high:'Maior resolução disponível, com rastros e desfoque de velocidade.'
  };
  const levels=['off','low','high'],levelNames={off:'desligado',low:'baixo',high:'alto'};
@@ -89,6 +89,9 @@ const GearLineSettings=(()=>{
  const api={
   get pixels(){return limits[quality]},
   get blur(){return quality==='high'},
+  // The scenery smear is cheap enough for the medium preset. It adds no movement
+  // of its own, so only the player's choice turns it off, not the system one.
+  get motionBlur(){return quality!=='low'&&values.motion!=='off'},
   get scale(){return Number(values.scale)/100},
   // 'off' | 'low' | 'high'. Automatic values follow the quality preset.
   get shadows(){return level('shadows')},

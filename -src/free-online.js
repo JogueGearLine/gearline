@@ -126,7 +126,7 @@ const GearLineFreeOnline=(()=>{
  }
  const ground=lane=>297+(lane-360)*1.26;
  const carWidth=lane=>242+(lane-360)*.19;
- const pixelsPerMeter=46;
+ const pixelsPerMeter=62;
  const spawnLane=580;
  let skyline;
  // Each Blender strip covers 120 m. Use shared world distance, including the join offset.
