@@ -56,6 +56,11 @@ body:has(#auth:not(.hidden)) .topright [data-android-apk]{background:#071019dc;b
 #signupPortraits span{display:block;border:2px solid #ffffff30;border-radius:10px}
 #signupPortraits input:checked+span{border-color:var(--neon);box-shadow:0 0 0 2px var(--neon)}
 #signupPortraits input:focus-visible+span{outline:3px solid white;outline-offset:3px}
+#signupUpload{width:100%;min-height:44px;margin-top:clamp(6px,1.3dvh,12px);border:2px solid #ffffff55;border-radius:10px;background:#10181ee0;color:#fff;font:700 14px Inter,Arial,sans-serif;cursor:pointer}
+#signupUpload:hover,#signupUpload.chosen{border-color:var(--neon)}
+#signupUpload:focus-visible{outline:3px solid white;outline-offset:3px}
+#signupPhotoNote{margin:8px 0 0;font-size:12px;line-height:1.35;color:#fff;text-shadow:0 1px 4px #000;max-width:336px}
+#signupPhotoNote:empty{display:none}
 @media(orientation:landscape) and (max-height:540px){
  #auth.login .login-access{padding:12px max(2.8vw,env(safe-area-inset-right))}
  #auth.login #authForm{gap:9px}

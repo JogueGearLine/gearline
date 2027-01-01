@@ -116,14 +116,15 @@ function save(){
  });
 }
 
-async function openAccount(user){
+async function openAccount(user,photo=null){
  data=await accounts.load(user,fresh,vehicles);
 
  await syncRaceWallet(true).catch(()=>{});
  data.upgrades=data.upgrades||{};
  $('topuser').textContent=data.name.toUpperCase()+' • ONLINE';
  $('logout').classList.remove('hidden');
- void GearLineFace.refreshOwn();
+ if(photo)void GearLineFace.adopt(photo).then(saved=>{if(!saved)toast('Sua foto não foi salva. Tente de novo tocando na foto do piloto.')});
+ else void GearLineFace.refreshOwn();
  show('home');
  // Metres from a drive that ended without a proper exit.
  if(accounts.protectedShop===true)void collectFreeDrive();
@@ -214,13 +215,15 @@ $('authForm').onsubmit=async event=>{
   return;
  }
  authBusy(true);
+ const photo=registering?signupPhoto:null;
  try{
   const user=registering
    ?await accounts.register(nick,password,signupPortrait,$('remember').checked)
    :await accounts.signIn(nick,password,$('remember').checked);
   // The account exists from here on, even if the profile fails to open.
   setAuthMode('login');
-  await openAccount(user);
+  await openAccount(user,photo);
+  selectSignupPortrait(8);
  }catch(error){
   $('autherr').textContent=authMessage(error);
  }finally{
@@ -880,14 +883,37 @@ function renderPortrait(){
  GearLineFace.paint(document.querySelector('.bayProfile > span'),face);
 }
 const portraitNames=['Cabelo cacheado e corrente','Coque cacheado e argolas','Cabelo espetado e óculos escuros','Mechas vermelhas','Tranças e cavanhaque','Chapéu e cabelo cacheado','Boné e barba grisalha','Tranças roxas','Capacete fechado'];
-let signupPortrait=8;
+let signupPortrait=8,signupPhoto=null,signupPhotoTicket=0;
 function selectSignupPortrait(id){
  signupPortrait=id;
- portraitPosition($('signupPortrait'),id);
+ setSignupPhoto(null);
 }
+// The pilot's own picture waits here until the account exists.
+function setSignupPhoto(photo,note=''){
+ signupPhotoTicket++;
+ signupPhoto=photo;
+ GearLineFace.paint($('signupPortrait'),{portrait:signupPortrait,photo});
+ for(const input of document.querySelectorAll('input[name=signupPortrait]'))input.checked=!photo&&+input.value===signupPortrait;
+ $('signupUpload').textContent=photo?'Trocar minha foto':'Usar minha foto';
+ $('signupUpload').classList.toggle('chosen',!!photo);
+ $('signupPhotoNote').textContent=note;
+}
+$('signupUpload').onclick=()=>$('signupFile').click();
+$('signupFile').onchange=async event=>{
+ const [file]=event.target.files;
+ event.target.value='';
+ if(!file)return;
+ const ticket=++signupPhotoTicket;
+ $('signupPhotoNote').textContent='Preparando a foto…';
+ try{
+  const photo=await GearLineFace.crop(file);
+  if(ticket===signupPhotoTicket)setSignupPhoto(photo,'Só você e seus amigos veem a foto.');
+ }catch(error){if(ticket===signupPhotoTicket)$('signupPhotoNote').textContent=error.message}
+};
 portraitNames.forEach((name,index)=>{
  const label=document.createElement('label'),input=document.createElement('input'),face=document.createElement('span');
  input.type='radio';input.name='signupPortrait';
+ input.value=index;
  input.setAttribute('aria-label',name);
  input.checked=index===signupPortrait;
  input.onchange=()=>selectSignupPortrait(index);

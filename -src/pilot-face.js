@@ -82,7 +82,16 @@ const GearLineFace=(()=>{
   }
   say('');return true;
  }
- return {paint,load,own,refreshOwn,apply,
+ /* Picture picked while signing up, saved as soon as the account is open. */
+ async function adopt(photo){
+  const id=accounts?.id;
+  if(!id||!safe.test(photo??''))return false;
+  const show=value=>{remember(id,value);faces.set(id,{portrait:data?.portrait??8,photo:value});renderPortrait()};
+  show(photo);
+  try{await accounts.setPhoto(photo);return true}
+  catch{if(accounts?.id===id)show(null);return false}
+ }
+ return {paint,crop,adopt,load,own,refreshOwn,apply,
   of:id=>id===accounts?.id?own():faces.get(id)??null,
   open(){say('');choose(own().photo)},
   // A drawn portrait was picked instead of the picture.
