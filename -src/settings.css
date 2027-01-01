@@ -1,4 +1,4 @@
-#musicHeader,#gameSettings button{
+#musicHeader{
  font:700 13px/1.15 Inter,Arial,sans-serif;letter-spacing:0;text-transform:none;
  display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:44px;
  padding:0 14px;border:1px solid #42545f;border-radius:10px;background:#1a2831;
@@ -6,52 +6,127 @@
 }
 #musicHeader svg{color:var(--lime)}
 #musicHeader.hidden,#gameSettings [hidden],#gameSettings .hidden{display:none!important}
+#musicHeader:hover{border-color:var(--lime)}
 #gameSettings{
- width:min(710px,95vw);max-width:95vw;max-height:94dvh;margin:auto;padding:0;
- color:#f4f7fa;background:#10191f;border:1px solid #40525e;border-radius:18px;
- font:500 14px/1.4 Inter,Arial,sans-serif;box-shadow:0 20px 80px #000b;
- overscroll-behavior:contain;touch-action:pan-y
+ --acid:#c2ff17;--type:'Barlow Condensed',Impact,'Arial Narrow',sans-serif;
+ width:min(1040px,96vw);max-width:96vw;height:min(700px,94dvh);max-height:94dvh;margin:auto;padding:0;overflow:hidden;
+ color:#f4f7fa;background:linear-gradient(160deg,#161d23f7,#0a0e12fa 55%);border:1px solid #7f8c9466;border-radius:18px;
+ font:500 14px/1.4 Inter,Arial,sans-serif;box-shadow:0 24px 90px #000d,inset 0 1px 0 #ffffff2b;overscroll-behavior:contain
 }
-#gameSettings::backdrop{background:#03070bc9;backdrop-filter:blur(7px)}
-#gameSettings .settings-head,#gameSettings .settings-actions{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:17px 22px}
-#gameSettings .settings-head{border-bottom:1px solid #2d404c}
-#gameSettings small,#gameSettings h3{font:800 11px/1.3 Inter,Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--lime)}
-#gameSettings h2{margin:4px 0 0;font:italic 900 30px/1 'Barlow Condensed',Impact,sans-serif;text-transform:uppercase}
-#gameSettings #closeSettings{width:44px;font-size:23px}
-#gameSettings .settings-content{display:grid;grid-template-columns:1fr 1fr}
-#gameSettings section{padding:18px 22px;min-width:0}
-#gameSettings section+section{border-left:1px solid #2d404c;background:#14212a}
-#gameSettings h3{margin:0 0 12px;color:#b9ccd6}
-#qualityOptions{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
-#qualityOptions button{padding:0 4px}
-#gameSettings button[aria-pressed=true]{background:var(--lime);color:#10191f;border-color:var(--lime)}
-#qualityHint{color:#b2c2cb;font-size:13px;line-height:1.5;min-height:3em;margin:14px 0}
-#gameSettings label{align-items:center;color:#edf3f5;font:600 13px/1.2 Inter,Arial,sans-serif;letter-spacing:0;text-transform:none;gap:9px;min-height:34px;margin:0}
-#gameSettings .settings-toggle,#gameSettings .audio-mute{display:flex;cursor:pointer}
-#gameSettings input{accent-color:var(--lime);min-width:0;margin:0;cursor:pointer;padding:0}
-#gameSettings input[type=range]{width:100%;height:26px;touch-action:none}
-#gameSettings input[type=checkbox]{width:18px;height:18px;flex:none}
-#gameSettings output{color:var(--lime)}
-#gameSettings .graphics-effects{border-top:1px solid #2d404c}
-#gameSettings .effects-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(160px,100%),1fr));column-gap:12px}
-#gameSettings .effects-grid label{min-height:44px}
-#gameSettings .effects-note{font-size:13px;color:#adbec9;margin:6px 0 0}
-#effectsStatus{margin:0;font-size:13px;color:#ffcf8c}
-#effectsStatus:not(:empty){margin-top:8px}
-#gameSettings .settings-actions{border-top:1px solid #2d404c}
-#gameSettings #logout{margin-left:auto;color:#ffb3aa;border-color:#704540;background:#302124}
-#musicHeader:hover,#gameSettings button:hover{border-color:var(--lime)}
-#gameSettings :focus-visible,#musicHeader:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
+#gameSettings[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+#gameSettings::backdrop{background:#03060ab5;backdrop-filter:blur(9px)}
+#gameSettings :focus-visible,#musicHeader:focus-visible{outline:2px solid white;outline-offset:2px}
+#gameSettings button{
+ font:italic 700 18px/1 var(--type);letter-spacing:.01em;text-transform:none;min-height:44px;padding:0 15px;
+ border:1px solid #56656f;border-radius:9px;background:#1b242b;color:#f5f8fa;cursor:pointer;touch-action:manipulation
+}
+#gameSettings .settings-head{display:flex;align-items:center;gap:18px;padding:14px 18px 14px 26px;border-bottom:1px solid #ffffff1f}
+#gameSettings h2{margin:0;font:italic 900 36px/1 var(--type);text-transform:uppercase}
+#gameSettings .settings-keys{margin:0 0 0 auto;color:#9fb0b9;font-size:12px;display:flex;align-items:center;gap:5px}
+#gameSettings kbd{font:700 11px/1 Inter,Arial,sans-serif;padding:5px 7px;border:1px solid #52616b;border-bottom-width:2px;border-radius:5px;background:#1b242b;color:#e8eef1}
+#gameSettings kbd:nth-of-type(3){margin-left:12px}
+#gameSettings #closeSettings{width:44px;padding:0;font:400 26px/1 Inter,Arial,sans-serif;border-color:transparent;background:#ffffff12}
+#gameSettings .settings-body{display:grid;grid-template-columns:212px minmax(0,1fr);min-height:0}
+
+/* Tabs */
+#gameSettings .settings-tabs{display:flex;flex-direction:column;gap:3px;padding:16px 0 16px 14px;border-right:1px solid #ffffff1f;background:#0000002e;overflow:auto}
+#gameSettings [role=tab]{position:relative;display:flex;align-items:center;gap:13px;min-height:54px;padding:0 16px;border:0;border-radius:10px 0 0 10px;background:none;color:#b9c6cd;font-size:22px;text-transform:uppercase;text-align:left}
+#gameSettings [role=tab] svg{width:22px;height:22px;flex:none}
+#gameSettings [role=tab][aria-selected=true]{color:#0a0d06;background:linear-gradient(100deg,#d0ff33,#b6f500);font-weight:900}
+#gameSettings [role=tab]:focus-visible{outline-offset:-4px}
+#gameSettings [role=tab][aria-selected=true]:focus-visible{outline-color:#0a0d06}
+#settingsPanels{min-width:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#5c6b74 transparent;padding:10px 26px 22px}
+#gameSettings h3{margin:24px 0 6px;font:italic 800 21px/1.1 var(--type);color:var(--acid);text-transform:uppercase;letter-spacing:.01em}
+#gameSettings section>h3:first-child{margin-top:10px}
+
+/* Rows */
+#gameSettings .set-row{display:flex;align-items:center;justify-content:space-between;gap:12px 22px;min-height:66px;margin:0;padding:9px 0;border-bottom:1px solid #ffffff17;font:500 14px/1.4 Inter,Arial,sans-serif;letter-spacing:0;text-transform:none;color:#f4f7fa}
+#gameSettings label.set-row{cursor:pointer}
+#gameSettings .set-row>:first-child{min-width:0;flex:1 1 200px}
+#gameSettings .set-row b{display:block;font-weight:600;font-size:15px;line-height:1.3}
+#gameSettings .set-row small{display:block;margin-top:2px;font:400 13px/1.4 Inter,Arial,sans-serif;color:#a9b8c0;letter-spacing:0;text-transform:none}
+#gameSettings .segment{display:flex;flex:0 0 330px;padding:3px;gap:2px;border:1px solid #47555e;border-radius:11px;background:#06090cb3}
+#gameSettings .segment button{flex:1 1 0;min-width:0;border:0;border-radius:8px;background:none;padding:0 5px;color:#c3ced4}
+#gameSettings button[aria-pressed=true]{background:var(--acid);color:#0a0d06;font-weight:900}
+#gameSettings input{accent-color:var(--acid);min-width:0;margin:0;cursor:pointer;padding:0}
+#gameSettings input[type=checkbox]{appearance:none;position:relative;flex:none;width:52px;height:30px;border:1px solid #63737d;border-radius:99px;background:#06090c;transition:background .15s}
+#gameSettings input[type=checkbox]::after{content:'';position:absolute;top:4px;left:4px;width:20px;height:20px;border-radius:50%;background:#b7c4cb;transition:transform .15s}
+#gameSettings input[type=checkbox]:checked{background:var(--acid);border-color:var(--acid)}
+#gameSettings input[type=checkbox]:checked::after{background:#0a0d06;transform:translateX(22px)}
+#gameSettings input:disabled{opacity:.4;cursor:not-allowed}
+#gameSettings .effects-grid{display:grid;grid-template-columns:1fr 1fr;column-gap:34px}
+#gameSettings .effects-grid label{display:flex;flex-direction:row-reverse;align-items:center;justify-content:space-between;gap:10px;min-height:50px;margin:0;border-bottom:1px solid #ffffff17;cursor:pointer;font:600 14px/1.25 Inter,Arial,sans-serif;color:#edf3f5;letter-spacing:0;text-transform:none}
+#gameSettings .effects-note{font-size:13px;line-height:1.5;color:#a9b8c0;margin:10px 0 0}
+#gameSettings #effectsStatus{margin:0;font-size:13px;color:#ffcf8c}
+#gameSettings #effectsStatus:not(:empty){margin-top:8px}
+
+/* Audio */
+#gameSettings .audio-controls{display:block;width:auto;padding:0;background:none;border:0}
+#gameSettings .audio-controls label{display:grid;grid-template-columns:120px minmax(0,1fr) 62px;align-items:center;gap:16px;min-height:66px;margin:0;border-bottom:1px solid #ffffff17;font:600 15px/1.2 Inter,Arial,sans-serif;color:#f4f7fa;letter-spacing:0;text-transform:none}
+#gameSettings .audio-controls .audio-mute{display:flex;flex-direction:row-reverse;justify-content:space-between;cursor:pointer}
+#gameSettings input[type=range]{appearance:none;width:100%;height:44px;background:none;touch-action:pan-y}
+#gameSettings input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:9px;background:linear-gradient(90deg,#7fb800,var(--acid))}
+#gameSettings input[type=range]::-webkit-slider-thumb{appearance:none;width:24px;height:24px;margin-top:-8px;border-radius:50%;border:3px solid #0a0d06;background:white;box-shadow:0 0 0 1px #fff8}
+#gameSettings input[type=range]::-moz-range-track{height:8px;border-radius:9px;background:var(--acid)}
+#gameSettings output{color:white;text-align:right;font:italic 800 23px/1 var(--type);font-variant-numeric:tabular-nums}
+
+/* Keyboard map */
+#keyBindings{margin-top:8px}
+#gameSettings .key-row{display:grid;grid-template-columns:minmax(0,1fr) 150px 150px;align-items:center;gap:8px;min-height:56px;border-bottom:1px solid #ffffff17;font-weight:600;font-size:15px}
+#gameSettings .key-row button{padding:0 6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#gameSettings .key-row button.listening{background:var(--acid);color:#0a0d06;border-color:var(--acid)}
+
+/* Account and footer */
+#gameSettings .settings-pilot{padding:20px 0 18px}
+#gameSettings .settings-pilot b{display:block;font:italic 900 42px/1 var(--type);overflow-wrap:anywhere}
+#gameSettings .settings-pilot small{display:block;margin-top:8px;font:500 15px/1.4 Inter,Arial,sans-serif;color:#b9c6cd}
+#gameSettings .settings-actions{display:flex;flex-wrap:wrap;gap:10px;padding:18px 0 0;border-top:1px solid #ffffff1f}
+#gameSettings .settings-actions [data-android-apk]{min-height:46px;border-radius:9px;background:var(--acid)}
+#gameSettings #logout{color:#ffb3aa;border:1px solid #8a4c45;background:#2b1b1d;box-shadow:none;border-radius:9px;font:italic 700 18px/1 var(--type);padding:0 18px;margin-left:auto}
+#gameSettings .settings-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:64px;padding:8px 18px 8px 26px;border-top:1px solid #ffffff1f}
+#gameSettings #settingsStatus{margin:0;font-size:13px;color:#d4ecaa}
+@media(hover:hover){
+ #gameSettings button:hover:not([aria-pressed=true],[aria-selected=true],.listening){border-color:var(--acid);color:white;background:#2a363e}
+}
+@media(orientation:portrait){
+ #gameSettings{height:94dvh}
+ #gameSettings .settings-keys{display:none}
+ #gameSettings .settings-head{justify-content:space-between;padding-left:18px}
+ #gameSettings .settings-body{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+ #gameSettings .settings-tabs{flex-direction:row;padding:10px 8px 0;border-right:0;border-bottom:1px solid #ffffff1f}
+ #gameSettings [role=tab]{flex:1 0 auto;flex-direction:column;justify-content:center;gap:3px;min-height:56px;padding:0 6px;font-size:16px;border-radius:10px 10px 0 0}
+ #settingsPanels{padding-inline:18px}
+}
 @media(max-width:620px){
- #gameSettings .settings-content{grid-template-columns:1fr}
- #gameSettings section+section{border-left:0;border-top:1px solid #2d404c}
- #gameSettings .settings-head,#gameSettings section,#gameSettings .settings-actions{padding:12px 15px}
- #musicHeader{font-size:12px;padding:0 9px;gap:5px}
+ #gameSettings .set-row:has(.segment){flex-wrap:wrap}
+ #gameSettings .set-row:has(.segment)>:first-child,#gameSettings .segment{flex:1 1 100%}
+ #gameSettings .effects-grid{grid-template-columns:1fr}
+ #gameSettings .key-row{grid-template-columns:minmax(0,1fr) 88px 88px}
+ #gameSettings .audio-controls label{grid-template-columns:70px minmax(0,1fr) 54px;gap:10px}
 }
-@media(max-height:460px) and (min-width:621px){
- #gameSettings .settings-head,#gameSettings section,#gameSettings .settings-actions{padding:8px 15px}
- #gameSettings h2{font-size:24px}
- #gameSettings h3{margin-bottom:5px}
- #gameSettings label{min-height:29px}
- #qualityHint{margin:8px 0}
+@media(orientation:landscape) and (max-height:540px){
+ #gameSettings{height:96dvh;max-height:96dvh;border-radius:14px}
+ #gameSettings .settings-head{padding:4px 8px 4px 18px}
+ #gameSettings h2{font-size:25px}
+ #gameSettings .settings-keys{display:none}
+ #gameSettings #closeSettings{margin-left:auto}
+ #gameSettings .settings-body{grid-template-columns:148px minmax(0,1fr)}
+ #gameSettings .settings-tabs{padding:6px 0 6px 8px;gap:0}
+ #gameSettings [role=tab]{min-height:46px;flex:none;font-size:18px;gap:10px;padding:0 11px}
+ #settingsPanels{padding:2px 18px 12px}
+ #gameSettings .set-row{min-height:56px;padding:5px 0}
+ #gameSettings .segment{flex-basis:280px}
+ #gameSettings .audio-controls label{min-height:50px}
+ #gameSettings .settings-foot{min-height:50px;padding:2px 10px 2px 18px}
+}
+@media(pointer:coarse){#gameSettings .settings-keys{display:none}}
+
+/* Settings that reach the race screen */
+#fpsCounter{position:fixed;z-index:30;top:max(6px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);padding:3px 9px;border-radius:7px;background:#05080bc7;color:#c2ff17;font:700 12px/1.3 Inter,Arial,sans-serif;font-variant-numeric:tabular-nums;pointer-events:none}
+#fpsCounter[hidden],#fpsCounter:empty{display:none}
+@media(orientation:landscape) and (pointer:coarse){
+ /* The same zoom on every cluster keeps nitro stacked above the gears. */
+ #driving .side :is(.shift,.pedals,.steering,#nitrobtn){zoom:var(--touch-zoom,1)}
+ #driving .side :is(.shift,.pedals,.steering,#nitrobtn[aria-disabled=false]){opacity:var(--touch-opacity,1)}
+ [data-touch-size=max] #driving:is([data-mode=race],[data-free-online]){--race-map-width:min(30%,300px)}
 }

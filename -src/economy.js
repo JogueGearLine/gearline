@@ -1,5 +1,5 @@
 'use strict';
-// The client quotes a range for the form. The RPC recalculates it under lock.
+// The client quotes the minimum bid range for the form. The RPC recalculates it under lock.
 function marketLimits(kind,item){
  const isCar=kind==='car';
  if(!isCar&&kind!=='part')throw Error('Tipo inválido.');
@@ -28,10 +28,12 @@ async function marketAction(action,params={}){
  try{
   const result=await accounts.market(action,params,profile,fresh,vehicles);
   if(data!==profile)throw Error('O perfil foi alterado.');
-  renderProfile();drawHomeCar();
+  // A quiet poll brings nothing new to the home screen.
+  if(action!=='sync'||result.received.length){renderProfile();drawHomeCar()}
   return result;
  }catch(e){
   if(e.code==='PGRST202'||e.code==='42883')throw Error('Mercado indisponível neste servidor. Tente mais tarde.');
+  if(e.message==='GL_MARKET_LOCKED')throw Error('Mercado indisponível para esta conta.');
   if(e.message==='GL_STALE_PROFILE'||accounts.conflict)throw Error('O perfil mudou em outro aparelho. Entre novamente.');
   if(e.code==='P0001')throw Error(e.message);
   throw Error('Não foi possível confirmar a operação. Atualize o mercado antes de tentar novamente.');

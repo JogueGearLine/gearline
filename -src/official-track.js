@@ -70,7 +70,11 @@ const GearLineOfficialTrack=(()=>{
   if(!boards.length)return;
   const offset=scroll*.219+34;
   for(let i=Math.floor(offset/270);i*270-offset<width;i++){
+   // Cheap filter: the high one rebuilds a canvas' mipmaps on every draw.
+   const smoothing=ctx.imageSmoothingQuality;
+   ctx.imageSmoothingQuality='low';
    ctx.drawImage(boards[modulo(i,boards.length)],snap(i*270-offset)+2,171,266,62);
+   ctx.imageSmoothingQuality=smoothing;
   }
   ctx.fillStyle='#04080f44';ctx.fillRect(0,232,width,5);
  }
@@ -123,7 +127,10 @@ const GearLineOfficialTrack=(()=>{
   ctx.fillRect(0,top,width,bottom-top);
   const pool=lightPool(dusk);
   for(let x=72-modulo(scroll*.219,720);x<width+320;x+=720){
+   const smoothing=ctx.imageSmoothingQuality;
+   ctx.imageSmoothingQuality='low';
    ctx.drawImage(pool,x-320,top+4,640,281);
+   ctx.imageSmoothingQuality=smoothing;
   }
  }
  return {load,drawBackdrop,drawLighting,drawTrackSigns};

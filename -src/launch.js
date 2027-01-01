@@ -91,28 +91,50 @@ const GearLineLaunch=(()=>{
   }
   ctx.restore();
  }
- function lights(ctx,x,y,ground,street){
+ let pool,beam,lens;
+ function prepareLights(){
+  const make=(w,h,paint)=>{
+   const c=document.createElement('canvas');c.width=w;c.height=h;paint(c.getContext('2d'));return c;
+  };
+  pool=make(206,52,g=>{
+   g.translate(103,26);g.scale(1,26/103);
+   const f=g.createRadialGradient(0,0,0,0,0,103);
+   f.addColorStop(0,'#ffe5a94c');f.addColorStop(.55,'#ffda9125');f.addColorStop(1,'#ffcc7600');
+   g.fillStyle=f;g.fillRect(-103,-103,206,206);
+  });
+  // Feathered cone: brightest on its axis, fading with distance.
+  beam=make(310,96,g=>{
+   for(let i=0;i<7;i++){
+    const f=g.createLinearGradient(0,0,310,0),a=i/6;
+    f.addColorStop(0,'#fff5cd14');f.addColorStop(.3,'#ffe4a90a');f.addColorStop(1,'#ffe2a000');
+    g.fillStyle=f;g.beginPath();g.moveTo(0,18);g.lineTo(310,18-10*a+4);g.lineTo(310,26+70*a);g.lineTo(0,24);g.fill();
+   }
+  });
+  lens=make(64,64,g=>{
+   const f=g.createRadialGradient(32,32,0,32,32,32);
+   f.addColorStop(0,'#fffce9');f.addColorStop(.14,'#ffecb6bc');f.addColorStop(.48,'#ffd57a31');f.addColorStop(1,'#ffbc4600');
+   g.fillStyle=f;g.fillRect(0,0,64,64);
+  });
+ }
+ // size scales the beam with the car. pitch tips it with the suspension.
+ function lights(ctx,x,y,ground,street,size=1,pitch=0){
+  if(!pool)prepareLights();
   ctx.save();
-  ctx.globalCompositeOperation='lighter';
+  ctx.globalCompositeOperation='lighter';ctx.imageSmoothingQuality='low';
   ctx.globalAlpha=street?1:.52;
+  const far=Math.max(-46,Math.min(60,pitch*1500));
+  ctx.drawImage(pool,x+(176+far-205)*size,ground-13-25*size,410*size,50*size);
   ctx.save();
-  ctx.translate(x+176,ground-13);ctx.scale(1,.123);
-  const pool=ctx.createRadialGradient(0,0,0,0,0,205);
-  pool.addColorStop(0,'#ffe5a94c');pool.addColorStop(.55,'#ffda9125');pool.addColorStop(1,'#ffcc7600');
-  ctx.fillStyle=pool;ctx.fillRect(-205,-205,410,410);
+  ctx.translate(x,y);ctx.rotate(-pitch);
+  ctx.drawImage(beam,0,-20*size,310*size,96*size);
   ctx.restore();
-  const light=ctx.createLinearGradient(x,y,x+310,y);
-  light.addColorStop(0,'#fff5cd5c');light.addColorStop(.3,'#ffe4a921');light.addColorStop(1,'#ffe2a000');
-  ctx.fillStyle=light;ctx.beginPath();ctx.moveTo(x,y-5);ctx.lineTo(x+310,y+6);
-  ctx.lineTo(x+310,ground);ctx.lineTo(x,y+5);ctx.fill();
   if(ctx.gearFrame?.q.bloom){
-   ctx.gearFrame.clouds.push([x,y,13,9,[1,.89,.65],street?2.4:1.3,0]);
+   ctx.gearFrame.clouds.push([x,y,13*size,9*size,[1,.89,.65],street?2.4:1.3,0]);
    ctx.restore();return;
   }
-  const lens=ctx.createRadialGradient(x,y,0,x,y,32);
-  lens.addColorStop(0,'#fffce9');lens.addColorStop(.14,'#ffecb6bc');lens.addColorStop(.48,'#ffd57a31');lens.addColorStop(1,'#ffbc4600');
-  ctx.fillStyle=lens;ctx.fillRect(x-32,y-32,64,64);ctx.restore();
+  ctx.drawImage(lens,x-32*size,y-32*size,64*size,64*size);ctx.restore();
  }
- return {create,step,smoke,rubber,lights};
+ const lamp=id=>profiles[id]?.lamp;
+ return {create,step,smoke,rubber,lights,lamp};
 })();
 if(typeof module!=='undefined')module.exports=GearLineLaunch;

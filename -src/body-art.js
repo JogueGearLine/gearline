@@ -133,5 +133,27 @@ const GearLineBodyArt=(()=>{
   ctx.drawImage(art,model.exhaustX-width,model.exhaustY-height/2,width,height);
  }
 
- return {load,drawGlass,drawDriver,drawTailpipe};
+ // High quality smoothing rebuilds the mipmaps of a canvas on every draw, which
+ // costs the GPU about a millisecond for a full size body. Copies close to the
+ // size on screen look the same with the cheap filter.
+ const copies=new WeakMap(),levels=[1,.72,.52,.37,.27];
+ function drawable(source,stamp,width){
+  if(!source.getContext)return source;
+  let pick=0;
+  while(pick<levels.length-1&&source.width*levels[pick+1]>=width)pick++;
+  let set=copies.get(source);
+  if(!set)copies.set(source,set=[]);
+  const copy=set[pick]??={canvas:document.createElement('canvas'),stamp:null};
+  if(copy.stamp!==stamp){
+   copy.stamp=stamp;
+   copy.canvas.width=Math.round(source.width*levels[pick]);
+   copy.canvas.height=Math.round(source.height*levels[pick]);
+   const ctx=copy.canvas.getContext('2d');
+   ctx.imageSmoothingQuality='high';
+   ctx.drawImage(source,0,0,copy.canvas.width,copy.canvas.height);
+  }
+  return copy.canvas;
+ }
+
+ return {load,drawable,drawGlass,drawDriver,drawTailpipe};
 })();

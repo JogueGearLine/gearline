@@ -23,7 +23,12 @@ function createGearLineAccounts() {
  const table=()=>client.from('gearline_saves');
  let account=null;
  let raceInviteFields=null;
- let recoveryPending=location.hash.includes('type=recovery');
+ // Auth needs an address. This host has no mailbox and players never see it.
+ // The nick_accounts migration checks the same host.
+ const pilotHost='pilot.gearline.app.br';
+ const nickFormat=/^[A-Za-z][A-Za-z0-9_]{2,15}$/;
+ const pilotAddress=nick=>nick.toLowerCase()+'@'+pilotHost;
+ const accountError=code=>Object.assign(Error(code),{code});
 
  function check({data,error}){
   if(error)throw error;
@@ -138,6 +143,12 @@ function createGearLineAccounts() {
   }
  }
 
+ async function nickAvailable(nick){
+  if(!nickFormat.test(nick))return false;
+  const call=client.rpc('gearline_nick_available',{p_nick:nick});
+  return check(await (typeof AbortSignal!=='undefined'&&AbortSignal.timeout?call.abortSignal(AbortSignal.timeout(6000)):call))===true;
+ }
+
  async function recoverStreetWagers(){
   // An older server can still serve official invites during deployment.
   const result=await client.rpc('gearline_recover_street_wagers');
@@ -158,13 +169,12 @@ function createGearLineAccounts() {
 
  async function load(user,fresh,vehicles){
   account=null;
-  let row=check(await table().select('progress,revision,unlimited_cash').eq('user_id',user.id).maybeSingle());
+  const row=check(await table().select('progress,revision,unlimited_cash').eq('user_id',user.id).maybeSingle());
+  // The database creates the profile together with the account. A session
+  // without one belongs to a deleted account.
   if(!row){
-   const name=String(user.user_metadata?.pilot_name||'Piloto').trim().slice(0,18)||'Piloto';
-   const inserted=await table().insert({user_id:user.id,progress:fresh(name)}).select('progress,revision,unlimited_cash').single();
-   row=inserted.error?.code==='23505'
-    ?check(await table().select('progress,revision,unlimited_cash').eq('user_id',user.id).single())
-    :check(inserted);
+   await client.auth.signOut({scope:'local'});
+   throw accountError('profile_missing');
   }
   // Only enable discovery on servers with the checkout migration. Never silently
   // downgrade an enrolled account when the protection check fails.
@@ -325,42 +335,66 @@ function createGearLineAccounts() {
   return claim;
  }
 
+ // Auction calls share the save queue. An unanswered request keeps its ID and
+ // is asked again before anything else, so the server never repeats it.
  async function market(action,params,progress,fresh,vehicles){
   const current=account;
   if(!current)throw Error('GL_SIGN_IN');
-  if(!['list','sell','buy','cancel'].includes(action))throw Error('GL_MARKET_ACTION');
+  const fields={sync:[],sell:['kind','item','minimum','hours'],bid:['id','amount'],accept:['id'],cancel:['id']}[action];
+  if(!fields)throw Error('GL_MARKET_ACTION');
   await flush();
-  if(account!==current||current.conflict||current.pending)throw Error('GL_STALE_PROFILE');
-  const task=async()=>{
-   if(account!==current||current.conflict||current.pending)throw Error('GL_STALE_PROFILE');
-   const args={p_revision:current.revision};
-   if(action==='sell')Object.assign(args,{p_kind:params.kind,p_item:params.item,p_price:params.price});
-   if(action==='buy'||action==='cancel')args.p_id=params.id;
-   const rpc=action==='list'?'collect':action;
-   const send=async()=>check(await client.rpc('gearline_market_'+rpc,args));
-   let result;
-   try{result=await send()}
-   catch(error){
-    // Only a purchase has an idempotent receipt. Reuse the original revision.
-    const uncertain=error?.name==='TypeError'||error?.code===''||error?.status===0;
-    if(action!=='buy'||!uncertain||account!==current||current.pending||current.conflict)throw error;
-    result=await send();
-   }
-   if(result){
-    // A newer local save must never overwrite a purchase we just committed.
-    if(account!==current||current.pending||!result.progress||!(Number(result.revision)>current.revision)){
-     current.conflict=true;
-     throw Error('GL_STALE_PROFILE');
+  const stale=()=>account!==current||current.conflict;
+  async function send(call){
+   current.marketCall=call;
+   for(let attempt=0;;attempt++){
+    try{
+     const request=client.rpc('gearline_auction_'+call.action,call.args);
+     const timed=typeof request.abortSignal==='function'&&typeof AbortSignal!=='undefined'&&AbortSignal.timeout;
+     const reply=check(await (timed?request.abortSignal(AbortSignal.timeout(10000)):request));
+     current.marketCall=null;
+     return reply;
+    }catch(error){
+     const uncertain=['TypeError','TimeoutError','AbortError'].includes(error?.name)||error?.code===''||error?.status===0;
+     if(!uncertain)current.marketCall=null;
+     if(!uncertain||attempt||stale())throw error;
     }
-    const next=normalize(result.progress,fresh);
-    GearParts.restore(next,vehicles);
-    Object.assign(progress,next);
-    current.revision=Number(result.revision);
    }
-   if(action==='list')return check(await client.rpc('gearline_market_list'))??[];
-   return result?.id;
+  }
+  function apply(reply,before){
+   if(!reply.progress)return;
+   if(stale()||!(Number(reply.revision)>current.revision)){
+    current.conflict=true;
+    throw Error('GL_STALE_PROFILE');
+   }
+   const next=normalize(reply.progress,fresh);
+   // Something painted or renamed while the server answered stays. Money and
+   // stock always come from the server.
+   const edited=Object.keys(progress).filter(key=>!['cash','usd','ownedVehicles','parts','marketCars'].includes(key)
+    &&JSON.stringify(progress[key])!==JSON.stringify(before[key]));
+   for(const key of edited)next[key]=progress[key];
+   GearParts.restore(next,vehicles);
+   Object.assign(progress,next);
+   current.revision=Number(reply.revision);
+   if(current.pending)current.pending=structuredClone(progress);
+  }
+  const task=async()=>{
+   if(stale()||current.pending)throw Error('GL_STALE_PROFILE');
+   let received=[];
+   if(current.marketCall){
+    const before=structuredClone(progress);
+    // A refusal here means that the lost request never ran.
+    const late=await send(current.marketCall).catch(error=>{if(error?.code==='P0001')return null;throw error});
+    if(late){apply(late,before);received=late.received??[]}
+   }
+   const args={p_request:crypto.randomUUID(),p_revision:current.revision};
+   for(const field of fields)args['p_'+field]=params[field];
+   const before=structuredClone(progress);
+   const reply=await send({action,args});
+   apply(reply,before);
+   if(action==='sync')progress.marketCars=[...(reply.reserved??[])];
+   return {...reply,progress:undefined,received:[...received,...(reply.received??[])]};
   };
-  current.queue=current.queue.then(task);
+  current.queue=current.queue.catch(()=>{}).then(task);
   return current.queue;
  }
 
@@ -507,33 +541,28 @@ function createGearLineAccounts() {
   get unlimitedCash(){return account?.unlimitedCash===true},
   get conflict(){return account?.conflict===true},
   async restore(){
-   const code=new URLSearchParams(location.search).get('code');
-   if(code){
-    const result=check(await client.auth.exchangeCodeForSession(code));
-    if(result?.redirectType==='recovery')recoveryPending=true;
-   }
    const {data}=await client.auth.getSession();
-   const user=data.session?.user??null;
-   if(user&&(code||location.hash))history.replaceState(null,'',location.pathname);
-   return user;
+   return data.session?.user??null;
   },
-  recoveryPending(){return recoveryPending},
-  clearRecovery(){recoveryPending=false},
-  async signIn(email,password,keep){
+  nickFormat,
+  nickAvailable,
+  async signIn(nick,password,keep){
+   if(!nickFormat.test(nick))throw accountError('invalid_credentials');
    remember=keep;
-   return check(await client.auth.signInWithPassword({email,password})).user;
+   return check(await client.auth.signInWithPassword({email:pilotAddress(nick),password})).user;
   },
-  async register(email,password,name){
-   remember=false;
-   const result=check(await client.auth.signUp({email,password,options:{data:{pilot_name:name}}}));
-   return result.session?.user??null;
-  },
-  async resetPassword(email){
-   check(await client.auth.resetPasswordForEmail(email));
-  },
-  async updatePassword(password){
-   remember=true;
-   check(await client.auth.updateUser({password}));
+  async register(nick,password,portrait,keep){
+   if(!nickFormat.test(nick))throw accountError('invalid_nick');
+   remember=keep;
+   const {data,error}=await client.auth.signUp({email:pilotAddress(nick),password,options:{data:{nick,portrait}}});
+   if(error){
+    // Auth hides database errors. Ask again whether the nick was the reason.
+    if(error.status>=500&&await nickAvailable(nick).catch(()=>true)===false)throw accountError('user_already_exists');
+    throw error;
+   }
+   if(data.session)return data.session.user;
+   // Only happens while e-mail confirmation is still on in Supabase Auth.
+   throw accountError(data.user?.identities?.length===0?'user_already_exists':'email_not_confirmed');
   },
   async signOut(){
    await client.auth.signOut({scope:'local'});

@@ -1,35 +1,39 @@
 // The account owns the inventory. Race physics reads the equipped setup.
-function openWorkshop(){
+function openWorkshop(area='desempenho'){
  if(!data?.vehicleId){show('dealer');return}
+ GearLineWorkshop.choose(area);
+ if($('garage').classList.contains('hidden')){show('garage');return}
  for(const dialog of document.querySelectorAll('.bayDialog[open]'))dialog.close();
- $('workshop').showModal();
+ renderGarage();
 }
 
-const openParts=(()=>{
+// Shop dialog and the part orders shared with the workshop screen.
+const GearLineParts=(()=>{
  const panel=$('partsBay'),content=$('partsBody'),checkout=$('partsConfirm');
  const status=panel.querySelector('output');
  const productArt={transmissionLevel:'cambio',nitroLevel:'nitro',lowered:'suspensao',exhaust:'escape',backfire:'backfire',turboLevel:'turbo',tireLevel:'pneus'};
- const engines={ap:'VW',tu5:'Peugeot',chevette:'GM',c20ne:'GM',c20xe:'GM',k20:'Honda','2jz':'Toyota','4b11t':'Mitsubishi'};
- let mode,category,timeout,returnToWorkshop;
+ let mode,category,timeout;
  let pending=false;
  panel.addEventListener('cancel',event=>{if(pending)event.preventDefault()});
  async function sendOrder(order){
   const profile=data,vehicle=data.vehicleId;
+  const inShop=panel.open,host=inShop?panel:$('wsPanel'),output=inShop?status:$('wsStatus');
+  const away=()=>inShop?!panel.open:$('garage').classList.contains('hidden');
   pending=true;
-  panel.inert=true;
-  panel.setAttribute('aria-busy','true');
+  host.inert=true;
+  host.setAttribute('aria-busy','true');
   clearTimeout(timeout);
-  status.textContent='Confirmando com o servidor…';
+  output.textContent='Confirmando com o servidor…';
   try{
    const receipt=await accounts.checkout(order,profile,fresh,vehicles);
-   if(profile!==data||vehicle!==data.vehicleId||!panel.open)return false;
+   if(profile!==data||vehicle!==data.vehicleId||away())return false;
    if(!receipt?.id)throw Error('A operação não foi confirmada. Confira o inventário.');
    return true;
   }finally{
    pending=false;
-   panel.inert=false;
-   panel.removeAttribute('aria-busy');
-   status.textContent='';
+   host.inert=false;
+   host.removeAttribute('aria-busy');
+   output.textContent='';
   }
  }
  function element(tag,cls,text){
@@ -39,8 +43,9 @@ const openParts=(()=>{
   return node;
  }
  function notify(text){
-  clearTimeout(timeout);status.textContent=text;
-  timeout=setTimeout(()=>status.textContent='',2700);
+  const output=panel.open?status:$('wsStatus');
+  clearTimeout(timeout);output.textContent=text;
+  timeout=setTimeout(()=>output.textContent='',2700);
  }
  function action(text,fn,cls=''){
   const b=element('button',cls,text);
@@ -89,7 +94,7 @@ const openParts=(()=>{
   const charge=free?'Sem custo':formatCash(cost);
   const confirm=action('Reparar',affordable?async()=>{
    checkout.close();
-   if(data!==profile||part.vehicle!==data.vehicleId||GearParts.repairCost(data,vehicles,part.id)!==cost)
+   if(data!==profile||!GearParts.fits(part,data.vehicleId)||GearParts.repairCost(data,vehicles,part.id)!==cost)
     throw Error('O inventário mudou. Confira o orçamento novamente.');
    if(accounts?.protectedShop===true){
     if(!await sendOrder({action:'repair',id:part.id}))return;
@@ -97,7 +102,7 @@ const openParts=(()=>{
     GearParts.repair(data,vehicles,part.id,free);
     save();
    }
-   draw();
+   changed();
    notify(part.installed?'Reparada · Vida útil 100%':'Reparada · Disponível para instalar');
   }:null,'lime');
   checkout.replaceChildren(element('small','','OFICINA  /  MANUTENÇÃO'),
@@ -117,14 +122,36 @@ const openParts=(()=>{
   if(hp)return '+'+hp+' cv sobre o original';
   return {transmissionLevel:'Trocas mais rápidas',nitroLevel:'Potência extra na arrancada',lowered:'Regulagem de altura',backfire:'Chama e som no escape',tireLevel:'Mais aderência na saída'}[product.key];
  }
+ function artOf(product){
+  return '-Assets/Texture/'+(product.art==='c20xe'?'motor':product.art||productArt[product.key])+'-loja.webp';
+ }
+ // Install or remove through the same protected path from both screens.
+ async function toggle(part,product,model){
+  const old=power(),install=!part.installed;
+  if(accounts?.protectedShop===true){
+   if(!GearParts.fits(part,data.vehicleId)||!data.parts.includes(part))throw Error('O inventário mudou. Confira a peça novamente.');
+   const before=install?firstUpgradeReference(model):null;
+   if(!await sendOrder({action:install?'install':'remove',id:part.id,
+     // Engines fit every car, so the order names the one receiving it.
+     ...(install&&part.vehicle!==data.vehicleId?{vehicle:data.vehicleId}:{})}))return;
+   if(install)recordFirstUpgrade402(model,product.group,before);
+  }else equipPart(part.id,install);
+  changed();
+  const delta=power()-old;
+  notify((install?'Instalada':'Retirada')+' · '+power()+' cv'+(delta?' ('+(delta>0?'+':'')+delta+' cv)':''));
+ }
+ function changed(){
+  if(panel.open)draw();
+  else{renderProfile();renderGarage();drawCar()}
+ }
  function card(product,model,owned,part){
   const node=element('article','partCard');
   const tag=part?(part.installed?'INSTALADA':part.condition?'NO ESTOQUE':'DESGASTADA'):'NÍVEL 0'+product.level;
-  node.append(element('small','',product.motor?tag+' · '+engines[product.motor]:tag));
+  node.append(element('small','',tag+(product.code?' · '+product.code:'')));
   const art=element('div','partArt');
   {
    const img=element('img','');img.alt='';
-   img.src='-Assets/Texture/'+(product.art==='c20xe'?'motor':product.art||productArt[product.key])+'-loja.webp';
+   img.src=artOf(product);
    img.style.height=(product.key==='turboLevel'?[0,62,81,100][product.level]:product.motor?98:88+4*product.level)+'%';art.append(img);
   }
   node.append(art,element('h3','',product.label),element('p','',stats(product,model)));
@@ -138,20 +165,8 @@ const openParts=(()=>{
     fix.classList.toggle('repairSoon',part.condition<=20);
     foot.append(fix);
    }else foot.append(element('b','',part.condition+'%'));
-   const toggle=async()=>{
-    const old=power(),install=!part.installed;
-    if(accounts?.protectedShop===true){
-     if(part.vehicle!==data.vehicleId||!data.parts.includes(part))throw Error('O inventário mudou. Confira a peça novamente.');
-     const before=install?firstUpgradeReference(model):null;
-     if(!await sendOrder({action:install?'install':'remove',id:part.id}))return;
-     if(install)recordFirstUpgrade402(model,product.group,before);
-    }else equipPart(part.id,install);
-    draw();
-    const delta=power()-old;
-    notify((install?'Instalada':'Retirada')+' · '+power()+' cv'+(delta?' ('+(delta>0?'+':'')+delta+' cv)':''));
-   };
    foot.append(action(part.listing?'Anunciada':!part.condition?'Inativa':part.installed?'Retirar':product.motor&&owned.some(p=>p.motor&&p.installed)?'Trocar':'Instalar',
-    part.listing||!part.condition?null:toggle,part.installed?'':'lime'));
+    part.listing||!part.condition?null:()=>toggle(part,product,model),part.installed?'':'lime'));
   }else{
    const has=owned.some(p=>GearParts.matches(product,p)&&p.condition>0);
    foot.append(element('b','',formatCash(product.price)),has?
@@ -161,11 +176,11 @@ const openParts=(()=>{
  }
  function draw(){
   const model=selectedVehicle(),store=mode==='shop';
-  const list=GearParts.catalog(model),owned=data.parts.filter(p=>p.vehicle===model.id);
+  const list=GearParts.catalog(model),owned=GearParts.forCar(data.parts,model.id);
   const keys=[...new Set(list.map(p=>p.group))];
   if(!store)keys.unshift('Todas');
   if(!keys.includes(category))category=keys[0];
-  panel.querySelector('h2').textContent=store?'Loja':'Desempenho';
+  panel.querySelector('h2').textContent=store?'Loja':'Inventário';
   $('partsCash').textContent=displayCash();
   $('partsCar').replaceChildren(...data.ownedVehicles.filter(id=>vehicles[id]&&(id!=='civic'||civicPublished())).map(id=>new Option(vehicles[id].shortName,id,false,id===model.id)));
   $('partsStore').classList.toggle('on',store);
@@ -174,7 +189,7 @@ const openParts=(()=>{
   for(const group of keys)filters.append(action(group,()=>changeView(mode,group),group===category?'on':''));
   const grid=element('div','partsGrid');
   if(store){
-   for(const product of list.filter(p=>p.group===category))grid.append(card(product,model,owned));
+   for(const product of list.filter(p=>p.group===category&&!p.retired))grid.append(card(product,model,owned));
   }else{
    for(const p of owned.reverse()){
     const product=list.find(entry=>GearParts.matches(entry,p));
@@ -189,6 +204,7 @@ const openParts=(()=>{
   }
   $('partsList').replaceChildren(filters,grid);
   if(!store&&owned.length)$('partsList').append(element('p','wearHint','Cada corrida concluída consome 1% das peças instaladas. Ao chegar a 0%, a peça volta ao estoque para reparo.'));
+  content.append($('firstUpgrade402'));
   if(store)$('firstUpgrade402').classList.add('hidden');
   else renderFirstUpgrade402(model.id);
   filters.querySelector('.on')?.scrollIntoView({block:'nearest',inline:'nearest'});
@@ -202,11 +218,13 @@ const openParts=(()=>{
   if(!data.ownedVehicles.includes(id))return;
   data.vehicleId=id;save();changeView(mode,mode==='shop'?category:null);
  };
- $('partsBack').onclick=()=>{panel.close();if(returnToWorkshop)openWorkshop()};
- return function(next,filter){
+ $('partsBack').onclick=()=>panel.close();
+ panel.addEventListener('close',()=>{if(!$('garage').classList.contains('hidden'))renderGarage()});
+ function open(next,filter){
   if(!data?.vehicleId){show('dealer');return}
-  returnToWorkshop=$('workshop').open;
   for(const dialog of document.querySelectorAll('.bayDialog[open]'))dialog.close();
   panel.showModal();changeView(next,filter);
- };
+ }
+ return {open,toggle,repair,stats,artOf,element,action};
 })();
+const openParts=GearLineParts.open;

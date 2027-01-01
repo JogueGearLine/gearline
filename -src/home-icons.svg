@@ -49,4 +49,19 @@
   <symbol id="market" viewBox="0 0 32 32" fill="currentColor">
     <path d="M2 9h18V4l10 7-10 7v-5H2zm28 10H12v-5L2 21l10 7v-5h18z"/>
   </symbol>
+  <symbol id="garage" viewBox="0 0 32 32" fill="currentColor">
+    <path fill-rule="evenodd" d="M16 2 31 9.2V13h-2v16h-4V14H7v15H3V13H1V9.2Z"/>
+    <path fill-rule="evenodd" d="M11.6 16h8.8q1 0 1.4 1l1.2 3.2q1 .4 1 1.6V28q0 1-1 1h-1.4q-1 0-1-1v-.8h-9.2V28q0 1-1 1H9q-1 0-1-1v-6.2q0-1.2 1-1.6l1.2-3.2q.4-1 1.4-1Zm.5 1.8-.9 2.4h9.6l-.9-2.4ZM11.2 22.3a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4Zm9.6 0a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4Z"/>
+  </symbol>
+  <symbol id="cash" viewBox="0 0 32 32">
+    <path fill="#2f7a3a" d="M3 8.5 29.5 6l1 15.5L4.5 25Z"/>
+    <path fill="#57b25b" d="M1.5 10.5 29 8l1 15.5L3 26Z"/>
+    <path fill="none" stroke="#bfeeb0" stroke-width="1" d="M3.7 12.5 27 10.4l.8 11.3L4.8 23.9Z"/>
+    <circle cx="15.8" cy="17.1" r="4.3" fill="#bfeeb0"/><circle cx="15.8" cy="17.1" r="2.6" fill="#3f8f48"/>
+    <path fill="#bfeeb0" d="M6.5 15.5h2.2v3.8H6.5zM22.9 14.6h2.2v3.8h-2.2z"/>
+  </symbol>
+  <symbol id="coin" viewBox="0 0 32 32">
+    <circle cx="16" cy="16" r="15" fill="#a8741a"/><circle cx="16" cy="16" r="13.6" fill="#f2c14e"/><circle cx="16" cy="16" r="11" fill="#7a5212"/><circle cx="16" cy="16" r="10" fill="#c68f2a"/>
+    <path fill="#ffe9a3" d="M14.9 7.5h2.2v1.8q3 .5 3.6 3.2h-2.8q-.5-1-2-1-1.7 0-1.7 1.2 0 1.1 2.3 1.5 4.4.8 4.4 4.1 0 3-3.8 3.6v1.8h-2.2v-1.8q-3.5-.5-3.9-3.7h2.9q.4 1.4 2.3 1.4 1.9 0 1.9-1.2 0-1.2-2.5-1.6-4.2-.8-4.2-3.9 0-2.9 3.5-3.6Z"/>
+  </symbol>
 </svg>

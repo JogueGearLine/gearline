@@ -306,5 +306,5 @@ const GearLineStreetTrack=(()=>{
   }
  }
 
- return {load,drawBackdrop,drawSurface,drawRoadDetails,createCourse,createSuspension,stepSuspension,playerGround,rivalGround};
+ return {load,drawBackdrop,bairroOffset,bairroReady,drawSurface,drawRoadDetails,createCourse,createSuspension,stepSuspension,playerGround,rivalGround};
 })();

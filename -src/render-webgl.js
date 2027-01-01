@@ -131,7 +131,9 @@
    vec3 edge=max(tissue-core*.72,vec3(0.));
    color=vec4(edge*vec3(.42,.33,.24),0.);
   }`,
-  world:`void main(){
+  world:`
+  uniform vec4 pools[6];
+  void main(){
    vec3 c=texture(src,uv).rgb;
    vec2 p=uv*param.xy;
    if(extra.x>0.){
@@ -153,24 +155,20 @@
      c+=((n.r-.5)*.06+n.g*.56)*(1.-smoothstep(38.,85.,p.y));
     }
    }
-   if(extra.w>0. && p.y>param.w+10.){
+   // The puddles and their reflections come from GearLineWetRoad. This adds the
+   // fine surface distortion and the light lines on top of the same water.
+   if(p.y>param.w+10.)for(int i=0;i<int(extra.w);i++){
     vec2 world=vec2(p.x+param.z,p.y);
-    // Elongated depressions close to the gutter, stable in road coordinates.
-    float block=floor((world.x+310.)/1040.);
-    vec2 cell=vec2(mod(world.x+310.,1040.)-520.+sin(block*3.7)*136.,
-                   world.y-489.+sin(block*1.35)*67.);
+    vec2 cell=p-pools[i].xy;
     vec2 low=texture(aux,world/480.).gb-.5;
-    vec2 shape=(cell+low*vec2(65.,27.))/vec2(164.+cos(block*4.3)*48.,21.+sin(block*2.7)*6.);
-    float mask=1.-smoothstep(.70,1.04,dot(shape,shape));
+    vec2 shape=cell/(pools[i].zw*.82);
+    float mask=1.-smoothstep(.55,1.0,dot(shape,shape));
     if(mask>0.){
      float t=water.x;
      vec2 wave=vec2(sin(world.x*.035+t+world.y*.56),cos(world.y*.42-t+world.x*.023));
      vec2 warp=(wave+low*3.)/param.xy;
      if(water.y>0.){
-      vec3 wet=texture(src,uv+warp*.92).rgb;
-      vec2 reflected=vec2(uv.x,(152.-cell.y*3.)/param.y)+warp*1.7;
-      vec3 reflection=texture(src,reflected).rgb;
-      c=mix(c,wet*.64+reflection*vec3(.25,.31,.38),mask*.83);
+      c=mix(c,texture(src,uv+warp*.92).rgb*1.06,mask*.83);
      }
      if(water.z>0.){
       float line=sin(world.x*.107+wave.y*2.+t)+cos(world.y*.36+wave.x*2.-t);
@@ -184,8 +182,8 @@
   shadow:`void main(){
    vec2 p=2.*uv-1.;
    float a=exp(-dot(p*p,vec2(4.,24.)));
-   vec2 d=(p-vec2(param.x,.18))*vec2(1.9,2.4);
-   color=vec4(.015,.019,.024,.77*a+.22*exp(-dot(d,d)));
+   // Contact only. The directional silhouette comes from GearLineShadows.
+   color=vec4(.015,.019,.024,.77*a);
   }`,
   rim:`void main(){
    vec2 stepUV=param.xy;
@@ -258,6 +256,7 @@
    const u={p};
    for(const key of ['param','extra','transform','water'])u[key]=gl.getUniformLocation(p,key);
    ['src','aux','sky'].forEach((k,i)=>gl.uniform1i(gl.getUniformLocation(p,k),i));
+   if(name==='world')u.pools=gl.getUniformLocation(p,'pools[0]');
    if(name==='scatter')u.regions=gl.getUniformLocation(p,'regions[0]');
    return programs[name]=u;
   }
@@ -324,7 +323,7 @@
    }
    return materials.get(body);
   }
-  const regions=new Float32Array(16*4);
+  const regions=new Float32Array(16*4),pools=new Float32Array(6*4);
   function draw(base,f){
    const {width,height}=f.world.canvas,{W,H,q,scroll,top,night,forest,street}=f;
    const w=width,h=height;
@@ -335,7 +334,13 @@
    const wet=night&&(q.refraction||q.caustics);
    if((q.noise||wet)&&!atlas){atlas=tile(root.GearLineNoise.atlas());stars=tile(root.GearLineNoise.sky())}
    bind(atlas||null,1);bind(stars||null,2);
-   quad('world',scene,source,[W,H,scroll,top],[+q.noise,+night,+forest,+wet],full,[f.time,+q.refraction,+q.caustics,0]);
+   let pooled=0;
+   if(wet)for(const p of f.puddles||[]){
+    if(pooled===6)break;
+    pools.set([p.x-f.origin,p.y,p.rx,p.ry],4*pooled++);
+   }
+   if(pooled){const u=program('world');gl.useProgram(u.p);gl.uniform4fv(u.pools,pools)}
+   quad('world',scene,source,[W,H,scroll,top],[+q.noise,+night,+forest,pooled],full,[f.time,+q.refraction,+q.caustics,0]);
    function rect(x,y,rx,ry){return [2*rx/W,0,0,0,2*ry/H,0,(x-rx)/W,(y-ry)/H,1]}
    gl.enable(gl.BLEND);
    if(q.bloom&&f.lamps){

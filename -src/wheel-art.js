@@ -19,20 +19,13 @@ const GearLineWheelArt=(()=>{
   brakes.src='-Assets/Veículos/-Atualizados/freios-compartilhados.webp';
  }
 
- // The suspension has positioned the hub. Draw before rotating any wheel parts.
+ // Dark inner barrel, so the road never shows between the spokes. It follows the
+ // hub. The arch itself is filled by GearLineWheelWells, which follows the body.
  function drawWheelWell(ctx,id,diameter){
-  const [rx,ry]=refreshedCarSpecs[id]?.wheelWell??[.54,.54];
-  const shade=ctx.createLinearGradient(0,-diameter*ry,0,0);
-  shade.addColorStop(0,'#060606');
-  shade.addColorStop(.58,'#0d0d0d');
-  shade.addColorStop(.88,'#101010');
-  shade.addColorStop(.94,'rgba(16,16,16,.87)');
-  shade.addColorStop(.98,'rgba(16,16,16,.37)');
-  shade.addColorStop(1,'rgba(16,16,16,0)');
   ctx.save();
-  ctx.fillStyle=shade;
+  ctx.fillStyle='#08090a';
   ctx.beginPath();
-  ctx.ellipse(0,0,diameter*rx,diameter*ry,0,Math.PI,Math.PI*2);
+  ctx.arc(0,0,diameter*.45,0,Math.PI*2);
   ctx.fill();
   ctx.restore();
  }
@@ -59,6 +52,12 @@ const GearLineWheelArt=(()=>{
   ctx.save();
   if(angle)ctx.rotate(-angle);
   if(flip)ctx.scale(-1,1);
+  if(image.getContext){
+   // Tinted or blurred layers: a copy near the screen size and the cheap filter.
+   const m=ctx.getTransform();
+   image=GearLineBodyArt.drawable(image,1,size*Math.hypot(m.a,m.b));
+   ctx.imageSmoothingQuality='low';
+  }
   ctx.drawImage(image,-size/2,-size/2,size,size);
   ctx.restore();
  }

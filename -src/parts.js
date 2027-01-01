@@ -1,4 +1,5 @@
-// A part belongs to a model. Only its equipped copy affects the simulation.
+// A part belongs to a model, except engines: they fit every car, and their
+// vehicle is only where they sit now. Only equipped copies affect the simulation.
 (function(scope,physics){
  'use strict';
  const stages=[
@@ -16,12 +17,19 @@
  const turboSizes=['','Pequeno','Mediano','Grande'];
  // Alternative swaps share the game's performance classes and duel protocol.
  // The first engine of each class represents pre-swap purchases of that level.
+ // Columns: id, car it comes from, name shown to the player, technical code.
  const motors=[
   [],
-  [['ap','AP 2.0'],['tu5','TU5JP4'],['chevette','Chevette 1.6']],
-  [['c20ne','C20NE'],['c20xe','C20XE'],['k20','K20']],
-  [['2jz','2JZ-GTE'],['4b11t','4B11T']]
+  [['ap','gol','Gol','AP 2.0'],['tu5','peugeot206','Peugeot 206','TU5JP4'],['chevette','chevette','Chevette','1.6']],
+  [['c20ne','kadett','Kadett','C20NE'],['c20xe','astra','Astra','C20XE'],['k20','civic','Civic','K20']],
+  // No car in the game carries a 2JZ. Existing ones still work and trade.
+  [['2jz',null,'2JZ (fora de linha)','2JZ-GTE'],['4b11t','lancer','Lancer','4B11T']]
  ];
+ // One price per engine, from its own car, so that moving it to another car
+ // or selling it never changes its worth. The server uses the same table.
+ function motorPrice(origin,level){
+  return physics.vehiclePrices[origin??'lancer'].engine.slice(1,level+1).reduce((sum,step)=>sum+step,0);
+ }
  function matches(product,part){
   if(product.key!==part.key||product.level!==part.level)return false;
   const motor=part.key==='engineLevel'&&part.motor===undefined?motors[part.level]?.[0]?.[0]:part.motor;
@@ -40,7 +48,8 @@
     if(turbo&&model.factoryTurbo&&level===1)continue;
     price+=prices[kind][level];
     if(kind==='engine'){
-     for(const [motor,label] of motors[level])result.push({key,level,label,price,group,motor,art:motor});
+     for(const [motor,origin,name,code] of motors[level])result.push({key,level,label:'Motor '+name,
+      price:motorPrice(origin,level),group,motor,art:motor,origin,code,...(origin?{}:{retired:true})});
      continue;
     }
     const label=group+' '+level+(turbo?' · '+turboSizes[level]:'');
@@ -140,6 +149,7 @@
   const model=ownedModel(data,vehicles,vehicle);
   const item=catalog(model).find(entry=>matches(entry,{key,level,motor}));
   if(!item)throw Error('Peça incompatível com este carro.');
+  if(item.retired)throw Error('Este motor saiu de linha.');
   if(unlimitedCash!==true&&(!Number.isSafeInteger(data.cash)||data.cash<item.price))throw Error('Saldo insuficiente.');
   const parts=init(data,vehicles);
   const part=newPart(vehicle,item,false);
@@ -164,7 +174,15 @@
    owned[flag]=true;
   }
  }
- function fit(data,vehicles,id,installed){
+ const fits=(part,vehicle)=>part.key==='engineLevel'||part.vehicle===vehicle;
+ // What can be used on one car: its own parts plus every spare engine.
+ const forCar=(parts,vehicle)=>parts.filter(part=>part.vehicle===vehicle||(!part.installed&&fits(part,vehicle)));
+ const motorName=motor=>{
+  const row=motors.flat().find(([id])=>id===motor);
+  return row?'Motor '+row[2]:'';
+ };
+ // An engine can go straight to another car. The car it leaves returns to stock.
+ function fit(data,vehicles,id,installed,vehicle){
   const parts=init(data,vehicles);
   const part=parts.find(item=>item.id===id);
   if(!part)throw Error('Peça ausente do inventário.');
@@ -172,14 +190,17 @@
   if(part.listing)throw Error('Cancele o anúncio antes de alterar a peça.');
   if(!Number.isFinite(part.condition)||part.condition<=0||part.condition>100)
    throw Error('Peça sem condição de uso.');
-  const model=ownedModel(data,vehicles,part.vehicle);
-  if(!catalog(model).some(item=>matches(item,part)))
+  const target=installed&&vehicle!==undefined?vehicle:part.vehicle;
+  const model=ownedModel(data,vehicles,target);
+  if(!fits(part,target)||!catalog(model).some(item=>matches(item,part)))
    throw Error('Peça incompatível com este carro.');
-  if(part.installed===installed)return part;
+  if(part.installed===installed&&target===part.vehicle)return part;
   if(installed){
-   const old=parts.find(item=>item.vehicle===part.vehicle&&item.key===part.key&&item.installed);
+   const old=parts.find(item=>item!==part&&item.vehicle===target&&item.key===part.key&&item.installed);
    if(old?.listing)throw Error('A peça instalada está à venda.');
    if(old)old.installed=false;
+   if(part.installed)apply(data,part,false);
+   part.vehicle=target;
   }
   apply(data,part,installed);
   return part;
@@ -203,7 +224,8 @@
   if(part.listing)throw Error('Cancele o anúncio antes de reparar a peça.');
   if(!Number.isFinite(part.condition)||part.condition<0||part.condition>100)
    throw Error('Condição da peça inválida.');
-  const model=ownedModel(data,vehicles,part.vehicle);
+  // A spare engine can be repaired even after its last car was sold.
+  const model=part.key==='engineLevel'?vehicles[part.vehicle]:ownedModel(data,vehicles,part.vehicle);
   const item=catalog(model).find(product=>matches(product,part));
   if(!item)throw Error('Peça incompatível com este carro.');
   // A full rebuild costs 40% of the catalog price. Round only the final bill.
@@ -233,7 +255,7 @@
   const balance=cash-(free===true?0:product.price);
   return {balance,affordable:Number.isSafeInteger(balance)&&balance>=0,after:hp+gain(product)-gain(current)};
  }
- const api={quote,catalog,matches,init,restore,buy,fit,wear,repairCost,repair};
+ const api={quote,catalog,matches,fits,forCar,motorName,init,restore,buy,fit,wear,repairCost,repair};
  if(typeof module==='object'&&module.exports)module.exports=api;
  else scope.GearParts=api;
 })(globalThis,typeof GearLineRacePhysics==='undefined'?require('./race-physics.js'):GearLineRacePhysics);

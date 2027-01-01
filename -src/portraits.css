@@ -23,29 +23,66 @@ body:has(#auth:not(.hidden)) .topright [data-android-apk]{background:#071019dc;b
 #auth.login #authForm .btn{min-height:clamp(44px,7.8vh,58px);font:italic 900 clamp(18px,3vh,24px) 'Barlow Condensed',Impact,sans-serif;padding:0 8px;letter-spacing:.04em;transform:skew(-7deg);border-radius:7px}
 #authForm #enter{background:var(--neon);color:#080b0f}
 #authForm #authSwitch{background:transparent;color:white;border:1px solid #819097}
-#auth.login #forgot{color:var(--neon);font-size:12px}
 #auth.login .remember{font-size:12px;color:#d3dce0}
 #auth .remember input{accent-color:var(--neon)}
-#autherr:empty{display:none}
+#autherr:empty,#nickStatus:empty{display:none}
+#auth.login #autherr{font-size:13px;line-height:1.35}
+#auth.login .remember{min-height:32px}
+#auth.login #authForm .field{display:block}
+#nickStatus{display:block;margin-top:5px;font-size:12px;line-height:1.3;color:#a9b8c0}
+#nickStatus[data-state=ok]{color:var(--neon)}
+#nickStatus[data-state=bad]{color:#ffb39a}
+#auth.signing-up #passwordNote{display:block}
+#auth.login #passwordNote{font-size:12px;line-height:1.4;color:#d3dce0;border-left:3px solid #ffb02e;padding-left:10px}
+#auth.login #passwordNote b{color:#ffd37a}
+
+/* Sign-up: the portrait takes over the artwork side. */
+#auth.signing-up #authForm{align-items:end;grid-template-columns:repeat(2,minmax(0,1fr))}
+#auth.signing-up #authForm>:is(#passwordField,#confirmField){grid-column:auto}
+#auth.signing-up #accessTitle{margin-bottom:2vh}
+#auth.signing-up .login-art{background-image:linear-gradient(0deg,#060a0ef2,#080d12b0 70%,#080d1270),url('../-Assets/-Brand/login-br.webp')}
+#auth.signing-up .login-brand{width:min(30%,38dvh);top:4%}
+#signupPilot:not(.hidden){position:absolute;inset:auto 5% 6%;display:flex;align-items:flex-end;justify-content:center;gap:clamp(16px,4vw,56px)}
+.signup-card{--face:min(25vw,50dvh);flex:none;width:var(--face);transform:rotate(-2deg);background:#0b1116;border:2px solid var(--neon);border-radius:12px;overflow:hidden;box-shadow:0 20px 50px #000b;padding-bottom:clamp(6px,1.6dvh,14px)}
+.signup-card small,.signup-card strong{display:block;padding:0 14px}
+.signup-card small{margin-top:clamp(4px,1.3dvh,12px);font-size:10px;font-weight:800;letter-spacing:.2em;color:var(--neon)}
+.signup-card strong{font:italic 900 calc(var(--face)*.105)/1.15 'Barlow Condensed',Impact,sans-serif;color:white;overflow-wrap:anywhere}
+#signupPortrait{display:block;width:100%}
+#signupPilot fieldset{border:0;margin:0;padding:0;min-width:0}
+#signupPilot legend{padding:0;margin-bottom:10px;font-size:13px;font-weight:800;color:white;text-shadow:0 1px 4px #000}
+#signupPortraits{display:grid;grid-template-columns:repeat(3,clamp(44px,min(7.2vw,13dvh),104px));gap:clamp(6px,1.3dvh,12px)}
+#signupPortraits label{position:relative;display:block;cursor:pointer}
+#signupPortraits input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+#signupPortraits span{display:block;border:2px solid #ffffff30;border-radius:10px}
+#signupPortraits input:checked+span{border-color:var(--neon);box-shadow:0 0 0 2px var(--neon)}
+#signupPortraits input:focus-visible+span{outline:3px solid white;outline-offset:3px}
 @media(orientation:landscape) and (max-height:540px){
  #auth.login .login-access{padding:12px max(2.8vw,env(safe-area-inset-right))}
  #auth.login #authForm{gap:9px}
  #auth.login #accessTitle{margin:6px 0 13px}
  #auth.login #authForm .btn,#auth.login #authForm .field input{min-height:40px;height:40px}
- #auth.login #authForm .auth-options{gap:4px;flex-wrap:wrap}
- #auth.login .remember,#auth.login #forgot{font-size:11px}
+ #auth.login #authForm .auth-options{gap:4px 14px;flex-wrap:wrap}
+ #auth.login #authForm .field span{margin-bottom:3px}
+ #auth.signing-up #authForm>:is(#enter,#authSwitch){grid-column:auto;font-size:16px}
+ #auth.login .remember{font-size:11px}
 }
 @media(orientation:portrait){
  #auth.login:not(.hidden){display:block}
  #auth.login .login-art{position:relative;height:min(45dvh,74vw);background-position:center 65%}
  #auth.login .login-access{padding:22px 7vw;margin:auto}
  #auth.login #accessTitle{font-size:clamp(32px,9vw,48px);margin:8px 0 18px}
+ #auth.signing-up .login-art{height:auto;padding:86px 0 18px}
+ #auth.signing-up .login-brand{width:118px;top:12px}
+ #signupPilot:not(.hidden){position:static;gap:16px;align-items:center;padding:0 16px}
+ .signup-card{--face:min(40vw,300px)}
+ #signupPortraits{grid-template-columns:repeat(3,minmax(44px,min(13vw,92px)))}
  body:has(#auth:not(.hidden)) .topright{left:96%;top:max(12px,env(safe-area-inset-top))}
 }
-#home .bayProfile>span,#home #avatar,#portraitList button{
+#home .bayProfile>span,#home #avatar,#portraitList button,#signupPortraits span,#signupPortrait{
  background-image:url('../-Assets/-Brand/pilotos-br.webp');background-size:300% 300%;background-repeat:no-repeat;
- background-clip:padding-box;border-radius:50%;aspect-ratio:1;box-sizing:border-box
+ background-clip:padding-box;aspect-ratio:1;box-sizing:border-box
 }
+#home .bayProfile>span,#home #avatar,#portraitList button{border-radius:50%}
 #home .bayProfile>span svg{visibility:hidden}
 #home #avatar{position:relative;width:68px;height:68px;cursor:pointer;min-width:68px;border:2px solid var(--acid);padding:0}
 #home #avatar:after{content:'✎';position:absolute;bottom:-2px;right:-3px;background:var(--acid);color:#0b1015;border-radius:50%;width:24px;line-height:24px;font-size:18px;text-shadow:none}

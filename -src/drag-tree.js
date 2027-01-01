@@ -119,9 +119,12 @@ const GearLineDragTree=(()=>{
   const text=phase===5?'---':phase===4?Math.min(99.99,Math.max(0,elapsed||0)).toFixed(2):String(Math.ceil(countdown));
   ctx.save();
   ctx.translate(x,0);
+  const smoothing=ctx.imageSmoothingQuality;
+  ctx.imageSmoothingQuality='low';
   ctx.drawImage(frame(phase),-64,246,144,196);
+  ctx.imageSmoothingQuality=smoothing;
   display(ctx,text,phase===5?red:phase===4?green:'#ffce59');
   ctx.restore();
  }
- return {draw};
+ return {draw,frame};
 })();
