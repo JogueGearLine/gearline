@@ -14,12 +14,14 @@ const GearLineLoading=(()=>{
  const art={
   street:'-Assets/-Intro/intro-rua.webp',
   dragway:'-Assets/Texture/gearline-drag-strip.webp',
-  avenue:'-Assets/Texture/avenida-urbana-online.webp'
+  avenue:'-Assets/Texture/avenida-urbana-online.webp',
+  marginal:'-Assets/Texture/marginal-tiete-previa.webp'
  };
  const pages={street:['-Assets/Texture/vila-do-alto.webp','-Assets/Texture/vila-do-alto-1.webp','-Assets/Texture/street-asphalt-real.webp','-Assets/Texture/arrancada-rua-giz.webp'],
   night:['-Assets/Texture/reta-noite.webp','-Assets/Texture/asfalto-arrancada-com-chegada.png'],
   dusk:['-Assets/Texture/reta-tarde.webp','-Assets/Texture/asfalto-arrancada-com-chegada.png'],
-  avenue:['-Assets/Texture/avenida-sp-0.webp','-Assets/Texture/avenida-sp-1.webp','-Assets/Texture/avenida-urbana-online.webp']};
+  avenue:['-Assets/Texture/avenida-sp-0.webp','-Assets/Texture/avenida-sp-1.webp','-Assets/Texture/avenida-urbana-online.webp'],
+  marginal:['-Assets/Texture/marginal-tiete-0.webp','-Assets/Texture/marginal-tiete-1.webp','-Assets/Texture/marginal-tiete-fundo.webp']};
  let box,busy=false,turn=Math.floor(Math.random()*tips.length);
  const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
  function build(){

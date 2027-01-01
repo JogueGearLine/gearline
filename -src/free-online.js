@@ -44,6 +44,7 @@ const GearLineFreeOnline=(()=>{
   const drivers=new Map();
   const localHistory=[];
   let sharedColor=vehicle.color;
+  const place=mapId;
   let offset=0, joined=false, closed=false, pending=false, timer;
   let oneWay=null;
   const leave=()=>api.leaveFreeDrive(session).catch(()=>{});
@@ -56,7 +57,7 @@ const GearLineFreeOnline=(()=>{
    try{
     const result=await api.syncFreeDrive({
      p_session:session,p_join:!joined,p_vehicle:vehicle.id,p_color:sharedColor,p_exhaust:vehicle.exhaust,
-     p_distance:offset+drive.dist,p_lane:drive.lane,p_speed:drive.speed,p_braking:drive.braking
+     p_distance:offset+drive.dist,p_lane:drive.lane,p_speed:drive.speed,p_braking:drive.braking,...(place==='avenida'?{}:{p_map:place})
     });
     if(!joined){joined=true;offset=result.distance-drive.dist;}
     if(closed)return;
@@ -100,7 +101,7 @@ const GearLineFreeOnline=(()=>{
      onStatus('Online em preparação');
      return;
     }
-    onStatus('Avenida indisponível • reconectando');
+    onStatus('Pista indisponível • reconectando');
    }finally{
     pending=false;
     if(closed){if(joined)void leave();}
@@ -128,9 +129,8 @@ const GearLineFreeOnline=(()=>{
  const carWidth=lane=>242+(lane-360)*.19;
  const pixelsPerMeter=62;
  const spawnLane=580;
- let skyline;
  // Each Blender strip covers 120 m. Use shared world distance, including the join offset.
- const avenueFiles=[
+ const avenidaFiles=[
   '-Assets/Texture/avenida-sp-0.webp',
   '-Assets/Texture/avenida-sp-1.webp',
   '-Assets/Texture/avenida-sp-2.webp',
@@ -140,7 +140,12 @@ const GearLineFreeOnline=(()=>{
   '-Assets/Texture/avenida-sp-6.webp',
   '-Assets/Texture/avenida-sp-7.webp',
  ];
- const strips=[],blockWidth=2400;
+ const marginalFiles=[
+  '-Assets/Texture/marginal-tiete-0.webp','-Assets/Texture/marginal-tiete-1.webp',
+  '-Assets/Texture/marginal-tiete-2.webp','-Assets/Texture/marginal-tiete-3.webp',
+  '-Assets/Texture/marginal-tiete-4.webp','-Assets/Texture/marginal-tiete-5.webp'
+ ];
+ const blockWidth=2400;
  const lights=new Map();
  function glow(color){
   if(lights.has(color))return lights.get(color);
@@ -166,7 +171,21 @@ const GearLineFreeOnline=(()=>{
   [[1340,'#ffbb40',235]],
   [[1800,'#f196e6',207]]
  ];
+ /* Lamps repeat every 600 px. Each map keeps its own pictures and signs. */
+ const maps={
+  avenida:{name:'Avenida',title:'AVENIDA <span style="color:var(--lime)">URBANA.</span>',sky:'-Assets/Texture/avenida-urbana-online.webp',
+   files:avenidaFiles,signs,lamp:190,strips:[],skyline:null},
+  marginal:{name:'Marginal Tietê',title:'MARGINAL <span style="color:var(--lime)">TIETÊ.</span>',sky:'-Assets/Texture/marginal-tiete-fundo.webp',
+   files:marginalFiles,lamp:300,twin:true,strips:[],skyline:null,
+   signs:[[[660,'#1fae74',230],[932,'#1fae74',230]],[],[[520,'#b9ef4a',260]],[[2080,'#1fae74',220]],[[600,'#ff9a2a',240]],[[440,'#3f8fe0',250],[1260,'#1fae74',220],[1532,'#1fae74',220]]],
+   // Viaducts shade the lanes under them: strip, from, to.
+   shade:[[1,320,2160],[3,240,1760]]}
+ };
+ let map=maps.avenida,mapId='avenida';
+ function choose(id){mapId=Object.hasOwn(maps,id)?id:'avenida';map=maps[mapId];return map}
+
  function drawFrontage(ctx,width,scroll){
+  const {strips,signs,lamp}=map;
   const offset=scroll*20/pixelsPerMeter+285;
   const scale=Math.abs(ctx.getTransform().a)||1;
   const first=Math.floor(offset/blockWidth);
@@ -183,10 +202,11 @@ const GearLineFreeOnline=(()=>{
    const i=(n%strips.length+strips.length)%strips.length;
    if(!strips[i].naturalWidth)continue;
    const left=n*blockWidth-offset;
-   for(let x=left+190;x<left+blockWidth;x+=600){
+   for(let x=left+lamp;x<left+blockWidth;x+=600){
     if(x< -280||x>width+280)continue;
-    ctx.globalAlpha=.72;ctx.drawImage(warm,x-62,-10,124,124);
-    ctx.drawImage(warm,x-42,46,84,12);
+    ctx.globalAlpha=.72;
+    if(map.twin)for(const side of [-44,44])ctx.drawImage(warm,x+side-44,-27,88,88);
+    else{ctx.drawImage(warm,x-62,-10,124,124);ctx.drawImage(warm,x-42,46,84,12)}
     ctx.globalAlpha=.17;ctx.drawImage(warm,x-264,190,528,312);
    }
    for(const [center,color,r] of signs[i]){
@@ -202,16 +222,62 @@ const GearLineFreeOnline=(()=>{
 
 
  function loadScenery(){
-  if(skyline)return;
-  for(const src of avenueFiles){
+  if(map.skyline)return;
+  for(const src of map.files){
    const section=new Image();
-   section.src=src;strips.push(section);
+   section.src=src;map.strips.push(section);
   }
-  skyline=new Image();
-  skyline.src='-Assets/Texture/avenida-urbana-online.webp';
+  map.skyline=new Image();
+  map.skyline.src=map.sky;
+ }
+
+ // River Tietê, the far bank and the city, then the carriageway.
+ function drawMarginal(ctx,width,scroll,asphalt){
+  const {skyline,strips}=map;
+  const sky=ctx.createLinearGradient(0,0,0,228);
+  sky.addColorStop(0,'#070b18');sky.addColorStop(.5,'#22264a');sky.addColorStop(.78,'#7a4a3c');
+  ctx.fillStyle=sky;ctx.fillRect(0,0,width,228);
+  if(skyline?.complete&&skyline.naturalWidth){
+   const tile=2052,offset=scroll*.06,first=Math.floor(offset/tile);
+   for(let i=first,x=i*tile-offset;x<width;i++,x+=tile){
+    const reversed=i%2!==0;
+    ctx.save();ctx.translate(x+(reversed?tile:0),0);ctx.scale(reversed?-1:1,1);
+    ctx.drawImage(skyline,0,0,tile,228);ctx.restore();
+   }
+   const haze=ctx.createLinearGradient(0,40,0,160);
+   haze.addColorStop(0,'#54405800');haze.addColorStop(1,'#a8684a30');
+   ctx.fillStyle=haze;ctx.fillRect(0,40,width,120);
+  }
+  ctx.fillStyle='#2b3138';ctx.fillRect(0,228,width,372);
+  if(asphalt.complete&&asphalt.naturalWidth){
+   const step=372;
+   for(let x=-(scroll%step);x<width;x+=step)ctx.drawImage(asphalt,x,228,step,step);
+  }
+  ctx.fillStyle='#101a2452';ctx.fillRect(0,228,width,372);
+  ctx.fillStyle='#8a8f8f2e';ctx.fillRect(0,228,width,16);ctx.fillRect(0,557,width,43);
+  ctx.fillStyle='#e9e6d8';ctx.fillRect(0,245,width,3);ctx.fillRect(0,554,width,3);
+  // Motorway lanes: 4 m of paint, 8 m of gap, and a cat's eye in between.
+  const gap=12*pixelsPerMeter;
+  for(let x=-(scroll%gap)-gap;x<width;x+=gap)for(const y of [323,399,475]){
+   ctx.fillStyle='#d7dbdcc4';ctx.fillRect(x,y,4*pixelsPerMeter,3);
+   ctx.fillStyle='#ffc766';ctx.fillRect(x+8*pixelsPerMeter-4,y,8,3);
+  }
+  if(!strips.some(section=>section.naturalWidth))return;
+  drawFrontage(ctx,width,scroll);
+  const offset=scroll*20/pixelsPerMeter+285,size=blockWidth*strips.length;
+  for(const [n,from,to] of map.shade)for(let x=Math.floor(offset/size)*size-offset;x<width;x+=size){
+   const a=x+n*blockWidth+from,b=x+n*blockWidth+to;
+   if(b<0||a>width)continue;
+   const dark=ctx.createLinearGradient(0,228,0,372);
+   dark.addColorStop(0,'#05080d30');dark.addColorStop(1,'#05080d00');
+   // Stacked with shrinking sides, so the ends fade out.
+   ctx.fillStyle=dark;for(let side=0;side<6;side++)ctx.fillRect(a+side*14,228,b-a-side*28,144);
+  }
  }
 
  function drawScenery(ctx,width,scroll,asphalt){
+  if(mapId==='marginal')return drawMarginal(ctx,width,scroll,asphalt);
+  const {skyline,strips}=map;
   const sky=ctx.createLinearGradient(0,0,0,228);
   sky.addColorStop(0,'#071322');sky.addColorStop(1,'#28374e');
   ctx.fillStyle=sky;ctx.fillRect(0,0,width,228);
@@ -251,5 +317,5 @@ const GearLineFreeOnline=(()=>{
   }
  }
 
- return {connect,recordPosition,relativePosition,loadScenery,drawScenery,ground,carWidth,pixelsPerMeter,spawnLane};
+ return {maps,choose,get map(){return map},connect,recordPosition,relativePosition,loadScenery,drawScenery,ground,carWidth,pixelsPerMeter,spawnLane};
 })();

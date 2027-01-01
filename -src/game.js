@@ -2467,12 +2467,26 @@ function carPictures(){
  const layers=Object.values(refreshedCarSprites[model.id]||{}).map(image=>image.src).filter(Boolean);
  return {layers,wheel:layers.find(src=>/roda/.test(src))};
 }
+// Free roam asks for the map first. Each map has its own pilots.
 function startFreeOnline(){
- if(!data?.vehicleId||!accounts?.syncFreeDrive||typeof GearLineLoading==='undefined')return openFreeOnline();
- return GearLineLoading.enter({...carPictures(),kind:'avenue',title:'Avenida',detail:'Modo livre com outros pilotos'},openFreeOnline);
+ if(!data?.vehicleId||!accounts?.syncFreeDrive)return openFreeOnline();
+ const maps=$('freeMaps');
+ if(!maps.open)maps.showModal();
 }
+function enterFreeMap(id){
+ $('freeMaps').close();
+ openFreeOnline.map=id;
+ const {name}=GearLineFreeOnline.maps[id];
+ if(typeof GearLineLoading==='undefined')return openFreeOnline();
+ return GearLineLoading.enter({...carPictures(),kind:id==='marginal'?'marginal':'avenue',title:name,detail:'Modo livre com outros pilotos'},openFreeOnline);
+}
+$('freeMaps').addEventListener('click',event=>{
+ const card=event.target.closest('[data-map]');
+ if(card)void enterFreeMap(card.dataset.map);
+ else if(event.target===$('freeMaps')||event.target.closest('[data-close]'))$('freeMaps').close();
+});
 function openFreeOnline(){
- if(!data){show('auth');toast('Entre na sua conta para entrar na avenida compartilhada.');return;}
+ if(!data){show('auth');toast('Entre na sua conta para dirigir no modo livre.');return;}
  if(!data.vehicleId){show('dealer');return;}
  if(!accounts?.syncFreeDrive||typeof crypto.randomUUID!=='function'){
   toast('O Modo Livre Online precisa de uma conta online e conexão segura.');
@@ -2484,12 +2498,13 @@ function openFreeOnline(){
  laneY=GearLineFreeOnline.spawnLane;
  $('pause').classList.add('hidden');
  $('pauseHelp')?.classList.add('hidden');
+ const map=GearLineFreeOnline.choose(openFreeOnline.map);
  GearLineFreeOnline.loadScenery();
  $('driving').dataset.freeOnline='true';
  measureAvenueFrame();
- $('gametype').textContent='Modo livre • avenida compartilhada';
- $('gametitle').innerHTML='AVENIDA <span style="color:var(--lime)">URBANA.</span>';
- $('modechip').textContent='Conectando à avenida…';
+ $('gametype').textContent='Modo livre • '+map.name;
+ $('gametitle').innerHTML=map.title;
+ $('modechip').textContent='Conectando…';
  freeConnection=GearLineFreeOnline.connect(accounts,{
   id:model.id,color:data[model.colorKey]??0,exhaust:Boolean(activeSetup().upgrades.exhaust)
  },()=>({

@@ -97,10 +97,10 @@ const GearLineRoadLife=(()=>{
   }
   GearLineWeather.drawSky(ctx,w,top,dusk);
   offset=kind==='street'?GearLineStreetTrack.bairroOffset(roadScroll):kind==='avenue'?origin*20/GearLineFreeOnline.pixelsPerMeter+285:0;
-  const lamp=kind==='avenue'?190:271;
+  const place=kind==='avenue'?GearLineFreeOnline.map:null,lamp=place?.lamp??271;
   evening=dusk;composite=composited;
   if(kind){
-   GearLineShadows.roadside(ctx,w,kind,offset,top,lamp);
+   GearLineShadows.roadside(ctx,w,place?.twin?'marginal':kind,offset,top,lamp);
    GearLineWetRoad.drawSeams(ctx,w,origin,top,600);
   }
   scene.kind=kind;scene.width=w;scene.top=top;scene.origin=origin;scene.time=weather.time;

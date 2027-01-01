@@ -35,6 +35,7 @@
 <link rel="stylesheet" href="-src/social.css?v=beta26">
 <link rel="stylesheet" href="-src/race-setup.css?v=desafio1">
 <link rel="stylesheet" href="-src/dealer.css?v=salao1">
+<link rel="stylesheet" href="-src/free-maps.css?v=marginal1">
 <link rel="stylesheet" href="-src/invite.css?v=desafio1">
 <link rel="stylesheet" href="-src/result.css?v=result30">
 <link rel="stylesheet" href="-src/admin.css?v=admin33">
@@ -46,7 +47,7 @@
  <p class="stage" aria-live="polite"></p>
 </dialog>
 <script>GearLineInstall.opening()</script>
-<header class="top"><div><div><button class="brand brand-home" id="brandHome" type="button" aria-label="GearLine — voltar à tela inicial" disabled>GEAR<b>LINE</b></button></div><small>RUA • MÁQUINA • PRECISÃO</small></div><div class="topright"><a data-android-apk href="GearLine-8.4.0-beta.41.apk" download aria-label="Baixar GearLine para Android 8.4, beta 41, APK"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Baixar APK Android</a><span id="topuser">MODO OFFLINE</span><button type="button" id="musicHeader" class="hidden" aria-haspopup="dialog" aria-controls="gameSettings" data-audio-panel>
+<header class="top"><div><div><button class="brand brand-home" id="brandHome" type="button" aria-label="GearLine — voltar à tela inicial" disabled>GEAR<b>LINE</b></button></div><small>RUA • MÁQUINA • PRECISÃO</small></div><div class="topright"><a data-android-apk href="GearLine-8.4.0-beta.42.apk" download aria-label="Baixar GearLine para Android 8.4, beta 42, APK"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Baixar APK Android</a><span id="topuser">MODO OFFLINE</span><button type="button" id="musicHeader" class="hidden" aria-haspopup="dialog" aria-controls="gameSettings" data-audio-panel>
 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M10 2h4l.6 2.6 2 .9 2.4-1.3 2.8 3-1.3 2.3.7 1.8L23 12v2l-2.5.8-.9 2 1 2.2-2.8 2.2-2.2-1.3-1.4.6L14 23h-4l-.6-2.6-2-.9-2.4 1.2-2.8-3 1.3-2.3-.7-1.8L1 13v-2l2.5-.8.9-2-1-2.2 2.8-2.2 2.2 1.3 1.4-.6Z"/><circle cx="12" cy="12" r="3.6"/></svg>Configurações</button></div></header>
 <dialog id="gameSettings" aria-labelledby="settingsTitle">
  <div class="settings-head">
@@ -101,7 +102,7 @@
    <div class="settings-pilot"><b id="settingsPilot"></b><small id="settingsPilotDetail"></small></div>
    <div class="settings-actions">
     <button type="button" id="settingsProfile" onclick="$('gameSettings').close();openBay('bayStats')">Meu perfil</button>
-    <a data-android-apk href="GearLine-8.4.0-beta.41.apk" download aria-label="Baixar GearLine para Android 8.4, beta 41, APK"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Baixar APK Android</a>
+    <a data-android-apk href="GearLine-8.4.0-beta.42.apk" download aria-label="Baixar GearLine para Android 8.4, beta 42, APK"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Baixar APK Android</a>
     <button type="button" id="adminEntry" onclick="GearLineAdmin.open()" hidden>Painel do dono</button>
     <button type="button" id="logout">Logoff</button>
    </div>
@@ -222,7 +223,7 @@
  <header class="hubTop"><button type="button" onclick="show('home')" aria-label="Voltar">←</button><h1 id="raceMenuTitle">Corridas</h1></header>
  <div class="raceMenuGrid">
   <button class="goDrag" type="button" onclick="show('raceChoice')"><b>Arrancada</b><span>Escolha o mapa, 402 ou 600 m, o clima e o rival.</span></button>
-  <button class="goFree" type="button" onclick="startFreeOnline()"><b>Modo livre</b><span>Dirija na mesma avenida que outros pilotos.</span></button>
+  <button class="goFree" type="button" onclick="startFreeOnline()"><b>Modo livre</b><span>Avenida ou Marginal Tietê, com outros pilotos.</span></button>
   <button class="goCampaign" type="button" onclick="show('campaign')"><b>Campanha</b><span>Cinco provas com recompensa.</span></button>
   <button class="goCup" type="button" disabled><b>Campeonato</b><span>Em breve</span></button>
  </div>
@@ -320,6 +321,11 @@
   <ul id="inviteList" class="invite-list" aria-label="Convites ativos"></ul>
  </div>
 </section>
+<dialog id="freeMaps" aria-labelledby="freeMapsTitle">
+ <header><h2 id="freeMapsTitle">Onde você vai rodar?</h2><button type="button" data-close aria-label="Fechar">×</button></header>
+ <div><button type="button" data-map="avenida"><b>Avenida</b><small>Comércio, posto e parque à beira do rio</small></button>
+ <button type="button" data-map="marginal"><b>Marginal Tietê</b><small>Pista expressa, viadutos e ponte estaiada</small></button></div>
+</dialog>
 <section id="dealer" class="hidden hub" aria-labelledby="dealerHeading">
  <header class="hubTop"><button type="button" onclick="show('home')" aria-label="Voltar ao início">←</button><h1 id="dealerHeading">Concessionária</h1><p class="dealerWallet" aria-label="Seu saldo"><strong id="dealerCash"></strong><strong id="dealerUsd"></strong></p></header>
  <div class="dealerBody">
@@ -441,12 +447,12 @@
 <script src="-src/wheel-wells.js?v=vida1"></script>
 <script src="-src/body-art.js?v=opala1"></script>
 <script src="-src/race-physics.js?v=motor39"></script>
-<script src="-src/pages-config.js?v=beta41-online41"></script>
+<script src="-src/pages-config.js?v=beta42-online41"></script>
 <script src="-src/race-online.js?v=online41"></script>
 <script src="-src/race-lobby.js?v=desafio1"></script>
 <script src="-src/community.js?v=20261207-v86"></script>
 <script src="-src/pilots.js?v=beta26"></script>
-<script src="-src/free-online.js?v=pista24"></script>
+<script src="-src/free-online.js?v=marginal2"></script>
 <script src="-src/campaign-map.js?v=20261211-global"></script>
 <script src="-src/drag-tree.js?v=vida1"></script>
 <script src="-src/official-track.js?v=vida2"></script>
@@ -454,11 +460,11 @@
 <script src="-src/street-track.js?v=online41"></script>
 <script src="-src/suspension.js?v=opala1"></script>
 <script src="-src/motion-blur.js?v=visual40"></script>
-<script src="-src/shadows.js?v=largada31"></script>
+<script src="-src/shadows.js?v=marginal1"></script>
 <script src="-src/weather.js?v=online41"></script>
 <script src="-src/wet-road.js?v=clima27"></script>
 <script src="-src/nitro-fx.js?v=beta26"></script>
-<script src="-src/road-life.js?v=largada31"></script>
+<script src="-src/road-life.js?v=marginal1"></script>
 <script src="-src/admin.js?v=admin33"></script>
 <script src="-src/settings.js?v=fluidez1"></script>
 <script src="-src/home-scene.js?v=clima27"></script>
@@ -468,7 +474,7 @@
 <script src="-src/-audio/exhaust.js?v=graphics1"></script>
 <script src="-src/launch.js?v=opala1"></script>
 <script src="-src/starter.js?v=intro28"></script>
-<script src="-src/loading.js?v=intro29"></script>
+<script src="-src/loading.js?v=marginal1"></script>
 <script src="-src/parts.js?v=opala2"></script>
 <script src="-src/economy.js?v=beta26"></script>
 <script src="-src/render-noise.js?v=graphics1"></script>
@@ -477,7 +483,7 @@
 <script src="-src/pilot-face.js?v=foto32"></script>
 <script src="-src/workshop-lift.js?v=beta26"></script>
 <script src="-src/dealer.js?v=salao1"></script>
-<script src="-src/game.js?v=online41"></script><script src="-src/workshop.js?v=beta26"></script><script src="-src/workshop-bay.js?v=beta26"></script><script src="-src/player-market.js?v=beta26"></script>
+<script src="-src/game.js?v=marginal1"></script><script src="-src/workshop.js?v=beta26"></script><script src="-src/workshop-bay.js?v=beta26"></script><script src="-src/player-market.js?v=beta26"></script>
 <script src="-src/race-setup.js?v=online41"></script>
 <script src="-src/result.js?v=result30"></script>
 <script src="-src/ranking.js?v=beta26"></script>

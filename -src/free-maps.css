@@ -1,0 +1,14 @@
+/* Map choice for free roam. */
+#freeMaps{width:min(880px,calc(100vw - 28px));max-height:calc(100dvh - 20px);box-sizing:border-box;padding:clamp(12px,3vh,24px);border:1px solid #ffffff2e;border-radius:16px;background:#10171c;color:#fff;overflow:auto}
+#freeMaps::backdrop{background:#04070abf}
+#freeMaps header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:clamp(8px,2vh,16px)}
+#freeMaps h2{margin:0;font:italic 900 clamp(25px,6vh,38px)/1 'Barlow Condensed',Impact,sans-serif;text-transform:uppercase}
+#freeMaps [data-close]{width:44px;height:44px;flex:none;border:0;border-radius:10px;background:#26323a;color:#fff;font:400 26px/1 Arial,sans-serif;cursor:pointer}
+#freeMaps>div{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#freeMaps [data-map]{display:flex;flex-direction:column;justify-content:flex-end;gap:4px;min-height:clamp(170px,48vh,290px);padding:14px 16px;border:2px solid #ffffff2e;border-radius:12px;background-position:center;background-size:cover;color:#fff;text-align:left;cursor:pointer}
+#freeMaps [data-map=avenida]{background-image:linear-gradient(#0000 35%,#05080cf0 82%),url('../-Assets/Texture/avenida-urbana-online.webp')}
+#freeMaps [data-map=marginal]{background-image:linear-gradient(#0000 35%,#05080cf0 82%),url('../-Assets/Texture/marginal-tiete-previa.webp')}
+#freeMaps [data-map]:is(:hover,:focus-visible){border-color:#c4ff21;outline:0}
+#freeMaps b{font:italic 900 clamp(25px,6vh,36px)/1 'Barlow Condensed',Impact,sans-serif;text-transform:uppercase}
+#freeMaps small{font:500 14px/1.35 Inter,Arial,sans-serif;color:#dbe4e9}
+@media(orientation:portrait) and (max-width:700px){#freeMaps>div{grid-template-columns:1fr}#freeMaps [data-map]{min-height:190px}}
