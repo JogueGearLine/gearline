@@ -1,9 +1,10 @@
 /* Camera motion blur for the scenery. The camera follows the car, so the world
    smears along the road and the car stays sharp. Runs on the finished world
    layer, before any car is drawn. Reads the speed, never writes it.
-   Four passes of two taps are a 16-tap box, on a half-width copy. */
+   Four passes of two taps are a 16-tap box, on a half-width copy. A long smear
+   hides a third-width copy just as well, for two thirds of the work. */
 const GearLineMotionBlur=(()=>{
- const EXPOSURE=.022,LIMIT=92,SHARP=3;
+ const EXPOSURE=.022,LIMIT=92,SHARP=3,LONG=26;
  let pair=null;
  function scratch(w,h){
   if(!pair)pair=[0,1].map(()=>{const canvas=document.createElement('canvas');return {canvas,ctx:canvas.getContext('2d')}});
@@ -22,7 +23,7 @@ const GearLineMotionBlur=(()=>{
    const smear=pixels*share;
    if(smear<SHARP)continue;
    const top=Math.max(0,Math.round(from*sy)),h=Math.min(source.height,Math.round(to*sy))-top;
-   const w=Math.ceil(source.width/2),span=smear*sx/2;
+   const shrink=smear*sx>LONG?3:2,w=Math.ceil(source.width/shrink),span=smear*sx/shrink;
    if(h<=0)continue;
    let [a,b]=scratch(w,h);
    a.ctx.globalAlpha=1;a.ctx.globalCompositeOperation='copy';
@@ -40,7 +41,7 @@ const GearLineMotionBlur=(()=>{
    ctx.globalAlpha=Math.min(1,(smear-SHARP)/9+.25);
    // The taps run out of image at both ends: stretch them past the screen.
    const over=Math.ceil(smear*sx);
-   ctx.drawImage(a.canvas,0,0,w,h,-centre*2-over,top,source.width+over*2,h);
+   ctx.drawImage(a.canvas,0,0,w,h,-centre*shrink-over,top,source.width+over*2,h);
   }
   ctx.restore();
  }

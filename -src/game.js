@@ -666,8 +666,7 @@ function ensureVehicleAssets(model){
 }
 function applyVehicleFlags(){
  const published=civicPublished();
- const card=$('buy-civic')?.closest('article');
- if(card)card.classList.toggle('hidden',!published);
+ $('pick-civic')?.classList.toggle('hidden',!published);
 }
 
 function drawDealerCar(id){
@@ -675,42 +674,34 @@ function drawDealerCar(id){
  if(id==='civic'&&!civicPublished())return;
  ensureVehicleAssets({id});
  const canvas=$('preview-'+id);
- const canvasWidth=560,canvasHeight=240,ground=216;
+ if(GearLineDealer.picked===id)GearLineDealer.paint();
+ const canvasWidth=280,canvasHeight=120,ground=108;
  resizeDrawingBuffer(canvas,canvasWidth,canvasHeight,canvas.clientWidth/canvasWidth);
  const ctx=drawingContext(canvas,canvasWidth,canvasHeight);
  ctx.clearRect(0,0,canvasWidth,canvasHeight);
  const model=vehicles[id];
  if(!ready(model.body)||!ready(model.wheels[0].image))return;
- const width=Math.min(512,(ground-12)*model.width/(model.axleY+model.diameter/2));
+ const width=Math.min(262,(ground-6)*model.width/(model.axleY+model.diameter/2));
  vehicle(ctx,canvasWidth/2,ground,width,0,0,false,{model,color:0,upgrades:{}});
 }
 
+// What one car costs this pilot right now, in words the showroom can print.
+function dealerOffer(id){
+ const {price,currency}=dealerPrices[id];
+ const {format,unlimited}=dealerCurrencies[currency];
+ const shortfall=price-data[currency],free=unlimited();
+ const state=data.marketCars?.includes(id)?'listed':data.ownedVehicles.includes(id)?'owned'
+  :!newVehicleAvailable(id)?'unavailable':!free&&shortfall>0?'insufficient':'available';
+ return {state,price:format(price),
+  note:state==='insufficient'?'Faltam '+format(shortfall):state==='available'&&!free?'Sobram '+format(-shortfall):'',
+  label:{listed:'No mercado',owned:'Na garagem',unavailable:'Em breve',insufficient:'Saldo insuficiente',available:'Comprar'}[state]};
+}
 function renderDealer(){
  $('dealerCash').textContent=displayCash();
  $('dealerUsd').textContent=dealerCurrencies.usd.format(data.usd);
  applyVehicleFlags();
- for(const [id,{price,currency}] of Object.entries(dealerPrices)){
-  if(id==='civic'&&!civicPublished())continue;
-  const button=$('buy-'+id),owned=data.ownedVehicles.includes(id);
-  const available=newVehicleAvailable(id);
-  const {format,unlimited}=dealerCurrencies[currency];
-  const hasUnlimitedBalance=unlimited();
-  const shortfall=price-data[currency];
-  const afford=hasUnlimitedBalance||shortfall<=0;
-  const priceLabel=$('price-'+id);
-  priceLabel.textContent=owned?'':format(price);
-  priceLabel.classList.toggle('hidden',owned);
-  const budget=$('balance-'+id);
-  budget.textContent=owned||!available||hasUnlimitedBalance?''
-   :shortfall>0?'Faltam '+format(shortfall):'Saldo restante · '+format(-shortfall);
-  budget.classList.toggle('hidden',!budget.textContent);
-  const listed=data.marketCars?.includes(id);
-  button.disabled=listed||owned||!available||!afford;
-  button.closest('article').dataset.dealerState=owned?'owned':!available?'unavailable':!afford?'insufficient':'available';
-  drawDealerCar(id);
-  button.textContent=listed?'No mercado':owned?'Na garagem':!available?'Em breve':!afford?'Saldo insuficiente':'Comprar';
-  button.setAttribute('aria-label',button.textContent+' · '+vehicles[id].shortName);
- }
+ GearLineDealer.render();
+ for(const id in dealerPrices)drawDealerCar(id);
 }
 
 let dealerPending=false;
@@ -720,7 +711,7 @@ async function buyVehicle(id){
  if(id==='civic'&&!civicPublished())return;
  const {price,currency}=dealerPrices[id];
  if(accounts?.protectedShop===true){
-  const profile=data,button=$('buy-'+id);
+  const profile=data,button=$('dealerBuy');
   dealerPending=true;
   button.disabled=true;
   button.textContent='Confirmando…';
@@ -750,7 +741,8 @@ async function buyVehicle(id){
  toast('Carro adicionado à garagem.','buy');
 }
 
-for(const id of Object.keys(dealerPrices))$('buy-'+id).onclick=()=>buyVehicle(id);
+for(const id of Object.keys(dealerPrices))$('pick-'+id).onclick=()=>{if(!dealerPending)GearLineDealer.pick(id)};
+$('dealerBuy').onclick=()=>{if(GearLineDealer.picked)void buyVehicle(GearLineDealer.picked)};
 
 function selectedVehicle(){return loanedTraining?gol:equippedVehicle(vehicles[data.vehicleId]||gol)}
 let equippedCache;
@@ -885,7 +877,8 @@ function resizeDrawingBuffer(canvas,width,height,displayScale,maxPixels=2400000,
 }
 
 function drawingContext(canvas,width,height){
- const ctx=canvas.getContext('2d');
+ // The road is always fully painted. Opaque, it needs no blending on screen.
+ const ctx=canvas.getContext('2d',canvas===roadCanvas?{alpha:false}:undefined);
  ctx.setTransform(canvas.width/width,0,0,canvas.height/height,0,0);
  ctx.imageSmoothingQuality='high';
  return ctx;
@@ -1838,7 +1831,7 @@ function resizeGameViews(){
  updateRoadResolution(roadCanvas.clientWidth,roadCanvas.clientHeight);
  if(garageCanvas.clientWidth>0)drawCar();
  if(homeCarPreview&&!homeCarPreview.classList.contains('hidden'))drawHomeCar();
- for(const id of Object.keys(dealerPrices))drawDealerCar(id);
+ for(const id in dealerPrices)drawDealerCar(id);
 }
 
 function drawLaunchBurst(ctx,cx,ground,width,intensity){
@@ -2137,7 +2130,8 @@ function paintRoad(t,dt){
   if(raceStartLights.dataset.amber!==amber)raceStartLights.dataset.amber=amber;
   if(raceStartLights.dataset.signal!==phase)raceStartLights.dataset.signal=phase;
  }
- x.fillStyle='#101e2b';x.fillRect(0,0,w,h);
+ // In a race the backdrop and the track cover everything.
+ if(mode!=='race'){x.fillStyle='#101e2b';x.fillRect(0,0,w,h)}
  function tile(im,y,hh,offset,ww){if(!ready(im))return;let start=-((offset%ww+ww)%ww);for(let i=start;i<w;i+=ww)x.drawImage(im,i,y,ww,hh)}
  const dusk=mode==='race'&&trackId==='dusk';
  const street=mode==='race'&&raceTracks[trackId].street;
@@ -2525,7 +2519,8 @@ function startGame(which,raceKind='bot',selectedTrack=selectedRaceTrack(),connec
    if(session.physicsVersion!==GearLineRacePhysics.physicsVersion||session.motorVersion!==GearLineRacePhysics.motorVersion||
       Boolean(session.rival)!==spec.bot)throw Error('Atualize o jogo para correr.');
    startGame(which,raceKind,selectedTrack,null,campaignIndex,session);
-  }).catch(()=>{if(startGame.waiting===token)toast('Não foi possível preparar a corrida. Tente novamente.')})
+  }).catch(error=>{if(startGame.waiting===token)toast(error?.message==='Atualize o jogo para correr.'?error.message
+    :accounts.conflict?'O último resultado não foi confirmado. Feche e abra o jogo para continuar.':'Não foi possível preparar a corrida. Tente novamente.')})
     .finally(()=>{if(startGame.waiting===token)startGame.waiting=null});
  }
  stopGame();
@@ -2924,7 +2919,7 @@ function redrawVehicleArt(){
  if(!data)return;
  if(!$('garage').classList.contains('hidden'))drawCar();
  if(!$('home').classList.contains('hidden'))drawHomeCar();
- for(const id of Object.keys(dealerPrices))drawDealerCar(id);
+ for(const id in dealerPrices)drawDealerCar(id);
 }
 GearLineWheelArt.load(redrawVehicleArt);
 GearLineBodyArt.load(redrawVehicleArt);

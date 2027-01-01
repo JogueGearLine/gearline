@@ -206,6 +206,7 @@ const GearLineEngine = (() => {
   chevette:{body:1.13,edge:.58,idle:24,tube:128,decay:.46,notch:.59,air:890,wobble:4.7},
   c20xe:{body:.92,edge:1.13,idle:11,tube:198,decay:.22,notch:.58,air:1820},
   k20:{body:.75,edge:.89,idle:6,tube:269,decay:.19,notch:.09,air:2350},
+  opala:tones.opala,
   '2jz':{body:.95,edge:.63,idle:4,tube:165,decay:.40,notch:.14,air:1120,cylinders:6,spool:470},
   '4b11t':{body:.78,edge:1.03,idle:8,tube:229,decay:.31,notch:.74,air:1640,spool:695}
  };

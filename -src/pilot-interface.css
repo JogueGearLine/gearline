@@ -627,79 +627,17 @@ body:not(.driving-active) .wrap > section:not(#driving) .btn:disabled {
   display: none;
 }
 
-#dealer .dealer-grid {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
-}
 
-#dealer .dealer-grid > .panel:not(.hidden) {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  padding: clamp(12px, 2vw, 20px);
-  text-align: left;
-}
 
-#dealer .dealer-grid > .panel h2 {
-  margin: 2px 0 0;
-  font-size: clamp(23px, 3vw, 34px);
-  line-height: 1;
-  overflow-wrap: anywhere;
-}
 
-#dealer .dealer-grid > .panel .dealer-car {
-  width: 100%;
-  margin: 10px 0 0;
-}
 
-#dealer .dealer-grid > .panel p {
-  margin: 8px 0 12px;
-  font-size: 13px;
-}
 
-#dealer .dealer-card-footer {
-  display: grid;
-  gap: 8px;
-  align-self: stretch;
-  margin-top: auto;
-  padding-top: 10px;
-  border-top: 1px solid var(--pilot-edge);
-  font-variant-numeric: tabular-nums;
-}
 
-#dealer .dealer-offer {
-  display: grid;
-  gap: 3px;
-}
 
-#dealer [data-dealer-state=owned] .dealer-offer {
-  display: none;
-}
 
-#dealer .dealer-price {
-  color: var(--pilot-ink);
-  font: 800 clamp(22px, 3vw, 30px)/1 var(--pilot-display);
-}
 
-#dealer .dealer-balance {
-  min-height: 0;
-  margin: 0;
-  color: var(--pilot-muted);
-  font-size: 11px;
-}
 
-#dealer .dealer-card-footer .btn {
-  padding-inline: 7px;
-  font: 750 12px/1.2 var(--pilot-body);
-  letter-spacing: normal;
-  text-transform: none;
-}
 
-#dealer [data-dealer-state=owned] .dealer-card-footer .btn:disabled {
-  border-color: var(--pilot-edge);
-  background: var(--pilot-panel-raised);
-  color: var(--pilot-ink);
-}
 
 #garage .garagegrid {
   grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
@@ -775,10 +713,6 @@ body:not(.driving-active) .wrap > section:not(#driving) .btn:disabled {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  #dealer .dealer-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
-  }
 }
 
 @media (max-width: 640px) {
@@ -821,9 +755,6 @@ body:not(.driving-active) .wrap > section:not(#driving) .btn:disabled {
 }
 
 @media (max-width: 380px) {
-  #dealer .dealer-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
 
   :is(#crew, #pilots) .social-search {
     grid-template-columns: minmax(0, 1fr);
@@ -911,30 +842,6 @@ body:not(.driving-active) .wrap > section:not(#driving) .btn:disabled {
   }
 }
 
-
-#inviteForm:has(#streetStakeField:not(.hidden)) {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-items: start;
-  gap: 12px;
-}
-
-#streetStakeHelp {
-  display: block;
-  margin-top: 4px;
-  color: var(--pilot-muted);
-  font: 500 12px/1.45 var(--pilot-body);
-}
-
-#inviteForm:has(#streetStakeField:not(.hidden)) #inviteSend {
-  justify-self: start;
-}
-
-@media (max-width: 520px) {
-  #inviteForm:has(#streetStakeField:not(.hidden)) {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
 
 /* Convite em destaque, sem capturar os controles de uma corrida em andamento. */
 dialog.race-notice { color: #f4f8fb; margin: 0; }

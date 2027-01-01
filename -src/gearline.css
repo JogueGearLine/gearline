@@ -174,7 +174,6 @@ body:has(#home:not(.hidden)){
 @media(max-width:520px){.pilot .money{flex-basis:100%;text-align:left}.money-values{justify-content:flex-start}}
 .dealer-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .dealer-grid p{margin:10px 0 24px}
-#dealerCash,#dealerUsd{color:var(--lime)}
 @media(max-width:600px){.dealer-grid{grid-template-columns:1fr}}
 /* Controles móveis e área completa de pista. */
 .race-map{
@@ -203,9 +202,6 @@ body:has(#home:not(.hidden)){
 }
 
 .touch-control{display:none}
-@media (pointer:coarse){
- #driving .gameview canvas{filter:brightness(1.08) saturate(1.16)}
-}
 @media (orientation:landscape) and (pointer:coarse){
  #driving{position:fixed;inset:0;width:100%;height:100%;z-index:10;overflow:hidden;background:#07101a}
  #driving .game{position:absolute;inset:0;display:block;width:100%;height:100%}
@@ -345,9 +341,7 @@ body:has(#home:not(.hidden)){
  #driving[data-free-online] .hud .chip:not(#modechip){display:none}
 }
 
-#dealer .dealer-car{display:block;width:min(100%,360px);height:auto;margin:8px auto}
 #raceMenu .tile:disabled{opacity:.65;cursor:default;transform:none;border-color:var(--line)}
-#dealer .dealer-grid p{margin:8px 0}
 .dealer-balance{display:block;min-height:1.4em;margin:0 0 12px;color:var(--muted)}
 #firstDrive{margin-bottom:16px}
 #firstDriveHint{position:absolute;z-index:2;top:23%;left:50%;transform:translateX(-50%);margin:0;padding:5px 12px;border-radius:6px;background:#091016ed;color:var(--lime);font-weight:700;font-size:clamp(12px,2vw,16px);text-align:center;pointer-events:none}

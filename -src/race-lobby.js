@@ -20,6 +20,90 @@ const GearLineRaceLobby=(()=>{
   versionNote.classList.toggle('hidden',!message);
  }
  let session=null;
+ /* The pilots to choose from: friends first, or whoever matches the typed name.
+    Picking one only fills the name, the invite itself is unchanged. */
+ const people=document.getElementById('invitePilots');
+ const maps=document.getElementById('inviteMaps'),distances=document.getElementById('inviteDistances');
+ function choose(row){
+  const rival=document.getElementById('inviteRival'),name=row?.name??pilot.value.trim();
+  rival.classList.toggle('chosen',!!row);
+  document.getElementById('inviteRivalName').textContent=name||'Quem você desafia?';
+  document.getElementById('inviteRivalNote').textContent=row?'Nível '+row.level+(row.crew?' · '+row.crew:''):name?'Convidar por este nome':'Escolha na lista ou digite um nome';
+  if(row&&typeof GearLineFace!=='undefined')GearLineFace.paint(document.getElementById('inviteRivalFace'),GearLineFace.of(row.id));
+  for(const open of people.querySelectorAll?.('.hubPilot')??[])open.setAttribute('aria-pressed',String(!!row&&open.dataset.pilot===row.id));
+ }
+ function showPeople(current,rows,searching){
+  people.replaceChildren();
+  current.people=rows;
+  for(const row of rows){
+   const item=document.createElement('li'),open=document.createElement('button'),face=document.createElement('i');
+   const info=document.createElement('span'),name=document.createElement('b'),detail=document.createElement('small'),badge=document.createElement('small');
+   open.type='button';open.className='hubPilot';open.dataset.pilot=row.id;open.setAttribute('aria-pressed','false');
+   face.className='hubFace';GearLineFace.paint(face,GearLineFace.of(row.id));
+   name.textContent=row.name+(row.tag?' ['+row.tag+']':'');
+   detail.textContent='Nível '+row.level+(row.relationship==='friend'?' · Amigo':'');
+   badge.className='pilot-presence';badge.hidden=true;badge.dataset.invitePresence=row.id;
+   info.append(name,detail);open.append(face,info,badge);
+   open.addEventListener('click',()=>{if(session===current){pilot.value=row.name;choose(row)}});
+   item.append(open);people.append(item);
+  }
+  if(!rows.length){
+   const empty=document.createElement('li');empty.className='inviteNone';
+   empty.textContent=searching?'Ninguém com esse nome.':'Seus amigos aparecem aqui. Digite um nome para achar qualquer piloto.';
+   people.append(empty);
+  }
+  choose(rows.find(row=>row.name.toLowerCase()===pilot.value.trim().toLowerCase())??null);
+ }
+ async function presence(current){
+  if(session!==current||document.hidden||!current.people?.length||typeof current.api.pilotPresence!=='function')return;
+  const rows=current.people;
+  try{
+   const online=new Set(await current.api.pilotPresence(rows.map(row=>row.id)));
+   if(session!==current||current.people!==rows)return;
+   for(const badge of people.querySelectorAll('[data-invite-presence]')){
+    const on=online.has(badge.dataset.invitePresence);
+    badge.hidden=false;badge.textContent=on?'Online':'Offline';badge.classList.toggle('is-online',on);
+    // Whoever can answer now goes to the top.
+    if(on)badge.closest('li').style.order='-1';
+   }
+  }catch{}
+ }
+ async function findPeople(current){
+  if(typeof current.api.pilots!=='function')return;
+  const text=pilot.value.trim(),request=current.search=(current.search??0)+1;
+  const stale=()=>session!==current||current.search!==request;
+  try{
+   const rows=(await current.api.pilots(text,text?'all':'friends')).filter(row=>row.relationship!=='self');
+   await GearLineFace.load(rows.map(row=>row.id));
+   if(stale())return;
+   showPeople(current,rows,!!text);
+   void presence(current);
+  }catch{if(!stale()&&!current.people)showPeople(current,[],false)}
+ }
+ pilot.addEventListener('input',()=>{
+  const current=session;
+  if(!current)return;
+  choose(null);clearTimeout(current.typing);
+  current.typing=setTimeout(()=>{if(session===current)void findPeople(current)},350);
+ });
+ function syncRace(current){
+  for(const [group,value] of [[maps,current.street?'street':'dragway'],[distances,current.distance===600?'dusk':'night']])
+   for(const option of group.children??[])option.setAttribute('aria-pressed',String(option.dataset.value===value));
+  current.wagers=current.street&&window.GEARLINE_STREET_WAGERS_AVAILABLE!==false;
+  document.getElementById('inviteDistance').textContent=current.distance+' m';
+  document.getElementById('streetStakeField').classList.toggle('hidden',!current.wagers);
+  stake.disabled=!current.wagers;
+ }
+ // Same choice as the race screen, so going back shows what was picked here.
+ for(const [group,field] of [[maps,'raceMapChoice'],[distances,'raceTrack']])group.addEventListener('click',event=>{
+  const option=event.target.closest('button'),current=session;
+  if(!option||!current||current.pending||current.connecting)return;
+  const input=document.querySelector('input[name="'+field+'"][value="'+option.dataset.value+'"]');
+  input.checked=true;input.dispatchEvent(new Event('change',{bubbles:true}));
+  if(group===maps)current.street=option.dataset.value==='street';
+  else current.distance=option.dataset.value==='dusk'?600:402;
+  syncRace(current);
+ });
  let automaticId=null;
  let opening=null;
  // Only invitations sent or accepted on this device may start a race here.
@@ -52,7 +136,7 @@ const GearLineRaceLobby=(()=>{
   if(row){
    status.textContent=current.notice='Indo para a pista…';
    document.getElementById('raceLobbyTitle').textContent=(row.street_course||row.track==='street'?'Rua':'Dragway')+' · '+row.distance+' m';
-  }else document.getElementById('raceLobbyTitle').textContent=current.street?'Convites da Rua':'Convites da Dragway';
+  }else document.getElementById('raceLobbyTitle').textContent='Desafiar piloto';
  }
 
  async function enter(current,row){
@@ -224,7 +308,7 @@ const GearLineRaceLobby=(()=>{
    current.hadWager=rows.some(row=>row.track==='street');
    if(session!==current)return;
    send.disabled=!!current.connecting;
-   if(!current.notice)status.textContent=rows.length?'':'Nenhum convite ativo.';
+   if(!current.notice)status.textContent='';
    await advance(current,rows);
   }catch(error){
    if(session!==current)return;
@@ -274,13 +358,13 @@ const GearLineRaceLobby=(()=>{
   }
   run(current,async()=>{
    const sent=await current.api.sendRaceInvite(name,current.distance,{street:current.street,stake:amount||undefined});
-   if(session===current){arm(sent);pilot.value='';stake.value='';}
+   if(session===current){arm(sent);pilot.value='';stake.value='';choose(null);void findPeople(current);}
   },'Convite enviado.');
  });
 
  function close(){
   if(session){
-   clearTimeout(session.timer);
+   clearTimeout(session.timer);clearTimeout(session.typing);clearInterval(session.presenceTimer);
    if(session.connecting)disarm(session.connecting);
    transition(session,null);
    pilot.value='';stake.value='';
@@ -295,17 +379,16 @@ const GearLineRaceLobby=(()=>{
   target(){return automaticId;},
   open(api,track,launch,prepare,syncWallet){
    const {distance,street}=track;
-   const wagers=street&&window.GEARLINE_STREET_WAGERS_AVAILABLE!==false;
    close();
    list.replaceChildren();
    send.disabled=true;
-   document.getElementById('inviteDistance').textContent=distance+' m';
-   document.getElementById('raceLobbyTitle').textContent=street?'Convites da Rua':'Convites da Dragway';
-   document.getElementById('streetStakeField').classList.toggle('hidden',!wagers);
-   stake.disabled=!wagers;
+   document.getElementById('raceLobbyTitle').textContent='Desafiar piloto';
    status.textContent='Carregando convites…';
-   const current={api,distance,street,wagers,launch,prepare,syncWallet,signature:null,notice:''};
+   const current={api,distance,street,launch,prepare,syncWallet,signature:null,notice:''};
    session=current;
+   syncRace(current);people.replaceChildren();choose(null);
+   void findPeople(current);
+   current.presenceTimer=setInterval(()=>void presence(current),20000);
    if(opening){transition(current,opening);opening=null;}
    versionNote.classList.add('hidden');
    GearLineOnlineRace.checkPhysics().catch(()=>({status:'offline'})).then(version=>{

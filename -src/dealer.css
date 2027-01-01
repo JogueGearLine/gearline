@@ -1,0 +1,56 @@
+/* Showroom. Frame and type come from social.css. */
+#dealer.hub:not(.hidden){background:radial-gradient(ellipse 46% 34% at 34% 60%,#dfe9ef2e,#0000 72%),linear-gradient(#0a0e12d9 0 48%,#0c1115f2 62%,#07090c),url('../-Assets/Texture/garagem-br.webp') center 40%/cover}
+.hub .dealerWallet{margin-left:auto;display:flex;gap:clamp(10px,2vw,24px);font:italic 800 clamp(18px,3vh,24px)/1 var(--type);white-space:nowrap;font-variant-numeric:tabular-nums}
+.dealerWallet #dealerCash{color:var(--acid)}
+.dealerWallet #dealerUsd{color:#8fe0ff}
+.dealerBody{flex:1;min-height:0;display:grid;grid-template:minmax(0,1fr) auto/minmax(0,1.75fr) minmax(230px,1fr);gap:clamp(6px,1.6vh,18px) clamp(14px,3vw,48px);padding:clamp(8px,2vh,22px) var(--right) max(10px,env(safe-area-inset-bottom)) var(--left);width:100%;max-width:1480px;margin:0 auto;box-sizing:border-box}
+.dealerShow{position:relative;min-width:0;min-height:0}
+.dealerShow canvas{position:absolute;inset:clamp(22px,8vh,90px) 0 0;width:100%;height:calc(100% - clamp(22px,8vh,90px));object-fit:contain;object-position:50% 100%}
+.dealerTitle{position:relative;z-index:1;text-shadow:0 2px 12px #000;pointer-events:none}
+.dealerTitle span{font:700 clamp(13px,2vh,16px)/1 Inter,Arial,sans-serif;color:#c3ced4}
+.dealerTitle h2{font:italic 900 clamp(32px,9vh,76px)/.92 var(--type);text-transform:uppercase}
+.dealerSheet{display:flex;flex-direction:column;justify-content:center;gap:clamp(6px,1.7vh,16px);min-width:0;min-height:0}
+#dealerFacts{margin-top:3px;font-size:clamp(13px,1.9vh,16px);line-height:1.3;color:#d3dde2}
+.dealerSpecs{display:grid;gap:clamp(5px,1.4vh,13px);margin:0}
+.dealerSpecs div{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:baseline}
+.dealerSpecs dt{font-size:13px;color:#c0cbd1}
+.dealerSpecs dd{margin:0;font:italic 800 clamp(18px,3.2vh,26px)/1 var(--type);font-variant-numeric:tabular-nums}
+.dealerSpecs i{grid-column:1/3;height:5px;border-radius:3px;background:#ffffff1f;overflow:hidden}
+.dealerSpecs i b{display:block;height:100%;border-radius:3px;background:var(--acid);transition:width .28s ease-out}
+.dealerDeal{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 12px;padding-top:clamp(5px,1.3vh,12px);border-top:1px solid var(--line)}
+#dealerPrice{font:italic 900 clamp(28px,6vh,50px)/1 var(--type);font-variant-numeric:tabular-nums}
+#dealerBalance{font-size:13px;color:#c0cbd1}
+#dealer[data-state=insufficient] #dealerBalance{color:#ffb37c}
+#dealerBuy{flex:none;min-height:clamp(46px,8.4vh,64px);border:0;border-radius:10px;background:var(--acid);color:#0c1206;font:italic 900 clamp(22px,4.2vh,34px)/1 var(--type);text-transform:uppercase;cursor:pointer}
+#dealerBuy:not(:disabled):hover{background:#d3ff57}
+#dealerBuy:not(:disabled):active{transform:translateY(1px)}
+#dealerBuy:disabled{background:#26323a;color:#c6d1d6;cursor:default}
+.dealerStrip{grid-column:1/3;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(118px,1fr);gap:7px;overflow-x:auto;scrollbar-width:none;padding:2px}
+.dealerTile{position:relative;min-width:0;display:grid;justify-items:center;gap:1px;padding:5px 6px 7px;border:1px solid var(--line);border-radius:10px;background:#131b21e6;color:#fff;cursor:pointer}
+.dealerTile.hidden{display:none}
+.dealerTile:hover{border-color:#ffffff80}
+.dealerTile[aria-pressed=true]{border-color:var(--acid);background:#232d1a;box-shadow:inset 0 0 0 1px var(--acid)}
+.dealerTile canvas{width:min(100%,150px);height:auto;aspect-ratio:7/3;display:block}
+.dealerTile b{font:italic 800 17px/1 var(--type);white-space:nowrap}
+.dealerTile small{font:600 12px/1.2 Inter,Arial,sans-serif;color:#c0cbd1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.dealerTile[data-state=owned] small{color:var(--acid)}
+.dealerTile[data-state=insufficient] small{color:#98a5ac}
+@media(max-height:460px){
+ .dealerBody{grid-template-columns:minmax(0,1.75fr) minmax(240px,1fr);padding-top:5px}
+ .dealerTitle{height:100%}.dealerTitle h2{font-size:30px}
+ #dealerFacts{position:absolute;left:0;bottom:2px;margin:0}
+ .dealerSpecs{gap:4px}.dealerSpecs div{gap:3px 10px}.dealerSpecs i{height:4px}
+ .dealerTile{padding:2px 6px 5px}.dealerTile canvas{width:104px}
+ #dealerPrice{font-size:28px}#dealerBuy{min-height:44px}
+}
+@media(orientation:portrait) and (max-width:700px){
+ .dealerBody{grid-template:minmax(0,1fr) auto auto/minmax(0,1fr)}
+ .dealerStrip{grid-column:1;grid-row:3}
+ .dealerShow canvas{object-position:50% 78%}
+ #dealer .hubTop h1{font-size:25px!important}
+ .dealerTitle{height:auto}.dealerTitle h2{font-size:min(8vh,12vw)}
+ #dealerFacts{position:static}
+ #dealer .hubTop{flex-wrap:nowrap}
+ .dealerWallet{flex-direction:column;gap:2px;text-align:right;font-size:18px}
+}
+@media(prefers-reduced-motion:reduce){.dealerSpecs i b{transition:none}}

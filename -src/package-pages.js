@@ -14,7 +14,7 @@ if(endpoint.protocol!=='https:'||endpoint.pathname!=='/'||endpoint.search||endpo
 
 const files=[
  '-src/economy.js','-src/player-market.js','-src/player-market.css',
- ...'cambio nitro escape suspensao backfire ap c20ne 2jz k20 4b11t tu5 chevette'.split(' ').map(id=>'-Assets/Texture/'+id+'-loja.webp'),
+ ...'cambio nitro escape suspensao backfire ap c20ne 2jz k20 4b11t tu5 chevette opala'.split(' ').map(id=>'-Assets/Texture/'+id+'-loja.webp'),
  '-src/parts.js','-src/parts-shop.css','-src/workshop.js','-src/workshop.css','-src/workshop-lift.js','-src/workshop-bay.js','-src/workshop-bay.css',
  '-Assets/Texture/motor-loja.webp','-Assets/Texture/pneus-loja.webp','-Assets/Texture/turbo-loja.webp',
  '-src/portraits.css','-Assets/-Brand/login-br.webp','-Assets/-Brand/pilotos-br.webp',
@@ -30,7 +30,7 @@ const files=[
  '-src/race-physics.js','-src/race-online.js','-src/race-lobby.js','-src/community.js','-src/pilots.js','-src/free-online.js','-src/launch.js','-src/render-noise.js','-src/render-materials.js','-src/render-webgl.js','-src/game.js',
  '-src/package-pages.js',
  '-src/refreshed-car-assets.js', '-src/visual-feedback.js', '-src/visual-refresh.css', '-src/official-track.js', '-src/official-race-hud.css', '-src/pilot-interface.css',
- '-src/wheel-art.js', '-src/body-art.js', '-src/wheel-wells.js', '-src/suspension.js', '-src/motion-blur.js', '-src/shadows.js', '-src/wet-road.js', '-src/weather.js','-src/loading.css','-src/starter.js','-src/loading.js', '-src/race-setup.js', '-src/race-setup.css', '-src/result.js', '-src/result.css', '-src/pilot-face.js', '-src/ranking.js', '-src/social.css', '-src/nitro-fx.js', '-src/road-life.js',
+ '-src/wheel-art.js', '-src/body-art.js', '-src/wheel-wells.js', '-src/suspension.js', '-src/motion-blur.js', '-src/shadows.js', '-src/wet-road.js', '-src/weather.js','-src/loading.css','-src/starter.js','-src/loading.js', '-src/race-setup.js', '-src/race-setup.css', '-src/result.js', '-src/result.css', '-src/dealer.js', '-src/dealer.css', '-src/invite.css', '-src/pilot-face.js', '-src/ranking.js', '-src/social.css', '-src/nitro-fx.js', '-src/road-life.js',
  '-src/gearline.css',
  '-Assets/-Brand/logo-gearline-original.png',
  '-Assets/-RaceHUD/pedais.webp', '-Assets/-RaceHUD/nitro.webp', '-Assets/-RaceHUD/marchas.webp',

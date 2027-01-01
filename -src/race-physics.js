@@ -331,6 +331,7 @@ const GearLineRacePhysics=(function buildPhysics(){
   c20ne:   {level:2,torquePeak:3850,maxRpm:6500,forceScale:1.035},
   c20xe:   {level:2,torquePeak:4450,maxRpm:7250,forceScale:.985},
   k20:     {level:2,torquePeak:4900,maxRpm:8100,forceScale:.974},
+  opala:   {level:2,torquePeak:3200,maxRpm:6200,forceScale:1.18},
   '2jz':   {level:3,torquePeak:4250,maxRpm:7400,forceScale:.99},
   '4b11t': {level:3,torquePeak:3950,maxRpm:7600,forceScale:1.01}
  };

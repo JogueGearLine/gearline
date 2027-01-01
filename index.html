@@ -8,12 +8,12 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/x-icon" sizes="16x16 32x32 48x48 64x64" href="favicon.ico?v=20261207-v86">
 <link rel="icon" type="image/png" sizes="64x64" href="favicon.png?v=20261207-v86">
-<link rel="stylesheet" href="-src/gearline.css?v=20261226-corte">
+<link rel="stylesheet" href="-src/gearline.css?v=leve1">
 <link rel="stylesheet" href="-src/login-scene.css?v=20261207-v86">
 <link rel="stylesheet" href="-src/campaign-map.css?v=20261207-v86">
-<link rel="stylesheet" href="-src/visual-refresh.css?v=84-burn4">
+<link rel="stylesheet" href="-src/visual-refresh.css?v=leve1">
 <link rel="stylesheet" href="-src/official-race-hud.css?v=avenida-hud1">
-<link rel="stylesheet" href="-src/pilot-interface.css?v=20261226-corte">
+<link rel="stylesheet" href="-src/pilot-interface.css?v=desafio1">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="GearLine">
@@ -33,7 +33,9 @@
 <link rel="stylesheet" href="-src/workshop-bay.css?v=lift2">
 <link rel="stylesheet" href="-src/race-desktop.css?v=1">
 <link rel="stylesheet" href="-src/social.css?v=beta26">
-<link rel="stylesheet" href="-src/race-setup.css?v=clima27">
+<link rel="stylesheet" href="-src/race-setup.css?v=desafio1">
+<link rel="stylesheet" href="-src/dealer.css?v=salao1">
+<link rel="stylesheet" href="-src/invite.css?v=desafio1">
 <link rel="stylesheet" href="-src/result.css?v=result30">
 <link rel="stylesheet" href="-src/admin.css?v=admin33">
 </head>
@@ -44,7 +46,7 @@
  <p class="stage" aria-live="polite"></p>
 </dialog>
 <script>GearLineInstall.opening()</script>
-<header class="top"><div><div><button class="brand brand-home" id="brandHome" type="button" aria-label="GearLine — voltar à tela inicial" disabled>GEAR<b>LINE</b></button></div><small>RUA • MÁQUINA • PRECISÃO</small></div><div class="topright"><a data-android-apk href="GearLine-8.4.0-beta.38.apk" download aria-label="Baixar GearLine para Android 8.4, beta 38, APK"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Baixar APK Android</a><span id="topuser">MODO OFFLINE</span><button type="button" id="musicHeader" class="hidden" aria-haspopup="dialog" aria-controls="gameSettings" data-audio-panel>
+<header class="top"><div><div><button class="brand brand-home" id="brandHome" type="button" aria-label="GearLine — voltar à tela inicial" disabled>GEAR<b>LINE</b></button></div><small>RUA • MÁQUINA • PRECISÃO</small></div><div class="topright"><a data-android-apk href="GearLine-8.4.0-beta.39.apk" download aria-label="Baixar GearLine para Android 8.4, beta 39, APK"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Baixar APK Android</a><span id="topuser">MODO OFFLINE</span><button type="button" id="musicHeader" class="hidden" aria-haspopup="dialog" aria-controls="gameSettings" data-audio-panel>
 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M10 2h4l.6 2.6 2 .9 2.4-1.3 2.8 3-1.3 2.3.7 1.8L23 12v2l-2.5.8-.9 2 1 2.2-2.8 2.2-2.2-1.3-1.4.6L14 23h-4l-.6-2.6-2-.9-2.4 1.2-2.8-3 1.3-2.3-.7-1.8L1 13v-2l2.5-.8.9-2-1-2.2 2.8-2.2 2.2 1.3 1.4-.6Z"/><circle cx="12" cy="12" r="3.6"/></svg>Configurações</button></div></header>
 <dialog id="gameSettings" aria-labelledby="settingsTitle">
  <div class="settings-head">
@@ -99,7 +101,7 @@
    <div class="settings-pilot"><b id="settingsPilot"></b><small id="settingsPilotDetail"></small></div>
    <div class="settings-actions">
     <button type="button" id="settingsProfile" onclick="$('gameSettings').close();openBay('bayStats')">Meu perfil</button>
-    <a data-android-apk href="GearLine-8.4.0-beta.38.apk" download aria-label="Baixar GearLine para Android 8.4, beta 38, APK"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Baixar APK Android</a>
+    <a data-android-apk href="GearLine-8.4.0-beta.39.apk" download aria-label="Baixar GearLine para Android 8.4, beta 39, APK"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Baixar APK Android</a>
     <button type="button" id="adminEntry" onclick="GearLineAdmin.open()" hidden>Painel do dono</button>
     <button type="button" id="logout">Logoff</button>
    </div>
@@ -300,25 +302,47 @@
  <header class="hubTop"><button type="button" onclick="show('raceChoice')" aria-label="Voltar">←</button><h1 id="raceLobbyTitle">Convites</h1></header>
  <div class="panel race-lobby">
   <form id="inviteForm">
-   <label class="field"><span>NOME DO PILOTO</span><input id="invitePilot" required minlength="2" maxlength="18" autocomplete="off"></label>
-   <label class="field hidden" id="streetStakeField"><span>Aposta opcional por piloto, em reais do jogo</span><input id="streetStake" type="text" inputmode="numeric" pattern="[0-9]+" autocomplete="off" aria-describedby="streetStakeHelp"><small id="streetStakeHelp">Deixe em branco para convidar sem aposta. Com valor, a reserva acontece quando o outro piloto aceita. Sair após a largada perde a aposta.</small></label>
-   <button class="btn" id="inviteSend" type="submit"><span id="inviteSendLabel">Convidar</span> · <span id="inviteDistance">402 m</span></button>
+   <div class="inviteWho">
+    <input id="invitePilot" type="search" required minlength="2" maxlength="18" autocomplete="off" placeholder="Buscar pelo nome" aria-label="Nome do piloto">
+    <ul id="invitePilots" aria-label="Pilotos para desafiar"></ul>
+   </div>
+   <div class="inviteCard">
+    <div class="inviteRival" id="inviteRival"><i class="hubFace" id="inviteRivalFace"></i><div><span id="inviteRivalNote">Escolha na lista ou digite um nome</span><h2 id="inviteRivalName" aria-live="polite">Quem você desafia?</h2></div></div>
+    <div class="inviteRace">
+     <div class="hubSegment" id="inviteMaps" role="group" aria-label="Mapa"><button type="button" data-value="street">Rua</button><button type="button" data-value="dragway">Dragway</button></div>
+     <div class="hubSegment" id="inviteDistances" role="group" aria-label="Distância"><button type="button" data-value="night">402 m</button><button type="button" data-value="dusk">600 m</button></div>
+    </div>
+    <label class="hidden" id="streetStakeField"><span>Aposta por piloto, se quiser</span><input id="streetStake" type="text" inputmode="numeric" pattern="[0-9]+" autocomplete="off" placeholder="Sem aposta" aria-describedby="streetStakeHelp"><small id="streetStakeHelp">Sair depois da largada perde a aposta.</small></label>
+    <button class="btn" id="inviteSend" type="submit"><span id="inviteSendLabel">Convidar</span><span id="inviteDistance">402 m</span></button>
+   </div>
   </form>
   <p id="inviteStatus" class="muted" role="status"></p>
   <ul id="inviteList" class="invite-list" aria-label="Convites ativos"></ul>
  </div>
 </section>
-<section id="dealer" class="hidden">
- <div class="hero"><div><h1>CONCESSIONÁRIA</h1><p class="muted">Saldo <strong id="dealerCash"></strong> · <strong id="dealerUsd"></strong></p></div><button class="btn secondary" onclick="show('home')">← INÍCIO</button></div>
- <div class="dealer-grid">
-  <article class="panel specs"><div class="eyebrow">Volkswagen</div><h2>Gol Quadrado</h2><canvas class="dealer-car" id="preview-gol" width="560" height="240" aria-hidden="true"></canvas><p class="muted">1.8 aspirado • 110 cv</p><div class="dealer-card-footer"><div class="dealer-offer"><strong class="dealer-price" id="price-gol"></strong><small class="dealer-balance" id="balance-gol"></small></div><button class="btn full" id="buy-gol" type="button" aria-describedby="price-gol balance-gol">Comprar</button></div></article>
-  <article class="panel specs"><div class="eyebrow">Peugeot</div><h2>Peugeot 206</h2><canvas class="dealer-car" id="preview-peugeot206" width="560" height="240" aria-hidden="true"></canvas><p class="muted">105 cv • aceita kit turbo</p><div class="dealer-card-footer"><div class="dealer-offer"><strong class="dealer-price" id="price-peugeot206"></strong><small class="dealer-balance" id="balance-peugeot206"></small></div><button class="btn full" id="buy-peugeot206" type="button" aria-describedby="price-peugeot206 balance-peugeot206">Comprar</button></div></article>
-  <article class="panel specs"><div class="eyebrow">Chevrolet</div><h2>Astra 2.0</h2><canvas class="dealer-car" id="preview-astra" width="560" height="240" aria-hidden="true"></canvas><p class="muted">121 cv • aceita kit turbo</p><div class="dealer-card-footer"><div class="dealer-offer"><strong class="dealer-price" id="price-astra"></strong><small class="dealer-balance" id="balance-astra"></small></div><button class="btn full" id="buy-astra" type="button" aria-describedby="price-astra balance-astra">Comprar</button></div></article>
-  <article class="panel specs"><div class="eyebrow">Chevrolet</div><h2>Chevette SL</h2><canvas class="dealer-car" id="preview-chevette" width="560" height="240" aria-hidden="true"></canvas><p class="muted">1.6 • 75 cv • tração traseira</p><div class="dealer-card-footer"><div class="dealer-offer"><strong class="dealer-price" id="price-chevette"></strong><small class="dealer-balance" id="balance-chevette"></small></div><button class="btn full" id="buy-chevette" type="button" aria-describedby="price-chevette balance-chevette">Comprar</button></div></article>
-  <article class="panel specs"><div class="eyebrow">Mitsubishi</div><h2>Lancer Evolution X</h2><canvas class="dealer-car" id="preview-lancer" width="560" height="240" aria-hidden="true"></canvas><p class="muted">2.0 turbo • 295 cv • tração integral</p><div class="dealer-card-footer"><div class="dealer-offer"><strong class="dealer-price" id="price-lancer"></strong><small class="dealer-balance" id="balance-lancer"></small></div><button class="btn full" id="buy-lancer" type="button" aria-describedby="price-lancer balance-lancer">Comprar</button></div></article>
-  <article class="panel specs"><div class="eyebrow">Chevrolet</div><h2>Kadett GSi</h2><canvas class="dealer-car" id="preview-kadett" width="560" height="240" aria-hidden="true"></canvas><p class="muted">2.0 aspirado • 121 cv • tração dianteira</p><div class="dealer-card-footer"><div class="dealer-offer"><strong class="dealer-price" id="price-kadett"></strong><small class="dealer-balance" id="balance-kadett"></small></div><button class="btn full" id="buy-kadett" type="button" aria-describedby="price-kadett balance-kadett">Comprar</button></div></article>
-  <article class="panel specs"><div class="eyebrow">Honda</div><h2>Civic</h2><canvas class="dealer-car" id="preview-civic" width="560" height="240" aria-hidden="true"></canvas><p class="muted">2.0 aspirado • 155 cv • tração dianteira</p><div class="dealer-card-footer"><div class="dealer-offer"><strong class="dealer-price" id="price-civic"></strong><small class="dealer-balance" id="balance-civic"></small></div><button class="btn full" id="buy-civic" type="button" aria-describedby="price-civic balance-civic">Comprar</button></div></article>
-  <article class="panel specs"><div class="eyebrow">Chevrolet</div><h2>Opala Cupê</h2><canvas class="dealer-car" id="preview-opala" width="560" height="240" aria-hidden="true"></canvas><p class="muted">4.1 seis cilindros • 171 cv • tração traseira</p><div class="dealer-card-footer"><div class="dealer-offer"><strong class="dealer-price" id="price-opala"></strong><small class="dealer-balance" id="balance-opala"></small></div><button class="btn full" id="buy-opala" type="button" aria-describedby="price-opala balance-opala">Comprar</button></div></article>
+<section id="dealer" class="hidden hub" aria-labelledby="dealerHeading">
+ <header class="hubTop"><button type="button" onclick="show('home')" aria-label="Voltar ao início">←</button><h1 id="dealerHeading">Concessionária</h1><p class="dealerWallet" aria-label="Seu saldo"><strong id="dealerCash"></strong><strong id="dealerUsd"></strong></p></header>
+ <div class="dealerBody">
+  <div class="dealerShow"><div class="dealerTitle" aria-live="polite"><span id="dealerBrand"></span><h2 id="dealerName"></h2><p id="dealerFacts"></p></div><canvas id="dealerStage" width="640" height="260" aria-hidden="true"></canvas></div>
+  <div class="dealerSheet">
+   <dl class="dealerSpecs">
+    <div><dt>Potência</dt><dd id="dealerPower"></dd><i aria-hidden="true"><b id="dealerPowerBar"></b></i></div>
+    <div><dt>402 m de fábrica</dt><dd id="dealerSprint"></dd><i aria-hidden="true"><b id="dealerSprintBar"></b></i></div>
+    <div><dt>Velocidade máxima</dt><dd id="dealerTop"></dd><i aria-hidden="true"><b id="dealerTopBar"></b></i></div>
+   </dl>
+   <div class="dealerDeal"><strong id="dealerPrice"></strong><small id="dealerBalance"></small></div>
+   <button id="dealerBuy" type="button" aria-describedby="dealerPrice dealerBalance">Comprar</button>
+  </div>
+  <div class="dealerStrip" role="group" aria-label="Carros à venda">
+   <button type="button" class="dealerTile" id="pick-gol" data-car="gol" aria-pressed="false"><canvas id="preview-gol" width="280" height="120" aria-hidden="true"></canvas><b>Gol</b><small id="price-gol"></small></button>
+   <button type="button" class="dealerTile" id="pick-peugeot206" data-car="peugeot206" aria-pressed="false"><canvas id="preview-peugeot206" width="280" height="120" aria-hidden="true"></canvas><b>Peugeot 206</b><small id="price-peugeot206"></small></button>
+   <button type="button" class="dealerTile" id="pick-astra" data-car="astra" aria-pressed="false"><canvas id="preview-astra" width="280" height="120" aria-hidden="true"></canvas><b>Astra</b><small id="price-astra"></small></button>
+   <button type="button" class="dealerTile" id="pick-chevette" data-car="chevette" aria-pressed="false"><canvas id="preview-chevette" width="280" height="120" aria-hidden="true"></canvas><b>Chevette</b><small id="price-chevette"></small></button>
+   <button type="button" class="dealerTile" id="pick-kadett" data-car="kadett" aria-pressed="false"><canvas id="preview-kadett" width="280" height="120" aria-hidden="true"></canvas><b>Kadett</b><small id="price-kadett"></small></button>
+   <button type="button" class="dealerTile" id="pick-civic" data-car="civic" aria-pressed="false"><canvas id="preview-civic" width="280" height="120" aria-hidden="true"></canvas><b>Civic</b><small id="price-civic"></small></button>
+   <button type="button" class="dealerTile" id="pick-opala" data-car="opala" aria-pressed="false"><canvas id="preview-opala" width="280" height="120" aria-hidden="true"></canvas><b>Opala</b><small id="price-opala"></small></button>
+   <button type="button" class="dealerTile" id="pick-lancer" data-car="lancer" aria-pressed="false"><canvas id="preview-lancer" width="280" height="120" aria-hidden="true"></canvas><b>Lancer Evo X</b><small id="price-lancer"></small></button>
+  </div>
  </div>
 </section>
 <section id="garage" class="hidden" aria-label="Oficina" data-area="desempenho">
@@ -416,20 +440,20 @@
 <script src="-src/wheel-art.js?v=opala1"></script>
 <script src="-src/wheel-wells.js?v=vida1"></script>
 <script src="-src/body-art.js?v=opala1"></script>
-<script src="-src/race-physics.js?v=opala1"></script>
-<script src="-src/pages-config.js?v=beta38-pista24"></script>
+<script src="-src/race-physics.js?v=motor39"></script>
+<script src="-src/pages-config.js?v=beta39-pista24"></script>
 <script src="-src/race-online.js?v=pista24"></script>
-<script src="-src/race-lobby.js?v=20261226-corte"></script>
+<script src="-src/race-lobby.js?v=desafio1"></script>
 <script src="-src/community.js?v=20261207-v86"></script>
 <script src="-src/pilots.js?v=beta26"></script>
 <script src="-src/free-online.js?v=pista24"></script>
 <script src="-src/campaign-map.js?v=20261211-global"></script>
 <script src="-src/drag-tree.js?v=vida1"></script>
 <script src="-src/official-track.js?v=vida2"></script>
-<script src="-src/bairro-sky.js?v=vila1"></script>
-<script src="-src/street-track.js?v=vida1"></script>
+<script src="-src/bairro-sky.js?v=leve1"></script>
+<script src="-src/street-track.js?v=leve1"></script>
 <script src="-src/suspension.js?v=opala1"></script>
-<script src="-src/motion-blur.js?v=pista24"></script>
+<script src="-src/motion-blur.js?v=leve1"></script>
 <script src="-src/shadows.js?v=largada31"></script>
 <script src="-src/weather.js?v=clima27"></script>
 <script src="-src/wet-road.js?v=clima27"></script>
@@ -440,19 +464,20 @@
 <script src="-src/home-scene.js?v=clima27"></script>
 <script src="-src/-audio/sound-design.js?v=largada31"></script>
 <script src="-src/-audio/mixer.js?v=largada31"></script>
-<script src="-src/-audio/engine.js?v=opala1"></script>
+<script src="-src/-audio/engine.js?v=opala2"></script>
 <script src="-src/-audio/exhaust.js?v=graphics1"></script>
 <script src="-src/launch.js?v=opala1"></script>
 <script src="-src/starter.js?v=intro28"></script>
 <script src="-src/loading.js?v=intro29"></script>
-<script src="-src/parts.js?v=leilao1"></script>
+<script src="-src/parts.js?v=opala2"></script>
 <script src="-src/economy.js?v=beta26"></script>
 <script src="-src/render-noise.js?v=graphics1"></script>
 <script src="-src/render-materials.js?v=opala1"></script>
 <script src="-src/render-webgl.js?v=intro28"></script>
 <script src="-src/pilot-face.js?v=foto32"></script>
 <script src="-src/workshop-lift.js?v=beta26"></script>
-<script src="-src/game.js?v=fluidez1"></script><script src="-src/workshop.js?v=beta26"></script><script src="-src/workshop-bay.js?v=beta26"></script><script src="-src/player-market.js?v=beta26"></script>
+<script src="-src/dealer.js?v=salao1"></script>
+<script src="-src/game.js?v=salao1"></script><script src="-src/workshop.js?v=beta26"></script><script src="-src/workshop-bay.js?v=beta26"></script><script src="-src/player-market.js?v=beta26"></script>
 <script src="-src/race-setup.js?v=intro28"></script>
 <script src="-src/result.js?v=result30"></script>
 <script src="-src/ranking.js?v=beta26"></script>

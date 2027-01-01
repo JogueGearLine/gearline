@@ -85,13 +85,14 @@ body:has(#home:not(.hidden)){background:#080e13}
 #garage #firstDrive{margin:0 16px 16px}
 #garage .specs{border-top:3px solid #c5f36b88}
 #garage .upgrade:hover{background:#c5f36b08}
-#dealer .dealer-grid>.panel{border-color:#3d5348}
 
 /* Readable telemetry reacts to real speed updates. */
 #driving .gameview{border:1px solid #6e8c62;box-shadow:0 14px 50px #000a,0 0 0 3px #14211b}
 #driving .gameview::after{content:'';position:absolute;inset:0;border:0 solid transparent;box-shadow:inset 0 0 0 transparent;pointer-events:none;transition:box-shadow .22s ease,background .22s ease}
 #driving[data-speed-tier=fast] .gameview::after{box-shadow:inset 0 0 55px #c5f36b16}
 #driving[data-speed-tier=extreme] .gameview::after{box-shadow:inset 0 0 85px #c5f36b26;background:linear-gradient(90deg,#c5f36b10,transparent 16%,transparent 84%,#c5f36b10)}
+/* A full-screen glow over the canvas costs a phone another whole layer. */
+@media(pointer:coarse){#driving[data-speed-tier] .gameview::after{box-shadow:none;background:none;transition:none}}
 #driving .side{background:linear-gradient(155deg,#17262a,#0a1219);border-top:3px solid #c5f36b88}
 @media(orientation:landscape) and (pointer:coarse){
  #driving[data-mode=race] .side,#driving[data-mode=free] .side{background:none;border:0}

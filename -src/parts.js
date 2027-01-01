@@ -21,7 +21,7 @@
  const motors=[
   [],
   [['ap','gol','Gol','AP 2.0'],['tu5','peugeot206','Peugeot 206','TU5JP4'],['chevette','chevette','Chevette','1.6']],
-  [['c20ne','kadett','Kadett','C20NE'],['c20xe','astra','Astra','C20XE'],['k20','civic','Civic','K20']],
+  [['c20ne','kadett','Kadett','C20NE'],['c20xe','astra','Astra','C20XE'],['k20','civic','Civic','K20'],['opala','opala','Opala','250-S']],
   // No car in the game carries a 2JZ. Existing ones still work and trade.
   [['2jz',null,'2JZ (fora de linha)','2JZ-GTE'],['4b11t','lancer','Lancer','4B11T']]
  ];

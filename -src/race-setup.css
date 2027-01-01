@@ -44,8 +44,6 @@
 .raceMenuGrid .goCup{background-image:linear-gradient(#04070a99,#04070af2),url('../-Assets/Texture/gearline-drag-strip.webp')}
 .raceMenuGrid button:disabled{cursor:default;color:#c3cdd2}
 
-/* Invites */
-#raceLobby.hub .race-lobby{width:min(720px,calc(100% - 36px));margin:clamp(10px,3vh,32px) auto;overflow:auto;box-sizing:border-box;border-radius:14px;background:#10171ceb;border:1px solid var(--line)}
 
 @media(max-height:460px){
  .racePick{gap:7px;width:min(54%,470px)}
