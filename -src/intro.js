@@ -2,22 +2,26 @@
    spot. Runs before the rest of the page exists, so it depends on nothing. */
 const GearLineIntro=(()=>{
  const art={
-  rua:'-Assets/Texture/gearline-rua-brasileira.webp',
-  carros:'-Assets/Texture/gearline-rua-residencial.webp',
-  piloto:'-Assets/-Brand/login-br.webp',
-  pista:'-Assets/Texture/gearline-drag-strip.webp',
+  morro:'-Assets/-Intro/intro-morro.webp',
+  rua:'-Assets/-Intro/intro-rua.webp',
+  farois:'-Assets/-Intro/intro-farois.webp',
+  roda:'-Assets/-Intro/intro-roda.webp',
+  piloto:'-Assets/-Intro/intro-piloto.webp',
+  largada:'-Assets/-Intro/intro-largada.webp',
   logo:'-Assets/-Brand/logo-gearline-original.png'
  };
- // from, to: [focus x, focus y, zoom] in fractions of the picture.
+ // from, to: [focus x, focus y, zoom] in fractions of the picture. The zoom
+ // stays low: every shot has its own picture, so none is stretched.
+ // tall: focus x on an upright screen, where only a slice fits.
  const shots=[
-  {at:.35,end:2.55,art:'rua',from:[.60,.55,1.12],to:[.56,.60,1.5]},
-  {at:2.55,end:4.45,art:'carros',from:[.66,.52,1.32],to:[.60,.53,1.72]},
-  {at:4.45,end:5.55,art:'piloto',from:[.20,.70,1.5],to:[.27,.68,1.72]},
-  {at:5.55,end:6.05,art:'piloto',from:[.57,.76,2.9],to:[.54,.78,3.2]},
-  {at:6.05,end:6.6,art:'piloto',from:[.70,.36,2.7],to:[.71,.34,3]},
-  {at:6.6,end:7.6,art:'pista',from:[.52,.53,1.05],to:[.473,.525,3.6],rush:true}
+  {at:.35,end:2.55,art:'morro',from:[.5,.42,1.02],to:[.508,.52,1.16]},
+  {at:2.55,end:4.45,art:'rua',from:[.5,.44,1.14],to:[.5,.52,1.02],tall:.35},
+  {at:4.45,end:5.6,art:'farois',from:[.5,.55,1.02],to:[.5,.53,1.14],tall:.33},
+  {at:5.6,end:6.6,art:'roda',from:[.52,.5,1.12],to:[.5,.5,1.03],rough:true},
+  {at:6.6,end:7.45,art:'piloto',from:[.46,.36,1.03],to:[.453,.3,1.14]},
+  {at:7.45,end:8.85,art:'largada',from:[.5,.5,1.02],to:[.5,.46,1.4],rush:true}
  ];
- const slam=7.75,finish=11.4;
+ const slam=8.95,finish=12.6;
  const clamp=(v,a=0,b=1)=>v<a?a:v>b?b:v;
  const smooth=v=>{v=clamp(v);return v*v*(3-2*v)};
  const ramp=(t,a,b)=>clamp((t-a)/(b-a));
@@ -74,9 +78,9 @@ const GearLineIntro=(()=>{
    const t0=ctx.currentTime+.03-from,when=(t,f)=>{if(t>=from-.02)f(t0+Math.max(t,from))};
    when(.35,at=>{hiss(at,2.6,'lowpass',260,620,.16,1.1);boom(at,.45)});
    when(2.45,at=>{hiss(at,.34,'bandpass',900,520,.22,.02,3);engine(at+.2,[[0,300,0],[.12,2400,.5],[.34,1150,.3],[.75,1050,.24],[1.05,5600,.62],[1.35,3900,.42],[1.62,6300,.66],[2.0,1700,.24],[2.35,1200,0]],.8)});
-   when(4.45,at=>boom(at,.62));when(5.55,at=>boom(at,.5));when(6.05,at=>boom(at,.5));
-   when(5.3,at=>engine(at,[[0,1600,0],[.3,3300,.26],[1.25,5400,.5],[1.3,4300,.5],[2.28,7600,.72],[2.34,7300,0]],.85));
-   when(6.1,at=>hiss(at,1.62,'bandpass',300,5200,.34,1.5,1.4));
+   when(4.45,at=>boom(at,.62));when(5.6,at=>{boom(at,.5);hiss(at,1,'bandpass',1050,920,.3,.05,9)});when(6.6,at=>boom(at,.5));when(7.45,at=>boom(at,.5));
+   when(6.55,at=>engine(at,[[0,1600,0],[.3,3300,.26],[1.25,5400,.5],[1.3,4300,.5],[2.28,7600,.72],[2.34,7300,0]],.85));
+   when(7.3,at=>hiss(at,1.62,'bandpass',300,5200,.34,1.5,1.4));
    when(slam,at=>{boom(at,1);hiss(at+.02,1.7,'highpass',5200,2400,.12,.01);
     for(const [note,v] of [[36.7,.5],[73.4,.28],[110,.17],[146.8,.1]]){
      const o=ctx.createOscillator(),g=gain(0),f=ctx.createBiquadFilter();
@@ -102,7 +106,7 @@ const GearLineIntro=(()=>{
   const choice=stored('gearline.graphics.v1');
   const calm=choice.motion==='off'||choice.motion!=='on'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
   // Without the fast cuts when the player asked for less movement.
-  const cuts=calm?[shots[0],shots[1],{...shots[2],end:6.1},{...shots[5],at:6.1,end:slam}]:shots;
+  const cuts=calm?[shots[0],shots[1],{...shots[2],end:6.6},{...shots[5],at:6.6,end:slam}]:shots;
   const pictures={};
   let loaded=0;
   const total=Object.keys(art).length;
@@ -125,7 +129,7 @@ const GearLineIntro=(()=>{
    const scale=Math.min(devicePixelRatio||1,1.6,1700/Math.max(1,innerWidth));
    const cw=Math.round(innerWidth*scale),ch=Math.round(innerHeight*scale);
    if(canvas.width!==cw||canvas.height!==ch){canvas.width=cw;canvas.height=ch;mark=null}
-   w=cw;h=ch;
+   w=cw;h=ch;ctx.imageSmoothingQuality='high';
   }
   function place(image,view){
    const cover=Math.max(w/image.naturalWidth,h/image.naturalHeight)*view[2];
@@ -150,40 +154,55 @@ const GearLineIntro=(()=>{
    if(calm)p=clamp(p)*.35;
    p=clamp(p);
    const view=s.from.map((v,i)=>v+(s.to[i]-v)*p);
-   if(calm)view[2]=Math.min(view[2],1.8);
-   const box=place(image,view),at=(fx,fy)=>[box.x+fx*box.w,box.y+fy*box.h];
+   if(h>w&&s.tall)view[0]=s.tall;
+   const box=place(image,view);
+   if(s.rough&&!calm){box.x=clamp(box.x+Math.sin(t*83)*w*.0016,w-box.w,0);box.y=clamp(box.y+Math.sin(t*97)*h*.003,h-box.h,0)}
+   const at=(fx,fy)=>[box.x+fx*box.w,box.y+fy*box.h];
    ctx.drawImage(image,box.x,box.y,box.w,box.h);
    const since=t-s.at,unit=Math.min(w,h);
    ctx.globalCompositeOperation='lighter';
-   if(s.art==='rua'){
+   if(s.art==='morro'){
     // The street lamps come on one after another.
     const on=calm?1:since<.5?0:since<.56?1:since<.66?.15:1;
     ctx.globalCompositeOperation='source-over';
     ctx.fillStyle='rgba(0,2,5,'+(.86-.86*smooth((since-.2)/1))*(1-on*.35)+')';ctx.fillRect(0,0,w,h);
     ctx.globalCompositeOperation='lighter';
-    const [x,y]=at(.612,.13);glow(x,y,unit*.55,'255,168,84',.42*on);streak(x,y,unit*.9,'255,190,120',.5*on);
-    const [gx,gy]=at(.925,.13);glow(gx,gy,unit*.5,'150,255,40',.3*smooth((since-.9)/.25));
-   }else if(s.art==='carros'){
+    [[.424,.425,1,0],[.461,.522,.5,.16],[.955,.48,.6,.4]].forEach(([fx,fy,k,wait],i)=>{
+     const [x,y]=at(fx,fy),a=on*k*smooth((since-wait)/.25);
+     glow(x,y,unit*.42*k,i===2?'170,255,70':'255,168,84',.4*a);streak(x,y,unit*.7*k,'255,190,120',.4*a);
+    });
+   }else if(s.art==='rua'){
     const first=since>.2?1:0,rev=first*(.45+.55*smooth((since-1)/.3)*(calm?1:.86+.14*Math.sin(since*43)));
-    for(const [fx,fy,k] of [[.525,.502,1],[.641,.502,1],[.812,.49,.7],[.929,.49,.7]]){
-     const [x,y]=at(fx,fy);glow(x,y,unit*.34*k,'255,40,22',.62*rev*k);streak(x,y,unit*.72*k,'255,66,40',.42*rev*k);
+    for(const [fx,fy] of [[.271,.5],[.426,.5],[.577,.493],[.726,.493]]){
+     const [x,y]=at(fx,fy);glow(x,y,unit*.24,'255,40,22',.5*rev);streak(x,y,unit*.5,'255,66,40',.36*rev);
     }
     ctx.globalCompositeOperation='source-over';
     for(let i=0;i<(calm?6:16);i++){
-     const life=(since*.55+i*.137)%1,[x,y]=at(.535+.11*((i*.37)%1)+life*.05,.70-life*.12);
-     glow(x,y,unit*(.06+life*.22),'168,158,160',.11*rev*Math.sin(Math.PI*life));
+     const life=(since*.55+i*.137)%1,[x,y]=at((i%2?.595:.298)+.03*((i*.37)%1)+life*.03,.61-life*.06);
+     glow(x,y,unit*(.03+life*.14),'168,158,160',.1*rev*Math.sin(Math.PI*life));
+    }
+   }else if(s.art==='farois'){
+    // The beams hit, then settle.
+    const on=calm?.6:since<.08?1.5:.62+.5*Math.exp(-(since-.08)*5);
+    for(const fx of [.324,.673]){const [x,y]=at(fx,.529);glow(x,y,unit*.4,'255,222,164',.42*on);streak(x,y,unit*1.15,'255,228,180',.5*on)}
+   }else if(s.art==='roda'){
+    ctx.globalCompositeOperation='source-over';
+    for(let i=0;i<(calm?6:18);i++){
+     const life=(since*.9+i*.173)%1,[x,y]=at(.66+life*.3+.04*((i*.37)%1),.88-life*(.12+.2*((i*.61)%1)));
+     glow(x,y,unit*(.06+life*.24),'226,176,138',.12*Math.sin(Math.PI*life));
     }
    }else if(s.art==='piloto'){
-    const on=calm?1:since<.07?1.6:1;
-    for(const fx of [.12,.35]){const [x,y]=at(fx,.685);glow(x,y,unit*.5,'255,214,140',.5*on);streak(x,y,unit*1.3,'255,224,170',.5*on)}
-   }else if(s.art==='pista'){
-    const [x,y]=at(.868,.404);glow(x,y,unit*.34,'120,255,30',.55);streak(x,y,unit*.7,'160,255,70',.5);
+    // A street lamp passes over the visor.
+    const [x,y]=at(.36+.2*clamp(since/.85),.27);glow(x,y,unit*.2,'255,196,120',.3);streak(x,y,unit*.34,'255,214,160',.4);
+   }else if(s.art==='largada'){
+    const [x,y]=at(.5,.485);glow(x,y,unit*(.34+.3*p),'226,238,255',.34+.3*p);streak(x,y,unit*(.8+p),'226,238,255',.4);
+    for(const [fx,fy] of [[.077,.48],[.31,.48],[.72,.446],[.952,.446]]){const [a,b]=at(fx,fy);glow(a,b,unit*.2,'255,40,22',.4)}
     if(!calm){
-     const [vx,vy]=at(.473,.525);ctx.lineCap='round';
+     ctx.lineCap='round';
      for(let i=0;i<46;i++){
-      const a=i*2.399,d=((i*.618+since*(1.3+p*3))%1)**2*w*.8+unit*.08;
-      ctx.strokeStyle='rgba(214,255,170,'+.3*p+')';ctx.lineWidth=1+d/w*3;
-      ctx.beginPath();ctx.moveTo(vx+Math.cos(a)*d,vy+Math.sin(a)*d*.6);ctx.lineTo(vx+Math.cos(a)*d*(1.06+p*.3),vy+Math.sin(a)*d*(1.06+p*.3)*.6);ctx.stroke();
+      const a=i*2.399,d=((i*.618+since*(1.3+p*3))%1)**2*w*.8+unit*.16;
+      ctx.strokeStyle='rgba(255,226,190,'+.22*p+')';ctx.lineWidth=1+d/w*3;
+      ctx.beginPath();ctx.moveTo(x+Math.cos(a)*d,y+Math.sin(a)*d*.6);ctx.lineTo(x+Math.cos(a)*d*(1.06+p*.3),y+Math.sin(a)*d*(1.06+p*.3)*.6);ctx.stroke();
      }
     }
    }
@@ -203,9 +222,9 @@ const GearLineIntro=(()=>{
   const shineArt=document.createElement('canvas');
   function reveal(t){
    const since=t-slam,unit=Math.min(w,h),cx=w/2,cy=h*.46;
-   if(ok('rua')){
-    const box=place(pictures.rua,[.56,.6,1.22+.05*smooth(since/4)]);
-    ctx.drawImage(pictures.rua,box.x,box.y,box.w,box.h);
+   if(ok('morro')){
+    const box=place(pictures.morro,[.508,.52,1.16+.05*smooth(since/4)]);
+    ctx.drawImage(pictures.morro,box.x,box.y,box.w,box.h);
    }
    ctx.fillStyle='rgba(3,7,10,.8)';ctx.fillRect(0,0,w,h);
    ctx.globalCompositeOperation='lighter';

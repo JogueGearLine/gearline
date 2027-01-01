@@ -6,7 +6,7 @@ const path=require('node:path');
 const root=path.resolve(__dirname,'..');
 const release=process.argv.includes('--release');
 const androidOnly=process.argv.includes('--android');
-const apk='GearLine-8.4.0-beta.28.apk';
+const apk='GearLine-8.4.0-beta.29.apk';
 const output=path.join(root,androidOnly?'-preview/-apk'+apk.split('.')[3]:process.argv.includes('--qa')?'-preview/-qa-2712':release?'-LancamentoV83':'-PublicacaoV83');
 const endpoint=new URL(process.argv[2]);
 if(endpoint.protocol!=='https:'||endpoint.pathname!=='/'||endpoint.search||endpoint.hash){
@@ -71,7 +71,9 @@ const files=[
  '-Assets/Texture/tinta-home.webp',
  '-Assets/Texture/gearline-night-venue.webp',
  '-Assets/Texture/gearline-oficina-brasileira.webp',
- '-Assets/Texture/gearline-drag-strip.webp','-Assets/Texture/gearline-rua-brasileira.webp',
+ '-Assets/Texture/gearline-drag-strip.webp',
+ '-Assets/-Intro/intro-morro.webp','-Assets/-Intro/intro-rua.webp','-Assets/-Intro/intro-farois.webp',
+ '-Assets/-Intro/intro-roda.webp','-Assets/-Intro/intro-piloto.webp','-Assets/-Intro/intro-largada.webp',
  '-Assets/Texture/gearline-rua-residencial.webp',
  '-Assets/Veículos/-Kadett/-Blender/carroceria-vao-aberto.png',
  '-Assets/Veículos/-Kadett/-Blender/mascara-pintura.png',
@@ -174,7 +176,7 @@ let html=fs.readFileSync(entry,'utf8');
 // enquanto os outros receberiam a versao nova.
 const version=(html.match(/-src\/race-online\.js\?v=([0-9A-Za-z._-]+)/)||[])[1]||'v83';
 html=html.replace(/<script src="-src\/race-online\.js[^"]*"><\/script>/,
- `<script src="-src/pages-config.js?v=beta28-${version}"></script>\n$&`);
+ `<script src="-src/pages-config.js?v=beta29-${version}"></script>\n$&`);
 html=html.replace(/-src\/(race-online)\.js\?v=[^"]+/g,`-src/$1.js?v=${version}`);
 html=html.replace('<title>','<meta name="robots" content="noindex,nofollow">\n<title>');
 fs.writeFileSync(entry,html);

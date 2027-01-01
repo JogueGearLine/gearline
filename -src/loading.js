@@ -12,7 +12,7 @@ const GearLineLoading=(()=>{
   'Na rua, olhe as mãos de quem dá a largada: desceram, é verde.'
  ];
  const art={
-  street:'-Assets/Texture/gearline-rua-brasileira.webp',
+  street:'-Assets/-Intro/intro-rua.webp',
   dragway:'-Assets/Texture/gearline-drag-strip.webp',
   avenue:'-Assets/Texture/avenida-urbana-online.webp'
  };
