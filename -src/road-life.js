@@ -3,7 +3,8 @@
 const GearLineRoadLife=(()=>{
  const drive={speed:0,gear:0,rpm:0,gas:false,brake:false,lowered:false,steer:0,x:0,ground:0};
  const actors=Array.from({length:18},()=>({x:0,y:0,width:0,model:null,pose:null,entry:null,braking:false,speed:0}));
- const scene={kind:'',width:0,top:0,origin:0,time:0,still:false,smear:0,lamp:0,cars:[]};
+ const scene={kind:'',width:0,top:0,origin:0,time:0,wet:0,rain:0,lamp:0,cars:[]};
+ const weather=GearLineWeather.state;
  let run=null,count=0,kind=null,origin=0,offset=0,camera=0,evening=false,composite=false;
 
  // The still is looked up twice a second, so paint changes are picked up cheaply.
@@ -27,17 +28,18 @@ const GearLineRoadLife=(()=>{
   // Broken tarmac, when a course has it, moves the wheel itself.
   const holes=typeof key==='object'&&key.suspension?.axles;
   if(holes)for(let i=0;i<2;i++)a.pose.axles[i].wheel=holes[i].wheel;
-  a.entry=GearLineShadows.level('shadows')==='high'||(kind&&GearLineShadows.level('reflections')!=='off')
+  a.entry=GearLineShadows.level('shadows')==='high'||(weather.wet>.01&&GearLineShadows.level('reflections')!=='off')
    ?still(s,model,remote,color):null;
-  // Reduced motion keeps the weight transfer, at half the travel, without spray.
+  // Reduced motion keeps the weight transfer, at half the travel.
   if(reducedMotion.matches){
    const calm=s.calm??={axles:a.pose.axles,heave:0,pitch:0,front:0,rear:0};
    calm.heave=a.pose.heave*.5;calm.pitch=a.pose.pitch*.5;calm.front=a.pose.front*.5;calm.rear=a.pose.rear*.5;
    a.pose=calm;
-  }else if(kind){
+  }
+  if(weather.wet>.01){
    const scale=width/model.width;
-   for(let i=0;i<2;i++)GearLineWetRoad.tyre(kind,drive.x+(model.width/2-model.wheels[i].axle)*scale,y,drive.speed,dt,
-    kind==='street'?racePixelsPerMeter:GearLineFreeOnline.pixelsPerMeter);
+   for(let i=0;i<2;i++)GearLineWetRoad.tyre(drive.x+(model.width/2-model.wheels[i].axle)*scale,y,drive.speed,dt,
+    mode==='race'?racePixelsPerMeter:GearLineFreeOnline.pixelsPerMeter,weather.wet);
   }
   return a.pose;
  }
@@ -51,7 +53,8 @@ const GearLineRoadLife=(()=>{
   if(run!==car){run=car;GearLineWetRoad.reset()}
   GearLineSuspension.prune();
   count=0;camera=car.speed/3.6*(mode==='race'?racePixelsPerMeter:GearLineFreeOnline.pixelsPerMeter);
-  if(kind)GearLineWetRoad.step(dt);
+  GearLineWeather.step(dt);
+  GearLineWetRoad.step(dt);
 
   const model=selectedVehicle();
   drive.speed=car.speed;drive.gear=car.gear;drive.rpm=car.rpm;drive.brake=brakePressed();
@@ -89,16 +92,19 @@ const GearLineRoadLife=(()=>{
    ctx.drawImage(GearLineShadows.softBlob(),44,64,40,64,0,top,w,dusk?44:30);
    ctx.restore();
   }
+  GearLineWeather.drawSky(ctx,w,top,dusk);
   offset=kind==='street'?GearLineStreetTrack.bairroOffset(roadScroll):kind==='avenue'?origin*20/GearLineFreeOnline.pixelsPerMeter+285:0;
   const lamp=kind==='avenue'?190:271;
   evening=dusk;composite=composited;
   if(kind){
    GearLineShadows.roadside(ctx,w,kind,offset,top,lamp);
    GearLineWetRoad.drawSeams(ctx,w,origin,top,600);
+  }
+  scene.kind=kind;scene.width=w;scene.top=top;scene.origin=origin;scene.time=weather.time;
+  scene.wet=weather.wet;scene.rain=weather.rain;scene.lamp=lamp-offset;
+  scene.cars.length=0;
+  if(weather.wet>.01){
    GearLineWetRoad.capture(ctx,w,600,top);
-   scene.kind=kind;scene.width=w;scene.top=top;scene.origin=origin;scene.time=reducedMotion.matches?0:t*.001;
-   scene.still=reducedMotion.matches;scene.lamp=lamp-offset;
-   scene.cars.length=0;
    for(let i=0;i<count;i++)scene.cars.push(actors[i]);
    // Far cars first, so a nearer one covers them in the water too.
    scene.cars.sort((a,b)=>a.y-b.y);
@@ -106,17 +112,15 @@ const GearLineRoadLife=(()=>{
   o.origin=origin;
   return poses;
  }
- /* Water and car shadows. Call after the motion blur: the shadows travel with
-    the camera and the mirror keeps its own, shorter smear. Returns the puddles. */
- function wet(ctx,smear){
-  scene.smear=smear;
-  const puddles=kind?GearLineWetRoad.draw(ctx,scene):null;
+ /* Wet ground and car shadows. Call after the motion blur: the shadows travel
+    with the camera and the mirror must stay sharp around the cars. */
+ function wet(ctx){
+  GearLineWetRoad.draw(ctx,scene);
   for(let i=0;i<count;i++){
    const a=actors[i];
    const sun=kind?GearLineShadows.lampLight(a.x,scene.lamp):GearLineShadows.fixedLight(evening);
    GearLineShadows.car(ctx,a.model,a.x,a.y,a.width,a.pose,sun,a.entry,composite);
   }
-  return puddles;
  }
  function treeShadow(ctx,startX,dusk){
   if(startX<-160||startX>roadWidth+80)return;
@@ -131,7 +135,7 @@ const GearLineRoadLife=(()=>{
    groundY+(pose?.heave||0)+scale*(drop-model.diameter/2+Math.cos(tilt)*dy-Math.sin(tilt)*dx),
    groundY,bright,width/350,pose?.pitch||0);
  }
- function spray(ctx){if(kind&&!reducedMotion.matches)GearLineWetRoad.drawSpray(ctx,origin,camera)}
+ function spray(ctx){GearLineWetRoad.drawSpray(ctx,origin,camera)}
  /* Physics runs at 50 Hz. Show the cars where they will be at this instant of
     the frame, then put the real numbers back. */
  function present(paint,t,dt){
@@ -145,5 +149,7 @@ const GearLineRoadLife=(()=>{
   try{return paint(t,dt)}
   finally{own.dist=dist;if(other)other.dist=otherDist;roadScroll=scroll}
  }
- return {ground,wet,treeShadow,lights,spray,present};
+ /* Falling drops, over the whole picture. */
+ function rain(ctx,width,height){GearLineWeather.drawRain(ctx,width,height,camera,reducedMotion.matches)}
+ return {ground,wet,rain,treeShadow,lights,spray,present};
 })();

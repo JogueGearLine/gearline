@@ -6,7 +6,7 @@ const path=require('node:path');
 const root=path.resolve(__dirname,'..');
 const release=process.argv.includes('--release');
 const androidOnly=process.argv.includes('--android');
-const apk='GearLine-8.4.0-beta.26.apk';
+const apk='GearLine-8.4.0-beta.27.apk';
 const output=path.join(root,androidOnly?'-preview/-apk'+apk.split('.')[3]:process.argv.includes('--qa')?'-preview/-qa-2712':release?'-LancamentoV83':'-PublicacaoV83');
 const endpoint=new URL(process.argv[2]);
 if(endpoint.protocol!=='https:'||endpoint.pathname!=='/'||endpoint.search||endpoint.hash){
@@ -31,7 +31,7 @@ const files=[
  '-src/race-physics.js','-src/race-online.js','-src/race-lobby.js','-src/community.js','-src/pilots.js','-src/free-online.js','-src/launch.js','-src/render-noise.js','-src/render-materials.js','-src/render-webgl.js','-src/game.js',
  '-src/package-pages.js',
  '-src/refreshed-car-assets.js', '-src/visual-feedback.js', '-src/visual-refresh.css', '-src/official-track.js', '-src/official-race-hud.css', '-src/pilot-interface.css',
- '-src/wheel-art.js', '-src/body-art.js', '-src/wheel-wells.js', '-src/suspension.js', '-src/motion-blur.js', '-src/shadows.js', '-src/wet-road.js', '-src/pilot-face.js', '-src/ranking.js', '-src/social.css', '-src/nitro-fx.js', '-src/road-life.js',
+ '-src/wheel-art.js', '-src/body-art.js', '-src/wheel-wells.js', '-src/suspension.js', '-src/motion-blur.js', '-src/shadows.js', '-src/wet-road.js', '-src/weather.js', '-src/race-setup.js', '-src/race-setup.css', '-src/pilot-face.js', '-src/ranking.js', '-src/social.css', '-src/nitro-fx.js', '-src/road-life.js',
  '-src/gearline.css',
  '-Assets/-Brand/logo-gearline-original.png',
  '-Assets/-RaceHUD/pedais.webp', '-Assets/-RaceHUD/nitro.webp', '-Assets/-RaceHUD/marchas.webp',
@@ -73,19 +73,19 @@ const files=[
  '-Assets/Texture/gearline-oficina-brasileira.webp',
  '-Assets/Texture/gearline-drag-strip.webp',
  '-Assets/Texture/gearline-rua-residencial.webp',
- '-Assets/Veículos/-Kadett/-Blender/carroceria.png',
+ '-Assets/Veículos/-Kadett/-Blender/carroceria-vao-aberto.png',
  '-Assets/Veículos/-Kadett/-Blender/mascara-pintura.png',
  '-Assets/Veículos/-Kadett/-Blender/roda.png',
  '-Assets/Veículos/-Kadett/-Blender/disco.png',
  '-Assets/Veículos/-Kadett/-Blender/pinca.png',
  '-Assets/Veículos/-Kadett/-Blender/piloto.png',
- '-Assets/Veículos/-Lancer/-Blender/carroceria.png',
+ '-Assets/Veículos/-Lancer/-Blender/carroceria-vao-aberto.png',
  '-Assets/Veículos/-Lancer/-Blender/mascara-pintura.png',
  '-Assets/Veículos/-Lancer/-Blender/roda.png',
  '-Assets/Veículos/-Lancer/-Blender/disco.png',
  '-Assets/Veículos/-Lancer/-Blender/pinca.png',
  '-Assets/Veículos/-Lancer/-Blender/piloto.png',
- '-Assets/Veículos/-GolQuadrado/-Blender/carroceria.png',
+ '-Assets/Veículos/-GolQuadrado/-Blender/carroceria-vao-aberto.png',
  '-Assets/Veículos/-GolQuadrado/-Blender/mascara-pintura.png',
  '-Assets/Veículos/-GolQuadrado/-Blender/roda.png',
  '-Assets/Veículos/-GolQuadrado/-Blender/disco.png',
@@ -97,7 +97,7 @@ const files=[
  '-Assets/Veículos/-GolQuadrado/disco-e-pincas.webp',
  '-Assets/Veículos/-GolQuadrado/piloto.webp',
  '-Assets/Veículos/-GolQuadrado/ponteira.webp',
- '-Assets/Veículos/-Peugeot206/-Blender/carroceria.png',
+ '-Assets/Veículos/-Peugeot206/-Blender/carroceria-vao-aberto.png',
  '-Assets/Veículos/-Peugeot206/-Blender/mascara-pintura.png',
  '-Assets/Veículos/-Peugeot206/-Blender/roda.png',
  '-Assets/Veículos/-Peugeot206/-Blender/disco.png',
@@ -107,14 +107,14 @@ const files=[
  '-Assets/Veículos/-Peugeot206/mascara-pintura-2011.png',
  '-Assets/Veículos/-Peugeot206/roda.webp',
  '-Assets/Veículos/-Peugeot206/disco-e-pincas.webp',
- '-Assets/Veículos/-Astra2011/-Blender/carroceria.png',
+ '-Assets/Veículos/-Astra2011/-Blender/carroceria-vao-aberto.png',
  '-Assets/Veículos/-Astra2011/-Blender/mascara-pintura.png',
  '-Assets/Veículos/-Astra2011/-Blender/roda.png',
  '-Assets/Veículos/-Astra2011/-Blender/disco.png',
  '-Assets/Veículos/-Astra2011/-Blender/pinca.png',
  '-Assets/Veículos/-Astra2011/-Blender/piloto.png',
  '-Assets/Veículos/-Astra2011/-Blender/tambor.png',
- '-Assets/Veículos/-ChevetteSL/-Blender/carroceria.png',
+ '-Assets/Veículos/-ChevetteSL/-Blender/carroceria-vao-aberto.png',
  '-Assets/Veículos/-ChevetteSL/-Blender/mascara-pintura.png',
  '-Assets/Veículos/-ChevetteSL/-Blender/roda.png',
  '-Assets/Veículos/-ChevetteSL/-Blender/disco.png',
@@ -136,7 +136,7 @@ const files=[
 // hidden in the publication and the art is not shipped, so a publication that
 // keeps it off carries none of it.
 if(process.argv.includes('--civic-online'))files.push(
- '-Assets/Veículos/-Civic/-Blender/carroceria.png',
+ '-Assets/Veículos/-Civic/-Blender/carroceria-vao-aberto.png',
  '-Assets/Veículos/-Civic/-Blender/mascara-pintura.png',
  '-Assets/Veículos/-Civic/-Blender/roda.png',
  '-Assets/Veículos/-Civic/-Blender/disco.png',
@@ -174,7 +174,7 @@ let html=fs.readFileSync(entry,'utf8');
 // enquanto os outros receberiam a versao nova.
 const version=(html.match(/-src\/race-online\.js\?v=([0-9A-Za-z._-]+)/)||[])[1]||'v83';
 html=html.replace(/<script src="-src\/race-online\.js[^"]*"><\/script>/,
- `<script src="-src/pages-config.js?v=beta26-${version}"></script>\n$&`);
+ `<script src="-src/pages-config.js?v=beta27-${version}"></script>\n$&`);
 html=html.replace(/-src\/(race-online)\.js\?v=[^"]+/g,`-src/$1.js?v=${version}`);
 html=html.replace('<title>','<meta name="robots" content="noindex,nofollow">\n<title>');
 fs.writeFileSync(entry,html);

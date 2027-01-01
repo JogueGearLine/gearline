@@ -71,7 +71,7 @@ function show(id,pilotScope){
  // Trocar de tela e cortar seco. Um fade curto da a sensacao de painel de
  // fliperama sem custar quadro.
  const screen=$(id);
- if(screen){screen.classList.remove('screen-in');void screen.offsetWidth;screen.classList.add('screen-in');}if(id==='auth'){GearLinePilots.stop()}if(id==='home'){renderProfile();drawHomeCar()}if(id==='garage'){drawCar();renderGarage()}if(id==='dealer')renderDealer();if(id==='campaign')renderCampaign();if(id==='raceChoice')renderTrackRecords();if(id==='raceLobby')GearLineRaceLobby.open(accounts,raceTracks[selectedRaceTrack()],(connection,distance,street)=>startGame('race','online',street||connection.track==='street'?(distance===600?'street600':'street'):(distance===600?'dusk':'night'),connection),prepareOnlineRace,syncRaceWallet);else GearLineRaceLobby.close();if(id!=='driving'){stopGame();window.scrollTo(0,0)}if(id==='crew'||id==='exchange')GearLineCommunity.open(id,accounts,data);else GearLineCommunity.close();if(id==='pilots')GearLinePilots.open(accounts,pilotScope);else GearLinePilots.close();GearLinePilots.screen(id);syncHomeTutorial(id);
+ if(screen){screen.classList.remove('screen-in');void screen.offsetWidth;screen.classList.add('screen-in');}if(id==='auth'){GearLinePilots.stop()}if(id==='home'){renderProfile();drawHomeCar()}if(id==='garage'){drawCar();renderGarage()}if(id==='dealer')renderDealer();if(id==='campaign')renderCampaign();if(id==='raceChoice')GearLineRaceSetup.open();else GearLineRaceSetup.close();if(id==='raceLobby')GearLineRaceLobby.open(accounts,raceTracks[selectedRaceTrack()],(connection,distance,street)=>startGame('race','online',street||connection.track==='street'?(distance===600?'street600':'street'):(distance===600?'dusk':'night'),connection),prepareOnlineRace,syncRaceWallet);else GearLineRaceLobby.close();if(id!=='driving'){stopGame();window.scrollTo(0,0)}if(id==='crew'||id==='exchange')GearLineCommunity.open(id,accounts,data);else GearLineCommunity.close();if(id==='pilots')GearLinePilots.open(accounts,pilotScope);else GearLinePilots.close();GearLinePilots.screen(id);syncHomeTutorial(id);
  GearLineAudio.setScene(id,id==='result'?$('result').dataset.audioOutcome:undefined);
 }
 let toastTimer=0;
@@ -1214,6 +1214,7 @@ function loop(t){
   engineSound(t);
  }
  GearLineNitro.sound(audio,audio&&GearLineAudio.channel('engine'),running&&!paused&&!document.hidden&&car.nitroActive===true);
+ GearLineWeather.sound(audio,audio&&GearLineAudio.channel('engine'),running&&!paused&&!document.hidden);
  updateDuelDiagnostics(t,frameMs);
  raf=requestAnimationFrame(loop);
 }
@@ -1236,30 +1237,6 @@ const raceTracks={
 };
 let trackId='night';
 let raceDistance=defaultRaceDistance;
-
-function renderTrackRecords(){
- const distance=document.querySelector('[name=raceTrack]:checked')?.value;
- const map=document.querySelector('[name=raceMapChoice]:checked')?.value;
- $('raceMapOptions').classList.toggle('hidden',!distance);
- $('raceModeOptions').classList.toggle('hidden',!distance||!map);
- const best=distance==='dusk'?data.best600:data.best;
- $('trackBest').textContent=best?best.toFixed(2)+' s':'—';
- $('dragwayTimeOfDay').textContent=distance==='dusk'?'Ao entardecer':'Reta noturna';
- const preview=$('dragwayMapPreview');
- const previewImage=distance==='dusk'?'-Assets/Texture/arrancada-previa-dragway-600.webp':'-Assets/Texture/arrancada-previa-dragway-402.webp';
- const previewPath=previewImage+'?v=20261212-placas-dragway';
- if(preview.getAttribute('src')!==previewPath)preview.src=previewPath;
- const street=map==='street';
- $('raceClockDescription').textContent=street?'Corra sozinho e veja o tempo da passada.':'Corra sozinho para bater seu melhor tempo.';
- $('raceInviteDescription').textContent=street?'Convide um piloto para um duelo privado na Rua.':'Convide um piloto para um duelo privado na Dragway.';
-}
-
-for(const option of document.querySelectorAll('[name=raceTrack]'))option.addEventListener('change',()=>{
- const map=document.querySelector('[name=raceMapChoice]:checked');
- if(map)map.checked=false;
- renderTrackRecords();
-});
-for(const option of document.querySelectorAll('[name=raceMapChoice]'))option.addEventListener('change',renderTrackRecords);
 
 // The car is drawn at about 90 px per metre. The road used 44 and looked half as fast.
 const racePixelsPerMeter=66;
@@ -2108,15 +2085,13 @@ function paintRoad(t,dt){
  }
  const stage={width:w,t,dt,cx,groundY:ground,carWidth:width,freeDrivers,street,dusk,dragway,finishX,composited:Boolean(frame?.q.shadow)};
  const poses=GearLineRoadLife.ground(frame?frame.world:x,stage);
- let smear=0;
  if(GearLineSettings.motionBlur){
   const ppm=mode==='race'?racePixelsPerMeter:freeConnection?GearLineFreeOnline.pixelsPerMeter:115;
   const edge=freeConnection?228:top;
-  smear=GearLineMotionBlur.length(car.speed,ppm);
-  GearLineMotionBlur.draw(frame?frame.world:x,w,h,smear,[[0,edge,.42],[edge,h,1]]);
+  GearLineMotionBlur.draw(frame?frame.world:x,w,h,GearLineMotionBlur.length(car.speed,ppm),[[0,edge,.42],[edge,h,1]]);
  }
- const puddles=GearLineRoadLife.wet(frame?frame.world:x,smear);
- if(frame){frame.puddles=puddles;frame.origin=stage.origin;}
+ GearLineRoadLife.wet(frame?frame.world:x);
+ if(frame){frame.wet=GearLineWeather.state.wet;frame.origin=stage.origin;}
  if(dragway)GearLineRoadLife.treeShadow(frame?frame.world:x,finishX-raceDistance*racePixelsPerMeter,dusk);
  for(const entry of freeDrivers)if(entry.y<ground)drawFreeDriver(x,entry);
  if(rival){
@@ -2163,6 +2138,7 @@ function paintRoad(t,dt){
  }
  for(const entry of freeDrivers)if(entry.y>=ground)drawFreeDriver(x,entry);
  if(frame){renderer.finish(frame);x=frame.base;rivalLabel?.()}
+ GearLineRoadLife.rain(x,w,h);
  if(!calm)GearLineNitro.rush(x,car,w,h,roadScroll);
  for(const entry of freeDrivers)drawPilotTag(x,entry.peer,entry.x,entry.y,entry.size,entry.model,w);
  if(starting&&!dragway&&!mobileStarting)drawStartLights(x,w/2,amberCount,signal);
@@ -2194,6 +2170,7 @@ function shift(dir){
 }
 function stopGame(){
  GearLineNitro.sound(audio,audio&&GearLineAudio.channel('engine'),false);
+ GearLineWeather.sound(audio,audio&&GearLineAudio.channel('engine'),false);
  if(startGame.solo){finishSoloCapture();startGame.solo=null}
  startGame.waiting=null;
  launchFx=null;
@@ -2441,6 +2418,8 @@ function startGame(which,raceKind='bot',selectedTrack=selectedRaceTrack(),connec
  launchFx=GearLineLaunch.create(selectedVehicle().id,mode==='free');
  freeDrivePaid=0;
  freeDriveSaved=0;
+ // Lessons stay dry. Only the races picked on the race screen use its choice.
+ const sky=GearLineWeather.start(loanedTraining||raceKind==='training'?'limpo':mode==='race'&&!connection&&!campaign?GearLineRaceSetup.weather:'auto',mode==='free');
  rival=verified?.rival?{...newRun(1),...verified.rival,model:vehicles[verified.rival.vehicle]}:
   campaign?createCampaignRival(campaign):mode==='race'&&raceKind==='bot'?createRival(activeSetup().upgrades):null;
  if(streetCourse){
@@ -2458,7 +2437,7 @@ function startGame(which,raceKind='bot',selectedTrack=selectedRaceTrack(),connec
  $('pause').textContent='Pausar';
  $('pause').classList.toggle('hidden',Boolean(onlineRace));
  $('pauseHelp')?.classList.toggle('hidden',Boolean(onlineRace));
- $('gametype').textContent=mode==='race'?(street?'Bairro à noite':trackId==='dusk'?'Autódromo ao entardecer':'Reta noturna')+', '+(rival?'contra bot':'contra o relógio'):'Modo livre • condução livre';
+ $('gametype').textContent=mode==='race'?(street?'Bairro à noite':trackId==='dusk'?'Autódromo ao entardecer':'Reta noturna')+(sky.rain?', '+GearLineWeather.kinds[sky.kind].label.toLowerCase():'')+', '+(rival?'contra bot':'contra o relógio'):'Modo livre • condução livre';
  $('gametitle').innerHTML=mode==='race'?(street?'Rua, '+raceDistance+' m':'Arrancada de '+raceDistance+' m'):'AVENIDA <span style="color:var(--lime)">NOTURNA.</span>';
  if(campaign)$('gametype').textContent='Campanha · '+campaign.title;
  $('carchip').textContent=selectedVehicle().chip;

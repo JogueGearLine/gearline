@@ -119,8 +119,8 @@
      c+=((n.r-.5)*.06+n.g*.56)*(1.-smoothstep(38.,85.,p.y));
     }
    }
-   // The puddles and their reflections come from GearLineWetRoad. This adds the
-   // fine surface distortion and the light lines on top of the same water.
+   // The wet ground and its reflections come from GearLineWetRoad. This adds the
+   // fine surface distortion and the light lines on top of it.
    if(p.y>param.w+10.)for(int i=0;i<int(extra.w);i++){
     vec2 world=vec2(p.x+param.z,p.y);
     vec2 cell=p-pools[i].xy;
@@ -298,10 +298,8 @@
    if((q.noise||wet)&&!atlas){atlas=tile(root.GearLineNoise.atlas());stars=tile(root.GearLineNoise.sky())}
    bind(atlas||null,1);bind(stars||null,2);
    let pooled=0;
-   if(wet)for(const p of f.puddles||[]){
-    if(pooled===6)break;
-    pools.set([p.x-f.origin,p.y,p.rx,p.ry],4*pooled++);
-   }
+   // The whole road is wet or none of it is: one pool, far larger than the screen.
+   if(wet&&f.wet>.3){pools.set([W/2,435,W*6,3000]);pooled=1}
    if(pooled){const u=program('world');gl.useProgram(u.p);gl.uniform4fv(u.pools,pools)}
    quad('world',scene,source,[W,H,scroll,top],[+q.noise,+night,+forest,pooled],full,[f.time,+q.refraction,+q.caustics,0]);
    function rect(x,y,rx,ry){return [2*rx/W,0,0,0,2*ry/H,0,(x-rx)/W,(y-ry)/H,1]}

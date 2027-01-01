@@ -1,7 +1,7 @@
 // Loads the aligned body, paint, wheel and brake layers for the rebuilt sprites.
 const refreshedCarSpecs={
  gol:{
-  bodyPath:'-Assets/Veículos/-GolQuadrado/-Blender/carroceria.png',
+  bodyPath:'-Assets/Veículos/-GolQuadrado/-Blender/carroceria-vao-aberto.png',
   maskPath:'-Assets/Veículos/-GolQuadrado/-Blender/mascara-pintura.png',
   wheelPath:'-Assets/Veículos/-GolQuadrado/-Blender/roda.png',
   brakePath:'-Assets/Veículos/-GolQuadrado/-Blender/disco.png',
@@ -11,7 +11,7 @@ const refreshedCarSpecs={
   exhaust:[1508,467],tailLight:[1541,326,8,12],wheelCanvas:256
  },
  peugeot206:{
-  bodyPath:'-Assets/Veículos/-Peugeot206/-Blender/carroceria.png',
+  bodyPath:'-Assets/Veículos/-Peugeot206/-Blender/carroceria-vao-aberto.png',
   maskPath:'-Assets/Veículos/-Peugeot206/-Blender/mascara-pintura.png',
   wheelPath:'-Assets/Veículos/-Peugeot206/-Blender/roda.png',
   brakePath:'-Assets/Veículos/-Peugeot206/-Blender/disco.png',
@@ -21,7 +21,7 @@ const refreshedCarSpecs={
   exhaust:[1480,489],tailLight:[1440,268,24,14],wheelCanvas:256
  },
  astra:{
-  bodyPath:'-Assets/Veículos/-Astra2011/-Blender/carroceria.png',
+  bodyPath:'-Assets/Veículos/-Astra2011/-Blender/carroceria-vao-aberto.png',
   maskPath:'-Assets/Veículos/-Astra2011/-Blender/mascara-pintura.png',
   wheelPath:'-Assets/Veículos/-Astra2011/-Blender/roda.png',
   brakePath:'-Assets/Veículos/-Astra2011/-Blender/disco.png',
@@ -32,7 +32,7 @@ const refreshedCarSpecs={
   exhaust:[1530,530],tailLight:[1504,331,12,18],wheelCanvas:256
  },
  chevette:{
-  bodyPath:'-Assets/Veículos/-ChevetteSL/-Blender/carroceria.png',
+  bodyPath:'-Assets/Veículos/-ChevetteSL/-Blender/carroceria-vao-aberto.png',
   maskPath:'-Assets/Veículos/-ChevetteSL/-Blender/mascara-pintura.png',
   wheelPath:'-Assets/Veículos/-ChevetteSL/-Blender/roda.png',
   brakePath:'-Assets/Veículos/-ChevetteSL/-Blender/disco.png',
@@ -43,7 +43,7 @@ const refreshedCarSpecs={
   exhaust:[1521,503],tailLight:[1524,389,13,13],wheelCanvas:256
  },
  lancer:{
-  bodyPath:'-Assets/Veículos/-Lancer/-Blender/carroceria.png',
+  bodyPath:'-Assets/Veículos/-Lancer/-Blender/carroceria-vao-aberto.png',
   maskPath:'-Assets/Veículos/-Lancer/-Blender/mascara-pintura.png',
   wheelPath:'-Assets/Veículos/-Lancer/-Blender/roda.png',
   brakePath:'-Assets/Veículos/-Lancer/-Blender/disco.png',
@@ -54,7 +54,7 @@ const refreshedCarSpecs={
   exhaust:[1507,522],tailLight:[1490,288,21,15],wheelCanvas:256
  },
  civic:{
-  bodyPath:'-Assets/Veículos/-Civic/-Blender/carroceria.png',
+  bodyPath:'-Assets/Veículos/-Civic/-Blender/carroceria-vao-aberto.png',
   maskPath:'-Assets/Veículos/-Civic/-Blender/mascara-pintura.png',
   wheelPath:'-Assets/Veículos/-Civic/-Blender/roda.png',
   brakePath:'-Assets/Veículos/-Civic/-Blender/disco.png',
@@ -64,7 +64,7 @@ const refreshedCarSpecs={
   exhaust:[1555,520],tailLight:[1505,317,18,19],wheelCanvas:256,lazy:true
  },
  kadett:{
-  bodyPath:'-Assets/Veículos/-Kadett/-Blender/carroceria.png',
+  bodyPath:'-Assets/Veículos/-Kadett/-Blender/carroceria-vao-aberto.png',
   maskPath:'-Assets/Veículos/-Kadett/-Blender/mascara-pintura.png',
   wheelPath:'-Assets/Veículos/-Kadett/-Blender/roda.png',
   brakePath:'-Assets/Veículos/-Kadett/-Blender/disco.png',
