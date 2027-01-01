@@ -61,32 +61,60 @@ const GearLineWheelArt=(()=>{
   ctx.drawImage(image,-size/2,-size/2,size,size);
   ctx.restore();
  }
- // Repeating spoke groups and swept rotor radii measured in the 512px layers.
+ // Measured in the 512px layers: repeating spoke groups, swept rotor radii,
+ // then where the rubber starts and ends.
  const wheelGeometry={
-  gol:[5,64,104],peugeot206:[5,59,104],astra:[8,64,104],
-  chevette:[10,82,121],lancer:[5,84,131],kadett:[6,70,117],civic:[5,72,121]
+  gol:[5,64,104,178,246],peugeot206:[5,59,104,189,246],astra:[8,64,104,179,246],
+  chevette:[10,82,121,164,222],lancer:[5,84,131,197,242],kadett:[6,70,117,174,234],civic:[5,72,121,187,246]
  };
- // Cache angular exposures across one spoke interval, never the
- // caliper. Add premultiplied samples to keep the openings translucent.
+ // Cache angular exposures across one spoke interval, never the caliper.
+ // Each pass averages two turned copies of the last one: five passes make 32
+ // samples. Adding 32 faint copies instead rounds dark rubber to gray and
+ // leaves a jagged edge around the rim.
  const exposures=new WeakMap();
- function spinningRim(rim,kmh,groups){
+ const exposureSize=256,exposurePasses=5;
+ function turnedPair(image,turn){
+  const layer=document.createElement('canvas');
+  layer.width=layer.height=exposureSize;
+  const paint=layer.getContext('2d');
+  paint.imageSmoothingQuality='high';
+  paint.globalCompositeOperation='lighter';
+  paint.globalAlpha=.5;
+  paint.translate(exposureSize/2,exposureSize/2);
+  for(const side of [-1,1]){
+   paint.save();
+   paint.rotate(side*turn);
+   paint.drawImage(image,-exposureSize/2,-exposureSize/2,exposureSize,exposureSize);
+   paint.restore();
+  }
+  return layer;
+ }
+ // Blurring spreads the dark tread edge and the rubber reads as see-through
+ // gray against the road. Give the tyre its weight and outline back.
+ function darkenTyre(layer,start,end,strength){
+  const paint=layer.getContext('2d'),k=exposureSize/512,half=exposureSize/2;
+  const shade=paint.createRadialGradient(half,half,start*k,half,half,(end+2)*k);
+  const at=(stop,alpha)=>shade.addColorStop(stop,'rgba(6,7,8,'+alpha*strength+')');
+  at(0,0);at(.1,.34);at(.72,.38);at(.9,.66);at(1,.9);
+  paint.setTransform(1,0,0,1,0,0);
+  paint.globalAlpha=1;
+  paint.globalCompositeOperation='source-atop';
+  paint.fillStyle=shade;
+  paint.beginPath();
+  paint.arc(half,half,half,0,Math.PI*2);
+  paint.arc(half,half,start*k,0,Math.PI*2,true);
+  paint.fill();
+ }
+ function spinningRim(rim,kmh,[groups,,,tyreStart,tyreEnd]){
   const step=Math.min(10,Math.round(Math.abs(kmh)/15));
   if(!step)return rim;
   if(!exposures.has(rim))exposures.set(rim,[]);
   const cache=exposures.get(rim);
   if(cache[step])return cache[step];
-  const layer=document.createElement('canvas');
-  layer.width=layer.height=128;
-  const paint=layer.getContext('2d');
-  paint.translate(64,64);
-  paint.globalCompositeOperation='lighter';
-  const samples=32,arc=(Math.PI*2/groups)*step/10;
-  paint.globalAlpha=1/samples;
-  paint.rotate(-arc*(samples-1)/(2*samples));
-  for(let i=0;i<samples;i++){
-   paint.drawImage(rim,-64,-64,128,128);
-   paint.rotate(arc/samples);
-  }
+  const arc=(Math.PI*2/groups)*step/10;
+  let layer=rim;
+  for(let pass=0;pass<exposurePasses;pass++)layer=turnedPair(layer,arc/2**(pass+2));
+  darkenTyre(layer,tyreStart,tyreEnd,Math.min(1,step/3));
   cache[step]=layer;
   return layer;
  }
@@ -131,7 +159,7 @@ const GearLineWheelArt=(()=>{
    const geometry=wheelGeometry[id];
    if(geometry&&!drum)drawRotorHeat(ctx,size,brakeHeat*(index===0?1:.58),geometry);
    if(!drum&&modelArt.caliper.naturalWidth)drawPart(ctx,caliperArt(modelArt.caliper,finish??factoryFinish(id)),size,0,index===1);
-   drawPart(ctx,geometry?spinningRim(rim,wheelSpeedKmh,geometry[0]):rim,size,angle,true);
+   drawPart(ctx,geometry?spinningRim(rim,wheelSpeedKmh,geometry):rim,size,angle,true);
    return true;
   }
   const drumX=index===1?spec?.rearDrumX:undefined;
