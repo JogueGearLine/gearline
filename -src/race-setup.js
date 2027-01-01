@@ -30,7 +30,7 @@ const GearLineRaceSetup=(()=>{
   el('raceWeatherNow').textContent='agora: '+GearLineWeather.kinds[GearLineWeather.city()].label.toLowerCase();
   el('raceGo').querySelector('span').textContent=rival==='piloto'?'Escolher piloto':'Correr';
   el('raceRivalHint').textContent={
-   bot:'Um rival do nível do seu carro.',relogio:'Só você e o cronômetro.',piloto:'Mande ou aceite um convite. O clima será o da cidade.'
+   bot:'Um rival do nível do seu carro.',relogio:'Só você e o cronômetro.',piloto:'Mande ou aceite um convite.'
   }[rival];
   if(street)GearLineStreetTrack.load();else GearLineOfficialTrack.load(long);
   drawn=0;

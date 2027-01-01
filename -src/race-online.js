@@ -81,7 +81,7 @@ const GearLineOnlineRace=(()=>{
   const connection={
    id,track,stake,motorVersion,motor,state:null,failed:false,
    finishInvite(){return api.finishRaceInvite(inviteId)},
-   shift(direction){nextShift={direction,pressedAt:performance.now()}},
+   shift(direction){nextShift={direction,pressedAt:performance.now()};nextRequest=0},
    sample(now){
     if(!history.length)return connection.state;
     const latest=history[history.length-1];

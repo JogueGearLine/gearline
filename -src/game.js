@@ -1054,7 +1054,6 @@ function drawCar(){
 const touchDisplay=window.matchMedia('(pointer:coarse)');
 const mobileOnlineUpdateMs=32;
 const mobileDuelAudioMs=50;
-const mobileDuelPixelBudget=600000;
 function isTouchDuel(){return Boolean(onlineRace)&&touchDisplay.matches;}
 let rivalAudio=null;
 let turboWasAccelerating=false;
@@ -1814,8 +1813,8 @@ function updateRoadResolution(width,height){
  if(width<=0||height<=0)return;
  roadWidth=(wideTrack.matches||touchLandscape.matches)?Math.round(width*roadHeight/height):1000;
  const displayScale=Math.min(width/roadWidth,height/roadHeight);
- const maxPixels=isTouchDuel()?mobileDuelPixelBudget:freeConnection&&touchDisplay.matches?950000:undefined;
- resizeDrawingBuffer(roadCanvas,roadWidth,roadHeight,displayScale,maxPixels,roadPace.scale);
+ // Online and offline share the same sharpness. Slow phones are handled by roadPace.
+ resizeDrawingBuffer(roadCanvas,roadWidth,roadHeight,displayScale,undefined,roadPace.scale);
  measureStreetFrame();
  measureAvenueFrame();
 }
@@ -1857,7 +1856,7 @@ function drawLaunchBurst(ctx,cx,ground,width,intensity){
 }
 
 function drawRivalSpeedLines(ctx,center,width){
- if(isTouchDuel()||reducedMotion.matches||rival.finishTime!==null||rival.speed<12)return;
+ if(reducedMotion.matches||rival.finishTime!==null||rival.speed<12)return;
  const intensity=Math.min(1,(rival.speed-12)/95);
  const rear=center-width*.43;
  ctx.save();
@@ -1882,7 +1881,7 @@ function drawRaceSpeedLines(ctx,width){
  const span=width+320;
  ctx.save();
  ctx.strokeStyle='#c4d7e4';
- const layers=isTouchDuel()?1:2;
+ const layers=2;
  for(let layer=0;layer<layers;layer++){
   const count=Math.ceil((layer===0?20:28)*width/1000);
   ctx.globalAlpha=intensity*(layer===0?.28:.48);

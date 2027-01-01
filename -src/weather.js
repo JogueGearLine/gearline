@@ -8,16 +8,20 @@ const GearLineWeather=(()=>{
   chuva:{label:'Chuva',rain:1,wet:1}
  };
  const choices=['auto',...Object.keys(kinds)];
+ // Rain is out of the game for now. Turn this on, show the choice on the race
+ // screen and it is back.
+ const options={enabled:false};
  const state={kind:'limpo',rain:0,wet:0,live:false,time:0};
  // The city has one sky. Every player computes the same one from the clock.
  const slot=8*60e3;
  function city(now=Date.now()){
+  if(!options.enabled)return 'limpo';
   let v=Math.imul(Math.floor(now/slot)|0,374761393)^0x2c1b3c6d;
   v=Math.imul(v^(v>>>13),1274126177);
   const k=((v^(v>>>16))>>>0)/4294967296;
   return k<.52?'limpo':k<.72?'garoa':'chuva';
  }
- const resolve=choice=>Object.hasOwn(kinds,choice)?choice:city();
+ const resolve=choice=>options.enabled&&Object.hasOwn(kinds,choice)?choice:city();
  // A race starts with the ground already as the weather left it.
  function start(choice='auto',live=false){
   state.live=live;state.kind=resolve(choice);state.time=0;
@@ -111,6 +115,6 @@ const GearLineWeather=(()=>{
   voice.cancelScheduledValues(audio.currentTime);
   voice.setTargetAtTime(goal*.085,audio.currentTime,goal?.5:.12);
  }
- return {kinds,choices,state,city,resolve,start,step,drawSky,drawRain,sound};
+ return {kinds,choices,options,state,city,resolve,start,step,drawSky,drawRain,sound};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=GearLineWeather;
