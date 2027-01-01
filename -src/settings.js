@@ -356,6 +356,7 @@ const GearLineSettings=(()=>{
   if(!name)return;
   name.textContent=pilot?.name||'Sem piloto conectado';
   void linking(Boolean(pilot));
+  void GearLineAdmin.offer();
   detail.textContent=pilot?'Nível '+(1+Math.floor(pilot.xp/500))+' · '+pilot.races+' corridas · '+pilot.wins+' vitórias':'';
  }
 

@@ -19,11 +19,11 @@
 <meta name="apple-mobile-web-app-title" content="GearLine">
 <link rel="apple-touch-icon" href="-Assets/-Brand/gl-v2-192.png">
 <link rel="stylesheet" href="-src/settings.css?v=beta26">
-<link rel="stylesheet" href="-src/install.css?v=intro28">
+<link rel="preload" as="image" href="-Assets/-Brand/abertura-gearline.webp">
+<link rel="stylesheet" href="-src/install.css?v=abertura33">
 <link rel="stylesheet" href="-src/mobile-fit.css?v=20261228">
-<link rel="stylesheet" href="-src/intro.css?v=intro28">
-<script src="-src/intro.js?v=intro29"></script>
-<script src="-src/install.js?v=intro28"></script>
+<link rel="stylesheet" href="-src/loading.css?v=abertura33">
+<script src="-src/install.js?v=abertura33"></script>
 <link rel="stylesheet" href="-src/home.css?v=beta26">
 <link rel="stylesheet" href="-src/portraits.css?v=foto32">
 <link rel="stylesheet" href="-src/parts-shop.css?v=beta26">
@@ -34,15 +34,16 @@
 <link rel="stylesheet" href="-src/social.css?v=beta26">
 <link rel="stylesheet" href="-src/race-setup.css?v=clima27">
 <link rel="stylesheet" href="-src/result.css?v=result30">
+<link rel="stylesheet" href="-src/admin.css?v=admin33">
 </head>
 <body>
-<dialog id="glIntro" aria-label="Abertura GearLine">
- <canvas aria-hidden="true"></canvas>
- <div class="gl-foot"><span class="gl-state">Carregando</span><span class="gl-bar" aria-hidden="true"><i></i></span><button type="button" autofocus>Pular</button></div>
- <button type="button" class="gl-sound" hidden>Ligar som</button>
+<dialog id="glOpening" aria-label="Carregando GearLine" closedby="none">
+ <div class="view"></div>
+ <img class="logo" src="-Assets/-Brand/abertura-logo.webp" alt="GearLine" width="700" height="354">
+ <div class="bar" aria-hidden="true"><i></i></div>
 </dialog>
-<script>GearLineInstall.intro()</script>
-<header class="top"><div><div><button class="brand brand-home" id="brandHome" type="button" aria-label="GearLine — voltar à tela inicial" disabled>GEAR<b>LINE</b></button></div><small>RUA • MÁQUINA • PRECISÃO</small></div><div class="topright"><a data-android-apk href="GearLine-8.4.0-beta.32.apk" download aria-label="Baixar GearLine para Android 8.4, beta 32, APK"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Baixar APK Android</a><span id="topuser">MODO OFFLINE</span><button type="button" id="musicHeader" class="hidden" aria-haspopup="dialog" aria-controls="gameSettings" data-audio-panel>
+<script>GearLineInstall.opening()</script>
+<header class="top"><div><div><button class="brand brand-home" id="brandHome" type="button" aria-label="GearLine — voltar à tela inicial" disabled>GEAR<b>LINE</b></button></div><small>RUA • MÁQUINA • PRECISÃO</small></div><div class="topright"><a data-android-apk href="GearLine-8.4.0-beta.33.apk" download aria-label="Baixar GearLine para Android 8.4, beta 33, APK"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Baixar APK Android</a><span id="topuser">MODO OFFLINE</span><button type="button" id="musicHeader" class="hidden" aria-haspopup="dialog" aria-controls="gameSettings" data-audio-panel>
 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M10 2h4l.6 2.6 2 .9 2.4-1.3 2.8 3-1.3 2.3.7 1.8L23 12v2l-2.5.8-.9 2 1 2.2-2.8 2.2-2.2-1.3-1.4.6L14 23h-4l-.6-2.6-2-.9-2.4 1.2-2.8-3 1.3-2.3-.7-1.8L1 13v-2l2.5-.8.9-2-1-2.2 2.8-2.2 2.2 1.3 1.4-.6Z"/><circle cx="12" cy="12" r="3.6"/></svg>Configurações</button></div></header>
 <dialog id="gameSettings" aria-labelledby="settingsTitle">
  <div class="settings-head">
@@ -97,7 +98,8 @@
    <div class="settings-pilot"><b id="settingsPilot"></b><small id="settingsPilotDetail"></small></div>
    <div class="settings-actions">
     <button type="button" id="settingsProfile" onclick="$('gameSettings').close();openBay('bayStats')">Meu perfil</button>
-    <a data-android-apk href="GearLine-8.4.0-beta.32.apk" download aria-label="Baixar GearLine para Android 8.4, beta 32, APK"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Baixar APK Android</a>
+    <a data-android-apk href="GearLine-8.4.0-beta.33.apk" download aria-label="Baixar GearLine para Android 8.4, beta 33, APK"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Baixar APK Android</a>
+    <button type="button" id="adminEntry" onclick="GearLineAdmin.open()" hidden>Painel do dono</button>
     <button type="button" id="logout">Logoff</button>
    </div>
    <h3>Recuperação da conta</h3>
@@ -406,14 +408,14 @@
 </section>
 </main><dialog id="raceNotice" class="race-notice hidden" aria-label="Convite de corrida" aria-live="polite"><div class="race-notice-copy"><span class="eyebrow">Convite de arrancada</span><strong id="raceNoticePilot"></strong><small id="raceNoticeDetail" class="muted"></small></div><div id="raceNoticeActions" class="row"><button id="raceNoticeAccept" class="btn" type="button">ACEITAR</button><button id="raceNoticeDecline" class="btn ghost" type="button">RECUSAR</button></div><p id="raceNoticeStatus" class="muted" role="status"></p></dialog><div id="toast" class="toast hidden"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js" integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ" crossorigin="anonymous"></script>
-<script src="-src/accounts.js?v=beta26"></script>
+<script src="-src/accounts.js?v=admin33"></script>
 <script src="-src/civic-assets.js?v=20261222-civic-blender"></script>
 <script src="-src/refreshed-car-assets.js?v=clima27"></script>
 <script src="-src/wheel-art.js?v=roda25"></script>
 <script src="-src/wheel-wells.js?v=vida1"></script>
 <script src="-src/body-art.js?v=vida2"></script>
 <script src="-src/race-physics.js?v=largada31"></script>
-<script src="-src/pages-config.js?v=beta32-pista24"></script>
+<script src="-src/pages-config.js?v=beta33-pista24"></script>
 <script src="-src/race-online.js?v=pista24"></script>
 <script src="-src/race-lobby.js?v=20261226-corte"></script>
 <script src="-src/community.js?v=20261207-v86"></script>
@@ -431,7 +433,8 @@
 <script src="-src/wet-road.js?v=clima27"></script>
 <script src="-src/nitro-fx.js?v=beta26"></script>
 <script src="-src/road-life.js?v=largada31"></script>
-<script src="-src/settings.js?v=beta26"></script>
+<script src="-src/admin.js?v=admin33"></script>
+<script src="-src/settings.js?v=admin33"></script>
 <script src="-src/home-scene.js?v=clima27"></script>
 <script src="-src/-audio/sound-design.js?v=largada31"></script>
 <script src="-src/-audio/mixer.js?v=largada31"></script>
@@ -447,7 +450,7 @@
 <script src="-src/render-webgl.js?v=intro28"></script>
 <script src="-src/pilot-face.js?v=foto32"></script>
 <script src="-src/workshop-lift.js?v=beta26"></script>
-<script src="-src/game.js?v=foto32"></script><script src="-src/workshop.js?v=beta26"></script><script src="-src/workshop-bay.js?v=beta26"></script><script src="-src/player-market.js?v=beta26"></script>
+<script src="-src/game.js?v=abertura33"></script><script src="-src/workshop.js?v=beta26"></script><script src="-src/workshop-bay.js?v=beta26"></script><script src="-src/player-market.js?v=beta26"></script>
 <script src="-src/race-setup.js?v=intro28"></script>
 <script src="-src/result.js?v=result30"></script>
 <script src="-src/ranking.js?v=beta26"></script>

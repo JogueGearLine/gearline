@@ -2869,6 +2869,7 @@ async function initializeAccount(){
   $('autherr').textContent=authMessage(error);
  }finally{
   authBusy(false); if(!accounts)$('enter').disabled=true;
+  window.dispatchEvent(new Event('gearline-ready'));
  }
 }
 function redrawVehicleArt(){

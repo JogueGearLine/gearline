@@ -4,10 +4,9 @@
 const fs=require('node:fs');
 const path=require('node:path');
 const root=path.resolve(__dirname,'..');
-const release=process.argv.includes('--release');
 const androidOnly=process.argv.includes('--android');
-const apk='GearLine-8.4.0-beta.32.apk';
-const output=path.join(root,androidOnly?'-preview/-apk'+apk.split('.')[3]:process.argv.includes('--qa')?'-preview/-qa-2712':release?'-LancamentoV83':'-PublicacaoV83');
+const apk=fs.readFileSync(path.join(root,'index.html'),'utf8').match(/href="(GearLine-[^"]+\.apk)"/)[1];
+const output=path.join(root,'-preview',process.argv.includes('--qa')?'-qa':'-apk'+apk.split('.')[3]);
 const endpoint=new URL(process.argv[2]);
 if(endpoint.protocol!=='https:'||endpoint.pathname!=='/'||endpoint.search||endpoint.hash){
  throw new Error('Informe apenas o endereço HTTPS do servidor da corrida.');
@@ -26,12 +25,12 @@ const files=[
  'index.html', 'favicon.png', 'favicon.ico', 'manifest.webmanifest', '-src/civic-assets.js',
  '-src/campaign-map.js', '-src/campaign-map.css',
  '-src/login-scene.js', '-src/login-scene.css',
- '-src/accounts.js',
+ '-src/accounts.js','-src/admin.js','-src/admin.css',
  '-src/-audio/sound-design.js','-src/-audio/music-worker.js','-src/-audio/mixer.js','-src/-audio/engine.js','-src/-audio/exhaust.js',
  '-src/race-physics.js','-src/race-online.js','-src/race-lobby.js','-src/community.js','-src/pilots.js','-src/free-online.js','-src/launch.js','-src/render-noise.js','-src/render-materials.js','-src/render-webgl.js','-src/game.js',
  '-src/package-pages.js',
  '-src/refreshed-car-assets.js', '-src/visual-feedback.js', '-src/visual-refresh.css', '-src/official-track.js', '-src/official-race-hud.css', '-src/pilot-interface.css',
- '-src/wheel-art.js', '-src/body-art.js', '-src/wheel-wells.js', '-src/suspension.js', '-src/motion-blur.js', '-src/shadows.js', '-src/wet-road.js', '-src/weather.js','-src/intro.js','-src/intro.css','-src/starter.js','-src/loading.js', '-src/race-setup.js', '-src/race-setup.css', '-src/result.js', '-src/result.css', '-src/pilot-face.js', '-src/ranking.js', '-src/social.css', '-src/nitro-fx.js', '-src/road-life.js',
+ '-src/wheel-art.js', '-src/body-art.js', '-src/wheel-wells.js', '-src/suspension.js', '-src/motion-blur.js', '-src/shadows.js', '-src/wet-road.js', '-src/weather.js','-src/loading.css','-src/starter.js','-src/loading.js', '-src/race-setup.js', '-src/race-setup.css', '-src/result.js', '-src/result.css', '-src/pilot-face.js', '-src/ranking.js', '-src/social.css', '-src/nitro-fx.js', '-src/road-life.js',
  '-src/gearline.css',
  '-Assets/-Brand/logo-gearline-original.png',
  '-Assets/-RaceHUD/pedais.webp', '-Assets/-RaceHUD/nitro.webp', '-Assets/-RaceHUD/marchas.webp',
@@ -72,8 +71,7 @@ const files=[
  '-Assets/Texture/gearline-night-venue.webp',
  '-Assets/Texture/gearline-oficina-brasileira.webp',
  '-Assets/Texture/gearline-drag-strip.webp',
- '-Assets/-Intro/intro-morro.webp','-Assets/-Intro/intro-rua.webp','-Assets/-Intro/intro-farois.webp',
- '-Assets/-Intro/intro-roda.webp','-Assets/-Intro/intro-piloto.webp','-Assets/-Intro/intro-largada.webp',
+ '-Assets/-Brand/abertura-gearline.webp','-Assets/-Brand/abertura-logo.webp','-Assets/-Intro/intro-rua.webp','-Assets/-Intro/intro-morro.webp',
  '-Assets/Texture/gearline-rua-residencial.webp',
  '-Assets/Veículos/-Kadett/-Blender/carroceria-vao-aberto.png',
  '-Assets/Veículos/-Kadett/-Blender/mascara-pintura.png',
@@ -176,7 +174,7 @@ let html=fs.readFileSync(entry,'utf8');
 // enquanto os outros receberiam a versao nova.
 const version=(html.match(/-src\/race-online\.js\?v=([0-9A-Za-z._-]+)/)||[])[1]||'v83';
 html=html.replace(/<script src="-src\/race-online\.js[^"]*"><\/script>/,
- `<script src="-src/pages-config.js?v=beta32-${version}"></script>\n$&`);
+ `<script src="-src/pages-config.js?v=beta${apk.split('.')[3]}-${version}"></script>\n$&`);
 html=html.replace(/-src\/(race-online)\.js\?v=[^"]+/g,`-src/$1.js?v=${version}`);
 html=html.replace('<title>','<meta name="robots" content="noindex,nofollow">\n<title>');
 fs.writeFileSync(entry,html);
@@ -193,6 +191,9 @@ for(const file of files.filter(relative=>relative.startsWith('-src/')&&relative.
  const source=fs.readFileSync(path.join(output,file),'utf8');
  for(const match of source.matchAll(/['"`](-Assets\/[^'"`]+)['"`]/g))expected.add(match[1]);
  for(const match of source.matchAll(/['"`](-Sounds\/[^'"`]+)['"`]/g))expected.add(match[1]);
+}
+for(const file of files.filter(relative=>relative.endsWith('.css'))){
+ for(const match of fs.readFileSync(path.join(output,file),'utf8').matchAll(/url\(['"]?\.\.\/(-Assets\/[^'")]+)/g))expected.add(match[1]);
 }
 const missing=[...expected].filter(relative=>!excluded.some(prefix=>relative.startsWith(prefix)))
  .filter(relative=>!fs.existsSync(path.join(output,relative))).sort();

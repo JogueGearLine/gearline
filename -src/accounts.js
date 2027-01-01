@@ -477,6 +477,12 @@ function createGearLineAccounts() {
    return check(await client.rpc('gearline_ranking',{p_distance:distance,p_scope:scope,p_vehicle:vehicle}).abortSignal(AbortSignal.timeout(8000)));
   },
   async pilotFaces(ids){return check(await client.rpc('gearline_pilot_faces',{p_pilots:ids}))},
+  // Owner panel. The database refuses these calls from everybody else.
+  async isAdmin(){return check(await client.rpc('gearline_is_admin'))},
+  async adminPilots(search=''){return check(await client.rpc('gearline_admin_pilots',{p_search:search}))},
+  async adminAdjust(request,pilot,field,amount){return check(await client.rpc('gearline_admin_adjust',{p_request:request,p_pilot:pilot,p_field:field,p_amount:amount}))},
+  async adminDelete(request,pilot,nick){return check(await client.rpc('gearline_admin_delete',{p_request:request,p_pilot:pilot,p_nick:nick}))},
+  async adminHistory(){return check(await client.rpc('gearline_admin_history'))},
   async setPhoto(image){check(await client.rpc('gearline_set_photo',{p_image:image}))},
   get id(){return account?.id??null},
   // Sign-in methods switched on in Supabase Auth. Google stays off until the
