@@ -1,7 +1,7 @@
 // Optional scene compositor. All coordinate inputs use the game's top-left origin.
 (function(root){
  'use strict';
- const features=['tone','bloom','noise','rim','shadow','vapor','materials','refraction','scatter','caustics'];
+ const features=['tone','bloom','noise','rim','shadow','vapor','materials','refraction','caustics'];
  function quality(flags,reduce,blur){
   const q={};
   for(const name of features)q[name]=flags?.[name]===true;
@@ -32,7 +32,6 @@
   if(q.shadow)list.push('shadow');
   if(q.vapor||q.bloom)list.push('cloud');
   if(q.materials||q.refraction)list.push('surface');
-  if(q.scatter)list.push('scatter');
   if(q.bloom)list.push('threshold','blur');
   return list;
  }
@@ -95,41 +94,6 @@
     c=mix(c,cabin,.46)+behind*vec3(.042,.056,.063);
    }
    color=vec4(c,clamp(ao*pixel.a*1.3,0.,1.));
-  }`,
-  scatter:`
-  uniform vec4 regions[16];
-  vec3 emission(vec2 p){
-   vec3 c=texture(src,p).rgb;
-   float high=max(c.r,max(c.g,c.b));
-   float low=min(c.r,min(c.g,c.b));
-   float hot=smoothstep(.60,.98,high)*smoothstep(.26,.65,high-low);
-   // Only lit façade signs or small sources at the cars, never broad paint.
-   float signMask=step(p.y,.44)*step(c.r+.12,max(c.g,c.b));
-   float lamp=step(.44,p.y)*smoothstep(.62,.95,c.r)*step(c.b+.22,c.r);
-   return c*hot*max(signMask,lamp);
-  }
-  void main(){
-   color=vec4(0.);
-   // Limit the diffusion kernel to storefronts and the two ends of each car.
-   if(uv.y<.09)return;
-   if(uv.y>=.44){
-    bool covered=false;
-    for(int i=0;i<int(param.x);i++){
-     vec4 zone=regions[i];
-     if(all(lessThan(abs(uv-zone.xy),zone.zw))){covered=true;break;}
-    }
-    if(!covered)return;
-   }
-   vec2 d=1./vec2(textureSize(src,0));
-   vec3 core=emission(uv);
-   vec3 tissue=vec3(0.);
-   for(int i=0;i<8;i++){
-    float theta=float(i)*.785398;
-    vec2 offset=vec2(cos(theta),sin(theta))*d;
-    tissue+=emission(uv+offset*2.)*.09+emission(uv+offset*5.)*.035;
-   }
-   vec3 edge=max(tissue-core*.72,vec3(0.));
-   color=vec4(edge*vec3(.42,.33,.24),0.);
   }`,
   world:`
   uniform vec4 pools[6];
@@ -257,7 +221,6 @@
    for(const key of ['param','extra','transform','water'])u[key]=gl.getUniformLocation(p,key);
    ['src','aux','sky'].forEach((k,i)=>gl.uniform1i(gl.getUniformLocation(p,k),i));
    if(name==='world')u.pools=gl.getUniformLocation(p,'pools[0]');
-   if(name==='scatter')u.regions=gl.getUniformLocation(p,'regions[0]');
    return programs[name]=u;
   }
   function texture(repeat=false){
@@ -323,7 +286,7 @@
    }
    return materials.get(body);
   }
-  const regions=new Float32Array(16*4),pools=new Float32Array(6*4);
+  const pools=new Float32Array(6*4);
   function draw(base,f){
    const {width,height}=f.world.canvas,{W,H,q,scroll,top,night,forest,street}=f;
    const w=width,h=height;
@@ -391,24 +354,6 @@
    }
    gl.disable(gl.BLEND);
    const composite=scene.tex;
-   if(q.scatter){
-    allocate(a,Math.ceil(w/2),Math.ceil(h/2));
-    const u=program('scatter');
-    gl.useProgram(u.p);
-    let count=0;
-    for(const {x,y,size} of f.cars){
-     if(count===16)break;
-     regions.set([(x-.472*size)/W,(y-.195*size)/H,.11*size/W,.163*size/H,
-      (x+.45*size)/W,(y-.17*size)/H,.06*size/W,.082*size/H],count*4);
-     count+=2;
-    }
-    gl.uniform4fv(u.regions,regions);
-    // Reuse the half-resolution bloom target for the diffuse contribution.
-    quad('scatter',a,scene.tex,[count,0,0,0]);
-    gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);
-    quad('front',scene,a.tex);
-    gl.disable(gl.BLEND);
-   }
    if(q.bloom){
     const halfW=Math.ceil(w/2),halfH=Math.ceil(h/2);
     allocate(a,halfW,halfH);allocate(b,halfW,halfH);
@@ -475,21 +420,17 @@
  }
  function sprite(ctx,body,bw,bh,x,y,size,braking,id){
   const f=ctx.gearFrame;
-  if(!f||(!f.q.rim&&!f.q.shadow&&!f.q.materials&&!f.q.refraction&&!f.q.scatter))return;
+  if(!f||(!f.q.rim&&!f.q.shadow&&!f.q.materials&&!f.q.refraction))return;
   // Light points towards the nearest street lamp. Cast its shadow away.
   const dx=f.street?Math.sin((271-f.lamp-x)*Math.PI/300):.65;
   f.cars.push({id,body,bw,bh,m:ctx.getTransform(),x,y,size,braking,light:dx});
  }
- function vapor(f,fx,origin,y,model,width,pipe,nitro,t){
+ function vapor(f,fx,origin,y,model,width){
   if(!f?.q.vapor)return;
   for(const p of fx?.smoke??[]){
    const age=p.age/1.28,r=10+p.r*Math.sqrt(age)*2.3;
    const x=origin+(.5-model.wheels[p.axle].axle/model.width)*(p.width??width)+p.x;
    f.clouds.push([x,(p.y??y)-6-p.age*p.lift,r,r*.8,[.78,.83,.88],.064*p.alpha*(1-age)**1.5,age+.2*(p.axle%2)]);
-  }
-  if(nitro)for(let i=0;i<12;i++){
-   const a=(t/210+i/12)%1;
-   f.clouds.push([pipe.x-47*a,pipe.y+Math.sin(i*7)*a*6,10+6*a,4+5*a,[.25,.61,1.],.57*(1-a),a]);
   }
  }
  function finish(f){

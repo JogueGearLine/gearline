@@ -6,7 +6,7 @@ const path=require('node:path');
 const root=path.resolve(__dirname,'..');
 const release=process.argv.includes('--release');
 const androidOnly=process.argv.includes('--android');
-const apk='GearLine-8.4.0-beta.25.apk';
+const apk='GearLine-8.4.0-beta.26.apk';
 const output=path.join(root,androidOnly?'-preview/-apk'+apk.split('.')[3]:process.argv.includes('--qa')?'-preview/-qa-2712':release?'-LancamentoV83':'-PublicacaoV83');
 const endpoint=new URL(process.argv[2]);
 if(endpoint.protocol!=='https:'||endpoint.pathname!=='/'||endpoint.search||endpoint.hash){
@@ -31,7 +31,7 @@ const files=[
  '-src/race-physics.js','-src/race-online.js','-src/race-lobby.js','-src/community.js','-src/pilots.js','-src/free-online.js','-src/launch.js','-src/render-noise.js','-src/render-materials.js','-src/render-webgl.js','-src/game.js',
  '-src/package-pages.js',
  '-src/refreshed-car-assets.js', '-src/visual-feedback.js', '-src/visual-refresh.css', '-src/official-track.js', '-src/official-race-hud.css', '-src/pilot-interface.css',
- '-src/wheel-art.js', '-src/body-art.js', '-src/wheel-wells.js', '-src/suspension.js', '-src/motion-blur.js', '-src/shadows.js', '-src/wet-road.js', '-src/road-life.js',
+ '-src/wheel-art.js', '-src/body-art.js', '-src/wheel-wells.js', '-src/suspension.js', '-src/motion-blur.js', '-src/shadows.js', '-src/wet-road.js', '-src/pilot-face.js', '-src/ranking.js', '-src/social.css', '-src/nitro-fx.js', '-src/road-life.js',
  '-src/gearline.css',
  '-Assets/-Brand/logo-gearline-original.png',
  '-Assets/-RaceHUD/pedais.webp', '-Assets/-RaceHUD/nitro.webp', '-Assets/-RaceHUD/marchas.webp',
@@ -174,7 +174,7 @@ let html=fs.readFileSync(entry,'utf8');
 // enquanto os outros receberiam a versao nova.
 const version=(html.match(/-src\/race-online\.js\?v=([0-9A-Za-z._-]+)/)||[])[1]||'v83';
 html=html.replace(/<script src="-src\/race-online\.js[^"]*"><\/script>/,
- `<script src="-src/pages-config.js?v=beta25-${version}"></script>\n$&`);
+ `<script src="-src/pages-config.js?v=beta26-${version}"></script>\n$&`);
 html=html.replace(/-src\/(race-online)\.js\?v=[^"]+/g,`-src/$1.js?v=${version}`);
 html=html.replace('<title>','<meta name="robots" content="noindex,nofollow">\n<title>');
 fs.writeFileSync(entry,html);

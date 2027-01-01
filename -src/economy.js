@@ -1,4 +1,5 @@
 'use strict';
+// The shop is the expensive place: a part opens at most at 90% of its worth.
 // The client quotes the minimum bid range for the form. The RPC recalculates it under lock.
 function marketLimits(kind,item){
  const isCar=kind==='car';
@@ -16,7 +17,7 @@ function marketLimits(kind,item){
  }
  const reference=Math.round(cents/100);
  if(!reference)throw Error('Repare a peça antes de anunciar.');
- return {reference,min:Math.ceil(reference*30/100),max:Math.floor(reference*150/100)};
+ return {reference,min:Math.ceil(reference*30/100),max:Math.floor(reference*(isCar?150:90)/100)};
 }
 
 let marketBusy=false;

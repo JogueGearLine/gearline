@@ -63,10 +63,10 @@ body:has(#home:not(.hidden)) .wrap{margin:0;padding:0;max-width:none}
 #home .bayCar:focus-visible{outline:none}
 #home .bayCar:focus-visible::after{outline:3px solid white}
 #home .baySpecs{position:absolute;left:var(--edge);top:calc(156 * var(--u));z-index:1;font-family:var(--type);pointer-events:none}
-#home .baySpecs h1{font:italic 900 max(calc(52 * var(--u)),27px)/1 var(--type);letter-spacing:.005em;margin:0 0 calc(5 * var(--u)) calc(14 * var(--u));color:white;text-transform:uppercase;text-shadow:0 3px 14px #000d;max-width:46vw}
-#home #bayPower{position:relative;display:inline-block;padding:max(calc(8 * var(--u)),4px) max(calc(22 * var(--u)),12px);font:italic 700 max(calc(25 * var(--u)),15px)/1.05 var(--type);white-space:pre;isolation:isolate}
+#home .baySpecs h1{font:italic 900 max(calc(39 * var(--u)),22px)/1 var(--type);letter-spacing:.005em;margin:0 0 calc(4 * var(--u)) calc(14 * var(--u));color:white;text-transform:uppercase;text-shadow:0 3px 14px #000d;max-width:46vw}
+#home #bayPower{position:relative;display:inline-block;padding:max(calc(6 * var(--u)),3px) max(calc(16 * var(--u)),9px);font:italic 700 max(calc(19 * var(--u)),13px)/1.05 var(--type);white-space:pre;isolation:isolate}
 #home #bayPower::before{content:'';position:absolute;z-index:-1;inset:0;transform:skewX(-10deg);border-radius:calc(9 * var(--u));border:1px solid #c3ccd270;background:linear-gradient(170deg,#59616a9e,#1c2228c7);box-shadow:inset 0 1px 0 #ffffff38,0 5px 16px #0007}
-#home #bayFacts{margin:calc(11 * var(--u)) 0 0 calc(12 * var(--u));font:italic 600 max(calc(23 * var(--u)),13px)/1 var(--type);letter-spacing:.015em;color:#eef2f3;text-transform:uppercase;text-shadow:0 1px 6px #000}
+#home #bayFacts{margin:calc(8 * var(--u)) 0 0 calc(12 * var(--u));font:italic 600 max(calc(18 * var(--u)),12px)/1 var(--type);letter-spacing:.015em;color:#eef2f3;text-transform:uppercase;text-shadow:0 1px 6px #000}
 
 /* Race buttons */
 #home .bayActions{position:absolute;z-index:1;top:calc(289 * var(--u) + (100dvh - 768 * var(--u)) / 3);right:max(calc(56 * var(--u)),env(safe-area-inset-right));width:max(calc(342 * var(--u)),186px);display:grid;gap:max(calc(21 * var(--u)),9px);margin:0;transform:none}
@@ -98,8 +98,6 @@ body:has(#home:not(.hidden)) .wrap{margin:0;padding:0;max-width:none}
 .bayDialog::backdrop{background:#030509bd;backdrop-filter:blur(6px)}
 .bayDialog form{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;font:italic 900 28px 'Barlow Condensed',sans-serif;text-transform:uppercase}
 .bayDialog form button{background:#22313b;color:white;font-size:24px;width:44px;height:44px;border:0;border-radius:9px;cursor:pointer}
-#bayResults{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
-#bayResults strong{color:var(--lime)}
 #bayStats .profilegrid{margin-bottom:12px}
 @media(orientation:portrait){
  #home:not(.hidden){--u:calc(100vw / 620);--edge:max(calc(20 * var(--u)),env(safe-area-inset-left));--car:97vw;--ground:57dvh;--dock:max(calc(112 * var(--u)),66px)}
@@ -112,9 +110,9 @@ body:has(#home:not(.hidden)) .wrap{margin:0;padding:0;max-width:none}
  #home .bayPill:first-child{right:auto;left:calc(-100vw + 2 * var(--edge) + 100%)}
  #home .bayCar{left:50%}
  #home .baySpecs{top:27dvh;left:var(--edge)}
- #home .baySpecs h1{font-size:calc(66 * var(--u));max-width:92vw}
- #home #bayPower{font-size:calc(32 * var(--u))}
- #home #bayFacts{font-size:calc(28 * var(--u))}
+ #home .baySpecs h1{font-size:calc(50 * var(--u));max-width:92vw}
+ #home #bayPower{font-size:max(calc(25 * var(--u)),13px)}
+ #home #bayFacts{font-size:max(calc(22 * var(--u)),12px)}
  #home .bayActions{top:auto;bottom:calc(var(--dock) + env(safe-area-inset-bottom) + 5dvh);right:calc(34 * var(--u));left:calc(34 * var(--u));width:auto;gap:14px}
  #home #homeRaceMenu{height:68px}
  #home #homeRaceMenu>span{font-size:36px}
@@ -123,5 +121,5 @@ body:has(#home:not(.hidden)) .wrap{margin:0;padding:0;max-width:none}
  #home .bayNav{left:0;right:0;padding-inline:2px;border-inline:0}
  #home .bayNav button{font-size:clamp(12px,3.5vw,22px)}
  #home .bayNav svg{font-size:clamp(23px,6.5vw,44px)}
- #bayResults,#bayStats .profilegrid{grid-template-columns:1fr}
+ #bayStats .profilegrid{grid-template-columns:1fr}
 }

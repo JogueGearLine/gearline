@@ -18,17 +18,18 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="GearLine">
 <link rel="apple-touch-icon" href="-Assets/-Brand/gl-v2-192.png">
-<link rel="stylesheet" href="-src/settings.css?v=reforma1">
+<link rel="stylesheet" href="-src/settings.css?v=beta26">
 <link rel="stylesheet" href="-src/install.css?v=20261228-gl">
 <link rel="stylesheet" href="-src/mobile-fit.css?v=20261228">
 <script src="-src/install.js?v=20261228-gl"></script>
-<link rel="stylesheet" href="-src/home.css?v=reforma1">
-<link rel="stylesheet" href="-src/portraits.css?v=nick1">
-<link rel="stylesheet" href="-src/parts-shop.css?v=service14">
+<link rel="stylesheet" href="-src/home.css?v=beta26">
+<link rel="stylesheet" href="-src/portraits.css?v=beta26">
+<link rel="stylesheet" href="-src/parts-shop.css?v=beta26">
 <link rel="stylesheet" href="-src/player-market.css?v=leilao1">
 <link rel="stylesheet" href="-src/workshop.css?v=lift1">
 <link rel="stylesheet" href="-src/workshop-bay.css?v=lift2">
 <link rel="stylesheet" href="-src/race-desktop.css?v=1">
+<link rel="stylesheet" href="-src/social.css?v=beta26">
 </head>
 <body>
 <dialog id="glIntro" aria-label="Abertura GearLine">
@@ -38,7 +39,7 @@
  <button type="button" autofocus>Pular <span aria-hidden="true">››</span></button>
 </dialog>
 <script>GearLineInstall.intro()</script>
-<header class="top"><div><div><button class="brand brand-home" id="brandHome" type="button" aria-label="GearLine — voltar à tela inicial" disabled>GEAR<b>LINE</b></button></div><small>RUA • MÁQUINA • PRECISÃO</small></div><div class="topright"><a data-android-apk href="GearLine-8.4.0-beta.25.apk" download aria-label="Baixar GearLine para Android 8.4, beta 25, APK"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Baixar APK Android</a><span id="topuser">MODO OFFLINE</span><button type="button" id="musicHeader" class="hidden" aria-haspopup="dialog" aria-controls="gameSettings" data-audio-panel>
+<header class="top"><div><div><button class="brand brand-home" id="brandHome" type="button" aria-label="GearLine — voltar à tela inicial" disabled>GEAR<b>LINE</b></button></div><small>RUA • MÁQUINA • PRECISÃO</small></div><div class="topright"><a data-android-apk href="GearLine-8.4.0-beta.26.apk" download aria-label="Baixar GearLine para Android 8.4, beta 26, APK"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Baixar APK Android</a><span id="topuser">MODO OFFLINE</span><button type="button" id="musicHeader" class="hidden" aria-haspopup="dialog" aria-controls="gameSettings" data-audio-panel>
 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M10 2h4l.6 2.6 2 .9 2.4-1.3 2.8 3-1.3 2.3.7 1.8L23 12v2l-2.5.8-.9 2 1 2.2-2.8 2.2-2.2-1.3-1.4.6L14 23h-4l-.6-2.6-2-.9-2.4 1.2-2.8-3 1.3-2.3-.7-1.8L1 13v-2l2.5-.8.9-2-1-2.2 2.8-2.2 2.2 1.3 1.4-.6Z"/><circle cx="12" cy="12" r="3.6"/></svg>Configurações</button></div></header>
 <dialog id="gameSettings" aria-labelledby="settingsTitle">
  <div class="settings-head">
@@ -66,20 +67,8 @@
    <div class="set-row"><div><b id="set-shadows">Sombras</b><small data-resolved="shadows"></small></div><div class="segment" role="group" aria-labelledby="set-shadows"><button type="button" data-setting="shadows" data-value="auto">Auto</button><button type="button" data-setting="shadows" data-value="off">Não</button><button type="button" data-setting="shadows" data-value="low">Baixo</button><button type="button" data-setting="shadows" data-value="high">Alto</button></div></div>
    <div class="set-row"><div><b id="set-reflections">Reflexos no piso</b><small data-resolved="reflections"></small></div><div class="segment" role="group" aria-labelledby="set-reflections"><button type="button" data-setting="reflections" data-value="auto">Auto</button><button type="button" data-setting="reflections" data-value="off">Não</button><button type="button" data-setting="reflections" data-value="low">Baixo</button><button type="button" data-setting="reflections" data-value="high">Alto</button></div></div>
    <div class="set-row"><div><b id="set-particles">Clima e partículas</b><small data-resolved="particles"></small></div><div class="segment" role="group" aria-labelledby="set-particles"><button type="button" data-setting="particles" data-value="auto">Auto</button><button type="button" data-setting="particles" data-value="off">Não</button><button type="button" data-setting="particles" data-value="low">Baixo</button><button type="button" data-setting="particles" data-value="high">Alto</button></div></div>
-   <h3 id="effectsTitle">Efeitos experimentais</h3>
-  <div class="effects-grid">
-   <label class="settings-toggle"><input type="checkbox" role="switch" data-effect="tone">Tons e contraste</label>
-   <label class="settings-toggle"><input type="checkbox" role="switch" data-effect="bloom">Brilho das luzes</label>
-   <label class="settings-toggle"><input type="checkbox" role="switch" data-effect="noise">Granulação</label>
-   <label class="settings-toggle"><input type="checkbox" role="switch" data-effect="rim">Luz de contorno</label>
-   <label class="settings-toggle"><input type="checkbox" role="switch" data-effect="shadow">Sombra do carro</label>
-   <label class="settings-toggle"><input type="checkbox" role="switch" data-effect="vapor">Vapor</label>
-   <label class="settings-toggle"><input type="checkbox" role="switch" data-effect="materials">Reflexos da pintura</label>
-   <label class="settings-toggle"><input type="checkbox" role="switch" data-effect="refraction">Vidros e piso molhado</label>
-   <label class="settings-toggle"><input type="checkbox" role="switch" data-effect="scatter">Difusão das luzes</label>
-   <label class="settings-toggle"><input type="checkbox" role="switch" data-effect="caustics">Luz nas poças</label>
-  </div>
-   <p class="effects-note">Brilho das luzes requer qualidade alta. Movimento reduzido desativa brilho, vapor e luz nas poças.</p>
+   <h3>Visual avançado</h3>
+   <label class="set-row"><span><b>Efeitos Experimentais</b><small>Brilho nas luzes, reflexos na pintura e nos vidros, ajuste de tons, granulação, contorno e água mais viva. Pede um aparelho mais forte.</small></span><input type="checkbox" role="switch" data-switch="experimental"></label>
    <p id="effectsStatus" role="status"></p>
   </section>
   <section role="tabpanel" id="panel-audio" aria-labelledby="tab-audio" data-audio-panel hidden>
@@ -105,9 +94,13 @@
    <div class="settings-pilot"><b id="settingsPilot"></b><small id="settingsPilotDetail"></small></div>
    <div class="settings-actions">
     <button type="button" id="settingsProfile" onclick="$('gameSettings').close();openBay('bayStats')">Meu perfil</button>
-    <a data-android-apk href="GearLine-8.4.0-beta.25.apk" download aria-label="Baixar GearLine para Android 8.4, beta 25, APK"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Baixar APK Android</a>
+    <a data-android-apk href="GearLine-8.4.0-beta.26.apk" download aria-label="Baixar GearLine para Android 8.4, beta 26, APK"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Baixar APK Android</a>
     <button type="button" id="logout">Logoff</button>
    </div>
+   <h3>Recuperação da conta</h3>
+   <div class="set-row"><div><b>Google</b><small id="linkGoogleHint">Entre com o Google se esquecer a senha.</small></div><button type="button" id="linkGoogle">Vincular Google</button></div>
+   <div class="set-row"><div><b>E-mail</b><small id="linkEmailHint">Receba um link para criar outra senha.</small></div><button type="button" id="linkEmail">Vincular e-mail</button></div>
+   <p class="effects-note" id="linkStatus" role="status"></p>
   </section>
  </div>
  </div>
@@ -136,6 +129,7 @@
   </div>
   <button class="btn full" id="enter" type="submit">ENTRAR</button>
   <button class="btn secondary full" id="authSwitch" type="button">CRIAR CONTA</button>
+  <button class="btn secondary full hidden" id="authGoogle" type="button">ENTRAR COM GOOGLE</button>
  </form>
  </div>
 </section>
@@ -149,7 +143,6 @@
   <div class="bayTools">
    <button class="bayPill" onclick="show('exchange')" title="Saldo em reais"><svg aria-hidden="true" viewBox="0 0 32 32"><use href="-src/home-icons.svg?v=3#cash"/></svg><span id="bayCash"></span></button>
    <button class="bayPill" onclick="show('exchange')" title="Saldo em dólares"><svg aria-hidden="true" viewBox="0 0 32 32"><use href="-src/home-icons.svg?v=3#coin"/></svg><span id="bayUsd"></span></button>
-   <button class="bayRound" onclick="show('pilots','requests')" aria-label="Pedidos de amizade"><svg aria-hidden="true" viewBox="0 0 32 32"><use href="-src/home-icons.svg?v=3#bell"/></svg></button>
    <button class="bayRound" onclick="$('musicHeader').click()" aria-label="Configurações"><svg aria-hidden="true" viewBox="0 0 32 32"><use href="-src/home-icons.svg?v=3#gear"/></svg></button>
   </div>
  </div>
@@ -164,8 +157,8 @@
   <button type="button" onclick="openWorkshop()"><svg aria-hidden="true" viewBox="0 0 32 32"><use href="-src/home-icons.svg?v=3#wrench"/></svg>Oficina</button>
   <button type="button" onclick="openPlayerMarket()"><svg aria-hidden="true" viewBox="0 0 32 32"><use href="-src/home-icons.svg?v=3#market"/></svg>Mercado</button>
   <button type="button" onclick="openParts('shop')"><svg aria-hidden="true" viewBox="0 0 32 32"><use href="-src/home-icons.svg?v=3#shop"/></svg>Loja</button>
-  <button type="button" onclick="show('communityMenu')"><svg aria-hidden="true" viewBox="0 0 32 32"><use href="-src/home-icons.svg?v=3#friends"/></svg>Amigos</button>
-  <button type="button" onclick="openMyTimes()"><svg aria-hidden="true" viewBox="0 0 32 32"><use href="-src/home-icons.svg?v=3#trophy"/></svg>Ranking</button>
+  <button type="button" onclick="show('pilots','friends')"><svg aria-hidden="true" viewBox="0 0 32 32"><use href="-src/home-icons.svg?v=3#friends"/></svg>Amigos</button>
+  <button type="button" onclick="GearLineRanking.open()"><svg aria-hidden="true" viewBox="0 0 32 32"><use href="-src/home-icons.svg?v=3#trophy"/></svg>Ranking</button>
  </nav>
 <dialog id="bayStats" class="bayDialog" aria-label="Perfil do piloto">
  <form method="dialog"><strong>Meu perfil</strong><button aria-label="Fechar">×</button></form>
@@ -181,11 +174,13 @@
 <dialog class="bayDialog" id="portraitPicker" aria-labelledby="portraitTitle">
  <form method="dialog"><strong id="portraitTitle">Foto do piloto</strong><button aria-label="Fechar">×</button></form>
  <div id="portraitList"></div>
+ <div class="portraitUpload"><button type="button" id="portraitOwn" aria-label="Minha foto" aria-pressed="false" hidden></button><button type="button" id="portraitUpload">Enviar minha foto</button><input type="file" id="portraitFile" accept="image/*" hidden></div>
+ <p id="portraitStatus" role="status"></p>
  <button class="btn full" id="applyPortrait">Usar foto</button>
 </dialog>
 <dialog id="partsBay" class="bayDialog" aria-label="Loja e inventário">
  <header><button id="partsBack" aria-label="Voltar">←</button><h2>Loja</h2><select id="partsCar" aria-label="Carro"></select><b id="partsCash"></b></header>
- <nav><button id="partsStore">Peças novas</button><button id="partsOwned">Inventário</button><button id="partsDealer" onclick="show('dealer')">Concessionária</button></nav>
+ <nav><button id="partsStore">Peças novas</button><button id="partsOwned">Inventário</button><button id="partsDollars">Dólares</button><button id="partsDealer" onclick="show('dealer')">Concessionária</button></nav>
  <div id="partsBody">
   <div id="partsList"></div>
   <section id="firstUpgrade402" class="hidden" aria-label="Primeira peça nos 402 m" role="status">
@@ -195,10 +190,13 @@
  </div><output aria-live="polite"></output>
 </dialog>
 <dialog id="partsConfirm" class="bayDialog" aria-label="Confirmar compra"></dialog>
-<dialog id="bayTimes" class="bayDialog" aria-label="Ranking pessoal">
- <form method="dialog"><strong>Ranking pessoal</strong><button aria-label="Fechar">×</button></form>
- <p>Melhores tempos dos seus carros contra o relógio ou bots.</p>
- <div id="bayResults"></div>
+<dialog id="bayTimes" class="bayDialog rankDialog" aria-labelledby="rankTitle">
+ <header class="hubTop"><button type="button" id="rankBack" aria-label="Voltar">←</button><h2 id="rankTitle">Ranking</h2>
+  <div class="hubTabs" role="group" aria-label="Quem aparece"><button type="button" data-rank-scope="all">Mundial</button><button type="button" data-rank-scope="friends">Amigos</button><button type="button" data-rank-scope="mine">Meus carros</button></div>
+  <div class="hubSegment" role="group" aria-label="Distância"><button type="button" data-rank-distance="402">402 m</button><button type="button" data-rank-distance="600">600 m</button></div>
+  <select id="rankCar" aria-label="Filtrar por carro"></select>
+ </header>
+ <div id="rankBody"></div><p id="rankStatus" role="status"></p>
 </dialog>
 <dialog id="homeTutorial" aria-labelledby="homeTutorialTitle" aria-describedby="homeTutorialDescription">
  <h2 id="homeTutorialTitle">Tutorial</h2>
@@ -228,12 +226,8 @@
  </div>
  <div id="campaignStages" class="campaign-stages"></div>
 </section>
-<section id="communityMenu" class="hidden group-menu" aria-labelledby="communityMenuTitle">
- <div class="hero"><div><h1 id="communityMenuTitle">COMUNIDADE<span class="social-accent">.</span></h1></div><button class="btn secondary" onclick="show('home')">← VOLTAR AO PERFIL</button></div>
- <div class="dealer-grid"><button class="tile" onclick="show('crew')"><div class="eyebrow">Equipes</div><h3>CREW</h3><p>Monte sua equipe ou encontre outras.</p></button><button class="tile" onclick="show('pilots')"><div class="eyebrow">Rede de pilotos</div><h3>PILOTOS</h3><p>Encontre perfis, amigos e adversários.</p></button></div>
-</section>
-<section id="crew" class="hidden" aria-labelledby="crewTitle">
- <div class="hero"><div><h1 id="crewTitle">SUA <span class="social-accent">CREW.</span></h1></div><button class="btn secondary" type="button" onclick="show('communityMenu')">← COMUNIDADE</button></div>
+<section id="crew" class="hidden hub" aria-labelledby="crewTitle">
+ <header class="hubTop"><button type="button" onclick="show('home')" aria-label="Voltar ao início">←</button><h1 id="crewTitle">Crew</h1><nav class="hubTabs" aria-label="Comunidade"><button type="button" onclick="show('pilots','friends')" aria-pressed="false">Amigos</button><button type="button" onclick="show('pilots','requests')" aria-pressed="false">Pedidos</button><button type="button" onclick="show('pilots','all')" aria-pressed="false">Encontrar pilotos</button><button type="button" aria-pressed="true">Crew</button></nav></header>
  <div class="social-layout">
   <article class="panel social-card">
    <div class="eyebrow">Minha equipe</div><h2 id="crewOwnName">SEM CREW</h2><p id="crewOwnDetail" class="muted">Crie sua equipe ou entre em uma existente.</p>
@@ -256,16 +250,15 @@
   <form id="exchangeForm" class="social-form"><label class="field"><span>QUANTIDADE DE LOTES (R$ 1.000 CADA)</span><input id="exchangeLots" type="number" min="1" max="1000000" step="1" value="1" required inputmode="numeric"></label><div class="social-heading"><span>Você paga</span><strong id="exchangePay">R$ 1.000</strong></div><div class="social-heading"><span>Você recebe</span><strong id="exchangeReceive" class="social-accent">US$ 5</strong></div><button id="exchangeSubmit" class="btn full" type="submit">CONVERTER</button></form><p id="exchangeStatus" class="muted social-status" role="status"></p><p class="muted">Somente moedas virtuais. A conversão é de reais para dólares.</p>
  </article>
 </section>
-<section id="pilots" class="hidden" aria-labelledby="pilotsTitle">
- <div class="hero"><div><h1 id="pilotsTitle">PILOTOS<span class="social-accent">.</span></h1></div><button class="btn secondary" type="button" onclick="show('communityMenu')">← COMUNIDADE</button></div>
- <div class="social-layout pilots-layout">
-  <article class="panel social-card"><div class="eyebrow">Encontre pilotos</div><h2>REDE GEARLINE</h2>
-   <div id="pilotScopes" class="pilot-scopes" role="group" aria-label="Filtrar pilotos"><button class="btn secondary" type="button" data-scope="all" aria-pressed="true">Todos</button><button class="btn secondary" type="button" data-scope="friends" aria-pressed="false">Amigos</button><button class="btn secondary" type="button" data-scope="requests" aria-pressed="false">Pedidos</button><button class="btn secondary" type="button" data-scope="self" aria-pressed="false">Meu perfil</button></div>
-   <form id="pilotSearchForm" class="social-search"><label class="field"><span>NOME DO PILOTO</span><input id="pilotSearch" maxlength="18" placeholder="Buscar piloto"></label><button class="btn secondary" type="submit">BUSCAR</button></form>
-   <ul id="pilotDirectory" class="social-list" aria-label="Pilotos encontrados"></ul>
-  </article>
-  <article class="panel social-card public-pilot" id="pilotPublicCard"><div class="eyebrow">Perfil público</div><div id="pilotPublicContent"><h2>ESCOLHA UM PILOTO</h2><p class="muted">Veja os resultados e adicione amigos.</p></div></article>
- </div><p id="pilotsStatus" class="muted social-status" role="status"></p>
+<section id="pilots" class="hidden hub" aria-labelledby="pilotsTitle">
+ <header class="hubTop"><button type="button" onclick="show('home')" aria-label="Voltar ao início">←</button><h1 id="pilotsTitle">Amigos</h1><nav class="hubTabs" id="pilotScopes" aria-label="Comunidade"><button type="button" data-scope="friends" aria-pressed="true">Amigos</button><button type="button" data-scope="requests" aria-pressed="false">Pedidos</button><button type="button" data-scope="all" aria-pressed="false">Encontrar pilotos</button><button type="button" onclick="show('crew')" aria-pressed="false">Crew</button></nav></header>
+ <div class="hubBody">
+  <div class="hubList">
+   <form id="pilotSearchForm" class="hubSearch"><input id="pilotSearch" maxlength="18" placeholder="Buscar pelo nome" aria-label="Nome do piloto"><button type="submit">Buscar</button></form>
+   <ul id="pilotDirectory" aria-label="Pilotos encontrados"></ul>
+  </div>
+  <article class="hubCard" id="pilotPublicCard" aria-label="Perfil público"><div id="pilotPublicContent"></div></article>
+ </div><p id="pilotsStatus" class="hubStatus" role="status"></p>
 </section>
 <section id="raceChoice" class="hidden" aria-labelledby="raceChoiceTitle">
  <div class="hero"><h1 id="raceChoiceTitle">Arrancada</h1><button class="btn secondary" type="button" onclick="show('raceMenu')">Voltar às corridas</button></div>
@@ -402,18 +395,18 @@
 </section>
 </main><dialog id="raceNotice" class="race-notice hidden" aria-label="Convite de corrida" aria-live="polite"><div class="race-notice-copy"><span class="eyebrow">Convite de arrancada</span><strong id="raceNoticePilot"></strong><small id="raceNoticeDetail" class="muted"></small></div><div id="raceNoticeActions" class="row"><button id="raceNoticeAccept" class="btn" type="button">ACEITAR</button><button id="raceNoticeDecline" class="btn ghost" type="button">RECUSAR</button></div><p id="raceNoticeStatus" class="muted" role="status"></p></dialog><div id="toast" class="toast hidden"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js" integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ" crossorigin="anonymous"></script>
-<script src="-src/accounts.js?v=nick1"></script>
+<script src="-src/accounts.js?v=beta26"></script>
 <script src="-src/civic-assets.js?v=20261222-civic-blender"></script>
 <script src="-src/refreshed-car-assets.js?v=20261222-civic-blender"></script>
 <script src="-src/wheel-art.js?v=roda25"></script>
 <script src="-src/wheel-wells.js?v=vida1"></script>
 <script src="-src/body-art.js?v=vida2"></script>
 <script src="-src/race-physics.js?v=pista24"></script>
-<script src="-src/pages-config.js?v=beta25-pista24"></script>
+<script src="-src/pages-config.js?v=beta26-pista24"></script>
 <script src="-src/race-online.js?v=pista24"></script>
 <script src="-src/race-lobby.js?v=20261226-corte"></script>
 <script src="-src/community.js?v=20261207-v86"></script>
-<script src="-src/pilots.js?v=bay1-20261226-corte"></script>
+<script src="-src/pilots.js?v=beta26"></script>
 <script src="-src/free-online.js?v=pista24"></script>
 <script src="-src/campaign-map.js?v=20261211-global"></script>
 <script src="-src/drag-tree.js?v=vida1"></script>
@@ -423,9 +416,10 @@
 <script src="-src/suspension.js?v=pista24"></script>
 <script src="-src/motion-blur.js?v=pista24"></script>
 <script src="-src/shadows.js?v=vida1"></script>
-<script src="-src/wet-road.js?v=reforma1"></script>
-<script src="-src/road-life.js?v=vida1"></script>
-<script src="-src/settings.js?v=pista24"></script>
+<script src="-src/wet-road.js?v=beta26"></script>
+<script src="-src/nitro-fx.js?v=beta26"></script>
+<script src="-src/road-life.js?v=beta26"></script>
+<script src="-src/settings.js?v=beta26"></script>
 <script src="-src/home-scene.js?v=noite1"></script>
 <script src="-src/-audio/sound-design.js?v=20261226-escape"></script>
 <script src="-src/-audio/mixer.js?v=84-gol1"></script>
@@ -433,10 +427,12 @@
 <script src="-src/-audio/exhaust.js?v=graphics1"></script>
 <script src="-src/launch.js?v=vida1"></script>
 <script src="-src/parts.js?v=leilao1"></script>
-<script src="-src/economy.js?v=leilao1"></script>
+<script src="-src/economy.js?v=beta26"></script>
 <script src="-src/render-noise.js?v=graphics1"></script>
 <script src="-src/render-materials.js?v=graphics3"></script>
-<script src="-src/render-webgl.js?v=vida1"></script>
-<script src="-src/workshop-lift.js?v=lift2"></script>
-<script src="-src/game.js?v=pista24"></script><script src="-src/workshop.js?v=lift1"></script><script src="-src/workshop-bay.js?v=lift1"></script><script src="-src/player-market.js?v=leilao1"></script>
+<script src="-src/render-webgl.js?v=beta26"></script>
+<script src="-src/pilot-face.js?v=beta26"></script>
+<script src="-src/workshop-lift.js?v=beta26"></script>
+<script src="-src/game.js?v=beta26"></script><script src="-src/workshop.js?v=beta26"></script><script src="-src/workshop-bay.js?v=beta26"></script><script src="-src/player-market.js?v=beta26"></script>
+<script src="-src/ranking.js?v=beta26"></script>
 <script src="-src/visual-feedback.js?v=20261207-v86"></script></body></html>

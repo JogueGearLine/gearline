@@ -37,11 +37,13 @@ const GearLinePilots=(()=>{
  }
  function renderCard(current,pilot){
   current.selected=pilot?.id??null;
+  for(const open of document.querySelectorAll('#pilotDirectory .hubPilot'))open.setAttribute('aria-pressed',String(open.dataset.pilot===current.selected));
   const content=el('pilotPublicContent');content.replaceChildren();
-  if(!pilot){content.append(node('h2','ESCOLHA UM PILOTO'),node('p','Veja os resultados e adicione amigos.','muted'));return}
-  const identity=node('div','','public-pilot-identity'),badge=node('div',pilot.name.slice(0,2).toUpperCase(),'avatar'),info=node('div');
-  info.append(node('h2',pilot.name),node('p','NÍVEL '+pilot.level+(relation[pilot.relationship]?' • '+relation[pilot.relationship].toUpperCase():''),'muted'),presenceBadge(current,pilot.id));
-  identity.append(badge,info);content.append(identity,node('p',pilot.crew?`[${pilot.tag}] ${pilot.crew}`:'Sem Crew','public-crew'));
+  if(!pilot){content.append(node('h2','Escolha um piloto'),node('p','Veja os resultados e adicione amigos.','muted'));return}
+  const identity=node('div','','hubIdentity'),badge=node('i','','hubFace'),info=node('div');
+  GearLineFace.paint(badge,GearLineFace.of(pilot.id));
+  info.append(node('h2',pilot.name),node('p','Nível '+pilot.level+(relation[pilot.relationship]?' · '+relation[pilot.relationship]:''),'muted'),node('p',pilot.crew?`[${pilot.tag}] ${pilot.crew}`:'Sem Crew','hubCrew'),presenceBadge(current,pilot.id));
+  identity.append(badge,info);content.append(identity);
   const stats=node('div','','stats public-stats');
   for(const [label,value] of [['Corridas',pilot.races],['Vitórias',pilot.wins],['Melhor 402 m',time(pilot.best)],['Melhor 600 m',time(pilot.best600)]]){
    const stat=node('div','','stat');stat.append(node('strong',String(value)),node('span',label));stats.append(stat);
@@ -50,26 +52,43 @@ const GearLinePilots=(()=>{
   if(pilot.relationship==='self')return;
   const actions=node('div','','pilot-actions');
   const add=(label,action,success,cls)=>actions.append(button(label,()=>operate(current,()=>current.api.friendAction(pilot.id,action),success),cls));
-  if(pilot.relationship==='none')add('ADICIONAR AMIGO','request','Pedido de amizade enviado.','btn');
-  if(pilot.relationship==='outgoing')add('CANCELAR PEDIDO','cancel','Pedido cancelado.','btn ghost');
-  if(pilot.relationship==='incoming'){add('ACEITAR AMIZADE','accept','Vocês agora são amigos!','btn');add('RECUSAR','decline','Pedido recusado.','btn ghost')}
-  if(pilot.relationship==='friend')add('REMOVER AMIGO','remove','Amizade removida.','btn ghost');
+  if(pilot.relationship==='none')add('Adicionar amigo','request','Pedido de amizade enviado.','btn');
+  if(pilot.relationship==='outgoing')add('Cancelar pedido','cancel','Pedido cancelado.','btn ghost');
+  if(pilot.relationship==='incoming'){add('Aceitar amizade','accept','Vocês agora são amigos!','btn');add('Recusar','decline','Pedido recusado.','btn ghost')}
+  if(pilot.relationship==='friend')add('Remover amigo','remove','Amizade removida.','btn ghost');
   content.append(actions,node('div','Convidar para arrancada','eyebrow pilot-invite-heading'));
   const invites=node('div','','pilot-actions');
   for(const distance of [402,600])invites.append(button(distance+' m',()=>operate(current,async()=>{const sent=await current.api.invitePilot(pilot.id,distance);if(session===current)GearLineRaceLobby.arm(sent);document.querySelector(`input[name="raceTrack"][value="${distance===600?'dusk':'night'}"]`).checked=true},'Convite de '+distance+' m enviado.')));
-  invites.append(button('ABRIR CONVITES',()=>show('raceLobby'),'btn ghost'));content.append(invites);
+  invites.append(button('Abrir convites',()=>show('raceLobby'),'btn ghost'));content.append(invites);
  }
  function renderList(current,rows){
   if(session!==current)return;
   const list=el('pilotDirectory');list.replaceChildren();
   current.ids=rows.map(p=>p.id);
   current.online=null;
-  for(const p of rows){const item=node('li'),info=node('div');info.append(node('strong',p.name),node('small',`Nível ${p.level}${p.tag?' · ['+p.tag+']':''}${relation[p.relationship]?' · '+relation[p.relationship]:''}`,'muted'),presenceBadge(current,p.id));item.append(info,button('VER PERFIL',()=>{renderCard(current,p);if(window.innerWidth<=700)el('pilotPublicCard').scrollIntoView({block:'start'})}));list.append(item)}
-  if(!rows.length)list.append(node('li','Nenhum piloto encontrado.','muted'));
+  for(const p of rows){
+   const item=node('li'),open=node('button','','hubPilot'),face=node('i','','hubFace'),info=node('span');
+   open.type='button';open.dataset.pilot=p.id;
+   GearLineFace.paint(face,GearLineFace.of(p.id));
+   info.append(node('b',p.name+(p.tag?' ['+p.tag+']':'')),node('small',`Nível ${p.level}${relation[p.relationship]?' · '+relation[p.relationship]:''}`));
+   open.append(face,info,presenceBadge(current,p.id));
+   open.onclick=()=>{if(session!==current)return;renderCard(current,p);if(innerWidth<innerHeight)el('pilotPublicCard').scrollIntoView({behavior:GearLineSettings.reduceMotion?'auto':'smooth',block:'start'})};
+   item.append(open);list.append(item);
+  }
+  if(!rows.length){
+   const searching=el('pilotSearch').value.trim(),item=node('li','','hubEmpty');
+   item.append(node('b',searching?'Nenhum piloto com esse nome':current.scope==='friends'?'Você ainda não tem amigos aqui':current.scope==='requests'?'Nenhum pedido no momento':'Nenhum piloto encontrado'));
+   if(current.scope==='friends'&&!searching)item.append(button('Encontrar pilotos',()=>{if(session===current&&!current.busy){selectScope(current,'all');operate(current,async()=>{})}}));
+   list.append(item);
+  }
   renderCard(current,rows.find(p=>p.id===current.selected)??rows[0]);
   if(notifications)void syncPresence(notifications);
  }
- async function refresh(current){const rows=await current.api.pilots(el('pilotSearch').value.trim(),current.scope);renderList(current,rows)}
+ async function refresh(current){
+  const rows=await current.api.pilots(el('pilotSearch').value.trim(),current.scope);
+  await GearLineFace.load(rows.map(p=>p.id));
+  renderList(current,rows);
+ }
  async function operate(current,action,success=''){
   if(session!==current||current.busy)return;
   current.busy=true;el('pilotsStatus').textContent='Aguarde…';
@@ -162,7 +181,7 @@ const GearLinePilots=(()=>{
   if(!document.hidden&&notifications){void poll(notifications);void syncPresence(notifications)}
  });
  return {
-  open(api,scope='all'){const current={api,scope,selected:null,busy:false,ids:[],online:null};session=current;window.scrollTo(0,0);selectScope(current,scope);el('pilotDirectory').replaceChildren();renderCard(current,null);operate(current,async()=>{})},
+  open(api,scope='friends'){const current={api,scope,selected:null,busy:false,ids:[],online:null};session=current;window.scrollTo(0,0);selectScope(current,scope);el('pilotDirectory').replaceChildren();renderCard(current,null);operate(current,async()=>{})},
   close(){session=null},
   screen(id){screen=id;const parent=id==='driving'?el('driving'):document.body;if(el('raceNotice').parentElement!==parent)parent.append(el('raceNotice'));if(notifications)renderNotice(notifications)},
   start(api,syncWallet){

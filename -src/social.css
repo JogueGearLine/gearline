@@ -1,0 +1,164 @@
+/* Friends, crew and worldwide ranking. Same full-screen frame as the workshop. */
+.pilotFace{background-image:url('../-Assets/-Brand/pilotos-br.webp');background-size:300% 300%;background-repeat:no-repeat}
+body:has(.hub:not(.hidden)) .top{display:none}
+body:has(.hub:not(.hidden)) .wrap{margin:0;padding:0;max-width:none}
+.hub:not(.hidden),.rankDialog{
+ --acid:#c4ff21;--type:'Barlow Condensed',Impact,'Arial Narrow',sans-serif;--line:#ffffff24;--row:#161e24;
+ --left:max(18px,env(safe-area-inset-left));--right:max(18px,env(safe-area-inset-right));
+ color:#fff;font-family:Inter,Arial,sans-serif
+}
+.hub:not(.hidden){position:fixed;inset:0;z-index:1;display:flex;flex-direction:column;animation:none;
+ background:linear-gradient(#070a0de6,#090c10f5),url('../-Assets/Texture/garagem-br.webp') center/cover}
+.hub :is(h1,h2,h3,p,ul,ol),.rankDialog :is(h2,h3,p,ol){margin:0;padding:0}
+.hub :is(ul,ol),.rankDialog ol{list-style:none}
+.hubTop{flex:none;display:flex;align-items:center;gap:clamp(8px,1.6vw,22px);min-height:clamp(50px,9vh,72px);padding:0 var(--right) 0 var(--left);background:#090c0fd9;border-bottom:1px solid var(--line)}
+.hubTop>button:first-child{flex:none;width:46px;height:44px;border-radius:8px;border:1px solid var(--line);background:#1c262d;color:#fff;font-size:20px;cursor:pointer}
+.hubTop :is(h1,h2){font:italic 900 clamp(25px,5.6vh,42px)/1 var(--type)!important;text-transform:uppercase;letter-spacing:0}
+.hubTabs{display:flex;align-self:stretch;gap:clamp(4px,1.4vw,20px);margin-right:auto;min-width:0;overflow-x:auto;scrollbar-width:none}
+.hubTabs button{flex:none;background:none;border:0;border-bottom:3px solid transparent;border-top:3px solid transparent;color:#bcc8ce;font:italic 800 clamp(17px,2.7vh,23px)/1 var(--type);text-transform:uppercase;padding:0 7px;min-height:44px;cursor:pointer;white-space:nowrap}
+.hubTabs [aria-pressed=true]{color:var(--acid);border-bottom-color:var(--acid)}
+.hubSegment{display:flex;border:1px solid #ffffff3d;border-radius:8px;overflow:hidden;flex:none}
+.hubSegment button{background:#1c262d;border:0;color:#d7e0e4;font:700 14px Inter,Arial,sans-serif;min-height:42px;padding:0 13px;cursor:pointer}
+.hubSegment [aria-pressed=true]{background:var(--acid);color:#0c1206}
+.rankDialog select{min-height:42px;border-radius:8px;border:1px solid #ffffff3d;background:#1c262d;color:#fff;font:600 14px Inter,Arial,sans-serif;padding:0 8px;max-width:180px}
+:is(.hub,.rankDialog) :is(button,select,input):focus-visible{outline:2px solid #fff;outline-offset:-2px}
+
+/* Friends */
+.hubBody{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(12px,2.2vw,32px);padding:clamp(10px,2.4vh,24px) var(--right) max(14px,env(safe-area-inset-bottom)) var(--left);max-width:1320px;width:100%;box-sizing:border-box;margin:0 auto}
+.hubList{display:flex;flex-direction:column;min-height:0;gap:10px}
+.hubSearch{display:flex;gap:8px;flex:none}
+.hubSearch input{flex:1;min-width:0;min-height:44px;border-radius:8px;border:1px solid #ffffff3d;background:#0b1014;color:#fff;font:500 16px Inter,Arial,sans-serif;padding:0 13px}
+.hubSearch button,.hubEmpty button,.rankEmpty button{min-height:44px;border:0;border-radius:8px;background:#2a363e;color:#fff;font:700 14px Inter,Arial,sans-serif;padding:0 16px;cursor:pointer;width:auto;margin:0}
+#pilotDirectory{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:6px;scrollbar-width:thin;scrollbar-color:#5b6a73 transparent}
+#pilotDirectory li{display:block;border:0;background:none}
+.hubPilot{width:100%;display:flex;align-items:center;gap:12px;padding:8px 12px;text-align:left;border:1px solid transparent;border-radius:10px;background:var(--row);color:#fff;cursor:pointer;font:500 14px Inter,Arial,sans-serif}
+.hubPilot:hover{border-color:#ffffff40}
+.hubPilot[aria-pressed=true]{border-color:var(--acid);background:#232d1a}
+.hubPilot>span{flex:1;min-width:0}
+.hubPilot b{display:block;font:italic 800 21px/1.05 var(--type);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hubPilot small{color:#b9c5cb;font-size:13px}
+.hubFace,.rankFace{flex:none;display:block;width:46px;height:46px;border-radius:50%;background-color:#25313a}
+.hubCard{min-height:0;overflow:auto;scrollbar-width:thin;scrollbar-color:#5b6a73 transparent;background:#10171ceb;border:1px solid var(--line);border-radius:14px;padding:clamp(14px,2.6vh,28px) clamp(14px,2vw,30px);box-sizing:border-box}
+.hubIdentity{display:flex;align-items:center;gap:clamp(14px,2vw,26px);margin-bottom:clamp(12px,2.6vh,26px)}
+.hubIdentity .hubFace{width:clamp(76px,16vh,132px);height:clamp(76px,16vh,132px);border:3px solid var(--acid);box-sizing:border-box}
+.hubCard h2{font:italic 900 clamp(28px,6vh,50px)/1 var(--type);overflow-wrap:anywhere}
+.hubCard p{color:#c0cbd1;font-size:14px;line-height:1.5}
+.hubCard .hubCrew{color:#fff;font-weight:600}
+#pilots .public-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin:0 0 clamp(12px,2.6vh,24px);border-block:1px solid var(--line)}
+#pilots .public-stats .stat{background:none;border:0;border-radius:0;padding:12px 4px;text-align:left}
+#pilots .public-stats strong{display:block;font:italic 900 clamp(22px,4.4vh,34px)/1 var(--type);color:#fff}
+#pilots .public-stats span{font-size:12px;letter-spacing:0;text-transform:none;color:#b9c5cb}
+#pilots .pilot-actions{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+#pilots .pilot-actions .btn{flex:1 1 130px;min-height:46px;margin:0}
+#pilots .pilot-invite-heading{margin:6px 0 8px;color:#d7e0e4;font:600 14px Inter,Arial,sans-serif;letter-spacing:0;text-transform:none}
+.hubEmpty{padding:clamp(18px,7vh,70px) 12px;text-align:center}
+.hubEmpty b{display:block;font:italic 800 24px/1.1 var(--type);margin-bottom:14px}
+.hubStatus:not(:empty),#crew .social-status:not(:empty){position:absolute;left:50%;bottom:16px;transform:translateX(-50%);margin:0;max-width:86vw;padding:11px 18px;border-radius:9px;border:1px solid var(--acid);background:#05090cf2;color:#fff;font-size:14px;pointer-events:none}
+
+/* Crew */
+#crew.hub .social-layout{flex:1;min-height:0;overflow:auto;align-content:start;width:100%;max-width:1320px;box-sizing:border-box;margin:0 auto;padding:clamp(10px,2.4vh,24px) var(--right) max(18px,env(safe-area-inset-bottom)) var(--left);gap:clamp(12px,2.2vw,32px)}
+#crew.hub .social-card{background:#10171ceb;border:1px solid var(--line);border-radius:14px}
+#crew.hub .social-card .eyebrow{display:none}
+#crew.hub .social-list li{background:var(--row);border:0;border-radius:10px}
+
+/* Ranking */
+.rankDialog{width:100vw;max-width:none;height:100dvh;max-height:none;inset:0;margin:0;padding:0;border:0;border-radius:0;overflow:hidden;background:linear-gradient(#070a0ddb,#090c10f2),url('../-Assets/Texture/garagem-br.webp') center/cover}
+.rankDialog[open]{display:flex;flex-direction:column}
+#rankBody{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(12px,2.2vw,32px);padding:clamp(10px,2.6vh,26px) var(--right) max(14px,env(safe-area-inset-bottom)) var(--left);width:100%;max-width:1500px;box-sizing:border-box;margin:0 auto}
+#rankBody>:is(.rankEmpty,.rankLoading,.rankGarage){grid-column:1/-1}
+.rankLoading{align-self:center;text-align:center;color:#c0cbd1}
+#rankStatus:empty{display:none}
+.rankPodium{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(8px,1.4vh,14px);min-height:0}
+.rankStep{position:relative;min-width:0;min-height:0;overflow:hidden;display:grid;grid-template:minmax(0,1fr) auto auto/minmax(0,1fr) auto;align-items:end;gap:2px 10px;padding:clamp(8px,1.7vh,18px) clamp(10px,1.3vw,20px);border-radius:14px;border:1px solid var(--line);background:linear-gradient(150deg,#232d34,#10161b 75%)}
+.rankPodium .rankStep:first-child{grid-column:1/-1;border-color:#e8bf4a;background:linear-gradient(150deg,#4a3c16,#14181a 70%)}
+.rankPodium .rankStep:nth-child(2){background:linear-gradient(150deg,#3c464d,#12181c 72%)}
+.rankPodium .rankStep:nth-child(3){background:linear-gradient(150deg,#44301f,#14171a 72%)}
+.rankStep.self{outline:2px solid var(--acid);outline-offset:-2px}
+.rankPlace{font:italic 900 24px/1 var(--type);color:#dfe6e9}
+.rankStep>.rankPlace{position:absolute;left:clamp(10px,1.3vw,20px);top:clamp(8px,1.7vh,16px);font-size:clamp(26px,5.6vh,48px)}
+.rankPodium .rankStep:first-child>.rankPlace{color:#ffd561;font-size:clamp(34px,8.5vh,72px)}
+.rankCarArt{grid-column:1/-1;justify-self:center;width:100%;height:100%;min-height:0;object-fit:contain;object-position:center bottom}
+.rankTime{font:italic 900 clamp(23px,4.6vh,38px)/1 var(--type);white-space:nowrap}
+.rankPodium .rankStep:first-child .rankTime{font-size:clamp(30px,7.4vh,60px);color:#ffd561}
+.rankModel{justify-self:end;font:italic 800 clamp(16px,2.7vh,23px)/1.05 var(--type);text-transform:uppercase;color:#d7e0e4;text-align:right}
+.rankPilot{grid-column:1/-1;display:flex;align-items:center;gap:10px;min-width:0;margin-top:5px}
+.rankPilot>div{min-width:0}
+.rankPilot b,.rankName b{display:block;font:700 15px/1.2 Inter,Arial,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rankPilot small,.rankName small,.rankOwn small{color:#b9c5cb;font-size:12px}
+
+.rankName small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rankPilot .rankFace{width:34px;height:34px}
+.rankSide{display:flex;flex-direction:column;min-height:0;gap:10px}
+.rankList{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:5px;scrollbar-width:thin;scrollbar-color:#5b6a73 transparent}
+.rankRow{flex:none;display:flex;align-items:center;gap:11px;padding:7px 14px 7px 12px;border-radius:10px;background:#161e24e6}
+.rankRow.self{background:#2b3a14;box-shadow:inset 0 0 0 1px var(--acid)}
+.rankRow .rankPlace{min-width:42px}
+.rankRow .rankFace{width:38px;height:38px}
+.rankName{flex:1;min-width:0}
+.rankRow .rankTime{font-size:23px}
+.rankOwn{flex:none;display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap;padding:11px 14px;border-radius:10px;border:1px solid var(--acid);background:#0b1014}
+.rankOwn b{font:italic 900 24px/1 var(--type);color:var(--acid)}
+.rankOwn span{font-size:14px;color:#d7e0e4}
+.rankOwn .rankTime{margin-left:auto;font-size:25px}
+.rankEmpty{align-self:center;margin:auto;text-align:center;max-width:430px;padding:10px}
+.rankEmpty h3{font:italic 900 clamp(25px,5vh,40px)/1 var(--type);text-transform:uppercase}
+.rankEmpty p{color:#c0cbd1;margin:9px 0 15px;font-size:15px;line-height:1.45}
+.rankEmpty button{background:var(--acid);color:#0c1206}
+.rankGarage{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));grid-auto-rows:clamp(150px,30vh,250px);gap:12px;overflow:auto;align-content:start}
+
+/* Shop showcase and picture picker */
+.dollarNote{color:#d0d9de;font-size:15px;margin:0 0 4px}
+.dollarCard svg{width:100%;height:100%;filter:drop-shadow(0 8px 8px #0009)}
+#partsBay .dollarGrid h3{color:#a8e39b}
+#partsBay .dollarExchange{margin-top:16px;padding:0 24px;min-height:46px;min-width:0}
+#partsBay .dollarGrid button:disabled{opacity:.6;cursor:default}
+#partsConfirm .quoteHint{border-left:3px solid var(--accent);padding-left:10px}
+#partsConfirm .quoteMarket{width:100%}
+.portraitUpload{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+#portraitUpload{flex:1;min-height:46px;border:1px solid #6b7a83;border-radius:9px;background:#1c262d;color:#fff;font:700 15px Inter,Arial,sans-serif;cursor:pointer}
+#portraitOwn{flex:none;width:58px;height:58px;border-radius:50%;border:0;padding:0}
+#portraitOwn[aria-pressed=true]{outline:3px solid #c4ff17;outline-offset:2px}
+#portraitOwn[hidden]{display:none}
+#portraitStatus:empty{display:none}
+#portraitStatus{margin:0 0 10px;font-size:14px;color:#ffcf8c}
+#paintStudio .ps-actions button{white-space:nowrap;padding-inline:6px}
+#paintStudio .ps-actions #psApply{flex:1.35}
+#partsBody{scrollbar-width:thin;scrollbar-color:#5b6a73 transparent}
+#psPrice{margin:0;font-size:13px;line-height:1.4;color:#c0cbd1}
+#gameSettings #panel-account .set-row>button{flex:none;min-height:44px;padding:0 15px;border-radius:8px;border:1px solid #ffffff47;background:#1c262d;color:#fff;font:600 14px Inter,Arial,sans-serif;cursor:pointer}
+#gameSettings #panel-account .set-row>button:disabled{opacity:.6;cursor:default}
+
+@media(orientation:landscape) and (max-height:520px){
+ .hubTop{min-height:48px}
+ .hubPilot{padding:5px 10px}
+ .hubFace{width:38px;height:38px}
+ .hubIdentity .hubFace{width:66px;height:66px}
+ .rankPilot .rankFace{width:26px;height:26px}
+ .rankPilot small{display:none}
+ .rankPodium .rankStep:not(:first-child) .rankModel{font-size:14px}
+ .rankRow{padding:4px 10px}
+ .rankDialog select{max-width:120px}
+ .rankOwn{padding:7px 12px;gap:2px 9px;flex-wrap:nowrap}
+ .rankOwn>small{display:none}
+ .rankOwn span{white-space:nowrap}
+ #crew.hub .social-layout{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #crew.hub .social-card{padding:14px}
+ #pilots .public-stats span{white-space:nowrap;font-size:11px}
+ #portraitPicker{width:min(94vw,560px)}
+ #portraitPicker #portraitList{grid-template-columns:repeat(5,64px);justify-content:center;width:100%;gap:8px 14px;margin-bottom:10px}
+}
+@media(orientation:portrait){
+ .hubTop{flex-wrap:wrap;padding-block:8px}
+ .hubTop .hubTabs{order:5;flex:1 0 100%;height:46px;align-self:auto}
+ .hubTop :is(h1,h2){margin-right:auto}
+ .rankDialog select{max-width:130px}
+ .hubBody{display:flex;flex-direction:column;overflow:auto}
+ .hubList,#pilotDirectory{flex:none;overflow:visible}
+ .hubCard{flex:none}
+ #pilots .public-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #rankBody{display:flex;flex-direction:column;overflow:auto}
+ .rankPodium{flex:none;grid-template-rows:210px 176px}
+ .rankSide,.rankList{flex:none;overflow:visible}
+ .rankOwn{position:sticky;bottom:0}
+ .rankGarage{flex:none;overflow:visible}
+}

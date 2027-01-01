@@ -442,6 +442,7 @@ function createGearLineAccounts() {
  return {
   load,save,flush,market,claimFreeDrive,
   checkout(...args){return transact('gearline_shop_checkout','p_order',...args)},
+  paint(...args){return transact('gearline_paint','p_order',...args)},
   buyVehicle(...args){return transact('gearline_dealer_buy','p_vehicle',...args)},
   beginSolo,
   get verifiedSolo(){return account?.verifiedSolo===true},
@@ -472,6 +473,38 @@ function createGearLineAccounts() {
   async joinCrew(id){return check(await client.rpc('gearline_crew_join',{p_crew:id}))},
   async leaveCrew(){return check(await client.rpc('gearline_crew_leave'))},
   async pilots(search='',scope='all'){return check(await client.rpc('gearline_pilot_directory',{p_search:search,p_scope:scope}))},
+  async ranking(distance,scope,vehicle){
+   return check(await client.rpc('gearline_ranking',{p_distance:distance,p_scope:scope,p_vehicle:vehicle}).abortSignal(AbortSignal.timeout(8000)));
+  },
+  async pilotFaces(ids){return check(await client.rpc('gearline_pilot_faces',{p_pilots:ids}))},
+  async setPhoto(image){check(await client.rpc('gearline_set_photo',{p_image:image}))},
+  get id(){return account?.id??null},
+  // Sign-in methods switched on in Supabase Auth. Google stays off until the
+  // owner registers the game with Google.
+  async signInMethods(){
+   const response=await fetch(settings.url+'/auth/v1/settings',{headers:{apikey:settings.key},credentials:'omit',signal:AbortSignal.timeout(6000)});
+   if(!response.ok)throw TypeError('Servidor indisponível.');
+   return {google:(await response.json()).external?.google===true};
+  },
+  async googleLinked(){
+   const {identities}=check(await client.auth.getUserIdentities());
+   return identities.some(identity=>identity.provider==='google');
+  },
+  async linkGoogle(){
+   check(await client.auth.linkIdentity({provider:'google',options:{redirectTo:location.origin+location.pathname}}));
+  },
+  async signInWithGoogle(keep){
+   remember=keep;
+   check(await client.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}}));
+  },
+  // Google sends the pilot back with a one-time code, or with a reason.
+  async finishRedirect(){
+   const query=new URLSearchParams(location.search),code=query.get('code'),failed=query.get('error_description')??query.get('error');
+   if(!code&&!failed)return;
+   history.replaceState(null,'',location.pathname);
+   if(failed)throw accountError('google_refused');
+   check(await client.auth.exchangeCodeForSession(code));
+  },
   async pilotPresence(ids){
    return check(await client.rpc('gearline_pilot_presence_tick',{p_pilots:ids}).abortSignal(AbortSignal.timeout(5000)));
   },

@@ -67,7 +67,7 @@ document.addEventListener('fullscreenchange',()=>{
 function show(id,pilotScope){
  if(GearLineCommunity.busy)return;
  for(const panel of document.querySelectorAll('.bayDialog[open]'))panel.close();
- if(id==='garage'&&!data?.vehicleId)id='dealer';if(id!=='driving')loanedTraining=false;document.body.classList.toggle('driving-active',id==='driving');if(id!=='driving')leaveDrivingFullscreen();$('brandHome').disabled=id==='auth';['auth','home','carMenu','raceMenu','campaign','communityMenu','garage','dealer','raceChoice','raceLobby','crew','exchange','pilots','driving','result'].forEach(x=>$(x).classList.toggle('hidden',x!==id));
+ if(id==='garage'&&!data?.vehicleId)id='dealer';if(id!=='driving')loanedTraining=false;document.body.classList.toggle('driving-active',id==='driving');if(id!=='driving')leaveDrivingFullscreen();$('brandHome').disabled=id==='auth';['auth','home','carMenu','raceMenu','campaign','garage','dealer','raceChoice','raceLobby','crew','exchange','pilots','driving','result'].forEach(x=>$(x).classList.toggle('hidden',x!==id));
  // Trocar de tela e cortar seco. Um fade curto da a sensacao de painel de
  // fliperama sem custar quadro.
  const screen=$(id);
@@ -100,6 +100,7 @@ function authMessage(error){
  if(code==='invalid_credentials')return 'Nick ou senha incorretos.';
  if(code==='invalid_nick')return 'Use de 3 a 16 letras, números ou _ no nick e comece com uma letra.';
  if(code==='weak_password')return 'Escolha uma senha mais forte, com letras e números.';
+ if(code==='google_refused')return 'Este Google não está vinculado a nenhum piloto. Entre com nick e senha e vincule nas configurações.';
  if(code==='profile_missing')return 'Esta conta não existe mais. Crie um novo nick para jogar.';
  if(['email_not_confirmed','signup_disabled','email_provider_disabled'].includes(code))return 'O acesso por nick ainda não foi liberado no servidor. Tente mais tarde.';
  if(error?.status===429||/rate_limit/.test(code??''))return 'Muitas tentativas. Aguarde alguns minutos e tente novamente.';
@@ -122,6 +123,7 @@ async function openAccount(user){
  data.upgrades=data.upgrades||{};
  $('topuser').textContent=data.name.toUpperCase()+' • ONLINE';
  $('logout').classList.remove('hidden');
+ void GearLineFace.refreshOwn();
  show('home');
  // Metres from a drive that ended without a proper exit.
  if(accounts.protectedShop===true)void collectFreeDrive();
@@ -155,6 +157,13 @@ $('showPassword').onchange=()=>{
  for(const id of ['password','passwordConfirm'])$(id).type=$('showPassword').checked?'text':'password';
 };
 
+$('authGoogle').onclick=()=>accounts?.signInWithGoogle($('remember').checked).catch(error=>{$('autherr').textContent=authMessage(error)});
+// Only offered once Google is switched on, and never inside the app.
+async function offerGoogle(){
+ if(window.Capacitor?.isNativePlatform?.())return;
+ const methods=await accounts.signInMethods().catch(()=>null);
+ $('authGoogle').classList.toggle('hidden',!methods?.google);
+}
 let nickTimer=0,nickTicket=0;
 function nickNote(text,state=''){
  $('nickStatus').textContent=text;
@@ -254,7 +263,7 @@ function nitroLabel(level=nitroLevel()){return level===2?'Nitro II':level===1?'N
 function nitroBar(level=nitroLevel()){return level===2?'90%':level===1?'55%':'0%'}
 function formatCash(cash){return 'R$ '+cash.toLocaleString('pt-BR')}
 function displayCash(){return accounts?.unlimitedCash?'R$ ∞':formatCash(data.cash)}
-function renderProfile(){if(!data)return;$('cashUsd').textContent='US$ '+data.usd.toLocaleString('pt-BR');$('profileCarStats').classList.toggle('hidden',!data.vehicleId);$('profileGarage').classList.toggle('hidden',!data.vehicleId);const model=selectedVehicle();$('profileCarName').textContent=data.vehicleId?model.name:'GARAGEM VAZIA';$('profileCarDetail').textContent=data.vehicleId?model.detail:'Compre seu primeiro carro na concessionária.';$('pilotname').textContent=data.name;renderPortrait();$('cash').textContent=displayCash();$('races').textContent=data.races;$('wins').textContent=data.wins;$('best').textContent=data.best?data.best.toFixed(2)+'s':'—';$('best600').textContent=data.best600?data.best600.toFixed(2)+'s':'—';$('level').textContent='NÍVEL '+(1+Math.floor(data.xp/500))+' • '+(data.xp>=500?'PILOTO EM EVOLUÇÃO':'NOVATO');$('powtxt').textContent=power()+' cv';$('powbar').style.width=Math.min(95,power()/2.3)+'%';$('nitxt').textContent=nitroLabel();$('nibar').style.width=nitroBar();$('bayCash').textContent=displayCash();$('bayUsd').textContent='US$ '+data.usd.toLocaleString('pt-BR');$('bayCash').closest('.bayHead').classList.toggle('rich',$('bayCash').textContent.length+$('bayUsd').textContent.length>18)}
+function renderProfile(){if(!data)return;$('cashUsd').textContent='US$ '+data.usd.toLocaleString('pt-BR');$('profileCarStats').classList.toggle('hidden',!data.vehicleId);$('profileGarage').classList.toggle('hidden',!data.vehicleId);const model=selectedVehicle();$('profileCarName').textContent=data.vehicleId?model.name:'GARAGEM VAZIA';$('profileCarDetail').textContent=data.vehicleId?model.detail.replace(/^[^/]+/,engineText(model)+' '):'Compre seu primeiro carro na concessionária.';$('pilotname').textContent=data.name;renderPortrait();$('cash').textContent=displayCash();$('races').textContent=data.races;$('wins').textContent=data.wins;$('best').textContent=data.best?data.best.toFixed(2)+'s':'—';$('best600').textContent=data.best600?data.best600.toFixed(2)+'s':'—';$('level').textContent='NÍVEL '+(1+Math.floor(data.xp/500))+' • '+(data.xp>=500?'PILOTO EM EVOLUÇÃO':'NOVATO');$('powtxt').textContent=power()+' cv';$('powbar').style.width=Math.min(95,power()/2.3)+'%';$('nitxt').textContent=nitroLabel();$('nibar').style.width=nitroBar();$('bayCash').textContent=displayCash();$('bayUsd').textContent='US$ '+data.usd.toLocaleString('pt-BR');$('bayCash').closest('.bayHead').classList.toggle('rich',$('bayCash').textContent.length+$('bayUsd').textContent.length>18)}
 const suspensionLevels=[0,16,32,48];
 const suspensionOptions=['Original','Leve','Médio','Baixo'];
 
@@ -301,7 +310,7 @@ function renderGarage(){
  renderCaliperFinish(model.id);
  $('garageCarProject').textContent=model.name;
  $('garageCarName').textContent=model.shortName;
- $('garageCarDetail').textContent=model.detail;
+ $('garageCarDetail').textContent=model.detail.replace(/^[^/]+/,engineText(model)+' ');
  $('garageCarWeight').textContent=model.weight;
  $('garageCarTraction').textContent=model.traction||'Dianteira';
 
@@ -860,13 +869,11 @@ function drawingContext(canvas,width,height){
 }
 
 const garageCanvas=$('carcanvas');
-function portraitPosition(node,id){
- node.style.backgroundPosition=(id%3*50)+'% '+Math.floor(id/3)*50+'%';
-}
+function portraitPosition(node,id){GearLineFace.paint(node,{portrait:id})}
 function renderPortrait(){
- const id=data.portrait??8;
- portraitPosition($('avatar'),id);
- portraitPosition(document.querySelector('.bayProfile > span'),id);
+ const face=GearLineFace.own();
+ GearLineFace.paint($('avatar'),face);
+ GearLineFace.paint(document.querySelector('.bayProfile > span'),face);
 }
 const portraitNames=['Cabelo cacheado e corrente','Coque cacheado e argolas','Cabelo espetado e óculos escuros','Mechas vermelhas','Tranças e cavanhaque','Chapéu e cabelo cacheado','Boné e barba grisalha','Tranças roxas','Capacete fechado'];
 let signupPortrait=8;
@@ -891,7 +898,7 @@ const portraitChoices=Array.from({length:9},(_,index)=>{
  button.type='button';
  button.setAttribute('aria-label','Foto '+(index+1));
  portraitPosition(button,index);
- button.onclick=()=>selectPortrait(index);
+ button.onclick=()=>{GearLineFace.drop();selectPortrait(index)};
  $('portraitList').append(button);
  return button;
 });
@@ -901,14 +908,19 @@ function selectPortrait(id){
 }
 $('avatar').onclick=()=>{
  selectPortrait(data.portrait??8);
+ GearLineFace.open();
  $('portraitPicker').showModal();
- portraitChoices[pendingPortrait].focus();
+ if(!GearLineFace.picked)portraitChoices[pendingPortrait].focus();
 };
-$('applyPortrait').onclick=()=>{
- data.portrait=pendingPortrait;
- renderPortrait();
- $('portraitPicker').close();
- save();
+$('applyPortrait').onclick=async()=>{
+ const profile=data,button=$('applyPortrait');
+ button.disabled=true;
+ try{
+  if(!await GearLineFace.apply(pendingPortrait)||profile!==data)return;
+  if(data.portrait!==pendingPortrait){data.portrait=pendingPortrait;save()}
+  renderPortrait();
+  $('portraitPicker').close();
+ }finally{button.disabled=false}
 };
 function openBay(id){
  $(id).showModal();
@@ -917,29 +929,12 @@ function openBay(id){
 function openFleet(){
  openWorkshop('carros');
 }
-function openMyTimes(){
- const results=$('bayResults');
- results.replaceChildren();
- for(const distance of [402,600]){
-  const section=document.createElement('section');
-  const title=document.createElement('strong');
-  title.textContent=distance+' m';
-  section.append(title);
-  const times=Object.entries(data.carBests||{}).map(([id,best])=>[vehicles[id]?.shortName,best?.[distance]])
-   .filter(([name,time])=>name&&Number.isFinite(time)&&time>0).sort((a,b)=>a[1]-b[1]);
-  if(!times.length){
-   const empty=document.createElement('p');
-   empty.textContent='Sem tempos registrados';
-   section.append(empty);
-  }
-  times.forEach(([name,time],index)=>{
-   const row=document.createElement('p');
-   row.textContent=(index+1)+'º  '+name+' · '+raceSeconds(time);
-   section.append(row);
-  });
-  results.append(section);
- }
- openBay('bayTimes');
+// What the car runs now, not what left the factory.
+function engineText(model){
+ const {upgrades}=activeSetup(),size=/^\d\.\d(?: 16V)?/.exec(model.detail)?.[0]??'';
+ const fitted=data.parts?.find(p=>p.vehicle===model.id&&p.installed&&p.motor);
+ const product=fitted&&GearParts.catalog(model).find(p=>GearParts.matches(p,fitted));
+ return (product?product.label.replace(' (fora de linha)',''):size||'Motor original')+(turboLevelOf(upgrades,model)>0?' turbo':' aspirado');
 }
 const homeCarPreview=$('homeCarPreview');
 new ResizeObserver(()=>drawHomeCar()).observe(homeCarPreview);
@@ -964,8 +959,7 @@ function drawHomeCar(){
  $('bayLevel').textContent='Nív. '+(1+Math.floor(data.xp/500));
  $('bayXP').style.width=(data.xp%500/5)+'%';
  $('bayModel').textContent=hasCar?model.shortName:'Minha primeira máquina';
- const engineLabel=model.detail.split(' / ')[0];
- $('bayPower').textContent=hasCar?power()+' cv  /  '+(model.motor||/\d/.test(engineLabel)?engineLabel:'Motor original'):'Escolha um carro para começar';
+ $('bayPower').textContent=hasCar?power()+' cv  /  '+engineText(model):'Escolha um carro para começar';
  const best402=data.carBests?.[data.vehicleId]?.[402];
  $('bayFacts').textContent=hasCar?[
   {Traseira:'RWD',Integral:'AWD'}[model.traction]||'FWD',
@@ -1219,6 +1213,7 @@ function loop(t){
   lastEngineFrame=t;
   engineSound(t);
  }
+ GearLineNitro.sound(audio,audio&&GearLineAudio.channel('engine'),running&&!paused&&!document.hidden&&car.nitroActive===true);
  updateDuelDiagnostics(t,frameMs);
  raf=requestAnimationFrame(loop);
 }
@@ -2028,6 +2023,15 @@ const bumperInset={gol:31,peugeot206:72,astra:23,chevette:41,lancer:68,civic:29,
 function bumperOffset(model,width){
  return (bumperInset[model.id]||0)*width/1600;
 }
+// The outlet is measured on the stock sprite, in the mirrored body coordinates.
+function tailpipeAt(model,x,ground,width,pose,tilt,drop){
+ const scale=width/model.width,dx=model.exhaustX-model.width/2,dy=model.exhaustY-model.axleY;
+ return {
+  x:x-scale*(Math.cos(tilt)*dx-Math.sin(tilt)*dy),
+  y:ground+(pose?.heave||0)+scale*(Math.sin(tilt)*dx+Math.cos(tilt)*dy-model.diameter/2+drop),
+  angle:-tilt
+ };
+}
 function drawRoad(t,dt){GearLineRoadLife.present(paintRoad,t,dt)}
 function paintRoad(t,dt){
  const w=roadWidth,h=roadHeight;
@@ -2104,12 +2108,15 @@ function paintRoad(t,dt){
  }
  const stage={width:w,t,dt,cx,groundY:ground,carWidth:width,freeDrivers,street,dusk,dragway,finishX,composited:Boolean(frame?.q.shadow)};
  const poses=GearLineRoadLife.ground(frame?frame.world:x,stage);
- if(frame){frame.puddles=stage.puddles;frame.origin=stage.origin;}
+ let smear=0;
  if(GearLineSettings.motionBlur){
   const ppm=mode==='race'?racePixelsPerMeter:freeConnection?GearLineFreeOnline.pixelsPerMeter:115;
-  const smear=GearLineMotionBlur.length(car.speed,ppm),edge=freeConnection?228:top;
+  const edge=freeConnection?228:top;
+  smear=GearLineMotionBlur.length(car.speed,ppm);
   GearLineMotionBlur.draw(frame?frame.world:x,w,h,smear,[[0,edge,.42],[edge,h,1]]);
  }
+ const puddles=GearLineRoadLife.wet(frame?frame.world:x,smear);
+ if(frame){frame.puddles=puddles;frame.origin=stage.origin;}
  if(dragway)GearLineRoadLife.treeShadow(frame?frame.world:x,finishX-raceDistance*racePixelsPerMeter,dusk);
  for(const entry of freeDrivers)if(entry.y<ground)drawFreeDriver(x,entry);
  if(rival){
@@ -2118,6 +2125,7 @@ function paintRoad(t,dt){
   if(rivalX>-width/2&&rivalX<w+width/2){
    const rivalGround=street?GearLineStreetTrack.rivalGround:410;
    drawRivalSpeedLines(x,rivalX,rivalWidth);
+   GearLineNitro.draw(x,rival,tailpipeAt(rival.model,rivalX,rivalGround,rivalWidth,poses.rival,poses.rival?.pitch||0,0),rivalGround,rivalWidth,dt,reducedMotion.matches);
    vehicle(x,rivalX,rivalGround,rivalWidth,rival.wheelAngle,0,rival.braking===true,rival,rival.speed,rival.rpm,poses.rival,true);
    GearLineRoadLife.lights(x,rival.model,rivalX,rivalGround,rivalWidth,poses.rival,0,0,street);
    rivalLabel=()=>{
@@ -2132,18 +2140,12 @@ function paintRoad(t,dt){
   const startX=finishX-raceDistance*racePixelsPerMeter;
   GearLineDragTree.draw(x,startX,amberCount,signal,countdown,car.elapsed);
  }
+ const calm=reducedMotion.matches;
  const model=selectedVehicle();
  const suspension=poses.player;
  const tilt=!suspension&&mode==='free'?lateral*.00045:0;
  const bodyTilt=tilt+bodyRake(model)+(suspension?.pitch||0);
- // The outlet is measured on the stock sprite, in the mirrored body coordinates.
- const scale=width/model.width,offsetX=model.exhaustX-model.width/2,
-  offsetY=model.exhaustY-model.axleY;
- const tailpipe={
-  x:cx-scale*(Math.cos(bodyTilt)*offsetX-Math.sin(bodyTilt)*offsetY),
-  y:ground+(suspension?.heave||0)+scale*(Math.sin(bodyTilt)*offsetX+Math.cos(bodyTilt)*offsetY-model.diameter/2+bodyDrop(model)),
-  angle:-bodyTilt
- };
+ const tailpipe=tailpipeAt(model,cx,ground,width,suspension,bodyTilt,bodyDrop(model));
  const accelerating=Boolean(keys.w||keys.arrowup||touch.throttle);
  if(dt>0)exhaustEffects.update(dt,tailpipe,car.speed,accelerating,car.rpm,Boolean(activeSetup().upgrades.backfire)&&countdown<=0&&car.finishTime===null);
  const roadOrigin=cx-(freeRoad?.scroll??car.dist*racePixelsPerMeter);
@@ -2151,15 +2153,17 @@ function paintRoad(t,dt){
   GearLineLaunch.rubber(x,launchFx,roadOrigin,ground,.5-model.wheels[axle].axle/model.width,width);
  }
  exhaustEffects.draw(x,tailpipe);
+ GearLineNitro.draw(x,car,tailpipe,ground,width,dt,calm);
  vehicle(x,cx,ground,width,wheelAngle,tilt,!paused&&brakePressed(),null,car.speed,car.rpm,suspension,true,null,launchFx);
  GearLineRoadLife.lights(x,model,cx,ground,width,suspension,bodyDrop(model),bodyRake(model),street||!!freeConnection);
  GearLineRoadLife.spray(x);
- if(frame)renderer.vapor(frame,launchFx,roadOrigin,ground,model,width,tailpipe,car.nitroActive,t);
+ if(frame)renderer.vapor(frame,launchFx,roadOrigin,ground,model,width);
  if(!frame?.q.vapor&&launchFx&&!reducedMotion.matches)for(const axle of launchFx.profile.axles){
   GearLineLaunch.smoke(x,launchFx,roadOrigin,ground,axle,.5-model.wheels[axle].axle/model.width,width);
  }
  for(const entry of freeDrivers)if(entry.y>=ground)drawFreeDriver(x,entry);
  if(frame){renderer.finish(frame);x=frame.base;rivalLabel?.()}
+ if(!calm)GearLineNitro.rush(x,car,w,h,roadScroll);
  for(const entry of freeDrivers)drawPilotTag(x,entry.peer,entry.x,entry.y,entry.size,entry.model,w);
  if(starting&&!dragway&&!mobileStarting)drawStartLights(x,w/2,amberCount,signal);
 }
@@ -2189,6 +2193,7 @@ function shift(dir){
  renderHud();
 }
 function stopGame(){
+ GearLineNitro.sound(audio,audio&&GearLineAudio.channel('engine'),false);
  if(startGame.solo){finishSoloCapture();startGame.solo=null}
  startGame.waiting=null;
  launchFx=null;
@@ -2786,8 +2791,10 @@ async function initializeAccount(){
  authBusy(true);
  try{
   accounts=createGearLineAccounts();
+  await accounts.finishRedirect();
   const user=await accounts.restore();
   if(user)await openAccount(user);
+  else void offerGoogle();
  }catch(error){
   $('autherr').textContent=authMessage(error);
  }finally{
@@ -2857,6 +2864,7 @@ function paintHex(id){
  if(Number.isInteger(id)&&id>=5&&id<=16777220)return '#'+(id-5).toString(16).padStart(6,'0');
  return colors[id]||colors[0];
 }
+const paintPrice=2000;
 function openPaintStudio(){
  const model=selectedVehicle(),key=model.colorKey;
  let choice=data[key]??0, favorites=[...(data.paintFavorites||[])],h=0,s=0,v=1,frame=0;
@@ -2877,7 +2885,8 @@ function openPaintStudio(){
    <div id="psSV" tabindex="0" role="group" aria-label="Saturação e brilho, ajuste com as setas"><i></i></div>
    <div id="psHue" tabindex="0" role="slider" aria-label="Matiz" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="360"><i></i></div>
   </div>
-  <div class="ps-actions"><button type="button" id="psCancel">Cancelar</button><button type="submit" id="psApply">Aplicar</button></div>
+  <p id="psPrice" role="status"></p>
+  <div class="ps-actions"><button type="button" id="psCancel">Cancelar</button><button type="submit" id="psApply">Pintar</button></div>
  </form>`;
  document.body.append(panel);
  const q=selector=>panel.querySelector(selector),hex=q('#psHex'),sv=q('#psSV'),hue=q('#psHue'),star=q('#psStar');
@@ -2908,10 +2917,15 @@ function openPaintStudio(){
   }
   if(!ids.length)target.textContent='Toque na estrela para guardar';
  }
+ let sending=false;
  function valid(ok){
   q('#psError').hidden=ok;
   hex.setAttribute('aria-invalid',String(!ok));
-  q('#psApply').disabled=star.disabled=!ok;
+  const free=accounts?.unlimitedCash===true,same=choice===(data[key]??0),missing=free?0:paintPrice-data.cash;
+  star.disabled=!ok;
+  q('#psApply').disabled=!ok||same||missing>0||sending;
+  q('#psApply').textContent=free?'Pintar':'Pintar · '+formatCash(paintPrice);
+  q('#psPrice').textContent=same?'Esta já é a cor do carro. Testar cores é de graça.':missing>0?'Faltam '+formatCash(missing)+' para esta pintura.':free?'Sem custo':'Saldo depois da pintura: '+formatCash(data.cash-paintPrice);
  }
  function render(){
   valid(true);
@@ -2972,14 +2986,30 @@ function openPaintStudio(){
  };
  star.onclick=()=>{
   favorites=favorites.includes(choice)?favorites.filter(x=>x!==choice):[choice,...favorites].slice(0,6);
+  data.paintFavorites=favorites;save();
   swatches(q('#psFavs'),favorites);render();
  };
- q('form').onsubmit=e=>{
+ q('form').onsubmit=async e=>{
   e.preventDefault();
   if(q('#psApply').disabled||selectedVehicle()!==model)return;
-  data[key]=choice;data.paintFavorites=favorites;
-  panel.close();save();renderGarage();drawCar();
+  const profile=data,form=q('form');
+  if(accounts?.protectedShop===true){
+   sending=true;form.inert=true;valid(true);
+   q('#psPrice').textContent='Confirmando com o servidor…';
+   try{await accounts.paint({vehicle:model.id,color:choice},profile,fresh,vehicles)}
+   catch(error){
+    if(panel.open&&profile===data){sending=false;form.inert=false;valid(true);q('#psPrice').textContent=error?.message||'Não foi possível confirmar a pintura.'}
+    return;
+   }
+   if(profile!==data)return;
+  }else{
+   if(accounts?.unlimitedCash!==true)data.cash-=paintPrice;
+   data[key]=choice;save();
+  }
+  panel.close();renderGarage();renderProfile();drawCar();drawHomeCar();
+  toast('Carro pintado!');
  };
+ panel.addEventListener('cancel',event=>{if(sending)event.preventDefault()});
  q('#psClose').onclick=q('#psCancel').onclick=()=>panel.close();
  panel.onclose=()=>{cancelAnimationFrame(frame);panel.remove()};
  swatches(q('#psPresets'),colors.map((_,i)=>i));

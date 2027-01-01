@@ -19,7 +19,9 @@ const GearLineSettings=(()=>{
   motion:['auto','on','off'],
   touchSize:['normal','large','max'],touchOpacity:['100','75','50']
  };
- const switches={showFps:false,vibration:true};
+ const switches={showFps:false,vibration:true,experimental:false};
+ // One switch for every optional pass of the WebGL compositor.
+ const passes=['tone','bloom','noise','rim','shadow','vapor','materials','refraction','caustics'];
  const touchZoom={normal:1,large:1.12,max:1.25};
  // The race code reads the canonical names on the right. Each slot keeps its
  // own name so releasing one key does not cancel the other.
@@ -68,19 +70,12 @@ const GearLineSettings=(()=>{
   lookup=new Map();
   for(const [name,pair] of Object.entries(bindings))pair.forEach((k,slot)=>{if(k)lookup.set(k,actions[name].game[slot])});
  }
- let effects={};
+ // Older versions had one switch per effect. Anyone using one keeps them on.
+ if(typeof saved?.experimental!=='boolean'&&passes.some(name=>saved?.effects?.[name]===true))values.experimental=true;
  const statusLine=byId('effectsStatus');
- for(const input of dialog.querySelectorAll('[data-effect]')){
-  const name=input.dataset.effect;
-  effects[name]=input.checked=saved?.effects?.[name]===true;
-  input.onchange=()=>{
-   effects=Object.freeze({...effects,[name]:input.checked});
-   save();
-  };
- }
- Object.freeze(effects);
+ const graphics={on:Object.freeze(Object.fromEntries(passes.map(name=>[name,true]))),off:Object.freeze({})};
  window.GearLineGraphics={
-  current:()=>effects,
+  current:()=>values.experimental?graphics.on:graphics.off,
   status(text=''){
    if(statusLine.textContent!==text)statusLine.textContent=text;
   }
@@ -236,7 +231,7 @@ const GearLineSettings=(()=>{
  }
  function save(){
   render();
-  try{localStorage.setItem(key,JSON.stringify({quality,reduceShake:toggle.checked,effects,...values,keys:bindings}))}catch{}
+  try{localStorage.setItem(key,JSON.stringify({quality,reduceShake:toggle.checked,...values,keys:bindings}))}catch{}
   window.dispatchEvent(new Event('gearline-graphics'));
  }
  for(const button of dialog.querySelectorAll('[data-quality]')){
@@ -284,9 +279,7 @@ const GearLineSettings=(()=>{
   const clear=(...names)=>{for(const name of names)values[name]=choices[name]?.[0]??switches[name]};
   if(tab==='graphics'){
    quality='high';
-   clear('shadows','reflections','particles','fps','scale');
-   effects=Object.freeze(Object.fromEntries(Object.keys(effects).map(name=>[name,false])));
-   for(const input of dialog.querySelectorAll('[data-effect]'))input.checked=false;
+   clear('shadows','reflections','particles','fps','scale','experimental');
   }else if(tab==='audio'){
    for(const input of dialog.querySelectorAll('[data-audio-setting]')){
     if(input.type==='checkbox')input.checked=input.defaultChecked;else input.value=input.defaultValue;
@@ -341,7 +334,7 @@ const GearLineSettings=(()=>{
    stop();
    const peers=group?nodes.filter(node=>group.contains(node)):nodes;
    const next=peers[peers.indexOf(target)+(pressed==='arrowleft'?-1:1)];
-   if(next&&(group||next.closest('.effects-grid')))next.focus();
+   if(next&&group)next.focus();
    else if(pressed==='arrowleft')shown().focus();
    return;
   }
@@ -362,8 +355,35 @@ const GearLineSettings=(()=>{
   const pilot=typeof data==='undefined'?null:data;
   if(!name)return;
   name.textContent=pilot?.name||'Sem piloto conectado';
+  void linking(Boolean(pilot));
   detail.textContent=pilot?'Nível '+(1+Math.floor(pilot.xp/500))+' · '+pilot.races+' corridas · '+pilot.wins+' vitórias':'';
  }
+
+ // Account recovery. Both ways need a service switched on by the owner of the
+ // game, so the buttons say so instead of collecting an address for nothing.
+ const googleButton=byId('linkGoogle'),emailButton=byId('linkEmail'),linkStatus=byId('linkStatus');
+ const inApp=()=>Boolean(window.Capacitor?.isNativePlatform?.());
+ const linkSay=text=>{linkStatus.textContent=text;linkStatus.scrollIntoView({block:'nearest'})};
+ let googleReady=false;
+ async function linking(signedIn){
+  if(!googleButton)return;
+  googleButton.disabled=emailButton.disabled=!signedIn;
+  googleButton.textContent='Vincular Google';
+  linkStatus.textContent='';
+  if(!signedIn)return;
+  try{
+   googleReady=(await accounts.signInMethods()).google;
+   if(googleReady&&await accounts.googleLinked()){googleButton.textContent='Vinculado';googleButton.disabled=true}
+  }catch{googleReady=false}
+ }
+ if(googleButton)googleButton.onclick=async()=>{
+  if(!googleReady){linkSay('O login com Google ainda não foi ligado neste servidor. Por enquanto, guarde bem a sua senha.');return}
+  if(inApp()){linkSay('O Google não aceita este login dentro do aplicativo. Abra gearline.app.br no navegador e vincule por lá.');return}
+  googleButton.disabled=true;linkSay('Abrindo o Google…');
+  try{await accounts.linkGoogle()}
+  catch{googleButton.disabled=false;linkSay('Não foi possível abrir o Google agora. Tente de novo.')}
+ };
+ if(emailButton)emailButton.onclick=()=>{linkSay('O envio de e-mails ainda não foi ligado neste servidor. Por enquanto, guarde bem a sua senha.')};
  trigger.onclick=()=>{account();say('');render();dialog.showModal();shown().focus({focusVisible:false})};
  byId('closeSettings').onclick=()=>dialog.close();
  dialog.addEventListener('close',()=>{capture=null});

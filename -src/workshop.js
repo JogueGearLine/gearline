@@ -82,7 +82,9 @@ const GearLineParts=(()=>{
    element('h2','',product.label),
    element('p','',previous?'Substitui '+previous.label+' ao instalar. A peça atual volta ao estoque.':'A peça vai para o inventário. Instalação gratuita.'),
    element('p','quotePower',hp===q.after?stats(product,model):'Após instalar · '+hp+' → '+q.after+' cv'),
+   free?'':element('p','quoteHint','Na loja a peça é nova e sai mais cara. Entre pilotos ela começa abaixo desse preço.'),
    element('p','',free?'Sem custo':formatCash(product.price)+' · '+(q.affordable?'Saldo após compra '+formatCash(q.balance):'Faltam '+formatCash(-q.balance))),
+   free?'':action('Ver entre pilotos',()=>{checkout.close();openPlayerMarket()},'quoteMarket'),
    action('Cancelar',()=>checkout.close()),confirm);
   checkout.showModal();
  }
@@ -174,14 +176,47 @@ const GearLineParts=(()=>{
   }
   node.append(foot);return node;
  }
+ // Showcase only. Nothing here sells, charges or asks for payment details.
+ const packs=[['Troco',50,1],['Maço',150,2],['Maleta',400,4],['Cofre',1000,6],['Carro-forte',2500,9]];
+ function billStack(count){
+  const bill=(x,y)=>'<g transform="translate('+x+' '+y+')"><path d="M0 14 46 0 96 13 50 29Z" fill="#7fc27a"/><path d="M0 14v9l50 16V29Z" fill="#3f7d46"/><path d="M96 13v9L50 39V29Z" fill="#2f6237"/><path d="m20 15 27-8 29 7-27 9Z" fill="none" stroke="#dff5d5" stroke-width="1.6"/><ellipse cx="48" cy="15" rx="8" ry="4" fill="#dff5d5"/><path d="m21 8 11-3 50 13v9l-9 4v-9Z" fill="#f2e6bf" opacity=".9"/></g>';
+  let drawn='';
+  const columns=Math.min(3,Math.ceil(count/3)),rows=Math.ceil(count/columns);
+  for(let column=0;column<columns;column++)for(let row=0;row<Math.min(rows,count-column*rows);row++)
+   drawn+=bill(110-columns*36+column*58+(row%2)*3,92+(column%2)*8-row*13);
+  const art=element('div','partArt');
+  art.innerHTML='<svg viewBox="0 0 290 150" aria-hidden="true">'+drawn+'</svg>';
+  return art;
+ }
+ function drawDollars(){
+  const grid=element('div','partsGrid dollarGrid');
+  for(const [name,amount,stacks] of packs){
+   const node=element('article','partCard dollarCard');
+   node.append(element('small','',name),billStack(stacks),element('h3','','US$ '+amount.toLocaleString('pt-BR')));
+   const foot=element('footer','');
+   foot.append(action('Em breve',null));
+   node.append(foot);grid.append(node);
+  }
+  $('partsList').replaceChildren(element('p','dollarNote','Os pacotes ainda não estão à venda. Por enquanto, troque reais do jogo por dólares no câmbio.'),grid,
+   action('Abrir câmbio',()=>{panel.close();show('exchange')},'lime dollarExchange'));
+  $('firstUpgrade402').classList.add('hidden');
+ }
  function draw(){
+  const dollars=mode==='dollars';
+  $('partsDollars').classList.toggle('on',dollars);
+  $('partsCar').hidden=dollars;
+  $('partsCash').textContent=dollars?'US$ '+data.usd.toLocaleString('pt-BR'):displayCash();
+  if(dollars){
+   panel.querySelector('h2').textContent='Dólares';
+   $('partsStore').classList.remove('on');$('partsOwned').classList.remove('on');
+   drawDollars();return;
+  }
   const model=selectedVehicle(),store=mode==='shop';
   const list=GearParts.catalog(model),owned=GearParts.forCar(data.parts,model.id);
   const keys=[...new Set(list.map(p=>p.group))];
   if(!store)keys.unshift('Todas');
   if(!keys.includes(category))category=keys[0];
   panel.querySelector('h2').textContent=store?'Loja':'Inventário';
-  $('partsCash').textContent=displayCash();
   $('partsCar').replaceChildren(...data.ownedVehicles.filter(id=>vehicles[id]&&(id!=='civic'||civicPublished())).map(id=>new Option(vehicles[id].shortName,id,false,id===model.id)));
   $('partsStore').classList.toggle('on',store);
   $('partsOwned').classList.toggle('on',!store);
@@ -212,6 +247,7 @@ const GearLineParts=(()=>{
   if(!$('garage').classList.contains('hidden')){renderGarage();drawCar()}
  }
  $('partsStore').onclick=()=>changeView('shop');
+ $('partsDollars').onclick=()=>changeView('dollars');
  $('partsOwned').onclick=()=>changeView('inventory');
  $('partsCar').onchange=e=>{
   const id=e.target.value;

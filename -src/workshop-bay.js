@@ -134,7 +134,7 @@ const GearLineWorkshop=(()=>{
  function focusFor(key,{catalog,owned}){
   const fitted=owned.find(entry=>entry.item.key===key&&entry.item.installed);
   const sample=fitted?.product??catalog.find(product=>product.key===key);
-  return {key,art:sample?GearLineParts.artOf(sample):null,empty:!fitted&&key!=='engineLevel'&&key!=='transmissionLevel'};
+  return {key,art:sample?GearLineParts.artOf(sample):null};
  }
 
  function renderPerformance(stock){

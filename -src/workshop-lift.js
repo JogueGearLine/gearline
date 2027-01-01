@@ -17,7 +17,7 @@ const GearLineLift=(()=>{
 
  const state={
   visible:false,carId:null,carX:0,arms:0,lift:0,want:1,
-  ring:0,ringTime:9,braking:false,
+  ring:0,ringTime:9,braking:false,shown:'',pop:0,
   queue:[],focus:null,free:null,camera:null,frame:0,last:0
  };
 
@@ -25,8 +25,8 @@ const GearLineLift=(()=>{
  const mix=(a,b,p)=>a+(b-a)*p;
  const easeOut=p=>1-(1-p)**3;
  const easeIn=p=>p*p;
- // Electric hydraulic pump: quick start, constant speed, short stop.
- const pump=p=>p<.14?p*p/(2*.14*.9):p>.94?1-(1-p)**2/(2*.06*.9):(p-.07)/.9;
+ // Hydraulic lift: it gathers speed gently, climbs steadily and slows to a stop.
+ const glide=p=>p<.25?p*p/(.5*.725):p>.7?1-(1-p)**2/(.6*.725):(p-.125)/.725;
 
  function project(x,height,z){
   const s=focal/(focal+z);
@@ -93,16 +93,18 @@ const GearLineLift=(()=>{
 
  // Animation --------------------------------------------------------------------
  function phase(ms,run,done){return {ms,run,done,time:0}}
- function travelTo(target){
+ function travelTo(target,full=4600){
   let from;
-  return phase(200+1000*Math.abs(target-state.lift),p=>{
+  const move=phase(300+full*Math.abs(target-state.lift),p=>{
    from??=state.lift;
-   state.lift=mix(from,target,pump(p));
-  },()=>{state.ringTime=0;state.ring=target>from?-4:3});
+   state.lift=mix(from,target,glide(p));
+  },()=>{state.ringTime=0;state.ring=target>from?-.5:1});
+  move.lift=true;
+  return move;
  }
  function engage(target){
   let from;
-  return phase(330,p=>{from??=state.arms;state.arms=mix(from,target,p*p*(3-2*p))});
+  return phase(700,p=>{from??=state.arms;state.arms=mix(from,target,p*p*(3-2*p))});
  }
  function rollIn(id){
   return phase(850,p=>{
@@ -130,7 +132,7 @@ const GearLineLift=(()=>{
   const id=data.vehicleId;
   if(still()){settle();return}
   state.queue.length=0;
-  if(state.lift>0)state.queue.push(travelTo(0));
+  if(state.lift>0)state.queue.push(travelTo(0,2600));
   let from;
   state.queue.push(engage(0),phase(470,p=>{
    from??=state.carX;
@@ -158,14 +160,14 @@ const GearLineLift=(()=>{
 
  // Camera -------------------------------------------------------------------------
  const regions={
-  engineLevel:{at:(m)=>[m.front-40,m.axle-190],zoom:1.75,radius:44},
-  turboLevel:{at:(m)=>[m.front-150,m.axle-150],zoom:1.85,radius:38},
-  transmissionLevel:{at:(m)=>[m.front+190,m.axle-40],zoom:1.75,radius:40},
+  engineLevel:{at:(m)=>[m.front-40,m.axle-190],zoom:1.75},
+  turboLevel:{at:(m)=>[m.front-150,m.axle-150],zoom:1.85},
+  transmissionLevel:{at:(m)=>[m.front+190,m.axle-40],zoom:1.75},
   tireLevel:{at:(m)=>[m.front,m.axle],zoom:1.8,wheel:true},
   calipers:{at:(m)=>[m.front,m.axle],zoom:2.15,wheel:true},
-  nitroLevel:{at:(m)=>[m.rear+70,m.axle-215],zoom:1.75,radius:42},
-  exhaust:{at:(m)=>m.exhaust,zoom:1.9,bracket:40},
-  backfire:{at:(m)=>m.exhaust,zoom:1.9,bracket:40},
+  nitroLevel:{at:(m)=>[m.rear+70,m.axle-215],zoom:1.75},
+  exhaust:{at:(m)=>m.exhaust,zoom:1.9},
+  backfire:{at:(m)=>m.exhaust,zoom:1.9},
   lowered:{at:(m)=>[m.middle,m.axle-60],zoom:1.12},
   paint:{at:(m)=>[m.middle,m.axle-130],zoom:1.12}
  };
@@ -398,35 +400,28 @@ const GearLineLift=(()=>{
   }
   return image;
  }
- // X-ray lens over a hidden part, or brackets on a visible one.
- function marker(ctx,point,zoom){
-  const {region,x,y}=point,px=1/zoom,accent='#c4ff21';
+ // The picture of the chosen part floats over its place in the car.
+ function showPart(ctx,point,zoom,dt){
+  const {key,art:source}=state.focus,image=art(source);
+  if(!image||!ready(image))return false;
+  if(state.shown!==key+source){state.shown=key+source;state.pop=0}
+  state.pop=still()?1:Math.min(1,state.pop+dt*2.6);
+  const p=easeOut(state.pop),free=state.free??{width:canvas().clientWidth,height:canvas().clientHeight};
+  // Sized on the screen, never far beyond the pixels of the picture.
+  const size=Math.min(330,free.height*.52,free.width*.52)/zoom*mix(.82,1,p);
+  const ratio=size/Math.max(image.naturalWidth,image.naturalHeight),w=image.naturalWidth*ratio,h=image.naturalHeight*ratio;
   ctx.save();
-  ctx.translate(x,y);
-  if(region.radius){
-   const r=region.radius,{empty}=state.focus,image=art(state.focus.art);
-   ctx.beginPath();ctx.arc(0,0,r,0,7);
-   const glass=ctx.createRadialGradient(-r*.3,-r*.45,r*.1,0,0,r);
-   glass.addColorStop(0,'#3a4b55f2');glass.addColorStop(.7,'#101920f2');glass.addColorStop(1,'#05090cf7');
-   ctx.fillStyle=glass;ctx.fill();
-   ctx.save();ctx.clip();
-   if(image&&ready(image)){
-    const size=r*1.62,ratio=Math.min(size/image.naturalWidth,size/image.naturalHeight);
-    ctx.globalAlpha=empty?.2:1;
-    ctx.drawImage(image,-image.naturalWidth*ratio/2,-image.naturalHeight*ratio/2,image.naturalWidth*ratio,image.naturalHeight*ratio);
-   }
-   ctx.restore();
-   ctx.lineWidth=3*px;ctx.strokeStyle=empty?'#aebbc2':accent;
-   if(empty)ctx.setLineDash([9*px,7*px]);
-   ctx.beginPath();ctx.arc(0,0,r,0,7);ctx.stroke();
-  }else if(region.bracket||region.wheel){
-   const r=region.wheel?carWidth/1600*146:region.bracket,arm=r*.34;
-   ctx.lineWidth=3*px;ctx.strokeStyle=accent;
-   for(const [a,b] of [[-1,-1],[1,-1],[1,1],[-1,1]]){
-    ctx.beginPath();ctx.moveTo(a*r,b*(r-arm));ctx.lineTo(a*r,b*r);ctx.lineTo(a*(r-arm),b*r);ctx.stroke();
-   }
-  }
+  ctx.translate(point.x,point.y+mix(16,0,p)/zoom);
+  ctx.globalAlpha=p;
+  // The whole scene steps back, so only the part reads.
+  ctx.save();ctx.setTransform(1,0,0,1,0,0);
+  ctx.fillStyle='#05080bb8';ctx.fillRect(0,0,ctx.canvas.width,ctx.canvas.height);
   ctx.restore();
+  softShadow(ctx,0,h*.5,w*.44,h*.08,.8);
+  ctx.imageSmoothingQuality='high';
+  ctx.drawImage(image,-w/2,-h/2,w,h);
+  ctx.restore();
+  return state.pop<1;
  }
  function paint(dt){
   const target=canvas();
@@ -483,12 +478,12 @@ const GearLineLift=(()=>{
   armsAt(ctx,nearPost,-.12,geometry,lifted,true);
   beam(ctx);
   postAt(ctx,nearPost,nearPostArt);
-  if(point&&!loading)marker(ctx,point,zoom);
+  const popping=point&&!loading?showPart(ctx,point,zoom,dt):(state.shown='',false);
   // Lens falloff keeps the interface readable over the picture.
   ctx.setTransform(target.width/width,0,0,target.height/height,0,0);
   ctx.fillStyle=gradient(ctx,0,0,0,height,[0,'#05080bb0'],[.2,'#05080b00'],[.72,'#05080b00'],[1,'#05080ba8']);
   ctx.fillRect(0,0,width,height);
-  return loading||cameraMoving;
+  return loading||cameraMoving||popping;
  }
  function tick(now){
   state.frame=0;
@@ -496,10 +491,11 @@ const GearLineLift=(()=>{
   const dt=clamp((now-state.last)/1000,0,.05);
   state.last=now;
   if(!state.queue.length&&state.carId!==data.vehicleId)swap();
-  const acting=still()?false:advance(dt);
-  if(still()&&(state.queue.length||state.lift!==state.want||state.carId!==data.vehicleId))settle();
+  // Reduced motion skips the car rolling in and the camera, never the lift: a car
+  // that jumps between floor and ceiling is harder to follow than a slow one.
+  const acting=advance(dt);
   const pending=paint(dt);
-  if(acting||pending||state.queue.length||(!still()&&state.lift!==state.want))schedule();
+  if(acting||pending||state.queue.length||state.lift!==state.want)schedule();
  }
  function schedule(){
   if(!state.frame&&state.visible)state.frame=requestAnimationFrame(tick);
@@ -537,7 +533,12 @@ const GearLineLift=(()=>{
   change(){
    if(state.visible&&state.carId!==data.vehicleId){swap();refresh()}
   },
-  raise(up){state.want=up?1:0;refresh()},
+  // A new order halfway turns the lift around instead of waiting for the end.
+  raise(up){
+   state.want=up?1:0;
+   if(state.queue.length===1&&state.queue[0].lift)state.queue.length=0;
+   refresh();
+  },
   get raised(){return state.want===1},
   get moving(){return Boolean(state.frame)},
   // Read-only numbers for the alignment test.

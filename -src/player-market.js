@@ -433,7 +433,7 @@ const openPlayerMarket=(()=>{
    const b=button(h+(h===1?' hora':' horas'),()=>{span=h;for(const n of duration.children)n.setAttribute('aria-pressed',String(n===b))});
    b.setAttribute('aria-pressed',String(h===span));duration.append(b);
   }
-  info.append(money.field,presets([['Mínimo',()=>min],['Referência',()=>reference],['Máximo',()=>max]],money),el('b','','Duração'),duration,
+  info.append(money.field,presets([['Mínimo',()=>min],['Metade',()=>Math.max(min,Math.round(reference/2))],['Máximo',()=>max]],money),el('b','','Duração'),duration,
    el('p','',preview?'Simule um valor sem retirar o item da garagem.':(o.kind==='car'?'O carro e as peças instaladas saem':'A peça sai')+' da garagem até o fim do leilão. Não há teto para os lances.'));
   valid();
   openCheck(o,info,status,preview?[back()]:[back(),confirm]);
