@@ -87,7 +87,7 @@ const GearLineStreetTrack=(()=>{
    c.fillStyle=g;c.fillRect(0,0,160,160);
   }
   ctx.save();
-  ctx.globalCompositeOperation='screen';ctx.imageSmoothingQuality='low';
+  ctx.globalCompositeOperation='screen';
   for(let x=271-offset%lampStep;x<width+80;x+=lampStep){
    ctx.drawImage(halo,x-80,-3);
    ctx.drawImage(halo,x-44,71,88,12);
@@ -121,40 +121,12 @@ const GearLineStreetTrack=(()=>{
   if(!asphalt.naturalWidth)return false;
   const tileHeight=(roadBottom-roadY)/2;
   const tileWidth=Math.round(tileHeight*asphalt.naturalWidth/asphalt.naturalHeight);
-  const {a,d}=ctx.getTransform(),sx=Math.abs(a)||1,sy=Math.abs(d)||1;
-  const strip=roadStrip(tileWidth,tileHeight,sx,sy),smoothing=ctx.imageSmoothingQuality;
-  const snap=x=>Math.round(x*sx)/sx;
-  ctx.imageSmoothingQuality='low';
-  for(let x=-modulo(-finishX,tileWidth);x<width;x+=tileWidth)
-   ctx.drawImage(strip,snap(x),roadY,snap(x+tileWidth)-snap(x),roadBottom-roadY);
-  ctx.imageSmoothingQuality=smoothing;
+  const offset=Math.floor(modulo(-finishX,tileWidth));
+  for(let x=-offset;x<width;x+=tileWidth){
+   ctx.drawImage(asphalt,x,roadY,tileWidth,tileHeight);
+   ctx.drawImage(asphalt,x,roadY+tileHeight,tileWidth,tileHeight);
+  }
   return true;
- }
-
- // Asphalt and night shade in one opaque strip at screen size, instead of four
- // full layers on every frame.
- function shadeRoad(ctx,width,top){
-  const shade=ctx.createLinearGradient(0,top,0,top+roadBottom-roadY);
-  shade.addColorStop(0,'#0e1119bb');
-  shade.addColorStop(.08,'#171f2c67');
-  shade.addColorStop(.54,'#1c283542');
-  shade.addColorStop(1,'#10172479');
-  ctx.fillStyle=shade;ctx.fillRect(0,top,width,roadBottom-roadY);
-  ctx.fillStyle='#0e121866';ctx.fillRect(0,top,width,2);
-  ctx.fillStyle='#ac95832e';ctx.fillRect(0,top+5,width,1);
- }
- let strip=null,stripKey='';
- function roadStrip(width,height,sx,sy){
-  const key=[width,height,sx,sy].join();
-  if(strip&&key===stripKey)return strip;
-  stripKey=key;strip=document.createElement('canvas');
-  strip.width=Math.round(width*sx);strip.height=Math.round((roadBottom-roadY)*sy);
-  const c=strip.getContext('2d',{alpha:false});
-  c.setTransform(strip.width/width,0,0,strip.height/(roadBottom-roadY),0,0);
-  c.imageSmoothingQuality='high';
-  c.drawImage(asphalt,0,0,width,height);c.drawImage(asphalt,0,height,width,height);
-  shadeRoad(c,width,0);
-  return strip;
  }
 
  function light(){
@@ -294,8 +266,14 @@ const GearLineStreetTrack=(()=>{
  }
 
  function drawRoadDetails(ctx,width,scroll,finishX,course){
-  // With the asphalt loaded, drawSurface already painted the shade.
-  if(!asphalt.naturalWidth)shadeRoad(ctx,width,roadY);
+  const shade=ctx.createLinearGradient(0,roadY,0,roadBottom);
+  shade.addColorStop(0,'#0e1119bb');
+  shade.addColorStop(.08,'#171f2c67');
+  shade.addColorStop(.54,'#1c283542');
+  shade.addColorStop(1,'#10172479');
+  ctx.fillStyle=shade;ctx.fillRect(0,roadY,width,roadBottom-roadY);
+  ctx.fillStyle='#0e121866';ctx.fillRect(0,roadY,width,2);
+  ctx.fillStyle='#ac95832e';ctx.fillRect(0,roadY+5,width,1);
 
   const startX=finishX-course.length;
   for(const mark of course.damage){
@@ -315,12 +293,9 @@ const GearLineStreetTrack=(()=>{
   }
 
   if(bairroReady()){
-   const smoothing=ctx.imageSmoothingQuality;
-   ctx.imageSmoothingQuality='low';
    for(let x=271-bairroOffset(scroll)%lampStep;x<width+240;x+=lampStep){
     ctx.drawImage(light(),x-240,roadY,480,274);
    }
-   ctx.imageSmoothingQuality=smoothing;
    return;
   }
   for(let index=-1,left=blockOffset(scroll)-blockWidth;left<width+240;index++,left+=blockWidth){

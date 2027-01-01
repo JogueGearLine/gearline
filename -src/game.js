@@ -877,8 +877,7 @@ function resizeDrawingBuffer(canvas,width,height,displayScale,maxPixels=2400000,
 }
 
 function drawingContext(canvas,width,height){
- // The road is always fully painted. Opaque, it needs no blending on screen.
- const ctx=canvas.getContext('2d',canvas===roadCanvas?{alpha:false}:undefined);
+ const ctx=canvas.getContext('2d');
  ctx.setTransform(canvas.width/width,0,0,canvas.height/height,0,0);
  ctx.imageSmoothingQuality='high';
  return ctx;
@@ -2130,8 +2129,7 @@ function paintRoad(t,dt){
   if(raceStartLights.dataset.amber!==amber)raceStartLights.dataset.amber=amber;
   if(raceStartLights.dataset.signal!==phase)raceStartLights.dataset.signal=phase;
  }
- // In a race the backdrop and the track cover everything.
- if(mode!=='race'){x.fillStyle='#101e2b';x.fillRect(0,0,w,h)}
+ x.fillStyle='#101e2b';x.fillRect(0,0,w,h);
  function tile(im,y,hh,offset,ww){if(!ready(im))return;let start=-((offset%ww+ww)%ww);for(let i=start;i<w;i+=ww)x.drawImage(im,i,y,ww,hh)}
  const dusk=mode==='race'&&trackId==='dusk';
  const street=mode==='race'&&raceTracks[trackId].street;

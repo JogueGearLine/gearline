@@ -125,11 +125,7 @@ const GearLineBairroSky=(()=>{
  function draw(ctx,width,scroll){
   if(width<=0)return;
   if(sky?.width!==Math.ceil(width))sky=makeSky(Math.ceil(width));
-  // The high filter rebuilds the mipmaps of a canvas on every draw.
-  const smoothing=ctx.imageSmoothingQuality;
-  ctx.imageSmoothingQuality='low';
   ctx.drawImage(sky,0,0);
-  ctx.imageSmoothingQuality=smoothing;
   if(!city)city=makeCity();
   let pattern=patterns.get(ctx);
   if(!pattern){
