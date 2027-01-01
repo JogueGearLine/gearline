@@ -40,6 +40,8 @@ const GearLineMotionBlur=(()=>{
    ctx.globalAlpha=Math.min(1,(smear-SHARP)/9+.25);
    // The taps run out of image at both ends: stretch them past the screen.
    const over=Math.ceil(smear*sx);
+   // Already smooth: the expensive filter adds nothing here.
+   ctx.imageSmoothingQuality='low';
    ctx.drawImage(a.canvas,0,0,w,h,-centre*2-over,top,source.width+over*2,h);
   }
   ctx.restore();

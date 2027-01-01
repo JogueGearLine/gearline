@@ -13,7 +13,10 @@ if(typeof document!=='undefined'){
  const speed=document.getElementById('speed');
  const gear=document.getElementById('gear');
  if(driving&&speed){
-  const update=()=>{driving.dataset.speedTier=speedTier(speed.textContent.trim().replace(',','.'));};
+  const update=()=>{
+   const tier=speedTier(speed.textContent.trim().replace(',','.'));
+   if(driving.dataset.speedTier!==tier)driving.dataset.speedTier=tier;
+  };
   new MutationObserver(update).observe(speed,{childList:true,characterData:true,subtree:true});
   update();
  }

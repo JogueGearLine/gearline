@@ -1769,11 +1769,18 @@ function updateFirstDriveHint(){
 // quadro para o outro. Cada valor so e escrito quando muda de verdade: o
 // navegador nao passa a refazer o layout do painel a cada quadro.
 const hudCache={};
+// Rewrites the letters in place. Replacing the text node makes the browser
+// check every :has() rule of the page again, on every frame.
+function liveText(node,value){
+ const text=node.firstChild;
+ if(value!==''&&text&&text===node.lastChild&&text.nodeType===3)text.data=value;
+ else node.textContent=value;
+}
 function hudText(id,value){
  const key='t:'+id;
  if(hudCache[key]===value)return;
  hudCache[key]=value;
- $(id).textContent=value;
+ liveText($(id),value);
 }
 function hudToggle(id,name,on){
  const key='c:'+id+name;
@@ -2074,24 +2081,32 @@ function drawFreeDriver(ctx,{peer,model,x,size,y,pose}){
  ctx.restore();
 }
 
+const pilotTags={run:null,sizes:new Map(),font:'800 14px Inter,Arial,sans-serif'};
 function drawPilotTag(ctx,pilot,x,ground,width,model,viewportWidth){
  if(!pilot.name||x<0||x>viewportWidth)return;
  const y=ground-width*(model.axleY+model.diameter/2)/model.width-8;
  const level=Number.isInteger(pilot.level)&&pilot.level>0?' ['+pilot.level+']':'';
  const crew=pilot.crewTag?' · '+pilot.crewTag:'';
  const line=pilot.name+level+crew;
- ctx.save();
- ctx.font='800 14px Inter,Arial,sans-serif';
- const size=Math.min(198,Math.ceil(ctx.measureText(line).width));
+ if(pilotTags.run!==car){pilotTags.run=car;pilotTags.sizes.clear()}
+ let size=pilotTags.sizes.get(line);
+ if(!size){
+  ctx.save();ctx.font=pilotTags.font;
+  size=Math.min(198,Math.ceil(ctx.measureText(line).width));
+  ctx.restore();
+  pilotTags.sizes.set(line,size);
+ }
  const center=Math.max(size/2+4,Math.min(viewportWidth-size/2-4,x));
- ctx.textAlign='center';
- ctx.lineJoin='round';
- ctx.lineWidth=3;
- ctx.strokeStyle='#0b1218';
- ctx.fillStyle='#c5f36b';
- ctx.strokeText(line,center,y,size);
- ctx.fillText(line,center,y,size);
- ctx.restore();
+ GearLineOfficialTrack.stamp(ctx,'tag '+line,center-size/2-4,y-18,size+8,26,c=>{
+  c.font=pilotTags.font;
+  c.textAlign='center';
+  c.lineJoin='round';
+  c.lineWidth=3;
+  c.strokeStyle='#0b1218';
+  c.fillStyle='#c5f36b';
+  c.strokeText(line,size/2+4,18,size);
+  c.fillText(line,size/2+4,18,size);
+ });
 }
 
 // Right-hand transparent padding of each 1600 px Blender body at the bumper.
@@ -2208,7 +2223,7 @@ function paintRoad(t,dt){
    if(rivalFx)for(const axle of rivalFx.profile.axles)GearLineLaunch.smoke(x,rivalFx,rivalRoad,rivalGround,axle,.5-rival.model.wheels[axle].axle/rival.model.width,rivalWidth);
    rivalLabel=()=>{
     if(onlineRace)drawPilotTag(x,rival,rivalX,410,rivalWidth,rival.model,w);
-    else{x.font='bold 13px Arial';x.textAlign='center';x.fillStyle='#f5eddb';x.fillText('RIVAL',rivalX,286);x.textAlign='left';}
+    else GearLineOfficialTrack.stamp(x,'rival',rivalX-30,270,60,22,c=>{c.font='bold 13px Arial';c.textAlign='center';c.fillStyle='#f5eddb';c.fillText('RIVAL',30,16)});
    };
    if(!frame)rivalLabel();
   }
@@ -2400,7 +2415,7 @@ function updateOnlineRace(now,dt){
  const raceMessage=penalty?'QUEIMOU!':countdown>0?String(Math.ceil(countdown))
   :own.time!==null?'Linha cruzada!':car.elapsed<1.2?'VAI!':Math.ceil(raceDistance-own.distance)+' m restantes';
  const messageElement=$('racemsg');
- if(messageElement.textContent!==raceMessage)messageElement.textContent=raceMessage;
+ if(messageElement.textContent!==raceMessage)liveText(messageElement,raceMessage);
  if(state.phase==='finished')finishOnlineRace(state,own,other);
 }
 

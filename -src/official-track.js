@@ -78,26 +78,46 @@ const GearLineOfficialTrack=(()=>{
   }
   ctx.fillStyle='#04080f44';ctx.fillRect(0,232,width,5);
  }
+ // Small painted pieces, drawn once at screen size and placed on whole pixels.
+ // Setting a font and laying out text on every frame costs more than the picture.
+ const stamps=new Map();
+ function stamp(ctx,key,x,y,width,height,paint){
+  const {a,d}=ctx.getTransform(),sx=Math.abs(a)||1,sy=Math.abs(d)||1;
+  const top=Math.round(y*sy);
+  let piece=stamps.get(key);
+  if(!piece||piece.sx!==sx||piece.sy!==sy){
+   if(stamps.size>=40)stamps.clear();
+   const canvas=document.createElement('canvas');
+   canvas.width=Math.ceil(width*sx)+1;canvas.height=Math.ceil(height*sy)+1;
+   const c=canvas.getContext('2d');
+   c.setTransform(sx,0,0,sy,0,0);
+   paint(c);
+   stamps.set(key,piece={canvas,sx,sy});
+  }
+  ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.imageSmoothingEnabled=false;
+  ctx.drawImage(piece.canvas,Math.round(x*sx),top);
+  ctx.restore();
+ }
  function drawTrackSigns(ctx,width,finishX,distance,pixelsPerMeter){
   const startX=finishX-distance*pixelsPerMeter;
-  ctx.save();
-  if(startX>=-16&&startX<width){
-   ctx.fillStyle='#201d13a0';ctx.fillRect(startX-2,270,19,330);
-   ctx.fillStyle='#edbd38';ctx.fillRect(startX,270,14,330);
-   ctx.fillStyle='#fff1ab9c';ctx.fillRect(startX,270,2,330);
-   ctx.fillStyle='#80612755';
-   for(let j=0;j<95;j++)ctx.fillRect(startX+(j*17%13),270+(j*59%330),1+(j%2),1);
-  }
-  ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold 16px Arial';
+  if(startX>=-16&&startX<width)stamp(ctx,'start',startX-2,270,19,330,c=>{
+   c.fillStyle='#201d13a0';c.fillRect(0,0,19,330);
+   c.fillStyle='#edbd38';c.fillRect(2,0,14,330);
+   c.fillStyle='#fff1ab9c';c.fillRect(2,0,2,330);
+   c.fillStyle='#80612755';
+   for(let j=0;j<95;j++)c.fillRect(2+(j*17%13),j*59%330,1+(j%2),1);
+  });
   function marker(x,label){
    if(x<-47||x>width+47)return;
-   ctx.fillStyle='#11171e';ctx.fillRect(x-44,235,88,30);
-   ctx.fillStyle='#d8ff65';ctx.fillRect(x-42,261,84,2);
-   ctx.fillStyle='#fff';ctx.fillText(label,x,249);
+   stamp(ctx,'sign '+label,x-44,235,88,30,c=>{
+    c.fillStyle='#11171e';c.fillRect(0,0,88,30);
+    c.fillStyle='#d8ff65';c.fillRect(2,26,84,2);
+    c.textAlign='center';c.textBaseline='middle';c.font='bold 16px Arial';
+    c.fillStyle='#fff';c.fillText(label,44,14);
+   });
   }
   for(let m=100;m<=distance-10;m+=100)marker(startX+m*pixelsPerMeter,m+' m');
   marker(finishX,distance+' m');
-  ctx.restore();
  }
  function lightPool(dusk){
   const variant=dusk?'dusk':'night';
@@ -133,5 +153,5 @@ const GearLineOfficialTrack=(()=>{
    ctx.imageSmoothingQuality=smoothing;
   }
  }
- return {load,drawBackdrop,drawLighting,drawTrackSigns};
+ return {load,stamp,drawBackdrop,drawLighting,drawTrackSigns};
 })();
