@@ -104,9 +104,6 @@ body:has(#home:not(.hidden)){background:#080e13}
 @keyframes gear-pulse{0%{transform:scale(1.24);text-shadow:0 0 28px #c5f36b}100%{transform:scale(1);text-shadow:none}}
 #driving .pedal.active{box-shadow:0 0 28px #c5f36b66}
 
-#result.result{max-width:780px;margin:4vh auto;padding:clamp(22px,4vw,45px);border:1px solid #728c55;background:linear-gradient(180deg,#0b141bd9,#0b141bf4 55%),url('../-Assets/Texture/gearline-rua-residencial.webp') center/cover;box-shadow:0 25px 75px #000b}
-#result h1{font-size:clamp(45px,7vw,76px);text-shadow:0 5px 20px #000}
-#result .race-player strong{color:var(--lime);text-shadow:0 0 20px #c5f36b55}
 
 @media(max-width:800px){
  .wrap{padding:12px 12px 45px}

@@ -2346,6 +2346,7 @@ function finishOnlineRace(state,own,other){
  $('raceRetry').classList.add('hidden');
  renderCampaignResult(null,false,0);
  $('resultPlayerCar').textContent=selectedVehicle().chip;
+ $('resultRivalLabel').textContent=other.name;
  $('resultRivalCar').textContent=other.name+' · '+rival.model.chip;
  $('resulttime').textContent=raceSeconds(own.time);
  $('rivalTime').textContent=raceSeconds(other.time);
@@ -2633,8 +2634,8 @@ function renderCampaignResult(stage,passed,reward){
  }
  $('result').dataset.campaign='true';
  note.textContent=!passed?'Objetivo: '+stage.goal
-  :reward===0?'Prova concluída · recompensa já recebida'
-  :data.campaignCompleted===campaignStages.length?'Campanha concluída!':'Prova concluída · próxima etapa liberada';
+  :reward===0?'Recompensa já recebida'
+  :data.campaignCompleted===campaignStages.length?'Campanha concluída!':'Próxima etapa liberada';
 }
 
 $('campaignNext').onclick=()=>startCampaignStage(activeCampaignStage+1);
@@ -2708,8 +2709,8 @@ function finishRace(){
  }else if(street){
   if(!protectedRace&&won){data.cash+=reward;data.xp+=xp;}
   $('carRecord').classList.add('hidden');
-  $('trainingResult').textContent=rival?'Arrancada de rua.':'Treino de rua. O tempo vale para esta passada.';
-  $('trainingResult').classList.remove('hidden');
+  $('trainingResult').textContent='Treino de rua, sem prêmio.';
+  $('trainingResult').classList.toggle('hidden',Boolean(rival));
  }else{
   if(!protectedRace){
    if(firstCompletion)data.campaignCompleted++;
@@ -2730,7 +2731,6 @@ function finishRace(){
  $('result').dataset.solo=String(!rival);
  $('result').dataset.tutorial=String(training);
  $('raceRetry').classList.toggle('hidden',training);
- $('raceRetry').textContent='CORRER NOVAMENTE';
  renderCampaignResult(stage,passed,reward);
  $('resultMode').textContent=(training?'Tutorial':street?'Arrancada de rua':stage?'Campanha · '+stage.title:rival?'Arrancada':'Contra o relógio')+' • '+raceDistance+' m';
  $('resultRival').classList.toggle('hidden',!rival);
@@ -2739,6 +2739,7 @@ function finishRace(){
  $('resulttime').textContent=raceSeconds(car.finishTime);
  $('raceGap').textContent=gap===null||penalty?'—':raceSeconds(tied?0:Math.abs(gap));
  if(rival){
+  $('resultRivalLabel').textContent='Rival';
   $('resultRivalCar').textContent=rival.model.chip+' / '+rival.buildName;
   $('rivalTime').textContent=raceSeconds(rival.finishTime);
  }

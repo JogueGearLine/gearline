@@ -1,0 +1,93 @@
+/* Race result: who won, the two times, the prize and what to do next.
+   Everything else waits behind the details button. */
+body:has(#result:not(.hidden)) .top{display:none}
+body:has(#result:not(.hidden)) .wrap{margin:0;padding:0;max-width:none}
+#result:not(.hidden){
+ --acid:#c2ff17;--mark:var(--acid);--type:'Barlow Condensed',Impact,'Arial Narrow',sans-serif;
+ --u:min(calc(100dvh / 768),calc(100vw / 1376));
+ --edge:max(calc(76 * var(--u)),env(safe-area-inset-left),env(safe-area-inset-right));
+ position:fixed;inset:0;display:block;isolation:isolate;overflow:hidden;margin:0;padding:0;border:0;border-radius:0;max-width:none;
+ background:#06090c;color:white;text-align:left;text-shadow:0 2px 6px #000b
+}
+#result[data-outcome=loss],#result[data-outcome=tie],#result[data-audio-outcome=loss]{--mark:#e8eef1}
+#result[data-outcome=penalty]{--mark:#ff8b6b}
+#result .resScene{position:absolute;inset:0;z-index:-2;overflow:hidden}
+#result .resScene::before{content:'';position:absolute;inset:-3%;background:url('../-Assets/Texture/gearline-drag-strip.webp') center 62%/cover;filter:blur(4px) brightness(.95)}
+#result[data-scene=street] .resScene::before{background-image:url('../-Assets/-Intro/intro-morro.webp')}
+#result .resScene::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#05080bf0 6%,#05080ba8 42%,#05080b1f 74%),linear-gradient(#05080b70,transparent 30%,transparent 66%,#05080bc4)}
+#result .resCar{position:absolute;z-index:-1;right:calc(-10 * var(--u));bottom:calc(96 * var(--u));width:calc(790 * var(--u));aspect-ratio:900/430;pointer-events:none}
+#result[data-outcome=loss] .resCar{filter:brightness(.72) saturate(.8)}
+#result .resMain{position:absolute;left:var(--edge);top:50%;transform:translateY(-50%);width:max-content;max-width:calc(100vw - 2 * var(--edge))}
+#result #resultMode{font:italic 700 max(calc(23 * var(--u)),13px)/1.1 var(--type);color:#c9d3d8;text-transform:uppercase;letter-spacing:.03em}
+#result #resulttitle{margin:calc(6 * var(--u)) 0 0;font:italic 900 max(calc(96 * var(--u)),40px)/.9 var(--type);letter-spacing:-.005em;text-transform:uppercase;color:var(--mark);text-shadow:0 6px 28px #000c;white-space:nowrap}
+#result #resultGap,#result #campaignResult{margin:calc(10 * var(--u)) 0 0;font:italic 700 max(calc(29 * var(--u)),15px)/1.15 var(--type);color:white}
+#result #resultGap strong{font:inherit;font-weight:900}
+#result #campaignResult{color:#d5dee2}
+#result .resTimes{display:flex;align-items:flex-end;gap:calc(52 * var(--u));margin:max(calc(34 * var(--u)),11px) 0 0}
+#result .resTimes>div:not(.hidden){display:grid;gap:max(calc(5 * var(--u)),2px);min-width:0}
+#result .resTimes span{font:600 max(calc(19 * var(--u)),12px)/1.1 var(--type);color:#b6c2c8;letter-spacing:.02em;max-width:calc(260 * var(--u));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#result .resTimes strong{font:italic 900 max(calc(84 * var(--u)),38px)/.9 var(--type);white-space:nowrap}
+#result #rivalTime{font-size:max(calc(52 * var(--u)),25px);color:#b6c2c8}
+#result .resPrize{display:flex;gap:max(calc(14 * var(--u)),7px);margin:max(calc(30 * var(--u)),10px) 0 0}
+#result .resPrize:not(:has(>:not([data-empty]))){display:none}
+#result .resPrize>[data-empty]{display:none}
+#result .resPrize>div{padding:max(calc(9 * var(--u)),4px) max(calc(20 * var(--u)),11px);transform:skewX(-11deg);border:1px solid #c2ff1773;border-radius:max(calc(9 * var(--u)),5px);background:#c2ff171c;font:italic 800 max(calc(34 * var(--u)),18px)/1 var(--type);color:var(--acid);white-space:nowrap}
+#result .resPrize>div>*{display:inline-block;transform:skewX(11deg);font:inherit}
+#result :is(#raceWear,#trainingResult){margin:max(calc(16 * var(--u)),7px) 0 0;font:500 max(calc(17 * var(--u)),13px)/1.35 var(--pilot-body,sans-serif);color:#d5dee2;max-width:44ch}
+#result #raceWear{color:#ffc27a}
+#result .race-actions{display:flex;flex-wrap:wrap;gap:max(calc(16 * var(--u)),9px);margin:max(calc(40 * var(--u)),14px) 0 0}
+#result .race-actions button:not(.hidden){appearance:none;cursor:pointer;min-height:0;height:max(calc(68 * var(--u)),44px);padding:0 max(calc(30 * var(--u)),15px);transform:skewX(-11deg);border-radius:max(calc(10 * var(--u)),6px);border:1px solid #aab4ba80;background:linear-gradient(172deg,#272f35eb,#0b0f12f2);color:white;box-shadow:0 8px 22px #0008;touch-action:manipulation;transition:transform .16s,filter .16s}
+#result .race-actions span{display:block;transform:skewX(11deg);font:italic 800 max(calc(29 * var(--u)),17px)/1 var(--type);text-transform:uppercase;white-space:nowrap}
+/* One lime button: the most likely next step. */
+#result .race-actions:not(:has(#campaignNext:not(.hidden))) #raceRetry,
+#result #campaignNext,
+#result .race-actions:has(#raceRetry.hidden):not(:has(#campaignNext:not(.hidden))) :is(#raceHome,#campaignBack){border-color:#efffae;background:linear-gradient(176deg,#d6ff3d,#bdfb0a 48%,#a5e800);color:#0a0d06;text-shadow:none;box-shadow:0 0 calc(30 * var(--u)) #b6f50059,0 8px 22px #0009}
+#result #campaignNext{order:-1}
+/* The map repeats a stage; here the way is forward. */
+#result .race-actions:has(#campaignNext:not(.hidden)) #raceRetry{display:none}
+#result .race-actions #resultDetails{border-color:transparent;background:none;box-shadow:none;padding-inline:max(calc(12 * var(--u)),8px);color:#d5dee2}
+#result .race-actions button:focus-visible{outline:3px solid white;outline-offset:3px}
+#result .race-actions button:active{filter:brightness(.8)}
+@media(hover:hover){#result .race-actions button:hover{filter:brightness(1.12)}#result #resultDetails:hover span{color:var(--acid)}}
+
+#resultMore{width:min(92vw,640px);text-shadow:none}
+#resultMore .resCompare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+#result[data-solo=true] #resultMore .resCompare{grid-template-columns:1fr}
+#resultMore .resCompare small{display:block;padding-bottom:7px;border-bottom:2px solid var(--acid);font:700 15px/1.25 var(--pilot-body,sans-serif);color:white;overflow-wrap:anywhere}
+#resultMore .resCompare>div+div small{border-color:#7f8d95}
+#resultMore dl{margin:0}
+#resultMore dl>div{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #ffffff1a;font-size:15px}
+#resultMore dt{color:#aebbc2}
+#resultMore dd{margin:0;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+#resultMore :is(p,section){margin:14px 0 0;font-size:14px;line-height:1.45;color:#d5dee2}
+#resultMore section{padding:12px 14px;border-radius:9px;background:#18242d}
+#resultMore section :is(h2,p){margin:0}
+#resultMore h2{margin:0 0 3px;font:700 14px/1.3 var(--pilot-body,sans-serif);color:var(--acid);letter-spacing:normal;text-transform:none}
+#resultMore #raceWear{max-width:none;margin:14px 0 0;font-size:14px;color:#aebbc2}
+
+/* Phone on its side: every line counts. */
+@media(orientation:landscape) and (max-height:480px){
+ #result #resulttitle{font-size:clamp(34px,13dvh,52px)}
+ #result .resTimes{margin-top:8px}
+ #result .resPrize{margin-top:8px}
+ #result .resPrize>div{font-size:17px}
+ #result :is(#raceWear,#trainingResult){margin-top:6px;max-width:none;font-size:12.5px}
+ #result .race-actions{margin-top:12px;flex-wrap:nowrap}
+ #resultMore dl>div{padding-block:5px}
+}
+@media(orientation:portrait){
+ #result:not(.hidden){--u:calc(100vw / 620);--edge:max(calc(34 * var(--u)),env(safe-area-inset-left))}
+ #result .resScene::after{background:linear-gradient(#05080b66,transparent 24%,#05080bd9 56%,#05080b)}
+ #result .resCar{right:auto;left:50%;bottom:auto;top:calc(8dvh + env(safe-area-inset-top));width:108vw;transform:translateX(-50%)}
+ #result .resMain{top:auto;bottom:calc(5dvh + env(safe-area-inset-bottom));transform:none;width:calc(100vw - 2 * var(--edge))}
+ #result #resulttitle{font-size:calc(92 * var(--u));white-space:normal}
+ #result .race-actions button:not(.hidden){height:54px;flex:1 1 40%;padding-inline:10px}
+ #result .race-actions :is(#raceRetry,#campaignNext):not(.hidden){flex-basis:100%}
+ #result .race-actions span{font-size:20px}
+}
+@media(prefers-reduced-motion:no-preference){
+ [data-motion=on] #result.screen-in .resCar,html:not([data-motion=off]) #result.screen-in .resCar{animation:result-car .7s cubic-bezier(.15,.8,.25,1) both}
+ html:not([data-motion=off]) #result.screen-in #resulttitle{animation:result-title .38s cubic-bezier(.2,.9,.3,1) both}
+}
+@keyframes result-car{from{translate:-9vw 0;opacity:0}}
+@keyframes result-title{from{translate:-3vw 0;opacity:0}}

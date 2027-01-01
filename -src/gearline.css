@@ -33,7 +33,7 @@ body:has(#home:not(.hidden)){
 .menu{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:16px}.tile{padding:22px;min-height:150px;position:relative;overflow:hidden;text-align:left;background:linear-gradient(135deg,#172630,#0d151c);border:1px solid #2a3a45;border-radius:12px}.tile:hover{border-color:var(--lime);transform:translateY(-2px)}.tile .num{font:800 42px 'Barlow Condensed',sans-serif;color:#354a56;position:absolute;right:16px;top:7px}.tile h3{font:800 25px 'Barlow Condensed',sans-serif;margin:26px 0 5px}.tile p{font-size:11px;color:var(--muted);margin:0;max-width:210px;line-height:1.5}
 .garagegrid{display:grid;grid-template-columns:1.6fr .8fr;gap:16px}.carstage{padding:16px;min-height:350px;display:flex;flex-direction:column;justify-content:space-between;background:radial-gradient(ellipse at 50% 62%,#344752 0%,#17232b 37%,#0c141b 75%);overflow:hidden}.carstage canvas{width:100%;height:auto;aspect-ratio:900/360;display:block}.stagefoot{display:flex;justify-content:space-between;align-items:center}.specs{padding:22px}.specs h2{font:800 28px 'Barlow Condensed',sans-serif;margin:0 0 15px}.spec{margin:15px 0}.spec label{display:flex;justify-content:space-between;font-size:11px;color:#afbdc5;margin-bottom:7px}.bar{height:5px;background:#263640;border-radius:8px;overflow:hidden}.bar i{display:block;height:100%;background:var(--lime);border-radius:8px}.upgrade{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-top:1px solid #283842;font-size:11px}
 .game{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:14px}.gameview{position:relative;overflow:hidden;min-height:470px;background:#07101a;border-radius:12px;border:1px solid #34444f}.gameview canvas{width:100%;height:auto;aspect-ratio:1000/600;display:block;min-height:0}.hud{position:absolute;left:15px;top:14px;display:flex;gap:8px}.chip{background:#071018d9;border:1px solid #40505b;padding:8px 11px;border-radius:6px;font:700 12px 'Barlow Condensed',sans-serif;letter-spacing:1px}.chip b{color:var(--lime)}.side{padding:17px}.speed{font:900 62px/.9 'Barlow Condensed',sans-serif;text-align:center;margin:10px 0 3px}.speed small{font-size:13px;color:var(--muted)}.rpmbar{height:7px;background:#26343e;border-radius:8px;margin:14px 0 20px;overflow:hidden}.rpmbar i{height:100%;width:0;background:linear-gradient(90deg,var(--lime),#ffbf54,var(--orange));display:block}.gear{text-align:center;font:900 46px 'Barlow Condensed',sans-serif;color:var(--lime)}.gear small{font:700 9px Inter;color:var(--muted);display:block;letter-spacing:2px}.pedals{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:15px 0}.pedal{height:64px;border-radius:7px;background:#1c2a34;border:1px solid #394b57;color:#aebdc5;font:800 11px 'Barlow Condensed',sans-serif;letter-spacing:1px}.pedal.active{background:#455c34;color:#eaffca;border-color:var(--lime);box-shadow:0 0 18px #c5f36b33}.pedal.brake.active{background:#642e24;border-color:var(--orange);color:#ffe0d4}.shift{display:flex;gap:8px}.shift button{flex:1;padding:12px 4px;background:#263640;border:1px solid #41515b;border-radius:6px;font-weight:900}.shift button:active{background:var(--lime);color:#111}.racemsg{text-align:center;color:var(--lime);font:800 24px 'Barlow Condensed',sans-serif;min-height:30px}.help{font-size:10px;line-height:1.7;color:var(--muted);margin-top:14px}
-.result{max-width:580px;margin:8vh auto;padding:30px;text-align:center}.result h1{font:900 48px 'Barlow Condensed',sans-serif;margin:10px}.result .time{font:900 64px 'Barlow Condensed',sans-serif;color:var(--lime)}.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#d2f68a;color:#111;padding:11px 17px;border-radius:7px;font-size:12px;font-weight:800;z-index:20;box-shadow:0 8px 30px #0008}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#d2f68a;color:#111;padding:11px 17px;border-radius:7px;font-size:12px;font-weight:800;z-index:20;box-shadow:0 8px 30px #0008}
 @media(max-width:800px){.profilegrid,.garagegrid,.game{grid-template-columns:1fr}.menu{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.gameview{min-height:0}.gameview canvas{min-height:0}.hero{display:block}.money{margin-left:0}.topright{gap:8px}.wrap{padding:24px 14px 50px}}
 .gameview{align-self:start;min-height:0;aspect-ratio:5/3}.gameview canvas{width:100%;height:100%;min-height:0;display:block}.steering{display:flex;gap:8px;margin:10px 0}.steering button{flex:1;min-height:48px;touch-action:none}.pedal{touch-action:none;user-select:none}@media(max-width:800px){.gameview{min-height:0}.gameview canvas{min-height:0}.side{padding:12px}.pedals{margin:8px 0}.wrap{padding:12px}.hero h1{font-size:32px}.game{gap:8px}.top{position:static}.help{margin-top:6px}} .brand-home{border:0;background:transparent;color:inherit;padding:0;text-align:left}
 .brand-home:disabled{cursor:default}
@@ -146,22 +146,6 @@ body:has(#home:not(.hidden)){
  .music-driving .music-panel{right:auto;left:0;max-height:calc(100dvh - 68px - env(safe-area-inset-top));overflow-y:auto}
 }
 
-.result{max-width:720px;margin:clamp(24px,7vh,80px) auto;padding:clamp(16px,4vw,34px);overflow:hidden}
-.result h1{font-size:clamp(34px,6vw,58px);line-height:.95;margin:10px 0 24px}
-.result[data-outcome=penalty] h1{color:#ff9b83}
-.race-comparison{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.race-time{display:grid;gap:4px;align-content:start;padding:14px 8px;border:1px solid var(--line);border-radius:10px;background:#09131d;overflow-wrap:anywhere}
-.race-time span,.race-time small,.race-gap{color:var(--muted);font-size:12px}
-.race-time span{letter-spacing:.12em}
-.race-time strong{font:900 clamp(28px,7vw,58px)/1 'Barlow Condensed',sans-serif;font-variant-numeric:tabular-nums}
-.result[data-outcome=win] .race-player,.result[data-outcome=loss] .race-rival{border-color:#8ba451;background:#192620;color:var(--lime)}
-.race-gap{display:flex;gap:8px;justify-content:center;margin:12px 0 20px}
-.race-gap strong{color:var(--white)}
-.race-splits{display:grid;grid-template-columns:auto auto;justify-content:center;gap:4px 12px;margin:8px 0 0;padding-top:8px;border-top:1px solid var(--line);font-size:12px;font-variant-numeric:tabular-nums}
-.race-splits dt{color:var(--muted);text-align:left}
-.race-splits dd{margin:0;color:var(--white);text-align:right}
-.race-stats{margin:0 0 20px}
-.race-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 #raceChoice .tile h3{margin-top:0}
 #raceChoice .tile p{margin:0}
 #raceChoice .hero .btn{margin-top:10px}
@@ -181,10 +165,6 @@ body:has(#home:not(.hidden)){
 .invite-list li{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:10px;border:1px solid var(--line);border-radius:8px}
 .invite-list small{display:block;margin-top:4px;color:var(--muted)}
 .invite-list .btn{min-height:44px;padding:9px}
-#result[data-solo=true] .race-comparison{grid-template-columns:1fr;margin-bottom:18px}
-#result[data-solo=true] .race-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
-#result[data-solo=true]:not([data-campaign]) .race-stats .stat:nth-child(n+3){display:none}
-@media(max-width:460px){.race-actions{grid-template-columns:1fr}}
 #driving.nitro-active #nitrobtn,#driving.nitro-active #nitrostatus{color:#89eaff;border-color:#57c9e1}
 #driving.nitro-active .gameview::after{content:'';position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 28px #62dcff77}
 
