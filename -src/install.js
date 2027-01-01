@@ -4,18 +4,24 @@
  function intro(){
   const dialog=document.getElementById('glIntro');
   if(!dialog?.showModal||location.hash||location.search||window.top!==window)return;
+  const film=GearLineIntro.play(dialog);
   const dismiss=()=>dialog.close();
-  const timer=setTimeout(dismiss,10000);
+  // The film ends by itself. The timer covers a page that never paints.
+  film.done.then(dismiss);
+  const timer=setTimeout(dismiss,22000);
   const observer=new MutationObserver(()=>{
    if(document.querySelector('#raceNotice[open],body.driving-active'))dismiss();
   });
   dialog.addEventListener('close',()=>{
    clearTimeout(timer);
+   film.stop();
    observer.disconnect();
    root.classList.remove('gl-launch');
    dialog.remove();
   },{once:true});
   dialog.querySelector('button').onclick=dismiss;
+  // A touch anywhere skips it. The Android app first finishes its version check.
+  dialog.addEventListener('click',()=>Promise.resolve(window.gearLineVersionReady).then(dismiss,dismiss));
   root.classList.add('gl-launch');
   dialog.showModal();
   observer.observe(document.body,{attributes:true,attributeFilter:['class']});

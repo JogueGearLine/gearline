@@ -56,6 +56,28 @@ const GearLineSoundDesign = (() => {
    return slide+hit+lock;
   });
  }
+ // Clutch dropped: driveline knock, then the first bark of the tyres.
+ function clutch(seed){
+  return voice(.46,seed,(t,n,l,b)=>{
+   const knock=(sine(58*t+.9*(1-Math.exp(-t*40)))*.8+sine(131*t)*.3+b*.7)*envelope(t,.46,.002,.052);
+   const rattle=(b-l)*.5*envelope(t-.045,.415,.003,.05)*(.5+.5*sine(27*t));
+   const f=1040-620*t,bark=Math.tanh(2.1*(sine(f*t+.05*sine(61*t))+.45*sine(2.01*f*t)+(n-b)*.5))*envelope(t-.03,.43,.012,.13);
+   return .92*Math.tanh(knock*1.25+rattle+bark*.34);
+  });
+ }
+ /* Rubber sliding on tarmac: a tone that never holds still, its harmonics, and
+    the stick-slip roughness that separates a squeal from a whistle. */
+ function squeal(seed){
+  let phase=0,second=0,drift=0;
+  return loopNoise(2.3,seed,(t,n,l,b)=>{
+   drift+=.0016*(n-drift);
+   const f=905+95*Math.sin(5.1*t)+52*Math.sin(13.7*t+1)+1500*drift+70*l;
+   phase+=f/rate;second+=f*1.187/rate;
+   const grain=.62+.38*Math.tanh(3*sine(73*t+.6*sine(9*t))+2.2*b);
+   const tone=sine(phase)*.5+sine(2*phase)*.27+sine(3*phase)*.13+sine(second)*.33+sine(2*second)*.13;
+   return Math.tanh((tone*grain+(n-b)*.17+(b-l)*.5)*1.1)*.62;
+  });
+ }
  // [start, midi note, duration, amplitude]. Short pitched cues share the same synth.
  const cues={
   amber:[[0,81,.14,.28]],
@@ -89,6 +111,8 @@ const GearLineSoundDesign = (() => {
    pop:[crack(7),crack(11),crack(16),crack(20)],
    blowoff:[hiss(17),hiss(28),hiss(45)],
    shift:[shift(11),shift(19),shift(33)],
+   clutch:[clutch(23),clutch(41)],
+   squeal:[squeal(57)],
    air:[loopNoise(1.17,143,(t,n,l,b)=>(b-l)*.65+(n-b)*.11)],
    tire:[loopNoise(.91,153,(t,n,l,b)=>(b-l)*.7+(n-b)*.21+sine(1462*t+.12*sine(31*t))*.05)],
    city:[loopNoise(7.2,89,(t,n,l,b)=>{

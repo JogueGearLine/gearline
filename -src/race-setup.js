@@ -97,7 +97,7 @@ const GearLineRaceSetup=(()=>{
  root.addEventListener('change',()=>{remember();describe()});
  el('raceGo').onclick=()=>{
   const rival=picked(groups.rival);
-  if(rival==='piloto')show('raceLobby');else startGame('race',rival==='relogio'?'clock':'bot');
+  if(rival==='piloto')show('raceLobby');else enterRace('race',rival==='relogio'?'clock':'bot',selectedRaceTrack(),null,GearLineWeather.kinds[GearLineWeather.resolve(picked(groups.weather))].label.toLowerCase());
  };
  return {open,close,get weather(){return picked(groups.weather)}};
 })();

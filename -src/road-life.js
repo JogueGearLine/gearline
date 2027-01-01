@@ -32,8 +32,8 @@ const GearLineRoadLife=(()=>{
    ?still(s,model,remote,color):null;
   // Reduced motion keeps the weight transfer, at half the travel.
   if(reducedMotion.matches){
-   const calm=s.calm??={axles:a.pose.axles,heave:0,pitch:0,front:0,rear:0};
-   calm.heave=a.pose.heave*.5;calm.pitch=a.pose.pitch*.5;calm.front=a.pose.front*.5;calm.rear=a.pose.rear*.5;
+   const calm=s.calm??={axles:a.pose.axles,heave:0,pitch:0,front:0,rear:0,shove:0};
+   calm.heave=a.pose.heave*.5;calm.pitch=a.pose.pitch*.5;calm.front=a.pose.front*.5;calm.rear=a.pose.rear*.5;calm.shove=a.pose.shove*.5;
    a.pose=calm;
   }
   if(weather.wet>.01){
@@ -131,7 +131,7 @@ const GearLineRoadLife=(()=>{
   if(!lamp)return;
   const scale=width/model.width,tilt=rake+(pose?.pitch||0);
   const dx=lamp[0]-model.width/2,dy=lamp[1]-model.axleY;
-  GearLineLaunch.lights(ctx,x+scale*(Math.cos(tilt)*dx+Math.sin(tilt)*dy),
+  GearLineLaunch.lights(ctx,x+(pose?.shove||0)+scale*(Math.cos(tilt)*dx+Math.sin(tilt)*dy),
    groundY+(pose?.heave||0)+scale*(drop-model.diameter/2+Math.cos(tilt)*dy-Math.sin(tilt)*dx),
    groundY,bright,width/350,pose?.pitch||0);
  }

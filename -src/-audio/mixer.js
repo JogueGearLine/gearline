@@ -220,7 +220,7 @@ const GearLineAudio = (() => {
    tread.Q.value=11;
    edge.Q.value=16;
    tread.connect(edge).connect(driveFx);
-   const voice=clip('air',tread,0,{loop:true});
+   const voice=clip('squeal',tread,0,{loop:true});
    if(!voice){tread.disconnect();edge.disconnect();return}
    const cleanup=voice.source.onended;
    voice.source.onended=()=>{cleanup();tread.disconnect();edge.disconnect()};
@@ -229,12 +229,12 @@ const GearLineAudio = (() => {
   const {source,gain,tread,edge}=wheelspin;
   const t=context.currentTime;
   const flutter=.026*Math.sin(43*t)+.017*Math.sin(74*t)+.034*Math.sin(19*t);
-  smoothed(source.playbackRate,.67+.57*amount,.045);
+  smoothed(source.playbackRate,(.74+.34*amount)*(1+flutter*.4),.045);
   smoothed(tread.frequency,(635+475*amount)*(1+flutter),.016);
   smoothed(edge.frequency,(1300+530*amount)*(1-flutter*.6),.023);
-  smoothed(tread.gain,6+12*amount,.025);
-  smoothed(edge.gain,3+11*amount,.036);
-  smoothed(gain.gain,.26*Math.pow(amount,.74),.022);
+  smoothed(tread.gain,1+5*amount,.025);
+  smoothed(edge.gain,1+4*amount,.036);
+  smoothed(gain.gain,.30*Math.pow(amount,.9),.022);
  }
  window.GearLineTireSound={set:setWheelspin};
  function road(city,slip,speed=0,paused=false){

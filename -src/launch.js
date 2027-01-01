@@ -1,6 +1,8 @@
 /* Local presentation driven by measured motion. Never writes race state. */
 const GearLineLaunch=(()=>{
  const clamp=n=>Math.max(0,Math.min(1,n));
+ const life=1.9;
+ const radius=p=>11+p.r*Math.sqrt(p.age/life)*3.1;
  // Lamp centres in the right-facing Blender body. Axle 0 is the front.
  // Pitch, wheelspin and smoke are visual tuning factors, not drivetrain stats.
  const profiles={
@@ -15,9 +17,10 @@ const GearLineLaunch=(()=>{
  function create(id='gol',free=false){
   const profile=profiles[id];
   if(!profile)return null;
-  return {profile,free,speed:0,pitch:0,rate:0,heat:0,spin:0,extra:0,slip:0,burn:false,smoke:[],marks:[],emit:0,nextAxle:0};
+  return {profile,free,speed:0,pitch:0,rate:0,heat:0,spin:0,extra:0,slip:0,burn:false,smoke:[],marks:[],emit:0,nextAxle:0,
+   age:9,kick:0,pulled:false,launches:0};
  }
- function step(s,dt,car,throttle,brake,staging,tires,lowered,ppm,reduce,road=null){
+ function step(s,dt,car,throttle,brake,staging,tires,lowered,ppm,reduce,road=null,wet=0){
   if(dt<=0)return;
   const v=car.speed,acc=(v-s.speed)/dt/3.6;
   // Damped load transfer. Body art is mirrored, so positive pitch lifts the nose.
@@ -33,63 +36,88 @@ const GearLineLaunch=(()=>{
   s.speed=v;
   const rev=clamp((car.rpm-1800)/3000);
   s.burn=!!(car.finishTime===null&&car.gear===0&&v<1&&brake&&throttle&&rev>.05);
-  const pulling=!s.free&&!staging&&throttle&&!brake&&car.gear===1&&car.finishTime===null;
-  const launch=pulling?clamp((acc-1.6)/8+.26*rev)*clamp(1-v/54)*(1-.15*tires):0;
+  const pulling=!staging&&throttle&&!brake&&car.gear===1&&car.finishTime===null;
+  // Clutch dumped from a standstill: the tyres let go first, then hook up.
+  s.age+=dt;
+  if(pulling&&!s.pulled&&v<9){s.age=0;s.kick=.5+.5*rev;s.launches++}
+  s.pulled=pulling;
+  const dump=s.age<1.25?s.kick*(1-s.age/1.25)**.7:0;
+  const launch=pulling?Math.max(clamp((acc-1.6)/8+.26*rev)*clamp(1-v/54),dump*clamp(1.25-v/70))*(1-.13*tires):0;
   const demand=clamp((s.burn?rev:launch)*s.profile.spin);
   s.slip+=(demand-s.slip)*(1-Math.exp(-dt*(demand>s.slip?13:8)));
   if(s.slip<.003)s.slip=0;
-  s.extra=s.slip*(s.burn?64:42);
+  s.extra=s.slip*(s.burn?64:58);
   s.spin=(s.spin+s.extra/3.6/.29*dt)%(2*Math.PI);
-  if(reduce){s.smoke.length=s.marks.length=0;return}
   // Coordinates are in track pixels. A change of camera lead cannot drag the marks.
   const x=road?.scroll??car.dist*ppm;
   while(s.marks.length&&x-s.marks[0].end>1800)s.marks.shift();
   if(s.slip>.17){
    let last=s.marks[s.marks.length-1];
-   if(!last||x-last.end>38||x-last.start>160||(road&&Math.abs(road.y-last.y)>3)){
-    last={start:x-5,end:x,alpha:0,y:road?.y,width:road?.width};s.marks.push(last);
+   if(!last||x-last.end>38||x-last.start>46||(road&&Math.abs(road.y-last.y)>3)){
+    last={start:last&&x-last.end<=38&&(!road||Math.abs(road.y-last.y)<=3)?last.end:x-5,end:x,alpha:0,y:road?.y,width:road?.width};s.marks.push(last);
    }
-   last.end=x;last.alpha=Math.max(last.alpha,s.slip);
+   last.end=x;last.alpha=Math.max(last.alpha,s.slip**.6*(1-.5*wet));
   }
   for(const p of s.smoke){p.age+=dt;p.x-=p.drift*dt}
-  while(s.smoke.length&&s.smoke[0].age>1.28)s.smoke.shift();
-  s.emit+=Math.max(0,s.slip-.12)*dt*43*s.profile.smoke;
+  while(s.smoke.length&&s.smoke[0].age>life)s.smoke.shift();
+  s.emit+=Math.max(0,s.slip-.12)*dt*(reduce?15:41+30*dump)*s.profile.smoke;
   while(s.emit>=1){
    s.emit--;
    const axle=s.profile.axles[s.nextAxle++ % s.profile.axles.length];
-   s.smoke.push({x,axle,y:road?.y,width:road?.width,age:0,drift:48+Math.random()*95,lift:22+Math.random()*41,
-    r:18+Math.random()*25,alpha:Math.sqrt(s.slip)});
+   s.smoke.push({x,axle,y:road?.y,width:road?.width,age:0,drift:(s.burn?34:62)+Math.random()*110,lift:17+Math.random()*38,
+    r:17+Math.random()*24,alpha:Math.sqrt(s.slip)*(1-.5*wet),turn:Math.random()*6.28,art:s.nextAxle%3});
   }
  }
- let puff;
+ // Three lumpy clouds, lit from above, so the smoke does not look like discs.
+ let puffs;
+ function cloud(seed){
+  const c=document.createElement('canvas');c.width=c.height=128;
+  const g=c.getContext('2d');
+  let n=seed*9301+7;
+  const random=()=>(n=(n*16807)%2147483647)/2147483647;
+  for(let i=0;i<22;i++){
+   const a=random()*6.283,d=random()*30,x=64+Math.cos(a)*d,y=64+Math.sin(a)*d,r=15+random()*(33-d*.35);
+   const tone=y<60?'236,239,243':'176,184,194',f=g.createRadialGradient(x,y,0,x,y,r);
+   f.addColorStop(0,'rgba('+tone+',.30)');f.addColorStop(.55,'rgba('+tone+',.15)');f.addColorStop(1,'rgba('+tone+',0)');
+   g.fillStyle=f;g.fillRect(x-r,y-r,2*r,2*r);
+  }
+  return c;
+ }
  function smoke(ctx,s,cx,y,axle,offset,width){
   if(!s.smoke.length)return;
-  if(!puff){
-   puff=document.createElement('canvas');puff.width=puff.height=96;
-   const g=puff.getContext('2d'),fade=g.createRadialGradient(48,48,0,48,48,48);
-   fade.addColorStop(0,'#e1e4e8');fade.addColorStop(.46,'#c8cdd480');fade.addColorStop(1,'#adb6c000');
-   g.fillStyle=fade;g.fillRect(0,0,96,96);
-  }
+  puffs??=[cloud(3),cloud(11),cloud(29)];
   ctx.save();
   for(const p of s.smoke){
    if(p.axle!==axle)continue;
-   const a=p.age/1.28,r=10+p.r*Math.sqrt(a)*2.3;
-   ctx.globalAlpha=.36*p.alpha*(1-a)*(1-a);
-   ctx.drawImage(puff,cx+offset*(p.width??width)+p.x-r,(p.y??y)-6-p.age*p.lift-r*.75,2*r,1.55*r);
+   const a=p.age/life,r=radius(p);
+   ctx.save();
+   ctx.globalAlpha=.78*p.alpha*Math.min(1,p.age*14)*(1-a)**1.5;
+   ctx.translate(cx+offset*(p.width??width)+p.x,(p.y??y)-4-p.age*p.lift-r*.34);
+   ctx.scale(1,.74);ctx.rotate((p.turn||0)+p.age*.5);
+   ctx.drawImage(puffs[p.art||0],-r,-r,2*r,2*r);
+   ctx.restore();
   }
   ctx.restore();
  }
+ // Two tracks: the tyre on this side and the one on the far side of the car.
  function rubber(ctx,s,origin,y,offset,width){
   ctx.save();
-  ctx.fillStyle='#100f0e';
+  ctx.fillStyle='#0b0a0a';
   for(const m of s.marks){
-   const start=origin+offset*(m.width??width)+m.start,ground=m.y??y;
-   ctx.globalAlpha=.42*m.alpha;
-   ctx.fillRect(start,ground-3,m.end-m.start+3,5);
-   ctx.globalAlpha*=.46;
-   ctx.fillRect(start-2,ground+3,m.end-m.start+5,1.4);
+   const start=origin+offset*(m.width??width)+m.start,ground=m.y??y,long=Math.max(7,m.end-m.start);
+   ctx.globalAlpha=.66*m.alpha;
+   ctx.fillRect(start,ground-3,long,5);
+   ctx.globalAlpha=.26*m.alpha;
+   ctx.fillRect(start,ground-5,long,9);
+   ctx.globalAlpha=.44*m.alpha;
+   ctx.fillRect(start+5,ground-19,long,4);
   }
   ctx.restore();
+ }
+ /* The shove of a dumped clutch. The car jumps ahead of the camera, which
+    then catches up. Only the picture moves: distance and time do not. */
+ function shove(s){
+  return s&&s.age<3?s.kick*(1-Math.exp(-15*s.age))*Math.exp(-2.4*s.age):0;
  }
  let pool,beam,lens;
  function prepareLights(){
@@ -135,6 +163,6 @@ const GearLineLaunch=(()=>{
   ctx.drawImage(lens,x-32*size,y-32*size,64*size,64*size);ctx.restore();
  }
  const lamp=id=>profiles[id]?.lamp;
- return {create,step,smoke,rubber,lights,lamp};
+ return {create,step,smoke,rubber,shove,lights,lamp,life,radius};
 })();
 if(typeof module!=='undefined')module.exports=GearLineLaunch;

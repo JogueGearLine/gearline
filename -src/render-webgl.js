@@ -426,9 +426,9 @@
  function vapor(f,fx,origin,y,model,width){
   if(!f?.q.vapor)return;
   for(const p of fx?.smoke??[]){
-   const age=p.age/1.28,r=10+p.r*Math.sqrt(age)*2.3;
+   const age=p.age/GearLineLaunch.life,r=GearLineLaunch.radius(p);
    const x=origin+(.5-model.wheels[p.axle].axle/model.width)*(p.width??width)+p.x;
-   f.clouds.push([x,(p.y??y)-6-p.age*p.lift,r,r*.8,[.78,.83,.88],.064*p.alpha*(1-age)**1.5,age+.2*(p.axle%2)]);
+   f.clouds.push([x,(p.y??y)-6-p.age*p.lift,r,r*.8,[.78,.83,.88],.085*p.alpha*(1-age)**1.5,age+.2*(p.axle%2)]);
   }
  }
  function finish(f){

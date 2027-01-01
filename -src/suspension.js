@@ -22,23 +22,27 @@ const GearLineSuspension=(()=>{
  function create(){
   return {
    z:[0,0],v:[0,0],rest:0,ready:false,speed:0,follow:0,pull:0,rpm:0,x:0,gear:0,gas:false,
-   shiftAge:9,shiftSign:0,hold:0,shiftPower:0,pedalAge:9,pedal:0,acc:0,
-   out:{axles:[{wheel:0},{wheel:0}],heave:0,pitch:0,front:0,rear:0}
+   shiftAge:9,shiftSign:0,hold:0,shiftPower:0,pedalAge:9,pedal:0,acc:0,launchAge:9,launchPower:0,
+   out:{axles:[{wheel:0},{wheel:0}],heave:0,pitch:0,front:0,rear:0,shove:0}
   };
  }
  function settle(s){
-  s.z[0]=s.z[1]=s.v[0]=s.v[1]=0;s.rest=0;s.shiftAge=s.pedalAge=9;s.acc=s.pull=0;s.ready=false;
+  s.z[0]=s.z[1]=s.v[0]=s.v[1]=0;s.rest=0;s.shiftAge=s.pedalAge=s.launchAge=9;s.acc=s.pull=0;s.ready=false;
  }
  /* drive: {speed km/h, gear, rpm, gas, brake, lowered, steer -1..1, x, ground}
     x is the car centre in road pixels. surface(x,ground) returns px, positive = dip. */
  function step(s,model,dt,width,drive,surface,rough=1){
-  const spec=cars[model.id]||cars.gol;
+  const spec=cars[model.id]||cars.gol,low0=drive.lowered;
   const scale=width/model.width;
   const front=(model.width/2-model.wheels[0].axle)*scale;
   const rear=(model.width/2-model.wheels[1].axle)*scale;
   if(s.ready&&(Math.abs(drive.speed-s.speed)>45||drive.x<s.x-60))settle(s);
   if(!s.ready){
    s.ready=true;s.speed=s.follow=drive.speed;s.rpm=drive.rpm||0;s.x=drive.x;s.gear=drive.gear;s.gas=drive.gas;
+  }
+  // Clutch dropped with the revs up: the driveline winds up and the body bucks.
+  if(drive.gas&&!drive.brake&&drive.speed<6&&drive.gear>0&&(s.gear===0||!s.gas)){
+   s.launchAge=0;s.launchPower=spec.bite*(low0?.72:1)*clamp(.55+(drive.rpm||0)/9000,.55,1.15);
   }
   if(drive.gear!==s.gear){
    // Clutch in, torque gone, then the next gear bites. A cut in torque only
@@ -67,7 +71,7 @@ const GearLineSuspension=(()=>{
    // Two low-passes hide the 50 Hz staircase of the race physics.
    s.follow+=(speed-s.follow)*(STEP*13);
    s.pull+=((speed-s.follow)*13/3.6-s.pull)*(STEP*20);
-   s.shiftAge+=STEP;s.pedalAge+=STEP;
+   s.shiftAge+=STEP;s.pedalAge+=STEP;s.launchAge+=STEP;
    const held=s.hold*.72*clamp((.62-s.shiftAge)/.25,0,1);
    const jolt=s.shiftPower*(s.shiftSign>0?1.5*hump(s.shiftAge,.2,.42):s.shiftSign*3*hump(s.shiftAge,.1,.34));
    const acc=(drive.gas&&!drive.brake?Math.max(s.pull,held):s.pull)+jolt+s.pedal*hump(s.pedalAge,0,.16);
@@ -95,6 +99,12 @@ const GearLineSuspension=(()=>{
   o.front=s.z[0];o.rear=s.z[1];
   o.heave=(s.z[0]+s.z[1])/2*scale;
   o.pitch=(s.z[1]-s.z[0])/(model.wheels[1].axle-model.wheels[0].axle);
+  o.shove=0;
+  if(s.launchAge<1.4){
+   // Nose up and back, then forward, dying out in under a second.
+   const t=s.launchAge,wave=s.launchPower*Math.exp(-4.1*t)*Math.sin(2*Math.PI*3.9*t);
+   o.pitch+=.036*wave;o.shove=-15*wave*scale;o.heave-=9*Math.abs(wave)*scale;
+  }
   return o;
  }
  // Race drivers are objects that live for one run. Shared-road pilots are
