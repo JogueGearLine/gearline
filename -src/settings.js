@@ -88,6 +88,7 @@ const GearLineSettings=(()=>{
   // of its own, so only the player's choice turns it off, not the system one.
   get motionBlur(){return quality!=='low'&&values.motion!=='off'},
   get scale(){return Number(values.scale)/100},
+  get fps(){return values.fps},
   // 'off' | 'low' | 'high'. Automatic values follow the quality preset.
   get shadows(){return level('shadows')},
   get reflections(){return level('reflections')},

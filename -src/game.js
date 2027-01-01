@@ -875,10 +875,10 @@ function vehicle(ctx,cx,ground,width,angle,tilt,braking=false,remote=null,speed=
  ctx.restore();
  ctx.restore();
 }
-function resizeDrawingBuffer(canvas,width,height,displayScale,maxPixels=2400000){
+function resizeDrawingBuffer(canvas,width,height,displayScale,maxPixels=2400000,pace=1){
  const density=Math.min(window.devicePixelRatio||1,2);
  const budgetScale=Math.sqrt(Math.min(maxPixels,GearLineSettings.pixels)/(width*height));
- const scale=Math.min(budgetScale,Math.max(1,displayScale*density))*(GearLineSettings.scale||1);
+ const scale=Math.min(budgetScale,Math.max(1,displayScale*density))*(GearLineSettings.scale||1)*pace;
  const pixelWidth=Math.round(width*scale),pixelHeight=Math.round(height*scale);
  if(canvas.width!==pixelWidth)canvas.width=pixelWidth;
  if(canvas.height!==pixelHeight)canvas.height=pixelHeight;
@@ -1216,6 +1216,36 @@ function updateDuelDiagnostics(now,frameMs){
 // significa nada.
 let physicsAccumulator=0;
 
+/* A phone that cannot hold the frame rate gets a smaller road canvas, one step
+   at a time. If a step does not help (a 30 Hz screen, battery saving), the
+   sharpness comes back and the watch stops until the graphics choices change. */
+const roadPace={scale:1,slow:0,sum:0,count:0,before:0,done:false};
+function resetRoadPace(){Object.assign(roadPace,{scale:1,slow:0,sum:0,count:0,before:0,done:false})}
+function nextRoadPace(p,ms){
+ if(p.done||!(ms>0)||ms>250)return p.scale;
+ if(p.before){
+  // Let the resize settle, then compare the average of a second of frames.
+  if(++p.count>10)p.sum+=ms;
+  if(p.count<70)return p.scale;
+  const now=p.sum/60;
+  if(now>p.before*.92){p.scale=p.scale<.7?.8:1;p.done=true}
+  else if(p.scale<.7)p.done=true;
+  p.before=p.slow=p.sum=p.count=0;
+  return p.scale;
+ }
+ if(ms>26){p.slow++;p.sum+=ms;p.count++}
+ else if(p.slow>0){p.slow=Math.max(0,p.slow-.5);if(!p.slow)p.sum=p.count=0}
+ if(p.slow>=40){
+  p.before=p.sum/p.count;p.scale=p.scale===1?.8:.64;p.slow=p.sum=p.count=0;
+ }
+ return p.scale;
+}
+function watchRoadPace(ms){
+ if(paused||GearLineSettings.fps==='30')return;
+ const scale=roadPace.scale;
+ if(nextRoadPace(roadPace,ms)!==scale)updateRoadResolution(roadCanvas.clientWidth,roadCanvas.clientHeight);
+}
+
 function loop(t){
  if(!running)return;
  // A skipped frame leaves "last" alone, so the fixed physics steps still add up.
@@ -1223,6 +1253,7 @@ function loop(t){
  const frameMs=Math.max(0,t-last);
  const dt=Math.min(.1,frameMs/1000);
  last=t;
+ watchRoadPace(frameMs);
  if(!paused){
   if(onlineRace)updateOnlineRace(t,dt);
   else{
@@ -1792,7 +1823,7 @@ function updateRoadResolution(width,height){
  roadWidth=(wideTrack.matches||touchLandscape.matches)?Math.round(width*roadHeight/height):1000;
  const displayScale=Math.min(width/roadWidth,height/roadHeight);
  const maxPixels=isTouchDuel()?mobileDuelPixelBudget:freeConnection&&touchDisplay.matches?950000:undefined;
- resizeDrawingBuffer(roadCanvas,roadWidth,roadHeight,displayScale,maxPixels);
+ resizeDrawingBuffer(roadCanvas,roadWidth,roadHeight,displayScale,maxPixels,roadPace.scale);
  measureStreetFrame();
  measureAvenueFrame();
 }
@@ -1800,6 +1831,7 @@ const roadViewport=new ResizeObserver(([{contentRect}])=>{
  updateRoadResolution(contentRect.width,contentRect.height);
 });
 roadViewport.observe(roadCanvas.parentElement);
+window.addEventListener('gearline-graphics',resetRoadPace);
 window.addEventListener('gearline-graphics',resizeGameViews);
 window.addEventListener('resize',resizeGameViews);
 function resizeGameViews(){
