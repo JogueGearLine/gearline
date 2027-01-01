@@ -13,7 +13,7 @@ let data,mode='free',running=false,paused=false,raf=0,last=0,car={speed:0,rpm:90
 function freshPeugeotSetup(){
  return {upgrades:{tune:false,nitro:false,exhaust:false,backfire:false,lowered:false,shortGearing:false,turbo:false},ownedUpgrades:{}};
 }
-const vehicleSetupKeys={peugeot206:'peugeotSetup',astra:'astraSetup',chevette:'chevetteSetup',lancer:'lancerSetup',kadett:'kadettSetup',civic:'civicSetup'};
+const vehicleSetupKeys={peugeot206:'peugeotSetup',astra:'astraSetup',chevette:'chevetteSetup',lancer:'lancerSetup',kadett:'kadettSetup',civic:'civicSetup',opala:'opalaSetup'};
 const loanedGolSetup={upgrades:{engineLevel:3,transmissionLevel:3,tireLevel:3,turboLevel:2}};
 const raceCountdownSeconds=3;
 const tutorialCashReward=1000;
@@ -24,7 +24,7 @@ function activeSetup(){
  const key=vehicleSetupKeys[data.vehicleId];
  return key?(data[key]??=freshPeugeotSetup()):data;
 }
-function fresh(name){return {name,cash:20000,usd:10,ownedVehicles:[],carBests:{},campaignCompleted:0,races:0,tutorialSeen:false,tutorialCompleted:false,wins:0,best:null,best600:null,maxSpeed:0,xp:0,color:0,peugeotColor:0,astraColor:0,chevetteColor:0,lancerColor:0,kadettColor:0,civicColor:0,vehicleId:null,peugeotSetup:freshPeugeotSetup(),astraSetup:freshPeugeotSetup(),chevetteSetup:freshPeugeotSetup(),lancerSetup:freshPeugeotSetup(),kadettSetup:freshPeugeotSetup(),civicSetup:freshPeugeotSetup(),upgrades:{tune:false,nitro:false,exhaust:false,backfire:false,lowered:false,shortGearing:false}}}
+function fresh(name){return {name,cash:20000,usd:10,ownedVehicles:[],carBests:{},campaignCompleted:0,races:0,tutorialSeen:false,tutorialCompleted:false,wins:0,best:null,best600:null,maxSpeed:0,xp:0,color:0,peugeotColor:0,astraColor:0,chevetteColor:0,lancerColor:0,kadettColor:0,civicColor:0,opalaColor:0,vehicleId:null,peugeotSetup:freshPeugeotSetup(),astraSetup:freshPeugeotSetup(),chevetteSetup:freshPeugeotSetup(),lancerSetup:freshPeugeotSetup(),kadettSetup:freshPeugeotSetup(),civicSetup:freshPeugeotSetup(),opalaSetup:freshPeugeotSetup(),upgrades:{tune:false,nitro:false,exhaust:false,backfire:false,lowered:false,shortGearing:false}}}
 async function toggleDrivingFullscreen(automatic=false){
  const driving=$('driving');
  const status=$('mobileDisplayStatus');
@@ -454,7 +454,9 @@ function darkPaintCoverage(id,mask,pixels,w,h){
   chevette:[[0,324,103,412],[1440,316,1599,423],[0,418,1599,449]],
   kadett:[[0,284,110,387],[1473,343,1599,416],[1496,457,1550,504],[924,412,1096,438]],
   lancer:[[0,249,182,354],[1316,329,1575,406],[1420,441,1530,510],[949,218,1039,267],[1030,319,1110,364]],
-  civic:[[0,255,174,379],[1350,308,1575,405],[989,210,1085,271],[478,420,598,480]]
+  civic:[[0,255,174,379],[1350,308,1575,405],[989,210,1085,271],[478,420,598,480]],
+  // Chrome: lamps and bumpers, window frame, handle, sill and lower strips.
+  opala:[[0,338,110,476],[1482,352,1599,484],[350,158,1125,324],[636,324,728,366],[0,488,250,520],[1425,500,1545,524],[500,506,1185,523]]
  }[id]||[];
  // All current Blender layers have a transparent border wider than this radius.
  const near=(i,step)=>{
@@ -613,7 +615,19 @@ const civic={
  wheels:preparedWheels(refreshedCarSprites.civic.frontWheel,refreshedCarSprites.civic.rearWheel,civicSpriteSpec.axles),
  enginePitch:1.09
 };
-const vehicles={gol,peugeot206:peugeot,astra,chevette,lancer,kadett,civic};
+const opalaSpriteSpec=refreshedCarSpecs.opala;
+const opala={
+ id:'opala',name:'CHEVROLET OPALA CUPÊ',shortName:'OPALA 4.1',chip:'OPALA 4.1',
+ detail:'4.1 seis cilindros / tração traseira / 5 marchas',weight:'1.200 kg',
+ traction:'Traseira',colorKey:'opalaColor',power:171,...vehiclePhysics.opala,
+ body:refreshedCarSprites.opala.body,mask:refreshedCarSprites.opala.mask,
+ paint:{},width:opalaSpriteSpec.width,height:opalaSpriteSpec.height,diameter:opalaSpriteSpec.diameter,axleY:opalaSpriteSpec.axleY,
+ exhaustX:opalaSpriteSpec.exhaust[0],exhaustY:opalaSpriteSpec.exhaust[1],pipeHeight:24,
+ brake:ctx=>drawNewBrakeLight(ctx,...opalaSpriteSpec.tailLight),
+ wheels:preparedWheels(refreshedCarSprites.opala.frontWheel,refreshedCarSprites.opala.rearWheel,opalaSpriteSpec.axles),
+ enginePitch:.8
+};
+const vehicles={gol,peugeot206:peugeot,astra,chevette,lancer,kadett,civic,opala};
 for(const [id,layers] of Object.entries(refreshedCarSprites)){
  for(const image of new Set(Object.values(layers)))image.addEventListener('load',()=>{
   vehicles[id].paint.color=null;
@@ -629,7 +643,8 @@ const dealerPrices={
  chevette:{price:13500,currency:'cash'},
  lancer:{price:500,currency:'usd'},
  kadett:{price:22000,currency:'cash'},
- civic:{price:35000,currency:'cash'}
+ civic:{price:35000,currency:'cash'},
+ opala:{price:45000,currency:'cash'}
 };
 const dealerCurrencies={
  cash:{format:formatCash,unlimited:()=>accounts?.unlimitedCash===true},
@@ -647,6 +662,7 @@ const civicPublished=()=>window.GEARLINE_CIVIC_AVAILABLE===true;
 // waiting for an image that would never arrive.
 function ensureVehicleAssets(model){
  if(model&&model.id==='civic'&&typeof loadCivicAssets==='function')loadCivicAssets();
+ if(model?.id==='opala')loadRefreshedLayers('opala');
 }
 function applyVehicleFlags(){
  const published=civicPublished();
@@ -2056,7 +2072,7 @@ function drawPilotTag(ctx,pilot,x,ground,width,model,viewportWidth){
 }
 
 // Right-hand transparent padding of each 1600 px Blender body at the bumper.
-const bumperInset={gol:31,peugeot206:72,astra:23,chevette:41,lancer:68,civic:29,kadett:40};
+const bumperInset={gol:31,peugeot206:72,astra:23,chevette:41,lancer:68,civic:29,kadett:40,opala:12};
 function bumperOffset(model,width){
  return (bumperInset[model.id]||0)*width/1600;
 }

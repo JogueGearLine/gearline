@@ -72,6 +72,17 @@ const refreshedCarSpecs={
   driverPath:'-Assets/Veículos/-Kadett/-Blender/piloto.png',
   width:1600,height:660,sill:550,diameter:234,axleY:513,axles:[322,1275],
   exhaust:[1521,524],tailLight:[1508,334,13,16],wheelCanvas:256
+ },
+ opala:{
+  bodyPath:'-Assets/Veículos/-Opala/-Blender/carroceria-vao-aberto.png',
+  maskPath:'-Assets/Veículos/-Opala/-Blender/mascara-pintura.png',
+  wheelPath:'-Assets/Veículos/-Opala/-Blender/roda.png',
+  brakePath:'-Assets/Veículos/-Opala/-Blender/disco.png',
+  caliperPath:'-Assets/Veículos/-Opala/-Blender/pinca.png',
+  driverPath:'-Assets/Veículos/-Opala/-Blender/piloto.png',
+  drumPath:'-Assets/Veículos/-Opala/-Blender/tambor.png',
+  width:1600,height:660,sill:524,diameter:224,axleY:518,axles:[299,1226],
+  exhaust:[1521,503],tailLight:[1565,381,6,24],wheelCanvas:256,lazy:true
  }
 };
 

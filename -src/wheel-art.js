@@ -1,6 +1,6 @@
 const GearLineWheelArt=(()=>{
  const wheels=new Image(),brakes=new Image();
- const rows=['gol','peugeot206','astra','chevette','lancer','kadett','civic'];
+ const rows=['gol','peugeot206','astra','chevette','lancer','kadett','civic','opala'];
  const finishes=[
   {name:'Grafite',color:'#494f55'},
   {name:'Vermelho',color:'#d72b23'},
@@ -65,7 +65,7 @@ const GearLineWheelArt=(()=>{
  // then where the rubber starts and ends.
  const wheelGeometry={
   gol:[5,64,104,178,246],peugeot206:[5,59,104,189,246],astra:[8,64,104,179,246],
-  chevette:[10,82,121,164,222],lancer:[5,84,131,197,242],kadett:[6,70,117,174,234],civic:[5,72,121,187,246]
+  chevette:[10,82,121,164,222],lancer:[5,84,131,197,242],kadett:[6,70,117,174,234],civic:[5,72,121,187,246],opala:[5,82,121,153,224]
  };
  // Cache angular exposures across one spoke interval, never the caliper.
  // Each pass averages two turned copies of the last one: five passes make 32

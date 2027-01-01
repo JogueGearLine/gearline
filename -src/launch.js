@@ -12,6 +12,7 @@ const GearLineLaunch=(()=>{
   kadett:    {axles:[0],  lamp:[1515,383],pitch:.021,spin:1.02,smoke:1.02},
   civic:     {axles:[0],  lamp:[1522,381],pitch:.018,spin:1.03,smoke:.98},
   chevette:  {axles:[1],  lamp:[1521,392],pitch:.025,spin:1.07,smoke:1.12},
+  opala:     {axles:[1],  lamp:[1565,381],pitch:.026,spin:1.12,smoke:1.22},
   lancer:    {axles:[0,1],lamp:[1474,367],pitch:.016,spin:.78, smoke:1.34}
  };
  function create(id='gol',free=false){

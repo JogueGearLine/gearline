@@ -7,7 +7,9 @@ const GearLineEngine = (() => {
   chevette:{body:1.13,edge:.67,idle:20,tube:142},
   lancer:{body:.91,edge:1.01,idle:6,tube:232},
   kadett:{body:1.05,edge:.78,idle:12,tube:174},
-  civic:{body:.71,edge:1.13,idle:5,tube:247}
+  civic:{body:.71,edge:1.13,idle:5,tube:247},
+  // Straight six: three firings per turn, long pipe and a lumpy, deep idle.
+  opala:{body:1.16,edge:.6,idle:11,tube:118,cylinders:6,decay:.34,notch:.42,air:960}
  };
 
  // Astra 2.0 8V. Model a repeating four-stroke cycle at 3000 rpm.
