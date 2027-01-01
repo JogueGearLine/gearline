@@ -193,7 +193,7 @@ for(const file of files.filter(relative=>relative.startsWith('-src/')&&relative.
  for(const match of source.matchAll(/['"`](-Sounds\/[^'"`]+)['"`]/g))expected.add(match[1]);
 }
 for(const file of files.filter(relative=>relative.endsWith('.css'))){
- for(const match of fs.readFileSync(path.join(output,file),'utf8').matchAll(/url\(['"]?\.\.\/(-Assets\/[^'")]+)/g))expected.add(match[1]);
+ for(const match of fs.readFileSync(path.join(output,file),'utf8').matchAll(/url\(['"]?\.\.\/(-Assets\/[^'")?]+)/g))expected.add(match[1]);
 }
 const missing=[...expected].filter(relative=>!excluded.some(prefix=>relative.startsWith(prefix)))
  .filter(relative=>!fs.existsSync(path.join(output,relative))).sort();

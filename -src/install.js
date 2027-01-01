@@ -3,7 +3,7 @@
  /* Opening screen. It covers the page until the game is usable: every file of
     the page has arrived and the saved session was checked. It can't be skipped,
     so it also can't get stuck: a slow connection still lets the pilot in. */
- const shortest=1600,longest=15000;
+ const shortest=2400,longest=15000;
  function opening(){
   const dialog=document.getElementById('glOpening');
   if(!dialog?.showModal||window.top!==window)return;

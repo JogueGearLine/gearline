@@ -1,18 +1,24 @@
 /* Opening screen */
-#glOpening{position:fixed;inset:0;margin:0;padding:0;border:0;width:100%;height:100%;max-width:none;max-height:none;overflow:hidden;background:#1a1226;color:#fff;outline:0;transition:opacity .36s ease-out}
-#glOpening[open]{display:grid;place-items:center}
-#glOpening::backdrop{background:#0b0d12}
+#glOpening{position:fixed;inset:0;margin:0;padding:0;border:0;width:100%;height:100%;max-width:none;max-height:none;overflow:hidden;background:#07090c;color:#fff;outline:0;transition:opacity .36s ease-out}
+#glOpening::backdrop{background:#07090c}
 #glOpening.out{opacity:0}
-#glOpening .view{position:absolute;inset:0;background:url('../-Assets/-Brand/abertura-gearline.webp') 50% 42%/cover no-repeat;animation:gl-push 14s cubic-bezier(.2,.6,.3,1) both}
-#glOpening::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 75% 70% at 50% 46%,#0b0d1200 30%,#0b0d12b8);pointer-events:none}
-#glOpening .logo{position:relative;z-index:1;width:min(56vw,92vh,640px);height:auto;margin-bottom:5vh;filter:drop-shadow(0 10px 26px #0b0d12b0);animation:gl-logo .7s cubic-bezier(.16,1,.3,1) both}
-#glOpening .bar{position:absolute;z-index:1;left:50%;bottom:max(9vh,calc(env(safe-area-inset-bottom) + 34px));width:min(46vw,420px);height:5px;margin-left:calc(min(46vw,420px)/-2);border-radius:5px;background:#0b0d1299;overflow:hidden}
+/* Always 16:9 and always covering the screen, so the lights stay on the cars. */
+#glOpening .view{position:absolute;left:50%;top:50%;width:max(100vw,177.78vh);height:max(100vh,56.25vw);margin:calc(max(100vh,56.25vw)/-2) 0 0 calc(max(100vw,177.78vh)/-2);background:url('../-Assets/-Brand/abertura-gearline.webp?v=34') center/100% 100% no-repeat;transform-origin:50% 40%;animation:gl-push 12s cubic-bezier(.2,.6,.3,1) both}
+#glOpening .lights,#glOpening .smoke{position:absolute;inset:0;mix-blend-mode:screen}
+#glOpening .lights{background:radial-gradient(circle at 8.5% 48%,#ff2a12b8,#ff1a0a00 9%),radial-gradient(circle at 29% 48%,#ff2a12b8,#ff1a0a00 9%),radial-gradient(circle at 72% 45%,#ff2a12b8,#ff1a0a00 9%),radial-gradient(circle at 94.5% 45%,#ff2a12b8,#ff1a0a00 9%),radial-gradient(ellipse 9% 20% at 29% 82%,#ff22105c,#ff1a0a00),radial-gradient(ellipse 9% 20% at 71% 82%,#ff22105c,#ff1a0a00);animation:gl-rev 1.5s ease-in-out infinite}
+#glOpening .smoke{background:radial-gradient(ellipse 22% 15% at 12% 68%,#ffb9a04d,#ffb9a000),radial-gradient(ellipse 18% 12% at 30% 66%,#ffd2c03d,#ffd2c000),radial-gradient(ellipse 20% 14% at 72% 64%,#ffd2c03d,#ffd2c000),radial-gradient(ellipse 22% 15% at 92% 66%,#ffb9a04d,#ffb9a000);animation:gl-smoke 3.4s ease-out infinite}
+#glOpening::after{content:'';position:absolute;inset:0;background:linear-gradient(0deg,#07090ce6,#07090c80 24%,#07090c00 48%);pointer-events:none}
+#glOpening .logo{position:absolute;z-index:1;left:50%;bottom:calc(max(5vh,env(safe-area-inset-bottom)) + 5vh + 12px);width:min(40vw,76vh,560px);height:auto;translate:-50%;filter:drop-shadow(0 8px 22px #000c);animation:gl-logo .55s cubic-bezier(.16,1,.3,1) .12s both}
+#glOpening .bar{position:absolute;z-index:1;left:50%;bottom:max(5vh,env(safe-area-inset-bottom));translate:-50%;width:min(52vw,520px);height:5px;border-radius:5px;background:#ffffff2e;overflow:hidden}
 #glOpening .bar i{display:block;height:100%;border-radius:5px;background:#c2ff17;transform:scaleX(.03);transform-origin:left;transition:transform .7s cubic-bezier(.2,.7,.3,1)}
-@media(orientation:portrait){#glOpening .logo{width:min(80vw,440px)}#glOpening .bar{width:62vw;margin-left:-31vw}}
-@keyframes gl-push{from{transform:scale(1.09)}to{transform:scale(1)}}
-@keyframes gl-logo{from{transform:scale(1.14);opacity:0}to{transform:none;opacity:1}}
-html[data-motion=off] #glOpening :is(.view,.logo){animation:none}
-@media(prefers-reduced-motion:reduce){#glOpening :is(.view,.logo){animation:none}}
+@media(orientation:portrait){#glOpening .logo{width:min(78vw,440px);bottom:13vh}#glOpening .bar{width:66vw;bottom:8vh}}
+@keyframes gl-push{from{transform:scale(1.1)}to{transform:scale(1)}}
+@keyframes gl-logo{from{transform:scale(1.3);opacity:0}to{transform:none;opacity:1}}
+@keyframes gl-rev{0%,100%{opacity:.25}12%{opacity:1}24%{opacity:.45}38%{opacity:.95}70%{opacity:.4}}
+@keyframes gl-smoke{0%{transform:scale(.96) translateY(2%);opacity:0}35%{opacity:1}100%{transform:scale(1.1) translateY(-5%);opacity:0}}
+html[data-motion=off] #glOpening :is(.view,.lights,.smoke,.logo){animation:none}
+@media(prefers-reduced-motion:reduce){#glOpening :is(.view,.lights,.smoke,.logo){animation:none}}
+html[data-motion=off] #glOpening .smoke{display:none}
 
 /* On the way into a race */
 #glLoad{position:fixed;inset:0;z-index:9000;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;background:#05090c;color:#fff;opacity:0;visibility:hidden;transition:opacity .22s,visibility 0s .22s}
