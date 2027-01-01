@@ -790,6 +790,9 @@ function vehicle(ctx,cx,ground,width,angle,tilt,braking=false,remote=null,speed=
  ctx.translate(cx,ground);
  ctx.scale(-scale,scale);
  ctx.translate(-center,-(axleY+diameter/2));
+ // Nose in the air: the whole car turns around the rear hub.
+ const lift=fx?.lift||0;
+ if(lift){ctx.translate(wheels[1].axle,axleY);ctx.rotate(lift);ctx.translate(-wheels[1].axle,-axleY)}
  const motionEffects=!steady&&!reducedMotion.matches;
  const caliperColor=remote?.caliperColor??(remote||loanedTraining?undefined:data.caliperColors?.[model.id]);
  const vibration=motionEffects&&rpm>1200?(Math.random()-.5)*Math.min(2,(rpm/model.maxRpm)*3):0;
@@ -809,7 +812,8 @@ function vehicle(ctx,cx,ground,width,angle,tilt,braking=false,remote=null,speed=
   const sprite=ready(wheel.image)?wheel:wheels[0];
   const scaleX=diameter/sprite.tireWidth,scaleY=diameter/sprite.tireHeight;
   ctx.save();
-  ctx.translate(wheel.axle,axleY+(suspension?.axles[index].wheel||0)/scale);
+  const hop=fx?.hop&&fx.profile.axles.includes(index)?-9*fx.hop:0;
+  ctx.translate(wheel.axle,axleY+hop+(suspension?.axles[index].wheel||0)/scale);
   // Projected travel applies to both axles. Only driven wheels add slip.
   const roll=fx&&!fx.free?2*(raceCourseCarX((remote||car).dist,width)+width/2)/(diameter*scale):angle;
   const driven=fx?.profile.axles.includes(index);
@@ -1198,20 +1202,28 @@ function loop(t){
  if(launchFx){
   const setup=activeSetup().upgrades;
   const gas=Boolean(keys.w||keys.arrowup||touch.throttle);
+  if(mode==='race')launchFx.power??=GearLineRacePhysics.launchPower(setup,selectedVehicle());
   if(!paused)GearLineLaunch.step(launchFx,dt,car,gas,brakePressed(),countdown>0,
    stageLevel(setup,'tireLevel','tires',3),setup.lowered,racePixelsPerMeter,reducedMotion.matches,
    launchFx.free?freeRoadGeometry():null,GearLineWeather.state.wet);
   if(launchFx.launches!==launchFx.heard){
    if(launchFx.heard!==undefined||launchFx.launches){
-    GearLineAudio.play('clutch',{amount:.55+.45*launchFx.kick,rate:.94+Math.random()*.12,driving:true});
+    GearLineAudio.play('clutch',{amount:Math.min(1,.5+.45*launchFx.kick),rate:.94+Math.random()*.12,driving:true});
     GearLineSettings.vibrate(38);
    }
    launchFx.heard=launchFx.launches;
   }
+  // Front wheels back on the ground after a wheelie.
+  if(launchFx.landed>(launchFx.touch||0)){
+   GearLineAudio.play('landing',{amount:.45+.55*launchFx.landed,rate:.95+Math.random()*.1,driving:true});
+   GearLineSettings.vibrate(26);
+  }
+  launchFx.touch=launchFx.landed;
   let squeal=launchFx.slip;
   if(rival&&mode==='race'){
    if(rivalLaunch?.run!==rival)rivalLaunch={run:rival,fx:GearLineLaunch.create(rival.model.id)};
    const other=rivalLaunch.fx;
+   if(other)other.power??=GearLineRacePhysics.launchPower(rival.upgrades||{},rival.model);
    if(other&&!paused){
     const gone=countdown<=0&&rival.finishTime===null;
     GearLineLaunch.step(other,dt,rival,gone&&rival.braking!==true,rival.braking===true,countdown>0,
@@ -2023,12 +2035,12 @@ function bumperOffset(model,width){
  return (bumperInset[model.id]||0)*width/1600;
 }
 // The outlet is measured on the stock sprite, in the mirrored body coordinates.
-function tailpipeAt(model,x,ground,width,pose,tilt,drop){
+function tailpipeAt(model,x,ground,width,pose,tilt,drop,lift=0){
  const scale=width/model.width,dx=model.exhaustX-model.width/2,dy=model.exhaustY-model.axleY;
- return {
-  x:x-scale*(Math.cos(tilt)*dx-Math.sin(tilt)*dy),
-  y:ground+(pose?.heave||0)+scale*(Math.sin(tilt)*dx+Math.cos(tilt)*dy-model.diameter/2+drop),
-  angle:-tilt
+ return {...GearLineLaunch.raise(model,x,ground,width,lift,
+   x-scale*(Math.cos(tilt)*dx-Math.sin(tilt)*dy),
+   ground+(pose?.heave||0)+scale*(Math.sin(tilt)*dx+Math.cos(tilt)*dy-model.diameter/2+drop)),
+  angle:-tilt-lift
  };
 }
 function drawRoad(t,dt){GearLineRoadLife.present(paintRoad,t,dt)}
@@ -2125,9 +2137,9 @@ function paintRoad(t,dt){
    const rivalFx=rivalLaunch?.run===rival?rivalLaunch.fx:null;
    const rivalRoad=rivalX-raceCourseCarX(rival.dist,rivalWidth)-rivalWidth/2;
    if(rivalFx)for(const axle of rivalFx.profile.axles)GearLineLaunch.rubber(x,rivalFx,rivalRoad,rivalGround,.5-rival.model.wheels[axle].axle/rival.model.width,rivalWidth);
-   GearLineNitro.draw(x,rival,tailpipeAt(rival.model,rivalX,rivalGround,rivalWidth,poses.rival,poses.rival?.pitch||0,0),rivalGround,rivalWidth,dt,reducedMotion.matches);
+   GearLineNitro.draw(x,rival,tailpipeAt(rival.model,rivalX,rivalGround,rivalWidth,poses.rival,poses.rival?.pitch||0,0,rivalFx?.lift),rivalGround,rivalWidth,dt,reducedMotion.matches);
    vehicle(x,rivalX,rivalGround,rivalWidth,rival.wheelAngle,0,rival.braking===true,rival,rival.speed,rival.rpm,poses.rival,true,null,rivalFx);
-   GearLineRoadLife.lights(x,rival.model,rivalX,rivalGround,rivalWidth,poses.rival,0,0,street);
+   GearLineRoadLife.lights(x,rival.model,rivalX,rivalGround,rivalWidth,poses.rival,0,0,street,rivalFx?.lift);
    if(rivalFx)for(const axle of rivalFx.profile.axles)GearLineLaunch.smoke(x,rivalFx,rivalRoad,rivalGround,axle,.5-rival.model.wheels[axle].axle/rival.model.width,rivalWidth);
    rivalLabel=()=>{
     if(onlineRace)drawPilotTag(x,rival,rivalX,410,rivalWidth,rival.model,w);
@@ -2151,7 +2163,7 @@ function paintRoad(t,dt){
  const suspension=poses.player;
  const tilt=!suspension&&mode==='free'?lateral*.00045:0;
  const bodyTilt=tilt+bodyRake(model)+(suspension?.pitch||0);
- const tailpipe=tailpipeAt(model,cx,ground,width,suspension,bodyTilt,bodyDrop(model));
+ const tailpipe=tailpipeAt(model,cx,ground,width,suspension,bodyTilt,bodyDrop(model),launchFx?.lift);
  const accelerating=Boolean(keys.w||keys.arrowup||touch.throttle);
  if(dt>0)exhaustEffects.update(dt,tailpipe,car.speed,accelerating,car.rpm,Boolean(activeSetup().upgrades.backfire)&&countdown<=0&&car.finishTime===null);
  const roadOrigin=cx-(freeRoad?.scroll??car.dist*racePixelsPerMeter);
@@ -2161,7 +2173,7 @@ function paintRoad(t,dt){
  exhaustEffects.draw(x,tailpipe);
  GearLineNitro.draw(x,car,tailpipe,ground,width,dt,calm);
  vehicle(x,cx,ground,width,wheelAngle,tilt,!paused&&brakePressed(),null,car.speed,car.rpm,suspension,true,null,launchFx);
- GearLineRoadLife.lights(x,model,cx,ground,width,suspension,bodyDrop(model),bodyRake(model),street||!!freeConnection);
+ GearLineRoadLife.lights(x,model,cx,ground,width,suspension,bodyDrop(model),bodyRake(model),street||!!freeConnection,launchFx?.lift);
  GearLineRoadLife.spray(x);
  if(frame)renderer.vapor(frame,launchFx,roadOrigin,ground,model,width);
  if(launchFx)for(const axle of launchFx.profile.axles){

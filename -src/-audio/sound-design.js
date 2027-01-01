@@ -65,17 +65,32 @@ const GearLineSoundDesign = (() => {
    return .92*Math.tanh(knock*1.25+rattle+bark*.34);
   });
  }
- /* Rubber sliding on tarmac: a tone that never holds still, its harmonics, and
-    the stick-slip roughness that separates a squeal from a whistle. */
+ /* Rubber sliding on tarmac. Noise rings through three wandering resonances,
+    so the screech is rough and breathy and never turns into a whistle. Scrub
+    and hiss around it carry the weight of the car. */
  function squeal(seed){
-  let phase=0,second=0,drift=0;
-  return loopNoise(2.3,seed,(t,n,l,b)=>{
-   drift+=.0016*(n-drift);
-   const f=905+95*Math.sin(5.1*t)+52*Math.sin(13.7*t+1)+1500*drift+70*l;
-   phase+=f/rate;second+=f*1.187/rate;
-   const grain=.62+.38*Math.tanh(3*sine(73*t+.6*sine(9*t))+2.2*b);
-   const tone=sine(phase)*.5+sine(2*phase)*.27+sine(3*phase)*.13+sine(second)*.33+sine(2*second)*.13;
-   return Math.tanh((tone*grain+(n-b)*.17+(b-l)*.5)*1.1)*.62;
+  const ring=[[690,26,1],[1015,30,.8],[1630,24,.34]].map(([f,q,g])=>({f,q,g,a:0,b:0,drift:0}));
+  let push=0;
+  return loopNoise(2.9,seed,(t,n,l,b)=>{
+   push+=.0011*(n-push);
+   let tone=0;
+   ring.forEach((r,i)=>{
+    r.drift+=.0009*((i%2?-n:n)-r.drift);
+    const f=r.f*(1+.045*Math.sin(2.3*t+i)+2.1*r.drift),w=tau*f/rate,d=Math.exp(-w/(2*r.q));
+    const y=n*(1-d)*3+2*d*Math.cos(w)*r.a-d*d*r.b;
+    r.b=r.a;r.a=y;tone+=r.g*y;
+   });
+   const scrub=(b-l)*.55+l*.9,air=(n-b)*.15;
+   return Math.tanh((tone*(.85+6*push)+scrub*.55+air)*1.15)*.66;
+  });
+ }
+ // Front wheels landing after a wheelie: tyres, springs, then a loose rattle.
+ function landing(seed){
+  return voice(.42,seed,(t,n,l,b)=>{
+   const thud=(sine(49*t+1.1*(1-Math.exp(-t*34)))+l*1.6)*envelope(t,.42,.003,.07);
+   const chirp=((b-l)+(n-b)*.3)*envelope(t,.42,.002,.03)*.8;
+   const rattle=(b-l)*envelope(t-.07,.35,.004,.055)*(.5+.5*sine(33*t))*.45;
+   return .9*Math.tanh((thud+chirp+rattle)*1.3);
   });
  }
  // [start, midi note, duration, amplitude]. Short pitched cues share the same synth.
@@ -112,6 +127,7 @@ const GearLineSoundDesign = (() => {
    blowoff:[hiss(17),hiss(28),hiss(45)],
    shift:[shift(11),shift(19),shift(33)],
    clutch:[clutch(23),clutch(41)],
+   landing:[landing(13),landing(37)],
    squeal:[squeal(57)],
    air:[loopNoise(1.17,143,(t,n,l,b)=>(b-l)*.65+(n-b)*.11)],
    tire:[loopNoise(.91,153,(t,n,l,b)=>(b-l)*.7+(n-b)*.21+sine(1462*t+.12*sine(31*t))*.05)],

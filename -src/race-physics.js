@@ -17,6 +17,20 @@ const GearLineRacePhysics=(function buildPhysics(){
   civic:{grip:0.6,maxRpm:7200,speedCap:229,driveForce:21,torquePeak:5000,roadLoad:1.03,turboAvailable:true,tuneGain:.95,ratios:[0,3.27,2.13,1.52,1.15,.87]}
  };
 
+ // Which wheels push, the share of the weight resting on them at a standstill
+ // (the rear share for the Lancer, whose four wheels push) and height of the
+ // centre of gravity over wheelbase. Estimates for each body, not factory data.
+ const layouts={
+  gol:{drive:'front',share:.61,transfer:.185},
+  peugeot206:{drive:'front',share:.63,transfer:.185},
+  astra:{drive:'front',share:.62,transfer:.18},
+  kadett:{drive:'front',share:.62,transfer:.18},
+  civic:{drive:'front',share:.60,transfer:.17},
+  chevette:{drive:'rear',share:.47,transfer:.265},
+  lancer:{drive:'all',share:.43,transfer:.20}
+ };
+ for(const [id,layout] of Object.entries(layouts))Object.assign(vehiclePhysics[id],layout);
+
  const ratios=[0,3.45,1.94,1.29,.97,.80];
 
  // Tuning ladders. Index 0 is the stock car, index 1 is the first paid level.
@@ -40,8 +54,10 @@ const GearLineRacePhysics=(function buildPhysics(){
   transCap:[0,5,12,22,34],
   shiftGain:[1,1.60,1.80,2.00,2.20],
   tireGrip:[0,.16,.36,.62],
-  // Traction limit of each tyre level, over the street tyre of model.grip (in g).
-  tireTraction:[1,1.45,2,2.75],
+  // Rubber of each tyre level, over the street tyre behind model.grip.
+  tireTraction:[1,1.6,2.45,4.4],
+  // Rubber that slides holds less than rubber that grips.
+  spinLoss:.04,
   tireDrag:[1,.93,.85,.76],
   tireCap:[0,2,5,9],
   turboBoost:[0,.28,.62,1.05],
@@ -95,6 +111,35 @@ const GearLineRacePhysics=(function buildPhysics(){
   const tune=engine?.16*[0,1,2,3][engine]*(model.tuneGain??1)*Math.max(.32,1-Math.abs(rpm-3300)/4700):0;
   const exhaust=upgrades.exhaust?.06*Math.max(0,Math.min(1,(rpm-3000)/2800)):0;
   return stock*(1+tune+exhaust);
+ }
+ /* Launch limit in g. Under acceleration the load moves to the rear axle by
+    (height/wheelbase)*a, so for the driven axle:
+      front  a = mu*(share - transfer*a)
+      rear   a = mu*(share + transfer*a)
+    Rear drive therefore gains from every better tyre, and front drive less and
+    less. No car can pass the point where the front axle carries nothing. */
+ function launchLimit(upgrades,model){
+  const tires=stageLevel(upgrades,'tireLevel','tires',3),lowered=upgrades?.lowered===true;
+  const factor=tuning.tireTraction[tires]+(lowered?tuning.suspensionGrip[1]:0);
+  const {grip,drive,share,transfer}=model;
+  // A lower body also lowers the centre of gravity.
+  const k=transfer*(lowered?.94:1);
+  const rear=drive==='front'?1-share:share;
+  const lift=rear/k;
+  if(drive==='all')return {grip:Math.min(grip*factor,lift),lift};
+  const sign=drive==='front'?1:-1;
+  const mu=grip/(share-sign*grip*transfer)*factor;
+  const room=1+sign*mu*k;
+  return {grip:room>0?Math.min(mu*share/room,lift):lift,lift};
+ }
+ // How hard first gear could push at full torque, over what the tyres hold.
+ // Above 1 the car has power to spare: it spins or lifts the nose.
+ function launchPower(upgrades,model){
+  const gearbox=stageLevel(upgrades,'transmissionLevel','shortGearing',4),turbo=turboLevelOf(upgrades,model);
+  const force=model.driveForce*(1+tuning.driveGain[stageLevel(upgrades,'engineLevel','tune',3)])*(1+tuning.transGain[gearbox])
+   *gearRatio(1,upgrades,model)/3.45*engineTorque(model.torquePeak,upgrades,model)*(1+tuning.turboBoost[turbo])*1.11;
+  const {grip,lift}=launchLimit(upgrades,model);
+  return {push:force/35.3,grip,lift,excess:force/35.3/grip};
  }
  const raceDistance=402;
  const splitDistances=[100,200,400];
@@ -187,8 +232,8 @@ const GearLineRacePhysics=(function buildPhysics(){
    +.22*Math.max(0,1-driver.speed/45);
   const force=pulling?model.driveForce*tunedForce*ratio/3.45*torque*driver.clutch*launchGrip:0;
   // The tyre, not the engine, decides the launch: no car pushes harder than its
-  // grip allows. 35.3 km/h per second is 1 g.
-  const traction=model.grip*35.3*(tuning.tireTraction[tires]+(lowered?tuning.suspensionGrip[1]:0));
+  // grip allows, and power beyond it only spins. 35.3 km/h per second is 1 g.
+  const limit=launchLimit(upgrades,model),traction=limit.grip*35.3;
   driver.nitroActive=nitroSeconds>0;
   const roadLoad=(model.roadLoad??1)*tuning.tireDrag[tires]*(lowered?tuning.suspensionDrag[1]:1);
   const decel=brake?32:1+(driver.speed*.012+driver.speed*driver.speed*.000035)*roadLoad;
@@ -196,7 +241,11 @@ const GearLineRacePhysics=(function buildPhysics(){
   // Coasting above the limit (e.g. after nitro) loses speed through road load.
   const ceiling=inGear?Math.min(speedCap,revLimit/(ratio*30)):speedCap;
   const coast=Math.max(0,driver.speed-decel*dt);
-  const gain=Math.min(traction*dt,force*(dt+(tuning.nitroPower[nitroLevel]-1)*nitroSeconds));
+  const push=force*(dt+(tuning.nitroPower[nitroLevel]-1)*nitroSeconds);
+  const spare=push/(traction*dt)-1;
+  // At the lift point the tyre is not sliding: the car stands on it.
+  const held=limit.grip<limit.lift?1-tuning.spinLoss*Math.max(0,Math.min(1,spare/1.5)):1;
+  const gain=Math.min(traction*dt*held,push);
   driver.speed=Math.max(coast,Math.min(ceiling,driver.speed-decel*dt+gain));
   driver.nitro=Math.max(0,driver.nitro-nitroSeconds*tuning.nitroDrain[nitroLevel]);
   driver.shiftLock=Math.max(0,driver.shiftLock-dt*tuning.shiftGain[transmission]);
@@ -265,7 +314,7 @@ const GearLineRacePhysics=(function buildPhysics(){
   return {steps,rest};
  }
 
- return {physicsVersion,raceDistance,vehiclePhysics,vehiclePrices,tuning,stageLevel,turboLevelOf,gearRatio,newRun,advanceCountdown,advanceCar,stepRival,PHYSICS_STEP,MAX_PHYSICS_STEPS,stepAccumulator};
+ return {physicsVersion,raceDistance,vehiclePhysics,vehiclePrices,tuning,stageLevel,turboLevelOf,gearRatio,launchLimit,launchPower,newRun,advanceCountdown,advanceCar,stepRival,PHYSICS_STEP,MAX_PHYSICS_STEPS,stepAccumulator};
 })();
 // Optional engine-swap capability. Keep the stock simulation's fingerprint
 // independent so two legacy garages can still race on a stock-only host.

@@ -217,8 +217,8 @@ const GearLineAudio = (() => {
   if(!wheelspin){
    const tread=context.createBiquadFilter(),edge=context.createBiquadFilter();
    tread.type=edge.type='peaking';
-   tread.Q.value=11;
-   edge.Q.value=16;
+   tread.Q.value=2.2;
+   edge.Q.value=3;
    tread.connect(edge).connect(driveFx);
    const voice=clip('squeal',tread,0,{loop:true});
    if(!voice){tread.disconnect();edge.disconnect();return}
@@ -228,8 +228,8 @@ const GearLineAudio = (() => {
   }
   const {source,gain,tread,edge}=wheelspin;
   const t=context.currentTime;
-  const flutter=.026*Math.sin(43*t)+.017*Math.sin(74*t)+.034*Math.sin(19*t);
-  smoothed(source.playbackRate,(.74+.34*amount)*(1+flutter*.4),.045);
+  const flutter=.021*Math.sin(23*t)+.016*Math.sin(37*t)+.03*Math.sin(7*t);
+  smoothed(source.playbackRate,(.70+.36*amount)*(1+flutter*.4),.045);
   smoothed(tread.frequency,(635+475*amount)*(1+flutter),.016);
   smoothed(edge.frequency,(1300+530*amount)*(1-flutter*.6),.023);
   smoothed(tread.gain,1+5*amount,.025);

@@ -24,6 +24,7 @@ const GearLineRoadLife=(()=>{
   const a=actors[count<actors.length?count++:count-1];
   a.x=x;a.y=y;a.width=width;a.model=model;a.braking=braking;a.speed=drive.speed;a.nitro=(remote||car).nitroActive===true;
   drive.x=origin+x;drive.ground=y;
+  a.lift=(key===car?launchFx:key===rival?rivalLaunch?.fx:null)?.lift||0;
   a.pose=GearLineSuspension.step(s,model,dt,width,drive,kind?GearLineWetRoad.surfaces[kind]:null,kind==='street'?2.1:kind?1.6:.9);
   // Broken tarmac, when a course has it, moves the wheel itself.
   const holes=typeof key==='object'&&key.suspension?.axles;
@@ -61,6 +62,7 @@ const GearLineRoadLife=(()=>{
   drive.gas=Boolean(keys.w||keys.arrowup||touch.throttle);
   drive.lowered=Boolean(activeSetup().upgrades.lowered);
   drive.steer=mode==='free'?lateral/105:0;
+  drive.hook=launchFx?.power?GearLineLaunch.character(launchFx).hook:undefined;
   poses.player=actor(car,model,cx,groundY,carWidth,dt,null,data?.[model.colorKey]??0,!paused&&drive.brake);
   poses.rival=null;
   if(rival){
@@ -69,6 +71,7 @@ const GearLineRoadLife=(()=>{
    if(x>-size&&x<w+size){
     drive.speed=rival.speed;drive.gear=rival.gear;drive.rpm=rival.rpm;drive.brake=rival.braking===true;
     drive.gas=!drive.brake&&rival.finishTime===null;drive.lowered=Boolean(rival.upgrades?.lowered);drive.steer=0;
+    drive.hook=rivalLaunch?.fx?.power?GearLineLaunch.character(rivalLaunch.fx).hook:undefined;
     poses.rival=actor(rival,rival.model,x,street?GearLineStreetTrack.rivalGround:410,size,dt,rival,'r'+(rival.color??0),drive.brake);
    }
   }
@@ -78,7 +81,7 @@ const GearLineRoadLife=(()=>{
    const turn=dt>0?(entry.y-(s.lane??entry.y))/dt/130:0;
    s.lane=entry.y;s.turn=(s.turn??0)+(turn-(s.turn??0))*Math.min(1,dt*6);
    drive.speed=peer.speed||0;drive.gear=3;drive.rpm=0;drive.brake=peer.braking;drive.gas=!peer.braking;
-   drive.lowered=false;drive.steer=s.turn;
+   drive.lowered=false;drive.steer=s.turn;drive.hook=undefined;
    const paint=freeDriverPaint.get(entry.model.id+':'+peer.color);
    entry.pose=paint?actor(peer.id,entry.model,entry.x,entry.y,entry.size,dt,
     {model:entry.model,color:peer.color,upgrades:{exhaust:peer.exhaust},paint},'f'+peer.color,peer.braking):null;
@@ -119,21 +122,21 @@ const GearLineRoadLife=(()=>{
   for(let i=0;i<count;i++){
    const a=actors[i];
    const sun=kind?GearLineShadows.lampLight(a.x,scene.lamp):GearLineShadows.fixedLight(evening);
-   GearLineShadows.car(ctx,a.model,a.x,a.y,a.width,a.pose,sun,a.entry,composite);
+   GearLineShadows.car(ctx,a.model,a.x,a.y,a.width,a.pose,sun,a.entry,composite,a.lift);
   }
  }
  function treeShadow(ctx,startX,dusk){
   if(startX<-160||startX>roadWidth+80)return;
   GearLineShadows.prop(ctx,'tree',GearLineDragTree.frame(0),startX+65,434,144,196,GearLineShadows.fixedLight(dusk),.6);
  }
- function lights(ctx,model,x,groundY,width,pose,drop,rake,bright){
+ function lights(ctx,model,x,groundY,width,pose,drop,rake,bright,lift=0){
   const lamp=GearLineLaunch.lamp(model.id);
   if(!lamp)return;
   const scale=width/model.width,tilt=rake+(pose?.pitch||0);
   const dx=lamp[0]-model.width/2,dy=lamp[1]-model.axleY;
-  GearLineLaunch.lights(ctx,x+(pose?.shove||0)+scale*(Math.cos(tilt)*dx+Math.sin(tilt)*dy),
-   groundY+(pose?.heave||0)+scale*(drop-model.diameter/2+Math.cos(tilt)*dy-Math.sin(tilt)*dx),
-   groundY,bright,width/350,pose?.pitch||0);
+  const at=GearLineLaunch.raise(model,x,groundY,width,lift,x+(pose?.shove||0)+scale*(Math.cos(tilt)*dx+Math.sin(tilt)*dy),
+   groundY+(pose?.heave||0)+scale*(drop-model.diameter/2+Math.cos(tilt)*dy-Math.sin(tilt)*dx));
+  GearLineLaunch.lights(ctx,at.x,at.y,groundY,bright,width/350,(pose?.pitch||0)+lift);
  }
  function spray(ctx){GearLineWetRoad.drawSpray(ctx,origin,camera)}
  /* Physics runs at 50 Hz. Show the cars where they will be at this instant of

@@ -73,13 +73,15 @@ const GearLineShadows=(()=>{
  }
  /* pose is the suspension output. composited: the WebGL stage already paints the
     soft body shadow, so only tyre contact and the cast silhouette are added. */
- function car(ctx,model,x,ground,width,pose,sun,entry,composited){
+ function car(ctx,model,x,ground,width,pose,sun,entry,composited,lift=0){
   const grade=level('shadows');
   const scale=width/model.width,stamp=softBlob();
   const front=x+(model.width/2-model.wheels[0].axle)*scale;
   const rear=x+(model.width/2-model.wheels[1].axle)*scale;
   const tyre=model.diameter*scale;
-  const zf=pose?pose.front:0,zr=pose?pose.rear:0;
+  // Nose up: the front of the shadow fades with the height of the wheel.
+  const air=Math.min(1,lift*7);
+  const zf=(pose?pose.front:0)-lift*150,zr=pose?pose.rear:0;
   ctx.save();ctx.imageSmoothingQuality='low';
   if(grade==='high'&&entry&&sun.power>0){
    const shade=entry.shade,pad=shade.pad;
@@ -106,7 +108,7 @@ const GearLineShadows=(()=>{
   }
   // Contact patch: small, hard and always touching the tyre.
   if(grade!=='off')for(const axle of [front,rear]){
-   ctx.globalAlpha=.9;
+   ctx.globalAlpha=axle===front?.9*(1-air)**2:.9;
    ctx.drawImage(stamp,axle-tyre*.34,ground-tyre*.07,tyre*.68,tyre*.13);
   }
   ctx.restore();

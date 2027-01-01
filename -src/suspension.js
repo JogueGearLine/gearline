@@ -42,7 +42,7 @@ const GearLineSuspension=(()=>{
   }
   // Clutch dropped with the revs up: the driveline winds up and the body bucks.
   if(drive.gas&&!drive.brake&&drive.speed<6&&drive.gear>0&&(s.gear===0||!s.gas)){
-   s.launchAge=0;s.launchPower=spec.bite*(low0?.72:1)*clamp(.55+(drive.rpm||0)/9000,.55,1.15);
+   s.launchAge=0;s.launchPower=spec.bite*(low0?.72:1)*clamp(.55+(drive.rpm||0)/9000,.55,1.15)*clamp(.55+.45*(drive.hook??1),.7,1.35);
   }
   if(drive.gear!==s.gear){
    // Clutch in, torque gone, then the next gear bites. A cut in torque only

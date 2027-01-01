@@ -17,8 +17,42 @@ const GearLineLaunch=(()=>{
  function create(id='gol',free=false){
   const profile=profiles[id];
   if(!profile)return null;
-  return {profile,free,speed:0,pitch:0,rate:0,heat:0,spin:0,extra:0,slip:0,burn:false,smoke:[],marks:[],emit:0,nextAxle:0,
+  return {profile,free,power:null,lift:0,liftRate:0,landed:0,hop:0,clock:0,pull:0,loose:0,lasts:1.25,speed:0,pitch:0,rate:0,heat:0,spin:0,extra:0,slip:0,burn:false,smoke:[],marks:[],emit:0,nextAxle:0,
    age:9,kick:0,pulled:false,launches:0};
+ }
+ /* How a launch looks, from the same numbers the race uses (launchPower):
+    hook   how hard the tyres can throw the car forward, in g
+    spare  horsepower the tyres cannot hold, 0 to 1: it turns into smoke
+    rise   how high the nose goes. Only driven rear wheels can lift it, only
+           when the grip reaches the lift point, and only with power left over. */
+ function character(s){
+  const p=s.power;
+  if(!p)return {hook:1,spare:.3,rise:0};
+  const rear=!s.profile.axles.includes(0),both=s.profile.axles.length===2;
+  const near=clamp((Math.min(p.push,p.grip)/p.lift-.45)/.5),over=clamp((p.push/p.lift-.6)/1.5);
+  return {hook:Math.min(p.push,p.grip),spare:clamp((p.excess-1)/3.2)*(1-.55*near),
+   rise:rear||both?near*(.04+.19*over)*(both?.3:1):0};
+ }
+ function wheelie(s,dt,throttle,acc,reduce){
+  const {rise}=character(s);
+  s.pull+=(acc/9.81-s.pull)*(1-Math.exp(-dt*14));
+  // The nose stays up while the pull lasts. A gear change lets it drop.
+  const hold=s.power&&throttle&&!s.free?clamp((s.pull/s.power.lift-.4)/.35):0;
+  const target=(reduce?.4:1)*rise*hold;
+  s.landed=Math.max(0,s.landed-dt*3.2);
+  for(let left=dt;left>0;left-=1/120){
+   const h=Math.min(1/120,left);
+   if(target>s.lift||s.lift>0){
+    // Quick on the way up, held back by gravity on the way down.
+    s.liftRate+=(target>s.lift?70*(target-s.lift):-1.5-9*s.lift)*h-(target>s.lift?9:1.2)*s.liftRate*h;
+    s.lift+=s.liftRate*h;
+   }
+   if(s.lift<=0){
+    if(s.liftRate<-.05)s.landed=Math.min(1,.2-s.liftRate*1.4);
+    s.lift=0;
+    s.liftRate=s.liftRate<-.16?-.3*s.liftRate:0;
+   }
+  }
  }
  function step(s,dt,car,throttle,brake,staging,tires,lowered,ppm,reduce,road=null,wet=0){
   if(dt<=0)return;
@@ -39,14 +73,26 @@ const GearLineLaunch=(()=>{
   const pulling=!staging&&throttle&&!brake&&car.gear===1&&car.finishTime===null;
   // Clutch dumped from a standstill: the tyres let go first, then hook up.
   s.age+=dt;
-  if(pulling&&!s.pulled&&v<9){s.age=0;s.kick=.5+.5*rev;s.launches++}
+  const nature=character(s);
+  if(pulling&&!s.pulled&&v<9){
+   s.age=0;s.launches++;
+   // The more the tyres hold, the harder the shove. What they cannot hold spins.
+   s.kick=(.5+.5*rev)*(s.power?Math.min(1.5,.5+.5*nature.hook):1);
+   s.loose=(.5+.5*rev)*(s.power?.35+.65*nature.spare:1);
+   s.lasts=s.power?.55+1.9*nature.spare:1.25;
+  }
   s.pulled=pulling;
-  const dump=s.age<1.25?s.kick*(1-s.age/1.25)**.7:0;
-  const launch=pulling?Math.max(clamp((acc-1.6)/8+.26*rev)*clamp(1-v/54),dump*clamp(1.25-v/70))*(1-.13*tires):0;
+  const dump=s.age<s.lasts?s.loose*(1-s.age/s.lasts)**.7:0;
+  const grind=s.power?.25+.75*nature.spare:1;
+  const launch=pulling?Math.max(clamp((acc-1.6)/8+.26*rev)*clamp(1-v/54)*grind,dump*clamp(1.25-v/(70+60*nature.spare)))*(s.power?1:1-.13*tires):0;
   const demand=clamp((s.burn?rev:launch)*s.profile.spin);
   s.slip+=(demand-s.slip)*(1-Math.exp(-dt*(demand>s.slip?13:8)));
   if(s.slip<.003)s.slip=0;
   s.extra=s.slip*(s.burn?64:58);
+  // Driven front wheels skip on the tarmac while they fight for grip.
+  s.clock=(s.clock+dt)%10;
+  s.hop=s.power&&pulling&&!reduce&&s.profile.axles[0]===0?nature.spare*s.slip*(.5+.5*Math.sin(s.clock*71)):0;
+  wheelie(s,dt,throttle&&!brake,Math.max(0,acc),reduce);
   s.spin=(s.spin+s.extra/3.6/.29*dt)%(2*Math.PI);
   // Coordinates are in track pixels. A change of camera lead cannot drag the marks.
   const x=road?.scroll??car.dist*ppm;
@@ -119,6 +165,15 @@ const GearLineLaunch=(()=>{
  function shove(s){
   return s&&s.age<3?s.kick*(1-Math.exp(-15*s.age))*Math.exp(-2.4*s.age):0;
  }
+ // Turns a screen point with the car when the nose is up. The pivot is the
+ // rear hub: cars face right, so a lift turns them anticlockwise.
+ function raise(model,x,ground,width,lift,px,py){
+  if(!lift)return {x:px,y:py};
+  const scale=width/model.width;
+  const hx=x+(model.width/2-model.wheels[1].axle)*scale,hy=ground-model.diameter/2*scale;
+  const c=Math.cos(lift),n=Math.sin(lift),dx=px-hx,dy=py-hy;
+  return {x:hx+c*dx+n*dy,y:hy-n*dx+c*dy};
+ }
  let pool,beam,lens;
  function prepareLights(){
   const make=(w,h,paint)=>{
@@ -163,6 +218,6 @@ const GearLineLaunch=(()=>{
   ctx.drawImage(lens,x-32*size,y-32*size,64*size,64*size);ctx.restore();
  }
  const lamp=id=>profiles[id]?.lamp;
- return {create,step,smoke,rubber,shove,lights,lamp,life,radius};
+ return {create,step,character,raise,smoke,rubber,shove,lights,lamp,life,radius};
 })();
 if(typeof module!=='undefined')module.exports=GearLineLaunch;
