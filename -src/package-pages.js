@@ -71,7 +71,7 @@ const files=[
  '-Assets/Texture/gearline-night-venue.webp',
  '-Assets/Texture/gearline-oficina-brasileira.webp',
  '-Assets/Texture/gearline-drag-strip.webp',
- '-Assets/-Brand/abertura-gearline.webp','-Assets/-Brand/abertura-gearline-4k.webp','-Assets/-Brand/abertura-logo.webp','-Assets/-Intro/intro-rua.webp','-Assets/-Intro/intro-morro.webp',
+ '-Assets/-Brand/abertura-hora-azul-gol.webp','-Assets/-Brand/abertura-hora-azul-gol-4k.webp','-Assets/-Brand/abertura-logo.webp','-Assets/-Intro/intro-rua.webp','-Assets/-Intro/intro-morro.webp',
  '-Assets/Texture/gearline-rua-residencial.webp',
  '-Assets/Veículos/-Kadett/-Blender/carroceria-vao-aberto.png',
  '-Assets/Veículos/-Kadett/-Blender/mascara-pintura.png',
