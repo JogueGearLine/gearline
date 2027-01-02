@@ -602,3 +602,54 @@ body:has(#driving[data-mode=race]:not(.hidden)) .top small {
     #driving[data-free-online] .hero .row button:first-child::before {display:none}
   }
 }
+
+/* Arrancada no celular: marchas no polegar esquerdo, acelerador e nitro no
+   direito. Não há freio. Em ponto morto o lugar dele aquece os pneus. */
+@media (orientation:landscape) and (pointer:coarse) {
+  #driving[data-mode=race] {
+    --drag-gas: clamp(112px, 17vw, 168px);
+    --drag-shift: clamp(196px, 29vw, 270px);
+    --drag-nitro: clamp(116px, 16.5vw, 164px);
+  }
+  #driving[data-mode=race] .side .shift { width: var(--drag-shift); }
+  #driving[data-mode=race] .side .pedals {
+    display: block;
+    width: var(--drag-gas);
+    aspect-ratio: 1.18;
+    background: none;
+  }
+  #driving[data-mode=race] .side .pedals::before,
+  #driving[data-mode=race] .side .pedals::after { content: none; }
+  #driving[data-mode=race] .side .pedals #throttle {
+    position: absolute;
+    inset: 0;
+    background: url('../-Assets/-RaceHUD/pedais.webp') 99% 50% / 193.4% 100% no-repeat;
+    clip-path: polygon(11% 0, 100% 0, 100% 100%, 0 100%, 0 70%);
+  }
+  #driving[data-mode=race] .side .pedals #throttle.active { filter: brightness(1.35) saturate(1.08); }
+  #driving[data-mode=race] .side #nitrobtn {
+    left: auto;
+    right: calc(var(--race-hud-right) + var(--drag-gas) + 4px);
+    bottom: var(--race-hud-bottom);
+    width: var(--drag-nitro);
+  }
+  #driving[data-mode=race] .side #nitrobtn[aria-disabled=true] { display: none; }
+  #driving[data-mode=race] .side .pedals #brake { display: none; }
+  #driving[data-mode=race] .side .pedals #brake.warmup {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    inset: auto 0 calc(100% + 6px) 12%;
+    width: auto;
+    height: 46px;
+    border: 1.5px solid #dfe7eab0;
+    border-radius: 16px 10px;
+    background: linear-gradient(165deg, #21333fe6, #070e14f2 54%);
+    color: #fff;
+  }
+  #driving[data-mode=race] .side .pedals #brake.warmup::before {
+    content: 'BURNOUT';
+    font: italic 800 clamp(13px, 1.8vw, 17px)/1 var(--race-hud-body);
+  }
+  #driving[data-mode=race] .side .pedals #brake.warmup.active { border-color: var(--lime); background: #48661fe6; }
+}

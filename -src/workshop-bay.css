@@ -23,7 +23,6 @@ body:has(#garage:not(.hidden)) .wrap{margin:0;padding:0;max-width:none}
 #garage .wsTop h1{font:italic 900 clamp(26px,5.6vh,42px)/1 var(--type);text-transform:uppercase;margin-right:auto;text-shadow:0 2px 6px #000}
 #garage .wsTop button{background:#0b1014d9}
 #garage .wsTop button:first-child{font-size:20px;width:46px;padding:0}
-#garage #garageCash{font:italic 800 clamp(18px,3.6vh,27px)/1 var(--type);color:var(--acid);white-space:nowrap;text-shadow:0 2px 5px #000}
 
 #garage .wsInfo{position:absolute;left:var(--left);right:calc(var(--side) + 22px);bottom:max(12px,env(safe-area-inset-bottom));display:flex;align-items:flex-end;flex-wrap:wrap;gap:8px 22px;text-shadow:0 2px 5px #000;z-index:1}
 #garage .wsName small{display:none}
@@ -36,8 +35,10 @@ body:has(#garage:not(.hidden)) .wrap{margin:0;padding:0;max-width:none}
 #garage .wsInfo #wsLift,#garage .wsInfo #firstDrive{width:auto;margin:0;text-shadow:none;background:#0b1014d9}
 #garage .wsInfo #wsLift{margin-left:auto}
 
-#garage .wsPanel{position:absolute;top:var(--bar);right:0;bottom:0;width:var(--side);display:grid;grid-template:auto minmax(0,1fr)/var(--rail) minmax(0,1fr);background:#0d1317f5;border-left:1px solid var(--line);border-top:1px solid var(--line);border-top-left-radius:14px;padding-right:var(--right);z-index:2}
-#garage .wsTabs{grid-column:1/-1;display:flex;border-bottom:1px solid var(--line);margin-right:calc(-1*var(--right));padding:0 8px}
+/* The panel takes the full height: only the way back and the title sit on top. */
+#garage .wsPanel{position:absolute;top:0;right:0;bottom:0;width:var(--side);display:grid;grid-template:auto minmax(0,1fr)/var(--rail) minmax(0,1fr);background:#0d1317f5;border-left:1px solid var(--line);padding-right:var(--right);z-index:2}
+@media(orientation:landscape){#garage .wsTop{right:var(--side)}}
+#garage .wsTabs{grid-column:1/-1;display:flex;padding-top:env(safe-area-inset-top)!important;border-bottom:1px solid var(--line);margin-right:calc(-1*var(--right));padding:0 8px}
 #garage .wsTabs button{flex:1 1 auto;background:none;border:0;border-bottom:3px solid transparent;border-radius:0;font:italic 800 clamp(17px,2.7vh,22px)/1 var(--type);text-transform:uppercase;padding:0 6px;min-height:max(44px,7vh);color:#bcc8ce;white-space:nowrap}
 #garage .wsTabs button[aria-pressed=true]{color:var(--acid);border-color:var(--acid)}
 /* Every category stays in sight on a rail; the chosen one opens beside it. */
@@ -132,7 +133,6 @@ body:has(#garage:not(.hidden)) .wrap{margin:0;padding:0;max-width:none}
  #garage .wsStage{bottom:auto;height:var(--stage)}
  #garage .wsTop{gap:7px}
  #garage .wsTop h1{font-size:25px}
- #garage #garageCash{font-size:18px}
  #garage .wsTop button{padding:0 9px;font-size:13px}
  #garage .wsTop button:first-child{flex:none;width:44px;padding:0}
  #garage .wsName h2{font-size:25px}
