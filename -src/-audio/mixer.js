@@ -15,7 +15,7 @@ const GearLineAudio = (() => {
 
  const panels=[...document.querySelectorAll('[data-audio-panel]')];
  const buffers=new Map(),trackBuffers=new Map(),lastVariation=new Map(),shots=new Map();
- let context,buses,driveFx,sessionGain,masterGain,desiredTrack=null,currentTrack=null,trackJob=0;
+ let context,buses,driveFx,popDrive,sessionGain,masterGain,desiredTrack=null,currentTrack=null,trackJob=0;
  let atmosphere=null,tire=null,wheelspin=null,scene='auth',resumePending=false;
  const level=value=>(value/100)**1.55;
  const busLevel=name=>name==='music'&&scene==='driving'?0:level(settings[name]);
@@ -63,6 +63,13 @@ const GearLineAudio = (() => {
   buses={engine:makeGain(),effects:makeGain(),music:makeGain()};
   driveFx=makeGain();
   driveFx.connect(buses.effects);
+  // The driver's backfire. The compressor swallows plain volume (double gives
+  // 1.4 dB), so the shot is made denser first: about 4 dB louder, no clipping.
+  popDrive=makeGain(.75);
+  const dense=context.createWaveShaper();
+  dense.curve=Float32Array.from({length:2049},(_,i)=>Math.tanh((i/1024-1)*4));
+  dense.oversample='2x';
+  popDrive.connect(dense).connect(makeGain(2.5)).connect(driveFx);
   masterGain=makeGain(settings.muted?0:level(settings.master));
   sessionGain=makeGain(document.hidden?0:1);
   const compressor=context.createDynamicsCompressor();
@@ -121,9 +128,8 @@ const GearLineAudio = (() => {
  }
  function play(name,{amount=1,rate=1,driving=false,output}={}){
   if(context?.state!=='running'||document.hidden||shots.size>=16)return;
-  // +3 dB before the compressor for the driver's exhaust only.
-  if(driving&&!output&&(name==='pop'||name==='burble'))amount*=Math.SQRT2;
-  const voice=clip(name,output??(driving?driveFx:buses.effects),amount,{rate});
+  const pop=name==='pop'||name==='burble';
+  const voice=clip(name,output??(driving?pop?popDrive:driveFx:buses.effects),amount,{rate});
   if(voice)shots.set(voice.source,driving||output?voice:null);
  }
  function fadeOut(voice,duration){

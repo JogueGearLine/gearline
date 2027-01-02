@@ -155,3 +155,5 @@ body:has(#home:not(.hidden)) .wrap{margin:0;padding:0;max-width:none}
  #home .bayActions{bottom:calc(var(--dock) + var(--float) + 4dvh)}
  #home .updateBar{bottom:calc(var(--dock) + var(--float) + .8dvh)}
 }
+/* The update notice never covers the buttons above it. */
+@media(orientation:portrait){#home:has(.updateBar) .bayActions{bottom:calc(var(--dock) + var(--float) + 1.6dvh + 56px)}}

@@ -1,44 +1,10 @@
 /* FuelTech. Racing dash first, tuning screen below. */
 .ftDash{display:none}
-#driving[data-ft][data-ft] .telemetry{transform:translateX(-50%);display:block;width:var(--ftw);padding:0;border:0;border-radius:0;background:none;box-shadow:none;container-type:inline-size}
+#driving[data-ft][data-ft][data-ft][data-ft] .telemetry{transform:translateX(-50%);display:block;width:var(--ftw);padding:0;border:0;border-radius:0;background:none;box-shadow:none}
 #driving[data-ft][data-ft] .telemetry>:not(.ftDash){display:none!important}
-#driving[data-ft] .ftDash{display:block;position:relative;padding:3.2cqw 3.6cqw 7cqw;border-radius:6cqw/8cqw;background:linear-gradient(165deg,#3b3f43,#17191b 30%,#0c0d0e 75%,#1d2022);box-shadow:inset 0 0 0 1px #53585c,inset 0 1cqw 1cqw #ffffff1c,0 10px 24px #000a;color:#fff;font-family:var(--race-hud-body)}
+#driving[data-ft][data-ft][data-ft] .gameview .ftDash,#driving[data-ft][data-ft][data-ft] .ftDash{display:block;width:100%;min-width:0;height:auto;min-height:0;aspect-ratio:360/198;will-change:transform}
+@media(orientation:portrait){#driving[data-ft][data-ft][data-ft][data-ft] .telemetry{width:min(64vw,260px);transform:none;left:auto;margin-inline:auto}}
 .ftLogo{position:absolute;left:0;right:0;bottom:1.5cqw;text-align:center;font:italic 800 4.3cqw/1 'Barlow Condensed',Arial,sans-serif;letter-spacing:.04em;color:#dfe5e8}
-.ftScreen{position:relative;display:grid;grid-template-columns:21cqw 17cqw minmax(0,1fr) 9cqw 9cqw;grid-template-rows:13.5cqw 17.5cqw 9.5cqw;gap:1.2cqw 1.6cqw;padding:1.4cqw 2cqw 1.6cqw;border-radius:1.6cqw;background:#050607;box-shadow:0 0 0 1px #000,inset 0 0 0 1px #2a2e31}
-.ftScreen p{margin:0;min-width:0}
-.ftScreen small{display:block;font-size:max(3.1cqw,8.5px);font-weight:600;line-height:1;color:#ffb21f;white-space:nowrap}
-.ftScreen b{font-family:var(--race-hud-figures);font-weight:800;line-height:.9;font-variant-numeric:tabular-nums;white-space:nowrap}
-/* The ramp climbs from a thin line to the full height at the red line. */
-.ftRamp{grid-area:1/1/2/6;position:relative;clip-path:polygon(0 70%,30% 60%,58% 36%,80% 9%,90% 0,100% 0,100% 78%,0 96%);background:#26292c}
-.ftRamp i{--on:0;position:absolute;inset:0;background:linear-gradient(90deg,#ffe23a,#ffc21a 45%,#ff7a18 72%,#ff2414 88%);clip-path:inset(0 calc(100% - var(--on)*100%) 0 0)}
-.ftTicks{grid-area:1/1/2/6;align-self:end;display:flex;transform:translateY(.9cqw)}
-.ftTicks span{flex:1;text-align:right;font:700 max(3cqw,8px)/1 var(--race-hud-body);color:#f2f5f6}
-.ftTicks .red{color:#ff5b46}
-.ftRpm{grid-area:1/1/2/4;position:relative;z-index:1;display:flex;align-items:flex-start;gap:1.4cqw}
-.ftRpm b{font-size:10.5cqw;text-shadow:0 0 1cqw #000,0 0 2cqw #000}
-.ftScreen .ftRpm small{color:#fff;text-shadow:0 0 3px #000}
-.ftRpm span{display:block;margin-top:.6cqw;color:#ffb21f}
-.ftBall{grid-area:2/1;align-self:center;justify-self:center;display:grid;place-items:center;width:16.5cqw;aspect-ratio:1;border:max(.5cqw,1px) solid #cfd6da;border-radius:50%;background:linear-gradient(#cfd6da,#cfd6da) center/100% 1px no-repeat,linear-gradient(#cfd6da,#cfd6da) center/1px 100% no-repeat,radial-gradient(circle,#0000 47%,#cfd6da80 48% 51%,#0000 52%)}
-.ftBall i{width:4.2cqw;aspect-ratio:1;border-radius:50%;background:#fff}
-.ftGear{grid-area:2/2/3/3;text-align:center}
-.ftGear b{display:block;font-size:20cqw;line-height:.78;margin-top:.6cqw}
-.ftSpeed{grid-area:2/3/3/4;text-align:right}
-.ftSpeed b{display:block;font-size:13cqw;margin-top:2cqw}
-.ftMap{grid-area:3/1;align-self:end}
-.ftMap b{display:block;font-size:6.6cqw;margin-top:.5cqw}
-.ftTps{grid-area:3/2/4/4;align-self:end}
-.ftTps i{--on:0;display:block;height:4.4cqw;margin-top:1cqw;border-radius:2px;background:linear-gradient(90deg,#16e04a calc(var(--on)*100%),#25292c 0)}
-.ftBar{grid-row:2/4;display:grid;grid-template-rows:auto 1fr;gap:.8cqw;min-width:0}
-.ftBarTurbo{grid-column:4}.ftBarNitro{grid-column:5}
-.ftScreen .ftBar small{font-size:max(2.5cqw,7.5px);text-align:center;letter-spacing:-.03em}
-.ftBar i{--on:0;border-radius:2px;background:repeating-linear-gradient(#0000 0 calc(25% - 1px),#050607 0 25%),linear-gradient(0deg,var(--fill) calc(var(--on)*100%),#25292c 0)}
-.ftBarTurbo i{--fill:#16e04a}.ftBarNitro i{--fill:#ff8a18}
-.noTurbo .ftBarTurbo,.noNitro .ftBarNitro{opacity:.45}
-#driving[data-ft].race-shift-ready .ftScreen,#driving[data-ft].rev-limited .ftScreen{animation:ft-shift .12s steps(2,jump-none) infinite}
-@keyframes ft-shift{to{background:#b3140a;box-shadow:0 0 0 2px #ff4a36}}
-@media(orientation:portrait){#driving[data-ft][data-ft] .telemetry{width:min(76vw,330px);transform:none;left:auto;margin-inline:auto}}
-@media(prefers-reduced-motion:reduce){#driving[data-ft] .ftScreen{animation:none!important}#driving[data-ft]:is(.race-shift-ready,.rev-limited) .ftScreen{box-shadow:0 0 0 2px #ff4a36}}
-
 .ftPanel[open]{display:flex;flex-direction:column}
 .ftPanel{--type:'Barlow Condensed',Impact,'Arial Narrow',sans-serif;--acid:#c2ff17;inset:0;width:100vw;max-width:none;height:100dvh;max-height:none;margin:0;padding:0 max(2.4vw,env(safe-area-inset-right)) max(1.6vh,env(safe-area-inset-bottom)) max(2.4vw,env(safe-area-inset-left));border:0;border-radius:0;overflow:hidden;color:#fff;background:radial-gradient(80% 90% at 26% 45%,#22282c,#0b0e10 70%);font:500 14px/1.35 Inter,Arial,sans-serif}
 .ftPanel header{flex:none;display:flex;align-items:center;gap:14px;padding:max(1.4vh,6px) 0}
@@ -86,18 +52,16 @@
 /* Workshop shortcut */
 #garage .ftOpen{width:100%;margin-bottom:10px;min-height:48px;border:1px solid #ffb21f;background:#2a2008;color:#ffd27a;font:italic 800 20px/1 'Barlow Condensed',Arial,sans-serif;text-transform:uppercase}
 /* Messages, map and start lights sit under the dash. */
-#driving[data-ft]{--ftw:min(33vw,430px);--ftb:calc(var(--ftw)*.565 + 16px)}
+#driving[data-ft]{--ftw:min(25vw,330px);--ftb:calc(var(--ftw)*.55 + 18px)}
 @media(orientation:landscape){
  #driving[data-ft][data-ft] .gameview .race-map{top:var(--ftb)}
  #driving[data-ft][data-ft] .side .racemsg{top:calc(var(--ftb) + 38px)}
 }
 @media(orientation:landscape) and (pointer:coarse){
- #driving[data-ft]{--ftw:min(34vw,290px);--ftb:calc(var(--ftw)*.555 + 12px + env(safe-area-inset-top))}
- #driving[data-ft][data-mode=race]{--ftw:min(31vw,290px)}
+ #driving[data-ft]{--ftw:min(25vw,225px);--ftb:calc(var(--ftw)*.55 + 12px + env(safe-area-inset-top))}
  #driving[data-ft][data-ft][data-ft] .side .racemsg,#driving[data-ft][data-ft][data-ft][data-mode=race] .race-start-lights{top:var(--ftb)}
- #driving[data-ft][data-ft][data-ft][data-street=true]:has(.race-map:not(.hidden)) :is(.side .racemsg,.race-start-lights){top:calc(var(--ftb) + 30px)}
+ #driving[data-ft][data-ft][data-ft][data-street=true] :is(.side .racemsg,.race-start-lights){top:calc(var(--ftb) + 30px)}
  #driving[data-ft][data-ft][data-ft][data-mode=race] .race-start-lights{left:calc(50% - 36px)}
  #driving[data-ft][data-ft][data-ft][data-mode=race]:has(.race-start-lights:not(.hidden)) .side .racemsg{left:calc(50% + 28px);transform:none}
 }
-#driving[data-ft][data-ft][data-ft][data-ft] .telemetry{padding:0;border:0;background:none;box-shadow:none}
 #driving[data-ft][data-ft][data-ft] .telemetry::before,#driving[data-ft][data-ft][data-ft] .telemetry::after{content:none}

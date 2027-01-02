@@ -271,6 +271,8 @@ const GearLineEngine = (() => {
   '2jz':{body:.95,edge:.63,idle:4,tube:165,decay:.40,notch:.14,air:1120,cylinders:6,spool:470,cycle:voiceCycle(voicesOf['2jz'])},
   '4b11t':{body:.78,edge:1.03,idle:8,tube:229,decay:.31,notch:.74,air:1640,spool:695,cycle:cycles.lancer}
  };
+ // Turbo air is heard only at high speed: silent up to 100 km/h, whole at 140.
+ const turboAir=speed=>Math.min(1,Math.max(0,(speed-100)/40));
  function create(context,model,output,fxOutput){
   const swap=Object.hasOwn(swaps,model.motor)?swaps[model.motor]:null;
   const tone=swap??tones[model.id]??tones.gol;
@@ -347,6 +349,7 @@ const GearLineEngine = (() => {
     shiftUntil=0;
     return;
    }
+   boost*=turboAir(speed);
    if(previousGear>0&&gear>0&&gear!==previousGear)shiftUntil=now+.14;
    const shifting=shiftLock>0||now<shiftUntil;
    // Older online snapshots have RPM only. Hysteresis keeps one cycle running
@@ -397,5 +400,5 @@ const GearLineEngine = (() => {
   }
   return {update,stop};
  }
- return {create};
+ return {create,turboAir};
 })();

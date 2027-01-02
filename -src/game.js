@@ -1084,7 +1084,7 @@ let lastTurboRelease=-Infinity;
 let lastRaceSignal=null;
 
 function playTurboRelease(){
- if(!running||car.boost<.25||turboLevelOf(activeSetup().upgrades,selectedVehicle())<1)return;
+ if(!running||car.boost<.25||!GearLineEngine.turboAir(car.speed)||turboLevelOf(activeSetup().upgrades,selectedVehicle())<1)return;
  const now=performance.now();
  if(now-lastTurboRelease<220)return;
  lastTurboRelease=now;
@@ -1172,6 +1172,7 @@ function updateRivalAudio(other,state,now){
  voice.gear=rival.gear;
  if(!state||!active||!proximity||previousTick<0||state.tick===previousTick)return;
  for(const [event,sound] of [['turboTick','blowoff'],['popTick',other.throttle?'pop':'burble']]){
+  if(sound==='blowoff'&&!GearLineEngine.turboAir(rival.speed))continue;
   const eventTick=other[event];
   if(!Number.isInteger(eventTick)||eventTick<=previousTick||eventTick>state.tick||state.tick-eventTick>12)continue;
   GearLineAudio.play(sound,{output:voice.effects,amount:.74});
@@ -1896,21 +1897,21 @@ function fitFuelTech(){
 function renderHud(){
  if(guidedDrive)updateFirstDriveHint();
  renderRaceMap();
- hudText('speed',String(Math.round(car.speed)));
- hudText('rpmtext',Math.round(car.rpm)+' RPM');
+ // With the FuelTech fitted the stock panel is hidden, so nobody writes to it.
+ if(!fuelTechOn){hudText('speed',String(Math.round(car.speed)));hudText('rpmtext',Math.round(car.rpm)+' RPM')}
  const maxRpm=Math.round(audioRevLimit(selectedVehicle(),activeSetup().upgrades));
- hudText('rpmmax',maxRpm.toLocaleString('pt-BR'));
+ if(!fuelTechOn)hudText('rpmmax',maxRpm.toLocaleString('pt-BR'));
  const rpmFill=Math.min(1,car.rpm/maxRpm);
- if(hudCache.rpmfill!==rpmFill){hudCache.rpmfill=rpmFill;$('rpmfill').style.setProperty('--race-rpm-progress',rpmFill);}
+ if(!fuelTechOn&&hudCache.rpmfill!==rpmFill){hudCache.rpmfill=rpmFill;$('rpmfill').style.setProperty('--race-rpm-progress',rpmFill);}
  hudToggle('driving','rev-limited',!!car.limiterActive);
  hudText('raceShiftPrompt',car.limiterActive?'Corte':'Trocar');
  hudToggle('driving','race-shift-ready',mode==='race'&&countdown<=0&&car.gear>0&&car.gear<5&&rpmFill>=(fuelTechOn?GearLineFuelTech.shiftPoint():.90));
  const gear=launchFx?.burn?'B':car.gear||'N';
- if(hudCache.gear!==gear){hudCache.gear=gear;$('gear').innerHTML=gear+'<small>'+(gear==='B'?'Burnout':'Marcha')+'</small>';}
+ if(!fuelTechOn&&hudCache.gear!==gear){hudCache.gear=gear;$('gear').innerHTML=gear+'<small>'+(gear==='B'?'Burnout':'Marcha')+'</small>';}
  const nitroActive=car.finishTime===null&&car.nitroActive;
  if(fuelTechOn)GearLineFuelTech.render(!!(keys.w||keys.arrowup||touch.throttle));
  const statusText=activeSetup().upgrades.nitro?(nitroActive?'NITRO ATIVO: ':car.nitroFilling?'RECARGA: ':'NITRO: ')+Math.ceil(car.nitro)+'%':'NITRO: INDISPONÍVEL';
- hudText('nitrostatus',statusText);
+ if(!fuelTechOn)hudText('nitrostatus',statusText);
  hudToggle('driving','nitro-active',!!nitroActive);
  if(mode==='race'&&typeof GearLineFinish!=='undefined')GearLineFinish.update();
  const charge=Math.round(car.nitro);

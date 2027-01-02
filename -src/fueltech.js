@@ -9,54 +9,103 @@ const GearLineFuelTech=(()=>{
  const shiftOf=setup=>Number.isFinite(setup.ecu?.shift)?Math.max(shiftRange[0],Math.min(shiftRange[1],setup.ecu.shift)):shiftDefault;
 
  // ---- Dash -------------------------------------------------------------
- const dash=node('div','ftDash');
- dash.setAttribute('aria-hidden','true');
- dash.innerHTML='<div class="ftScreen"><div class="ftRamp"><i></i></div><div class="ftTicks"></div>'+
-  '<p class="ftRpm"><b id="ftRpm">0</b><small>RPM<span id="ftCut"></span></small></p>'+
-  '<div class="ftBall"><i></i></div><p class="ftGear"><small>Marcha</small><b id="ftGear">N</b></p>'+
-  '<p class="ftSpeed"><small>km/h</small><b id="ftSpeed">0</b></p>'+
-  '<p class="ftMap"><small>Turbo</small><b id="ftBoost">—</b></p>'+
-  '<div class="ftTps"><small>Acelerador</small><i></i></div>'+
-  '<div class="ftBar ftBarTurbo"><small>Press.</small><i></i></div><div class="ftBar ftBarNitro"><small>Nitro</small><i></i></div></div><b class="ftLogo">FuelTech</b>';
- document.querySelector('#driving .telemetry').append(dash);
- const part=name=>dash.querySelector(name);
- const ramp=part('.ftRamp i'),ball=part('.ftBall i'),tps=part('.ftTps i'),turboBar=part('.ftBarTurbo i'),nitroBar=part('.ftBarNitro i');
- let scale=8000,bar=0,shift=.9,last=null,seen={};
- // A style is only written when it moves a visible step.
- function style(key,target,name,value){
-  if(seen[key]===value)return;
-  seen[key]=value;target.style.setProperty(name,value);
+ // One canvas. As page elements, phones repainted every shadow and gradient of
+ // the dash on each frame and the race slowed down. Here the case, the labels
+ // and the full ramp are drawn once, and a frame only copies them.
+ const width=360,height=198,ramp={x:18,y:17,w:324,h:36},column=[[268,'#16e04a'],[306,'#ff8a18']],top=84,tall=78;
+ const face=document.createElement('canvas'),ink=face.getContext('2d');
+ face.className='ftDash';face.setAttribute('aria-hidden','true');
+ document.querySelector('#driving .telemetry').append(face);
+ const still=document.createElement('canvas'),glow=document.createElement('canvas');
+ const calm=window.matchMedia('(prefers-reduced-motion:reduce)');
+ let scale=8000,limit=8000,bar=0,shift=.9,nitro=false,last=null,stale=true,shown='',drawn=0,figures='',body='';
+ addEventListener('resize',()=>{stale=true});
+ function wedge(ctx){
+  const {x,y,w,h}=ramp;
+  ctx.beginPath();ctx.moveTo(x,y+h*.72);ctx.lineTo(x+w*.3,y+h*.6);ctx.lineTo(x+w*.58,y+h*.36);ctx.lineTo(x+w*.8,y+h*.09);
+  ctx.lineTo(x+w*.9,y);ctx.lineTo(x+w,y);ctx.lineTo(x+w,y+h*.8);ctx.lineTo(x,y+h);ctx.closePath();
  }
- const step=(value,parts)=>Math.round(Math.max(0,Math.min(1,value))*parts)/parts;
+ const plate=(ctx,x,y,w,h,r,fill)=>{ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fillStyle=fill;ctx.fill()};
+ function text(ctx,value,x,y,font,color='#fff',align='left'){
+  ctx.font=font;ctx.fillStyle=color;ctx.textAlign=align;ctx.fillText(value,x,y);
+ }
+ const large=size=>'800 '+size+'px '+figures,small=size=>'700 '+size+'px '+body;
+ // Returns false while the race is still hidden and has no size.
+ function prepare(){
+  const shownWidth=face.clientWidth;
+  if(!shownWidth)return false;
+  const css=getComputedStyle(face),k=shownWidth/width*Math.min(devicePixelRatio||1,2.5);
+  figures=css.getPropertyValue('--race-hud-figures')||'Arial';body=css.getPropertyValue('--race-hud-body')||'Arial';
+  for(const sheet of [face,still,glow]){
+   sheet.width=Math.round(width*k);sheet.height=Math.round(height*k);
+   sheet.getContext('2d').setTransform(sheet.width/width,0,0,sheet.height/height,0,0);
+  }
+  const ctx=still.getContext('2d'),shell=ctx.createLinearGradient(0,0,width*.5,height);
+  shell.addColorStop(0,'#43484c');shell.addColorStop(.3,'#17191b');shell.addColorStop(.8,'#0c0d0e');shell.addColorStop(1,'#1f2224');
+  plate(ctx,0,0,width,height,26,shell);
+  ctx.strokeStyle='#5a6064';ctx.lineWidth=1.5;ctx.beginPath();ctx.roundRect(1,1,width-2,height-2,25);ctx.stroke();
+  plate(ctx,10,10,340,160,7,'#050607');
+  wedge(ctx);ctx.fillStyle='#26292c';ctx.fill();
+  const count=scale/1000;
+  for(let i=1;i<=count;i++)text(ctx,i,ramp.x+ramp.w*i/count-1,66,small(12),i*1000>=limit*.94?'#ff5b46':'#f2f5f6','right');
+  const gold='#ffb21f';
+  text(ctx,'Marcha',130,79,small(13),gold,'center');text(ctx,'km/h',256,79,small(13),gold,'right');
+  text(ctx,'Turbo',18,147,small(13),gold);
+  ['Press.','Nitro'].forEach((name,i)=>{text(ctx,name,column[i][0]+18,79,small(12),i?nitro?gold:'#80590f':bar?gold:'#80590f','center');plate(ctx,column[i][0],top,36,tall,2,'#25292c')});
+  plate(ctx,96,142,160,20,2,'#25292c');
+  ctx.strokeStyle='#cfd6da';ctx.lineWidth=1.5;
+  ctx.beginPath();ctx.arc(50,104,27,0,7);ctx.moveTo(23,104);ctx.lineTo(77,104);ctx.moveTo(50,77);ctx.lineTo(50,131);ctx.stroke();
+  text(ctx,'FuelTech',width/2,188,'italic 800 18px '+figures,'#dfe5e8','center');
+  const lit=glow.getContext('2d'),heat=lit.createLinearGradient(ramp.x,0,ramp.x+ramp.w,0);
+  for(const [at,color] of [[0,'#ffe23a'],[.45,'#ffc21a'],[.72,'#ff7a18'],[.88,'#ff2414'],[1,'#ff2414']])heat.addColorStop(at,color);
+  wedge(lit);lit.fillStyle=heat;lit.fill();
+  stale=false;shown='';
+  return true;
+ }
  function fit(){
   const model=selectedVehicle(),setup=activeSetup(),ecu=physics.ecuOf(setup.upgrades);
-  const limit=physics.revLimitOf(setup.upgrades,model);
+  limit=physics.revLimitOf(setup.upgrades,model);
   scale=Math.ceil(limit*1.04/1000)*1000;
-  shift=shiftOf(setup)/100;
+  shift=shiftOf(setup)/100;nitro=!!setup.upgrades.nitro;
   bar=tuning.turboBar[turboLevelOf(setup.upgrades,model)]*ecu.boost;
-  seen={};last=null;
-  part('.ftTicks').replaceChildren(...Array.from({length:scale/1000},(_,i)=>node('span',(i+1)*1000>=limit*.94?'red':'',i+1)));
-  $('ftCut').textContent=thousands(limit);
-  dash.classList.toggle('noTurbo',!bar);dash.classList.toggle('noNitro',!setup.upgrades.nitro);
+  last=null;stale=true;
  }
+ const part=(value,parts)=>Math.round(Math.max(0,Math.min(1,value))*parts);
  function render(accelerating){
-  hudText('ftRpm',String(Math.round(car.rpm/10)*10));
-  hudText('ftSpeed',String(Math.round(car.speed)));
-  hudText('ftGear',String(launchFx?.burn?'B':car.gear||'N'));
-  hudText('ftBoost',bar?comma(car.boost*bar,1)+' kg':'—');
-  style('rpm',ramp,'--on',step(car.rpm/scale,120));
-  style('tps',tps,'--on',accelerating?1:0);
-  style('turbo',turboBar,'--on',bar?step(car.boost,40):0);
-  style('nitro',nitroBar,'--on',step(car.nitro/100,50));
-  // The ball leans with the real acceleration, 1 g at the outer ring.
+  // Thirty times a second is as fast as anyone reads a number.
   const now=performance.now();
-  if(!last)last={now,speed:car.speed,lane:lateral,y:0,x:0};
+  if(now-drawn<30||stale&&!prepare())return;
+  drawn=now;
+  // The ball leans with the real acceleration, 1 g at the ring.
+  if(!last||now<last.now)last={now,speed:car.speed,x:0,y:0};
   else if(now-last.now>=66){
-   const dt=(now-last.now)/1000;
-   const y=Math.max(-1,Math.min(1,(car.speed-last.speed)/dt/35.3)),x=mode==='free'?Math.max(-1,Math.min(1,lateral/105)):0;
-   last={now,speed:car.speed,y:last.y*.6+y*.4,x:last.x*.6+x*.4};
-   style('ball',ball,'transform','translate('+Math.round(last.x*80)+'%,'+Math.round(last.y*160)+'%)');
+   const dt=(now-last.now)/1000,lean=value=>Math.max(-1,Math.min(1,value));
+   last={now,speed:car.speed,y:last.y*.6+lean((car.speed-last.speed)/dt/35.3)*.4,x:last.x*.6+(mode==='free'?lean(lateral/105):0)*.4};
   }
+  const call=car.limiterActive||mode==='race'&&countdown<=0&&car.gear>0&&car.gear<5&&car.rpm>=limit*shift;
+  const flash=call&&(calm.matches||Math.floor(now/90)%2===0);
+  const rpm=Math.round(car.rpm/10)*10,speed=Math.round(car.speed),gear=String(launchFx?.burn?'B':car.gear||'N');
+  const boost=bar?comma(car.boost*bar,1)+' kg':'—',rev=part(car.rpm/scale,150);
+  const fills=[bar?part(car.boost,39):0,nitro?part(car.nitro/100,39):0],x=Math.round(last.x*20),y=Math.round(last.y*20);
+  const next=[flash,rpm,speed,gear,boost,rev,fills,x,y,accelerating].join();
+  if(next===shown)return;
+  shown=next;
+  ink.clearRect(0,0,width,height);
+  ink.drawImage(still,0,0,width,height);
+  if(flash){ink.strokeStyle='#ff3b28';ink.lineWidth=5;ink.beginPath();ink.roundRect(10,10,340,160,7);ink.stroke()}
+  const edge=Math.round((ramp.x+ramp.w*rev/150)/width*glow.width);
+  ink.drawImage(glow,0,0,edge,glow.height,0,0,edge/glow.width*width,height);
+  ink.font=large(38);ink.lineWidth=5;ink.strokeStyle='#050607';ink.lineJoin='round';ink.textAlign='left';
+  ink.strokeText(rpm,17,45);
+  text(ink,rpm,17,45,large(38));
+  const beside=23+ink.measureText(rpm).width;
+  ink.strokeStyle='#050607';ink.lineWidth=4;ink.font=small(12);ink.strokeText('RPM',beside,27);text(ink,'RPM',beside,27,small(12));
+  plate(ink,46+x,100+y,8,8,4,'#fff');
+  text(ink,gear,130,135,large(66),flash?'#ff5b46':'#fff','center');
+  text(ink,speed,256,129,large(54),'#fff','right');
+  text(ink,boost,18,165,large(20));
+  if(accelerating)plate(ink,96,142,160,20,2,'#16e04a');
+  column.forEach(([left,color],i)=>{const h=fills[i]*2;if(h){ink.fillStyle=color;ink.fillRect(left,top+tall-h,36,h)}});
  }
  const shiftPoint=()=>shift;
 
