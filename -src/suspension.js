@@ -15,7 +15,8 @@ const GearLineSuspension=(()=>{
   kadett:    {hz:1.60,damp:.28,shift:4.8,bite:1.05,travel:34},
   civic:     {hz:1.80,damp:.36,shift:3.9,bite:.95, travel:30},
   opala:     {hz:1.35,damp:.23,shift:5.9,bite:1.15,travel:38},
-  omega:     {hz:1.45,damp:.31,shift:4.9,bite:1,   travel:35}
+  omega:     {hz:1.45,damp:.31,shift:4.9,bite:1,   travel:35},
+  maverick:  {hz:1.38,damp:.22,shift:6,  bite:1.18,travel:38}
  };
  const gearPull=[1.1,1.25,1,.85,.7,.6];
  const clamp=(v,a,b)=>v<a?a:v>b?b:v;

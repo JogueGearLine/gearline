@@ -48,7 +48,7 @@
  <p class="stage" aria-live="polite"></p>
 </dialog>
 <script>GearLineInstall.opening()</script>
-<header class="top"><div><div><button class="brand brand-home" id="brandHome" type="button" aria-label="GearLine — voltar à tela inicial" disabled>GEAR<b>LINE</b></button></div><small>RUA • MÁQUINA • PRECISÃO</small></div><div class="topright"><a data-android-apk href="GearLine-8.4.0-beta.54.apk" download aria-label="Baixar GearLine para Android 8.4, beta 54, APK"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Baixar APK Android</a><span id="topuser">MODO OFFLINE</span><button type="button" id="musicHeader" class="hidden" aria-haspopup="dialog" aria-controls="gameSettings" data-audio-panel>
+<header class="top"><div><div><button class="brand brand-home" id="brandHome" type="button" aria-label="GearLine — voltar à tela inicial" disabled>GEAR<b>LINE</b></button></div><small>RUA • MÁQUINA • PRECISÃO</small></div><div class="topright"><a data-android-apk href="GearLine-8.4.0-beta.55.apk" download aria-label="Baixar GearLine para Android 8.4, beta 55, APK"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Baixar APK Android</a><span id="topuser">MODO OFFLINE</span><button type="button" id="musicHeader" class="hidden" aria-haspopup="dialog" aria-controls="gameSettings" data-audio-panel>
 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M10 2h4l.6 2.6 2 .9 2.4-1.3 2.8 3-1.3 2.3.7 1.8L23 12v2l-2.5.8-.9 2 1 2.2-2.8 2.2-2.2-1.3-1.4.6L14 23h-4l-.6-2.6-2-.9-2.4 1.2-2.8-3 1.3-2.3-.7-1.8L1 13v-2l2.5-.8.9-2-1-2.2 2.8-2.2 2.2 1.3 1.4-.6Z"/><circle cx="12" cy="12" r="3.6"/></svg>Configurações</button></div></header>
 <dialog id="gameSettings" aria-labelledby="settingsTitle">
  <div class="settings-head">
@@ -104,7 +104,7 @@
    <div class="settings-pilot"><b id="settingsPilot"></b><small id="settingsPilotDetail"></small></div>
    <div class="settings-actions">
     <button type="button" id="settingsProfile" onclick="$('gameSettings').close();openBay('bayStats')">Meu perfil</button>
-    <a data-android-apk href="GearLine-8.4.0-beta.54.apk" download aria-label="Baixar GearLine para Android 8.4, beta 54, APK"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Baixar APK Android</a>
+    <a data-android-apk href="GearLine-8.4.0-beta.55.apk" download aria-label="Baixar GearLine para Android 8.4, beta 55, APK"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Baixar APK Android</a>
     <button type="button" id="adminEntry" onclick="GearLineAdmin.open()" hidden>Painel do dono</button>
     <button type="button" id="logout">Logoff</button>
    </div>
@@ -361,6 +361,7 @@
    <button type="button" class="dealerTile" id="pick-civic" data-car="civic" aria-pressed="false"><canvas id="preview-civic" width="280" height="120" aria-hidden="true"></canvas><b>Civic</b><small id="price-civic"></small></button>
    <button type="button" class="dealerTile" id="pick-opala" data-car="opala" aria-pressed="false"><canvas id="preview-opala" width="280" height="120" aria-hidden="true"></canvas><b>Opala</b><small id="price-opala"></small></button>
    <button type="button" class="dealerTile" id="pick-omega" data-car="omega" aria-pressed="false"><canvas id="preview-omega" width="280" height="120" aria-hidden="true"></canvas><b>Omega</b><small id="price-omega"></small></button>
+   <button type="button" class="dealerTile" id="pick-maverick" data-car="maverick" aria-pressed="false"><canvas id="preview-maverick" width="280" height="120" aria-hidden="true"></canvas><b>Maverick</b><small id="price-maverick"></small></button>
    <button type="button" class="dealerTile" id="pick-lancer" data-car="lancer" aria-pressed="false"><canvas id="preview-lancer" width="280" height="120" aria-hidden="true"></canvas><b>Lancer Evo X</b><small id="price-lancer"></small></button>
   </div>
  </div>
@@ -453,14 +454,14 @@
 </section>
 </main><dialog id="raceNotice" class="race-notice hidden" aria-label="Convite de corrida" aria-live="polite"><div class="race-notice-copy"><i class="rnFace" id="raceNoticeFace"></i><div class="rnWho"><span class="eyebrow">Te chamou para o racha</span><strong id="raceNoticePilot"></strong><b id="raceNoticeLevel"></b></div><p id="raceNoticeBet"></p><small id="raceNoticeDetail"></small></div><div id="raceNoticeActions" class="row"><button id="raceNoticeAccept" class="btn" type="button">ACEITAR</button><button id="raceNoticeDecline" class="btn ghost" type="button">RECUSAR</button></div><p id="raceNoticeStatus" class="muted" role="status"></p></dialog><div id="toast" class="toast hidden"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js" integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ" crossorigin="anonymous"></script>
-<script src="-src/accounts.js?v=omega54"></script><script src="-src/pilot-level.js?v=oficina48"></script>
+<script src="-src/accounts.js?v=maverick55"></script><script src="-src/pilot-level.js?v=oficina48"></script>
 <script src="-src/civic-assets.js?v=20261222-civic-blender"></script>
-<script src="-src/refreshed-car-assets.js?v=omega54"></script>
-<script src="-src/wheel-art.js?v=omega54"></script>
+<script src="-src/refreshed-car-assets.js?v=maverick55"></script>
+<script src="-src/wheel-art.js?v=maverick55"></script>
 <script src="-src/wheel-wells.js?v=vida1"></script>
-<script src="-src/body-art.js?v=omega54"></script>
-<script src="-src/race-physics.js?v=omega54"></script>
-<script src="-src/pages-config.js?v=beta54-aposta47"></script>
+<script src="-src/body-art.js?v=maverick55"></script>
+<script src="-src/race-physics.js?v=maverick55"></script>
+<script src="-src/pages-config.js?v=beta55-aposta47"></script>
 <script src="-src/race-online.js?v=aposta47"></script>
 <script src="-src/wager.js?v=aposta47"></script>
 <script src="-src/race-lobby.js?v=aposta47"></script>
@@ -472,33 +473,33 @@
 <script src="-src/official-track.js?v=fps1"></script>
 <script src="-src/bairro-sky.js?v=visual40"></script>
 <script src="-src/street-track.js?v=online41"></script>
-<script src="-src/suspension.js?v=omega54"></script>
+<script src="-src/suspension.js?v=maverick55"></script>
 <script src="-src/motion-blur.js?v=fps1"></script>
 <script src="-src/shadows.js?v=marginal1"></script>
 <script src="-src/weather.js?v=online41"></script>
 <script src="-src/wet-road.js?v=clima27"></script>
 <script src="-src/nitro-fx.js?v=embreagem52"></script>
-<script src="-src/hood-smoke.js?v=omega54"></script>
+<script src="-src/hood-smoke.js?v=maverick55"></script>
 <script src="-src/road-life.js?v=motores44"></script>
 <script src="-src/admin.js?v=admin33"></script>
 <script src="-src/settings.js?v=embreagem52"></script>
 <script src="-src/home-scene.js?v=luz44"></script>
 <script src="-src/-audio/sound-design.js?v=largada31"></script>
 <script src="-src/-audio/mixer.js?v=painel50"></script>
-<script src="-src/-audio/engine.js?v=omega54"></script>
+<script src="-src/-audio/engine.js?v=maverick55"></script>
 <script src="-src/-audio/exhaust.js?v=graphics1"></script>
-<script src="-src/launch.js?v=omega54"></script>
+<script src="-src/launch.js?v=maverick55"></script>
 <script src="-src/starter.js?v=intro28"></script>
 <script src="-src/loading.js?v=marginal1"></script>
-<script src="-src/parts.js?v=oficina49"></script>
+<script src="-src/parts.js?v=maverick55"></script>
 <script src="-src/economy.js?v=beta26"></script>
 <script src="-src/render-noise.js?v=graphics1"></script>
-<script src="-src/render-materials.js?v=omega54"></script>
+<script src="-src/render-materials.js?v=maverick55"></script>
 <script src="-src/render-webgl.js?v=intro28"></script>
 <script src="-src/pilot-face.js?v=foto32"></script>
 <script src="-src/workshop-lift.js?v=beta26"></script>
-<script src="-src/dealer.js?v=omega54"></script>
-<script src="-src/game.js?v=omega54"></script><script src="-src/finish.js?v=oficina49"></script><script src="-src/fueltech.js?v=embreagem52"></script><script src="-src/update-notice.js?v=painel50"></script><script src="-src/workshop.js?v=oficina49"></script><script src="-src/workshop-bay.js?v=oficina49"></script><script src="-src/player-market.js?v=oficina49"></script>
+<script src="-src/dealer.js?v=maverick55"></script>
+<script src="-src/game.js?v=maverick55"></script><script src="-src/finish.js?v=oficina49"></script><script src="-src/fueltech.js?v=embreagem52"></script><script src="-src/update-notice.js?v=painel50"></script><script src="-src/workshop.js?v=oficina49"></script><script src="-src/workshop-bay.js?v=oficina49"></script><script src="-src/player-market.js?v=oficina49"></script>
 <script src="-src/race-setup.js?v=online41"></script>
 <script src="-src/result.js?v=result30"></script>
 <script src="-src/ranking.js?v=beta26"></script>

@@ -16,7 +16,8 @@ const GearLineRacePhysics=(function buildPhysics(){
   kadett:{grip:0.57,maxRpm:6700,speedCap:216,driveForce:17.6,torquePeak:4200,roadLoad:.89,turboAvailable:true,tuneGain:1,ratios:[0,3.58,1.98,1.36,1.03,.80]},
   civic:{grip:0.6,maxRpm:7200,speedCap:229,driveForce:17.7,torquePeak:5000,roadLoad:.88,turboAvailable:true,tuneGain:.95,ratios:[0,3.27,2.13,1.52,1.15,.87]},
   opala:{grip:.58,maxRpm:5600,speedCap:226,driveForce:22.4,torquePeak:2900,roadLoad:.78,turboAvailable:true,tuneGain:.7,ratios:[0,3.05,1.98,1.42,1.03,.75]},
-  omega:{grip:.6,maxRpm:5700,speedCap:242,driveForce:22.4,torquePeak:3100,roadLoad:.62,turboAvailable:true,tuneGain:.7,ratios:[0,3.05,1.95,1.38,1,.73]}
+  omega:{grip:.6,maxRpm:5700,speedCap:242,driveForce:22.4,torquePeak:3100,roadLoad:.62,turboAvailable:true,tuneGain:.7,ratios:[0,3.05,1.95,1.38,1,.73]},
+  maverick:{grip:.57,maxRpm:5400,speedCap:232,driveForce:22,torquePeak:2700,roadLoad:.84,turboAvailable:true,tuneGain:.7,ratios:[0,2.90,1.85,1.36,1.02,.78]}
  };
 
  // Which wheels push, the share of the weight resting on them at a standstill
@@ -33,6 +34,7 @@ const GearLineRacePhysics=(function buildPhysics(){
   chevette:{street:1.15,drive:'rear',share:.47,transfer:.265},
   opala:{drive:'rear',share:.46,transfer:.21},
   omega:{street:1.15,drive:'rear',share:.47,transfer:.19},
+  maverick:{street:1.15,drive:'rear',share:.45,transfer:.2},
   lancer:{drive:'all',share:.43,transfer:.20}
  };
  for(const [id,layout] of Object.entries(layouts))Object.assign(vehiclePhysics[id],layout);
@@ -104,7 +106,8 @@ const GearLineRacePhysics=(function buildPhysics(){
   kadett:{engine:[0,2850,3413,4000],transmission:[0,1200,1488,1800,2138],tires:[0,1050,1313,1600],nitro:[0,2175,2625],turbo:[0,2550,3063,3600]},
   civic:{engine:[0,2775,3325,3900],transmission:[0,1350,1663,2000,2363],tires:[0,1125,1400,1700],nitro:[0,1875,2275],turbo:[0,2700,3238,3800]},
   opala:{engine:[0,2900,3475,4075],transmission:[0,1300,1600,1925,2275],tires:[0,1200,1475,1775],nitro:[0,2000,2425],turbo:[0,2800,3350,3950]},
-  omega:{engine:[0,3000,3600,4225],transmission:[0,1350,1675,2025,2400],tires:[0,1250,1550,1875],nitro:[0,2050,2500],turbo:[0,2900,3475,4100]}
+  omega:{engine:[0,3000,3600,4225],transmission:[0,1350,1675,2025,2400],tires:[0,1250,1550,1875],nitro:[0,2050,2500],turbo:[0,2900,3475,4100]},
+  maverick:{engine:[0,3100,3800,4450],transmission:[0,1400,1725,2075,2450],tires:[0,1250,1550,1875],nitro:[0,2100,2550],turbo:[0,3000,3600,4250]}
  };
 
  function stageLevel(upgrades,key,legacy,max){
@@ -385,7 +388,7 @@ const GearLineRacePhysics=(function buildPhysics(){
  // follows the cube root of the power, as air drag does. torquePeak is the centre
  // of the simulated curve, a little below the brochure figure on 16V engines,
  // whose real torque stays flat for much longer.
- const carPower={gol:99,peugeot206:110,astra:121,chevette:73,lancer:295,kadett:121,civic:155,opala:171,omega:168};
+ const carPower={gol:99,peugeot206:110,astra:121,chevette:73,lancer:295,kadett:121,civic:155,opala:171,omega:168,maverick:197};
  for(const [id,power] of Object.entries(carPower))physics.vehiclePhysics[id].power=power;
  const motorProfiles={
   ap:      {level:1,power:120,torquePeak:3600,maxRpm:6500},
@@ -395,6 +398,8 @@ const GearLineRacePhysics=(function buildPhysics(){
   c20xe:   {level:2,power:150,torquePeak:4400,maxRpm:7000},
   k20:     {level:2,power:192,torquePeak:4900,maxRpm:8300},
   opala:   {level:2,power:171,torquePeak:2800,maxRpm:5600},
+  omega:   {level:2,power:168,torquePeak:3100,maxRpm:5700},
+  maverick:{level:2,power:197,torquePeak:2700,maxRpm:5400},
   '2jz':   {level:3,power:324,torquePeak:4000,maxRpm:7000,turbo:true},
   '4b11t': {level:3,power:295,torquePeak:3900,maxRpm:7500,turbo:true}
  };

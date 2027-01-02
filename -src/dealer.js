@@ -11,7 +11,8 @@ const GearLineDealer=(()=>{
   kadett:['Chevrolet','Kadett GSi','2.0 aspirado','Dianteira'],
   civic:['Honda','Civic','2.0 aspirado','Dianteira'],
   opala:['Chevrolet','Opala Cupê','4.1 seis cilindros','Traseira'],
-  omega:['Chevrolet','Omega CD','4.1 seis cilindros','Traseira']
+  omega:['Chevrolet','Omega CD','4.1 seis cilindros','Traseira'],
+  maverick:['Ford','Maverick GT','4.9 V8','Traseira']
  };
  const width=640,height=260,ground=196;
  let picked=null,mirror=null;

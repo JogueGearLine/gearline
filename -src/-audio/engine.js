@@ -10,7 +10,9 @@ const GearLineEngine = (() => {
   civic:{body:.71,edge:1.13,idle:5,tube:247},
   // Straight six: three firings per turn, long pipe and a lumpy, deep idle.
   opala:{body:1.16,edge:.6,idle:11,tube:118,cylinders:6,decay:.34,notch:.42,air:960},
-  omega:{body:1.02,edge:.66,idle:6,tube:136,cylinders:6,decay:.32,notch:.3,air:1120}
+  omega:{body:1.02,edge:.66,idle:6,tube:136,cylinders:6,decay:.32,notch:.3,air:1120},
+  // Cross-plane V8: four firings per turn, uneven between the two banks.
+  maverick:{body:1.24,edge:.64,idle:13,tube:98,cylinders:8,decay:.38,notch:.46,air:880}
  };
 
  // Astra 2.0 8V. Model a repeating four-stroke cycle at 3000 rpm.
@@ -217,6 +219,8 @@ const GearLineEngine = (() => {
   opala:{fire:[1,.74,1.14,.8,1.2,.76],uneven:.24,low:[68,10],high:[205,8],thin:28,dark:300,box:[230,90],bite:.1,air:.3,hiss:0,tail:4,level:.58},
   // The same six with fuel injection and a quiet executive pipe: even and round.
   omega:{fire:[1,.9,1.07,.93,1.08,.91],uneven:.1,low:[84,10],high:[260,8],thin:34,dark:410,box:[270,160],bite:.13,air:.28,hiss:0,tail:4.2,level:.54},
+  // American V8: a low gallop at idle that fills up into a roar.
+  maverick:{fire:[1,.62,1.12,1.3,.68,1.18,.56,1.06],uneven:.2,low:[62,11],high:[190,10],thin:24,dark:360,box:[205,110],bite:.16,air:.34,hiss:0,tail:3.6,level:.6},
   // Smooth turbo six.
   '2jz':{fire:[1,.98,1.02,.97,1.01,.99],uneven:.05,low:[165,10],high:[640,9],thin:70,dark:820,box:[430,360],bite:.2,air:.3,hiss:1.5,tail:4.4,level:.48},
   // Turbo four behind a big pipe: muffled thump below, turbine air above.
@@ -261,7 +265,7 @@ const GearLineEngine = (() => {
   };
  }
  const cycles={gol:golCycle,peugeot206:peugeotCycle,kadett:kadettCycle,astra:astraCycle,
-  chevette:voiceCycle(voicesOf.chevette),opala:voiceCycle(voicesOf.opala),omega:voiceCycle(voicesOf.omega),lancer:voiceCycle(voicesOf['4b11t']),civic:voiceCycle(voicesOf.civic)};
+  chevette:voiceCycle(voicesOf.chevette),opala:voiceCycle(voicesOf.opala),omega:voiceCycle(voicesOf.omega),maverick:voiceCycle(voicesOf.maverick),lancer:voiceCycle(voicesOf['4b11t']),civic:voiceCycle(voicesOf.civic)};
  // Swaps follow the installed engine, whatever car it sits in.
  const swaps={
   ap:{body:1,edge:.72,idle:15,tube:162,cycle:voiceCycle(voicesOf.ap)},
@@ -271,6 +275,8 @@ const GearLineEngine = (() => {
   c20xe:{body:.92,edge:1.13,idle:11,tube:198,decay:.22,notch:.58,air:1820,cycle:voiceCycle(voicesOf.c20xe)},
   k20:{body:.75,edge:.89,idle:6,tube:269,decay:.19,notch:.09,air:2350,cycle:voiceCycle(voicesOf.k20)},
   opala:{...tones.opala,cycle:cycles.opala},
+  omega:{...tones.omega,cycle:cycles.omega},
+  maverick:{...tones.maverick,cycle:cycles.maverick},
   '2jz':{body:.95,edge:.63,idle:4,tube:165,decay:.40,notch:.14,air:1120,cylinders:6,spool:470,cycle:voiceCycle(voicesOf['2jz'])},
   '4b11t':{body:.78,edge:1.03,idle:8,tube:229,decay:.31,notch:.74,air:1640,spool:695,cycle:cycles.lancer}
  };

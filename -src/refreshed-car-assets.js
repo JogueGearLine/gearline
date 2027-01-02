@@ -94,6 +94,17 @@ const refreshedCarSpecs={
   drumPath:'-Assets/Veículos/-Omega/-Blender/tambor.png',
   width:1600,height:660,sill:531,diameter:224,axleY:518,axles:[297,1207],
   exhaust:[1516,514],tailLight:[1546,356,15,34],wheelCanvas:256,lazy:true
+ },
+ maverick:{
+  bodyPath:'-Assets/Veículos/-Maverick/-Blender/carroceria-sem-escape.png',
+  maskPath:'-Assets/Veículos/-Maverick/-Blender/mascara-pintura.png',
+  wheelPath:'-Assets/Veículos/-Maverick/-Blender/roda.png',
+  brakePath:'-Assets/Veículos/-Maverick/-Blender/disco.png',
+  caliperPath:'-Assets/Veículos/-Maverick/-Blender/pinca.png',
+  driverPath:'-Assets/Veículos/-Maverick/-Blender/piloto.png',
+  drumPath:'-Assets/Veículos/-Maverick/-Blender/tambor.png',
+  width:1600,height:660,sill:527,diameter:224,axleY:518,axles:[312,1228],
+  exhaust:[1505,508],tailLight:[1575,392,6,33],wheelCanvas:256,lazy:true
  }
 };
 

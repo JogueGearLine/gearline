@@ -14,7 +14,7 @@ if(endpoint.protocol!=='https:'||endpoint.pathname!=='/'||endpoint.search||endpo
 
 const files=[
  '-src/economy.js','-src/player-market.js','-src/player-market.css',
- ...'cambio-1 cambio-2 cambio-3 cambio-4 turbo-stage-1 turbo-stage-2 turbo-stage-3 pneu-1 pneu-2 pneu-3 nitro-1 nitro-2 fueltech escape escape-1 escape-2 escape-3 escape-4 suspensao backfire ap c20ne 2jz k20 4b11t tu5 chevette opala'.split(' ').map(id=>'-Assets/Texture/'+id+'-loja.webp'),
+ ...'cambio-1 cambio-2 cambio-3 cambio-4 turbo-stage-1 turbo-stage-2 turbo-stage-3 pneu-1 pneu-2 pneu-3 nitro-1 nitro-2 fueltech escape escape-1 escape-2 escape-3 escape-4 suspensao backfire ap c20ne 2jz k20 4b11t tu5 chevette opala omega maverick'.split(' ').map(id=>'-Assets/Texture/'+id+'-loja.webp'),
  '-src/parts.js','-src/parts-shop.css','-src/workshop.js','-src/workshop.css','-src/workshop-lift.js','-src/workshop-bay.js','-src/workshop-bay.css',
  '-Assets/Texture/motor-loja.webp',
  '-src/portraits.css','-Assets/-Brand/login-br.webp','-Assets/-Brand/pilotos-br.webp',
@@ -91,6 +91,13 @@ const files=[
  '-Assets/Veículos/-Omega/-Blender/pinca.png',
  '-Assets/Veículos/-Omega/-Blender/piloto.png',
  '-Assets/Veículos/-Omega/-Blender/tambor.png',
+ '-Assets/Veículos/-Maverick/-Blender/carroceria-sem-escape.png',
+ '-Assets/Veículos/-Maverick/-Blender/mascara-pintura.png',
+ '-Assets/Veículos/-Maverick/-Blender/roda.png',
+ '-Assets/Veículos/-Maverick/-Blender/disco.png',
+ '-Assets/Veículos/-Maverick/-Blender/pinca.png',
+ '-Assets/Veículos/-Maverick/-Blender/piloto.png',
+ '-Assets/Veículos/-Maverick/-Blender/tambor.png',
  '-Assets/Veículos/-Kadett/-Blender/carroceria-sem-escape.png',
  '-Assets/Veículos/-Kadett/-Blender/mascara-pintura.png',
  '-Assets/Veículos/-Kadett/-Blender/roda.png',
