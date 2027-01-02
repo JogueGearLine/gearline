@@ -17,7 +17,6 @@ const vehicleSetupKeys={peugeot206:'peugeotSetup',astra:'astraSetup',chevette:'c
 const loanedGolSetup={upgrades:{engineLevel:3,transmissionLevel:3,tireLevel:3,turboLevel:2}};
 const raceCountdownSeconds=3;
 const tutorialCashReward=1000;
-const streetWagersEnabled=globalThis.GEARLINE_STREET_WAGERS_AVAILABLE!==false;
 let loanedTraining=false;
 function activeSetup(){
  if(loanedTraining)return loanedGolSetup;
@@ -64,7 +63,7 @@ function show(id,pilotScope){
  // Trocar de tela e cortar seco. Um fade curto da a sensacao de painel de
  // fliperama sem custar quadro.
  const screen=$(id);
- if(screen){screen.classList.remove('screen-in');void screen.offsetWidth;screen.classList.add('screen-in');}if(id==='auth'){GearLinePilots.stop()}if(id==='home'){renderProfile();drawHomeCar()}if(id==='garage'){drawCar();renderGarage()}if(id==='dealer')renderDealer();if(id==='campaign')renderCampaign();if(id==='raceChoice')GearLineRaceSetup.open();else GearLineRaceSetup.close();if(id==='raceLobby')GearLineRaceLobby.open(accounts,raceTracks[selectedRaceTrack()],(connection,distance,street)=>startGame('race','online',street||connection.track==='street'?(distance===600?'street600':'street'):(distance===600?'dusk':'night'),connection),prepareOnlineRace,syncRaceWallet);else GearLineRaceLobby.close();if(id!=='driving'){stopGame();window.scrollTo(0,0)}if(id==='crew'||id==='exchange')GearLineCommunity.open(id,accounts,data);else GearLineCommunity.close();if(id==='pilots')GearLinePilots.open(accounts,pilotScope);else GearLinePilots.close();GearLinePilots.screen(id);syncHomeTutorial(id);
+ if(screen){screen.classList.remove('screen-in');void screen.offsetWidth;screen.classList.add('screen-in');}if(id==='auth'){GearLinePilots.stop()}if(id==='home'){renderProfile();drawHomeCar()}if(id==='garage'){drawCar();renderGarage()}if(id==='dealer')renderDealer();if(id==='campaign')renderCampaign();if(id==='raceChoice')GearLineRaceSetup.open();else GearLineRaceSetup.close();if(id==='raceLobby')GearLineRaceLobby.open(accounts,raceTracks[selectedRaceTrack()],(connection,distance,street)=>startGame('race','online',street?(distance===600?'street600':'street'):(distance===600?'dusk':'night'),connection),prepareOnlineRace,syncRaceWallet);else GearLineRaceLobby.close();if(id!=='driving'){stopGame();window.scrollTo(0,0)}if(id==='crew'||id==='exchange')GearLineCommunity.open(id,accounts,data);else GearLineCommunity.close();if(id==='pilots')GearLinePilots.open(accounts,pilotScope);else GearLinePilots.close();GearLinePilots.screen(id);syncHomeTutorial(id);
  GearLineAudio.setScene(id,id==='result'?$('result').dataset.audioOutcome:undefined);
 }
 let toastTimer=0;
@@ -78,12 +77,27 @@ function toast(t,sound){
 async function syncRaceWallet(recover=false){
  const profile=data;
  if(!profile)return;
- if(recover&&streetWagersEnabled)await accounts.recoverStreetWagers();
+ if(recover)await accounts.recoverWagers();
  await accounts.refreshDuelProfile(profile,fresh,vehicles);
  if(data===profile&&!$('home').classList.contains('hidden'))renderProfile();
 }
 
-$('brandHome').onclick=()=>show('home');
+// Leaving a duel with a bet loses it, so the first tap only warns.
+function leaveRace(){
+ const duel=onlineRace,racing=duel?.wager&&duel.state?.players&&!duel.state.result;
+ if(racing&&car.finishTime!==null){
+  show('home');
+  toast('Você já chegou. O acerto da aposta entra quando o rival terminar.');
+  return;
+ }
+ if(racing&&performance.now()-(leaveRace.warned??-9999)>4000){
+  leaveRace.warned=performance.now();
+  toast(duel.wager==='key'?'Sair agora perde o carro. Toque de novo para sair.':'Sair agora perde a aposta. Toque de novo para sair.','error');
+  return;
+ }
+ show('home');
+}
+$('brandHome').onclick=()=>running?leaveRace():show('home');
 let accounts;
 let registering=false;
 
@@ -2387,11 +2401,18 @@ function updateOnlineRace(now,dt){
   brake:brakePressed(),nitro:Boolean(keys.n||touch.nitro)
  });
  if(connection.failed){
+  // A drop is not giving up. Without a goodbye, the bet keeps its place in the race.
+  if(connection.wager)connection.close(false);
   show('raceLobby');
-  toast('Conexão com a corrida interrompida.','error');
+  toast(connection.wager?'Conexão interrompida. Entre de novo na corrida para não perder a aposta.':'Conexão com a corrida interrompida.','error');
   return;
  }
  const state=connection.sample(now);
+ if(state?.phase==='refused'){
+  show('raceLobby');
+  toast(GearLineRaceLobby.explain({message:state.error}),'error');
+  return;
+ }
  if(!state||state.phase==='waiting'){
   const revving=keys.w||keys.arrowup||touch.throttle;
   advanceCountdown(car,selectedVehicle(),activeSetup().upgrades,revving,dt);
@@ -2408,6 +2429,8 @@ function updateOnlineRace(now,dt){
   $('gametype').textContent=selectedVehicle().chip+' × '+rival.name+', '+model.chip;
   $('mapRival').classList.remove('hidden');
   $('raceMap').setAttribute('aria-label','Mapa da arrancada. Jogador em verde, rival em azul.');
+  // The stake has just left the wallet. Read it now, or the next save conflicts.
+  if(connection.wager==='cash')void syncRaceWallet().catch(()=>{});
  }
  const follow=(driver,snapshot)=>{
   const previous=driver.dist;
@@ -2476,12 +2499,12 @@ function finishOnlineRace(state,own,other){
  renderCarRecord(own.time,!abandoned&&!own.falseStart,false);
  renderRaceSplits('playerSplits',own,!abandoned&&!own.falseStart);
  renderRaceSplits('rivalSplits',other,!abandoned&&!other.falseStart);
- $('resultMode').textContent=(state.wager?'Aposta na rua':'Duelo privado')+' • '+raceDistance+' m';
+ $('resultMode').textContent=(state.wager?state.wager.kind==='key'?'Valendo a chave':'Duelo apostado':'Duelo privado')+' • '+raceDistance+' m';
  $('resultRival').classList.remove('hidden');
  $('resultGap').classList.toggle('hidden',!comparable);
  $('raceRetry').classList.remove('hidden');
- duelRematch={name:other.name,distance:raceDistance,street:raceTracks[trackId].street===true,stake:state.wager?String(state.wager.stake):undefined};
- labelRematch('Revanche'+(duelRematch.stake?' · '+formatCash(BigInt(duelRematch.stake)):''));
+ duelRematch={name:other.name,distance:raceDistance,street:raceTracks[trackId].street===true,...(state.wager?.kind==='cash'?{wager:'cash',stake:state.wager.stake}:{})};
+ labelRematch('Revanche'+(duelRematch.stake?' · '+formatCash(duelRematch.stake):''));
  renderCampaignResult(null,false,0);
  $('resultPlayerCar').textContent=selectedVehicle().chip;
  $('resultRivalLabel').textContent=other.name;
@@ -2493,20 +2516,17 @@ function finishOnlineRace(state,own,other){
  $('resultrpm').textContent=own.gear?own.gear+'ª':'N';
  const reward=won?state.reward:null;
  const wager=state.wager;
- const credited=wager?.refund??reward?.cash??0;
- $('resultcash').textContent=state.rewardPending||wager?.pending?'Pendente':'+'+formatCash(typeof credited==='string'?BigInt(credited):credited);
+ const bet=wager?GearLineWager.result(wager,won,reward):null;
+ $('resultcash').textContent=bet?bet.cash:state.rewardPending?'Pendente':'+'+formatCash(reward?.cash??0);
  $('resultxp').textContent='+'+(reward?.xp??0);
  if(wager){
   const wagerStatus=$('trainingResult');
-  const stake=formatCash(BigInt(wager.stake));
-  wagerStatus.textContent=wager.pending?'A liquidação está pendente. Confira seu saldo ao voltar ao perfil.'
-   :wager.refund?'Sua aposta de '+stake+' foi devolvida.'
-   :reward?'Você recebeu o total das duas apostas, incluindo a sua.':'Aposta de '+stake+' transferida ao vencedor.';
+  wagerStatus.textContent=bet.text;
   wagerStatus.classList.remove('hidden');
  }
  const validPass=!abandoned&&!own.falseStart&&Number.isFinite(own.time);
- void settleOnlineEquipment(validPass,Boolean(reward||wager||state.rewardPending),own.time);
- $('resulttitle').textContent=abandoned?'RIVAL SAIU':own.falseStart?'QUEIMA DE LARGADA'
+ void settleOnlineEquipment(validPass&&!bet?.skipWear,Boolean(reward||wager||state.rewardPending),own.time);
+ $('resulttitle').textContent=abandoned&&!own.falseStart?'RIVAL SAIU':own.falseStart?'QUEIMA DE LARGADA'
   :tied?'EMPATE':won?'VOCÊ VENCEU!':winnerId?'RIVAL VENCEU':'TEMPO ESGOTADO';
  delete $('result').dataset.tutorial;
  show('result');
@@ -2923,20 +2943,20 @@ function finishRace(){
 }
 // Rematch: the same bot with the same build, or a new invite to the same pilot.
 function labelRematch(text){$('raceRetry').firstElementChild.textContent=text}
-async function askDuelRematch({name,distance,street,stake}){
+async function askDuelRematch({name,distance,street,wager,stake}){
  const button=$('raceRetry');
  button.disabled=true;
  try{
   prepareOnlineRace();
   let id;
-  try{id=await accounts.sendRaceInvite(name,distance,{street,stake})}
+  try{id=await accounts.sendRaceInvite(name,distance,{street,wager,stake})}
   catch(error){
    if(error?.message!=='GL_ALREADY_INVITED')throw error;
    // Both asked at once: the invite that is already here becomes the answer.
    const invite=(await accounts.raceInvites()).find(row=>!row.outgoing&&row.status==='pending'&&row.sender_name===name&&row.distance===distance
-    &&(stake?row.track==='street'&&String(row.stake_text??row.stake)===stake:row.track!=='street'&&Boolean(row.street_course)===street));
+    &&Boolean(row.street_course)===street&&(row.wager??'none')===(wager??'none')&&(!wager||Number(row.stake)===stake));
    if(!invite){show('raceLobby');return}
-   await accounts.actOnRaceInvite(invite.id,'accept');
+   await (wager?accounts.confirmWager(invite.id,{stake}):accounts.actOnRaceInvite(invite.id,'accept'));
    id=invite.id;
   }
   if($('result').classList.contains('hidden'))return GearLineRaceLobby.arm(id);

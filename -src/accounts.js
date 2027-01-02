@@ -150,9 +150,9 @@ function createGearLineAccounts() {
   return check(await (typeof AbortSignal!=='undefined'&&AbortSignal.timeout?call.abortSignal(AbortSignal.timeout(6000)):call))===true;
  }
 
- async function recoverStreetWagers(){
+ async function recoverWagers(){
   // An older server can still serve official invites during deployment.
-  const result=await client.rpc('gearline_recover_street_wagers');
+  const result=await client.rpc('gearline_recover_wagers');
   if(result.error?.code==='PGRST202')return 0;
   return Number(check(result))||0;
  }
@@ -455,7 +455,7 @@ function createGearLineAccounts() {
    return transact('gearline_race_checkout','p_result',result,...args);
   },
   get protectedShop(){return account?.protectedShop===true},
-  recoverStreetWagers,
+  recoverWagers,
   async refreshDuelProfile(progress,fresh,vehicles){
    const current=account;
    if(!current)return;
@@ -527,9 +527,8 @@ function createGearLineAccounts() {
    const getInvites=columns=>client.from('gearline_race_invites').select(columns)
     .in('status',['pending','accepted']).order('created_at',{ascending:false}).limit(30);
    const courseFields=fields+',street_course';
-   const wagerFields=',track,stake_text,escrow_state';
-   const candidates=window.GEARLINE_STREET_WAGERS_AVAILABLE===false
-    ?[courseFields,fields]:[courseFields+wagerFields,courseFields,fields+wagerFields,fields];
+   const wagerFields=',wager,stake,sender_vehicle,recipient_vehicle,sender_value,recipient_value,sender_confirmed,escrow_state';
+   const candidates=[courseFields+wagerFields,courseFields,fields];
    for(const columns of raceInviteFields?[raceInviteFields]:candidates){
     const result=await getInvites(columns);
     if(result.error?.code==='42703'&&columns!==fields&&!raceInviteFields)continue;
@@ -538,18 +537,23 @@ function createGearLineAccounts() {
     return rows.map(row=>({...row,outgoing:row.sender_id===account?.id}));
    }
   },
-  async sendRaceInvite(pilot,distance,{street=false,stake}={}){
+  async sendRaceInvite(pilot,distance,{street=false,wager,stake,vehicle}={}){
    await waitForRaceInviteCleanup();
-   if(stake!==undefined){
-    if(window.GEARLINE_STREET_WAGERS_AVAILABLE===false)throw new Error('GL_WAGER_UNAVAILABLE');
+   if(wager){
     await flush();
-    return check(await client.rpc('gearline_create_street_wager',{p_pilot:pilot,p_distance:distance,p_stake:stake}));
+    return check(await client.rpc('gearline_create_wager',{p_pilot:pilot,p_distance:distance,p_street:street,p_wager:wager,p_stake:stake??null,p_vehicle:vehicle??null}));
    }
    const operation=street?'gearline_create_private_street_invite':'gearline_create_race_invite';
    const result=await client.rpc(operation,{p_pilot:pilot,p_distance:distance});
    if(street&&result.error?.code==='PGRST202')throw new Error('GL_STREET_INVITES_UNAVAILABLE');
    return check(result);
   },
+  // The terms the pilot saw go along. If they changed, the database refuses.
+  async confirmWager(id,{stake,vehicle,rivalValue}){
+   await flush();
+   check(await client.rpc('gearline_confirm_wager',{p_invite:id,p_stake:stake??null,p_vehicle:vehicle??null,p_rival_value:rivalValue??null}));
+  },
+  get wagers(){return raceInviteFields?.includes('wager')===true},
   async actOnRaceInvite(id,action){
    await flush();
    check(await client.rpc('gearline_race_invite_action',{p_invite:id,p_action:action}));

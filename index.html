@@ -36,7 +36,7 @@
 <link rel="stylesheet" href="-src/race-setup.css?v=desafio1">
 <link rel="stylesheet" href="-src/dealer.css?v=salao1">
 <link rel="stylesheet" href="-src/free-maps.css?v=marginal1">
-<link rel="stylesheet" href="-src/invite.css?v=desafio1">
+<link rel="stylesheet" href="-src/invite.css?v=aposta47">
 <link rel="stylesheet" href="-src/result.css?v=result30">
 <link rel="stylesheet" href="-src/finish.css?v=nitro45">
 <link rel="stylesheet" href="-src/admin.css?v=admin33">
@@ -48,7 +48,7 @@
  <p class="stage" aria-live="polite"></p>
 </dialog>
 <script>GearLineInstall.opening()</script>
-<header class="top"><div><div><button class="brand brand-home" id="brandHome" type="button" aria-label="GearLine — voltar à tela inicial" disabled>GEAR<b>LINE</b></button></div><small>RUA • MÁQUINA • PRECISÃO</small></div><div class="topright"><a data-android-apk href="GearLine-8.4.0-beta.46.apk" download aria-label="Baixar GearLine para Android 8.4, beta 46, APK"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Baixar APK Android</a><span id="topuser">MODO OFFLINE</span><button type="button" id="musicHeader" class="hidden" aria-haspopup="dialog" aria-controls="gameSettings" data-audio-panel>
+<header class="top"><div><div><button class="brand brand-home" id="brandHome" type="button" aria-label="GearLine — voltar à tela inicial" disabled>GEAR<b>LINE</b></button></div><small>RUA • MÁQUINA • PRECISÃO</small></div><div class="topright"><a data-android-apk href="GearLine-8.4.0-beta.47.apk" download aria-label="Baixar GearLine para Android 8.4, beta 47, APK"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Baixar APK Android</a><span id="topuser">MODO OFFLINE</span><button type="button" id="musicHeader" class="hidden" aria-haspopup="dialog" aria-controls="gameSettings" data-audio-panel>
 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M10 2h4l.6 2.6 2 .9 2.4-1.3 2.8 3-1.3 2.3.7 1.8L23 12v2l-2.5.8-.9 2 1 2.2-2.8 2.2-2.2-1.3-1.4.6L14 23h-4l-.6-2.6-2-.9-2.4 1.2-2.8-3 1.3-2.3-.7-1.8L1 13v-2l2.5-.8.9-2-1-2.2 2.8-2.2 2.2 1.3 1.4-.6Z"/><circle cx="12" cy="12" r="3.6"/></svg>Configurações</button></div></header>
 <dialog id="gameSettings" aria-labelledby="settingsTitle">
  <div class="settings-head">
@@ -103,7 +103,7 @@
    <div class="settings-pilot"><b id="settingsPilot"></b><small id="settingsPilotDetail"></small></div>
    <div class="settings-actions">
     <button type="button" id="settingsProfile" onclick="$('gameSettings').close();openBay('bayStats')">Meu perfil</button>
-    <a data-android-apk href="GearLine-8.4.0-beta.46.apk" download aria-label="Baixar GearLine para Android 8.4, beta 46, APK"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Baixar APK Android</a>
+    <a data-android-apk href="GearLine-8.4.0-beta.47.apk" download aria-label="Baixar GearLine para Android 8.4, beta 47, APK"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Baixar APK Android</a>
     <button type="button" id="adminEntry" onclick="GearLineAdmin.open()" hidden>Painel do dono</button>
     <button type="button" id="logout">Logoff</button>
    </div>
@@ -315,7 +315,11 @@
      <div class="hubSegment" id="inviteMaps" role="group" aria-label="Mapa"><button type="button" data-value="street">Rua</button><button type="button" data-value="dragway">Dragway</button></div>
      <div class="hubSegment" id="inviteDistances" role="group" aria-label="Distância"><button type="button" data-value="night">402 m</button><button type="button" data-value="dusk">600 m</button></div>
     </div>
-    <label class="hidden" id="streetStakeField"><span>Aposta por piloto, se quiser</span><input id="streetStake" type="text" inputmode="numeric" pattern="[0-9]+" autocomplete="off" placeholder="Sem aposta" aria-describedby="streetStakeHelp"><small id="streetStakeHelp">Sair depois da largada perde a aposta.</small></label>
+    <div class="hidden" id="wagerField">
+     <div class="hubSegment" id="inviteWager" role="group" aria-label="Aposta"><button type="button" data-value="none" aria-pressed="true">Sem aposta</button><button type="button" data-value="cash" aria-pressed="false">Dinheiro</button><button type="button" data-value="key" aria-pressed="false">Chave do carro</button></div>
+     <input class="hidden" id="wagerStake" type="text" inputmode="numeric" autocomplete="off" maxlength="14" placeholder="Valor em R$" aria-label="Valor da aposta" aria-describedby="wagerNote" disabled>
+     <small id="wagerNote" role="status"></small>
+    </div>
     <button class="btn" id="inviteSend" type="submit"><span id="inviteSendLabel">Convidar</span><span id="inviteDistance">402 m</span></button>
    </div>
   </form>
@@ -323,6 +327,16 @@
   <ul id="inviteList" class="invite-list" aria-label="Convites ativos"></ul>
  </div>
 </section>
+<dialog id="wagerDialog" class="bayDialog" aria-labelledby="wagerTitle">
+ <h2 id="wagerTitle">Valendo a chave</h2>
+ <div class="wagerCars">
+  <figure><canvas id="wagerMineCar" width="280" height="120" aria-hidden="true"></canvas><figcaption><small>Seu carro</small><b id="wagerMineName"></b><strong id="wagerMineValue"></strong></figcaption></figure>
+  <i aria-hidden="true">×</i>
+  <figure><canvas id="wagerRivalCar" width="280" height="120" aria-hidden="true"></canvas><figcaption><small id="wagerRivalOwner"></small><b id="wagerRivalName"></b><strong id="wagerRivalValue"></strong></figcaption></figure>
+ </div>
+ <dl class="wagerStakes"><div><dt>Se vencer</dt><dd id="wagerWin"></dd></div><div><dt>Se perder ou sair</dt><dd id="wagerLose"></dd></div></dl>
+ <div class="wagerActions"><button type="button" id="wagerYes">Colocar a chave</button><button type="button" id="wagerNo">Não apostar</button></div>
+</dialog>
 <dialog id="freeMaps" aria-labelledby="freeMapsTitle">
  <header><h2 id="freeMapsTitle">Onde você vai rodar?</h2><button type="button" data-close aria-label="Fechar">×</button></header>
  <div><button type="button" data-map="avenida"><b>Avenida</b><small>Comércio, posto e parque à beira do rio</small></button>
@@ -396,7 +410,7 @@
  </div>
 </section>
 <section id="driving" class="hidden">
- <div class="hero"><div><div class="eyebrow" id="gametype">Modo livre</div><h1 id="gametitle">AVENIDA <span style="color:var(--lime)">NOTURNA.</span></h1></div><div class="row"><button class="btn ghost" onclick="show('home')">Sair</button><details class="music-player music-driving" data-audio-panel><summary>Áudio</summary><div class="music-panel audio-controls"><label><span>Geral</span><input type="range" data-audio-setting="master" min="0" max="100" value="85"><output aria-hidden="true">85%</output></label><label><span>Motor</span><input type="range" data-audio-setting="engine" min="0" max="100" value="72"><output aria-hidden="true">72%</output></label><label><span>Efeitos</span><input type="range" data-audio-setting="effects" min="0" max="100" value="76"><output aria-hidden="true">76%</output></label><label class="audio-mute"><input type="checkbox" data-audio-setting="muted"> Silenciar tudo</label></div></details></div></div><p class="mobile-display-status" id="mobileDisplayStatus" role="status"></p>
+ <div class="hero"><div><div class="eyebrow" id="gametype">Modo livre</div><h1 id="gametitle">AVENIDA <span style="color:var(--lime)">NOTURNA.</span></h1></div><div class="row"><button class="btn ghost" onclick="leaveRace()">Sair</button><details class="music-player music-driving" data-audio-panel><summary>Áudio</summary><div class="music-panel audio-controls"><label><span>Geral</span><input type="range" data-audio-setting="master" min="0" max="100" value="85"><output aria-hidden="true">85%</output></label><label><span>Motor</span><input type="range" data-audio-setting="engine" min="0" max="100" value="72"><output aria-hidden="true">72%</output></label><label><span>Efeitos</span><input type="range" data-audio-setting="effects" min="0" max="100" value="76"><output aria-hidden="true">76%</output></label><label class="audio-mute"><input type="checkbox" data-audio-setting="muted"> Silenciar tudo</label></div></details></div></div><p class="mobile-display-status" id="mobileDisplayStatus" role="status"></p>
  <div class="game"><div class="gameview"><canvas id="road" width="1000" height="600"></canvas><div class="hud"><div class="chip" id="modechip" role="status">FREE DRIVE</div></div>
  <div id="raceStartLights" class="race-start-lights hidden" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
  <p id="firstDriveHint" class="hidden" role="status"></p>
@@ -443,18 +457,19 @@
 </section>
 </main><dialog id="raceNotice" class="race-notice hidden" aria-label="Convite de corrida" aria-live="polite"><div class="race-notice-copy"><span class="eyebrow">Convite de arrancada</span><strong id="raceNoticePilot"></strong><small id="raceNoticeDetail" class="muted"></small></div><div id="raceNoticeActions" class="row"><button id="raceNoticeAccept" class="btn" type="button">ACEITAR</button><button id="raceNoticeDecline" class="btn ghost" type="button">RECUSAR</button></div><p id="raceNoticeStatus" class="muted" role="status"></p></dialog><div id="toast" class="toast hidden"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js" integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ" crossorigin="anonymous"></script>
-<script src="-src/accounts.js?v=opala1"></script>
+<script src="-src/accounts.js?v=aposta47"></script>
 <script src="-src/civic-assets.js?v=20261222-civic-blender"></script>
 <script src="-src/refreshed-car-assets.js?v=escape46"></script>
 <script src="-src/wheel-art.js?v=opala1"></script>
 <script src="-src/wheel-wells.js?v=vida1"></script>
 <script src="-src/body-art.js?v=escape46"></script>
 <script src="-src/race-physics.js?v=nitro45"></script>
-<script src="-src/pages-config.js?v=beta46-online41"></script>
-<script src="-src/race-online.js?v=online41"></script>
-<script src="-src/race-lobby.js?v=motores44"></script>
+<script src="-src/pages-config.js?v=beta47-aposta47"></script>
+<script src="-src/race-online.js?v=aposta47"></script>
+<script src="-src/wager.js?v=aposta47"></script>
+<script src="-src/race-lobby.js?v=aposta47"></script>
 <script src="-src/community.js?v=20261207-v86"></script>
-<script src="-src/pilots.js?v=beta26"></script>
+<script src="-src/pilots.js?v=aposta47"></script>
 <script src="-src/free-online.js?v=marginal2"></script>
 <script src="-src/campaign-map.js?v=20261211-global"></script>
 <script src="-src/drag-tree.js?v=vida1"></script>
@@ -487,7 +502,7 @@
 <script src="-src/pilot-face.js?v=foto32"></script>
 <script src="-src/workshop-lift.js?v=beta26"></script>
 <script src="-src/dealer.js?v=motores44"></script>
-<script src="-src/game.js?v=escape46"></script><script src="-src/finish.js?v=nitro45"></script><script src="-src/workshop.js?v=stage46"></script><script src="-src/workshop-bay.js?v=stage46"></script><script src="-src/player-market.js?v=stage46"></script>
+<script src="-src/game.js?v=aposta47"></script><script src="-src/finish.js?v=nitro45"></script><script src="-src/workshop.js?v=stage46"></script><script src="-src/workshop-bay.js?v=stage46"></script><script src="-src/player-market.js?v=stage46"></script>
 <script src="-src/race-setup.js?v=online41"></script>
 <script src="-src/result.js?v=result30"></script>
 <script src="-src/ranking.js?v=beta26"></script>

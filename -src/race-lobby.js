@@ -1,7 +1,7 @@
 const GearLineRaceLobby=(()=>{
  const form=document.getElementById('inviteForm');
  const pilot=document.getElementById('invitePilot');
- const stake=document.getElementById('streetStake');
+ const stake=document.getElementById('wagerStake');
  const send=document.getElementById('inviteSend');
  const status=document.getElementById('inviteStatus');
  const list=document.getElementById('inviteList');
@@ -89,10 +89,7 @@ const GearLineRaceLobby=(()=>{
  function syncRace(current){
   for(const [group,value] of [[maps,current.street?'street':'dragway'],[distances,current.distance===600?'dusk':'night']])
    for(const option of group.children??[])option.setAttribute('aria-pressed',String(option.dataset.value===value));
-  current.wagers=current.street&&window.GEARLINE_STREET_WAGERS_AVAILABLE!==false;
   document.getElementById('inviteDistance').textContent=current.distance+' m';
-  document.getElementById('streetStakeField').classList.toggle('hidden',!current.wagers);
-  stake.disabled=!current.wagers;
  }
  // Same choice as the race screen, so going back shows what was picked here.
  for(const [group,field] of [[maps,'raceMapChoice'],[distances,'raceTrack']])group.addEventListener('click',event=>{
@@ -135,7 +132,7 @@ const GearLineRaceLobby=(()=>{
   send.disabled=!!row;
   if(row){
    status.textContent=current.notice='Indo para a pista…';
-   document.getElementById('raceLobbyTitle').textContent=(row.street_course||row.track==='street'?'Rua':'Dragway')+' · '+row.distance+' m';
+   document.getElementById('raceLobbyTitle').textContent=(row.street_course?'Rua':'Dragway')+' · '+row.distance+' m';
   }else document.getElementById('raceLobbyTitle').textContent='Desafiar piloto';
  }
 
@@ -147,14 +144,37 @@ const GearLineRaceLobby=(()=>{
   });
   if(session===current){
    arm(null);
-   current.launch(connection,row.distance,row.track==='street'||row.street_course===true);
+   current.launch(connection,row.distance,row.street_course===true);
   }
   else connection.close(true);
  }
 
+ // The rival answered with a car. Show both before this key goes in too.
+ async function handshake(current,row){
+  current.asking=row.id;
+  if(current.connecting)transition(current,null);
+  status.textContent=current.notice=row.recipient_name+' colocou a chave. Confira e confirme a sua.';
+  let agreed=false;
+  try{agreed=await GearLineWager.confirm(row,current.api)}
+  catch(error){status.textContent=current.notice=errorMessage(error)}
+  if(!agreed){
+   disarm(row.id);
+   // No key from this side means no race: let the rival go.
+   await current.api.actOnRaceInvite(row.id,'cancel').catch(()=>{});
+   if(current.notice.includes('colocou a chave'))status.textContent=current.notice='Aposta recusada. Convite encerrado.';
+  }else status.textContent=current.notice='Chave na mesa. Preparando a largada…';
+  await refresh(current);
+  current.asking=null;
+ }
+
  async function advance(current,rows){
+  if(current.asking&&!rows.some(row=>row.id===current.asking))GearLineWager.dismiss();
   if(current.pending||document.hidden)return;
   const row=accepted(rows);
+  if(row&&GearLineWager.waiting(row)){
+   if(!current.asking)void handshake(current,row);
+   return;
+  }
   if(!row){
    if(current.connecting){
     disarm(current.connecting);
@@ -176,7 +196,7 @@ const GearLineRaceLobby=(()=>{
    if(row.outgoing?row.recipient_ready:row.sender_ready){
     await enter(current,row);
    }else{
-    current.notice='Aguardando conexão do rival…';
+    current.notice=row.wager==='key'&&!row.sender_confirmed?'Esperando '+row.sender_name+' confirmar a chave…':'Aguardando conexão do rival…';
     status.textContent=current.notice;
    }
   }catch(error){
@@ -211,11 +231,16 @@ const GearLineRaceLobby=(()=>{
    GL_AMBIGUOUS_PILOT:'Há mais de um piloto com esse nome.',
    GL_SELF_INVITE:'Escolha outro piloto.',
    GL_ALREADY_INVITED:'Já existe um convite ativo entre vocês.',
-   GL_INVALID_STAKE:'Informe um valor inteiro maior que zero.',
+   GL_INVALID_STAKE:'Digite quanto vale a aposta, em reais inteiros.',
    GL_WAGER_INSUFFICIENT:'O saldo de um dos pilotos não cobre a aposta.',
-   GL_WAGER_TEST_ACCOUNT:'Perfis de teste com saldo ilimitado não podem apostar.',
-   GL_WAGER_STARTED:'A corrida já começou. A reserva está com o servidor.',
-   GL_WAGER_UNAVAILABLE:'O servidor ainda não pode iniciar apostas de rua.',
+   GL_WAGER_TEST_ACCOUNT:'Esta conta ainda não pode apostar.',
+   GL_WAGER_CONFIRM:'Confira a aposta antes de aceitar.',
+   GL_WAGER_CHANGED:'A aposta ou um dos carros mudou. Faça um novo convite.',
+   GL_WAGER_CAR:'Selecione na garagem o carro que vai para a aposta.',
+   GL_WAGER_LAST_CAR:'Para apostar a chave, cada piloto precisa ter outro carro na garagem.',
+   GL_WAGER_BUSY:'Um dos carros já está valendo a chave em outra corrida.',
+   GL_WAGER_STARTED:'A corrida já começou. A aposta está com o servidor.',
+   GL_WAGER_UNAVAILABLE:'O servidor não conseguiu reservar a aposta. Tente entrar de novo.',
    GL_INVITE_LIMIT:'Aguarde um minuto antes de enviar mais convites.',
    GL_INVITE_UNAVAILABLE:'Este convite expirou ou mudou de status.',
    GL_PROFILE_REQUIRED:'Abra seu perfil antes de convidar.',
@@ -245,9 +270,8 @@ const GearLineRaceLobby=(()=>{
    const actions=document.createElement('div');
    actions.className='row';
    const other=row.outgoing?row.recipient_name:row.sender_name;
-   const wagered=row.track==='street';
-   const street=wagered||row.street_course===true;
-   const wager=wagered?formatCash(BigInt(row.stake_text??row.stake)):'';
+   const wagered=GearLineWager.on(row);
+   const street=row.street_course===true;
    title.textContent=other+' · '+(street?'Rua':'Dragway')+' · '+row.distance+' m';
    description.append(title,detail);
    const addAction=(label,action)=>actions.append(button(label,event=>{
@@ -255,7 +279,8 @@ const GearLineRaceLobby=(()=>{
     control.disabled=true;
     run(current,async()=>{
      if(action==='accept')current.prepare();
-     await current.api.actOnRaceInvite(row.id,action);
+     if(action==='accept'&&wagered){if(!await GearLineWager.confirm(row,current.api))return}
+     else await current.api.actOnRaceInvite(row.id,action);
      if(session!==current)return;
      if(action==='accept'){arm(row.id);transition(current,row);}
      if(action==='cancel'){
@@ -265,10 +290,10 @@ const GearLineRaceLobby=(()=>{
     }).finally(()=>{control.disabled=false});
    }));
    if(row.status==='pending'){
-    detail.textContent=wagered?'Aposta por piloto: '+wager:row.outgoing?'Convite enviado':'Convite recebido';
+    detail.textContent=wagered?GearLineWager.terms(row):row.outgoing?'Convite enviado':'Convite recebido';
     if(row.outgoing)addAction('Cancelar','cancel');
     else{
-     addAction(wagered?'Aceitar e reservar '+wager:'Aceitar','accept');
+     addAction(wagered?GearLineWager.action(row):'Aceitar','accept');
      addAction('Recusar','decline');
     }
    }else{
@@ -276,14 +301,15 @@ const GearLineRaceLobby=(()=>{
     const otherReady=row.outgoing?row.recipient_ready:row.sender_ready;
     detail.textContent=ready&&otherReady?'Ambos prontos'
      :'Você: '+(ready?'pronto':'aguardando')+' · Rival: '+(otherReady?'pronto':'aguardando');
-    if(wagered)detail.textContent+=' · '+wager+' reservado por piloto';
+    if(wagered)detail.textContent=GearLineWager.terms(row)+' · '+detail.textContent;
     if(!armed.has(row.id)&&ready&&otherReady)actions.append(button('Entrar na corrida',event=>{
      const control=event.currentTarget;
      control.disabled=true;
      run(current,()=>enter(current,row),'',true).finally(()=>{control.disabled=false});
     }));
     if(row.escrow_state!=='racing'){
-     if(!armed.has(row.id))addAction(ready?'Voltar a aguardar':'Estou pronto',ready?'unready':'ready');
+     if(GearLineWager.waiting(row))actions.append(button('Ver aposta na chave',()=>{arm(row.id);void refresh(current)}));
+     else if(!armed.has(row.id))addAction(ready?'Voltar a aguardar':'Estou pronto',ready?'unready':'ready');
      addAction('Sair da sala','cancel');
     }
    }
@@ -304,8 +330,9 @@ const GearLineRaceLobby=(()=>{
    if(next&&!document.hidden)transition(current,next);
    const changed=current.signature!==JSON.stringify(rows);
    render(rows,current);
-   if(changed&&(current.wagers||rows.some(row=>row.track==='street')||current.hadWager))await current.syncWallet(true).catch(()=>{});
-   current.hadWager=rows.some(row=>row.track==='street');
+   if(changed&&(rows.some(GearLineWager.on)||current.hadWager))await current.syncWallet(true).catch(()=>{});
+   current.hadWager=rows.some(GearLineWager.on);
+   if(current.canBet!==current.api.wagers)GearLineWager.select('none',current.canBet=current.api.wagers);
    if(session!==current)return;
    send.disabled=!!current.connecting;
    if(!current.notice)status.textContent='';
@@ -351,13 +378,11 @@ const GearLineRaceLobby=(()=>{
   const current=session;
   const name=pilot.value.trim();
   if(!current||current.connecting||name.length<2)return;
-  const amount=current.wagers?stake.value.trim():'';
-  if(amount&&(!/^\d+$/.test(amount)||BigInt(amount)<=0n)){
-   status.textContent='Informe um valor inteiro maior que zero.';
-   return;
-  }
+  let bet;
+  try{bet=GearLineWager.offer()}
+  catch(error){status.textContent=current.notice=errorMessage(error);return}
   run(current,async()=>{
-   const sent=await current.api.sendRaceInvite(name,current.distance,{street:current.street,stake:amount||undefined});
+   const sent=await current.api.sendRaceInvite(name,current.distance,{street:current.street,...bet});
    if(session===current){arm(sent);pilot.value='';stake.value='';choose(null);void findPeople(current);}
   },'Convite enviado.');
  });
@@ -368,6 +393,7 @@ const GearLineRaceLobby=(()=>{
    if(session.connecting)disarm(session.connecting);
    transition(session,null);
    pilot.value='';stake.value='';
+   GearLineWager.dismiss();
   }
   session=null;
  }
@@ -386,6 +412,7 @@ const GearLineRaceLobby=(()=>{
    status.textContent='Carregando convites…';
    const current={api,distance,street,launch,prepare,syncWallet,signature:null,notice:''};
    session=current;
+   GearLineWager.select('none',current.canBet=api.wagers);
    syncRace(current);people.replaceChildren();choose(null);
    void findPeople(current);
    current.presenceTimer=setInterval(()=>void presence(current),20000);

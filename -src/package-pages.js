@@ -27,7 +27,7 @@ const files=[
  '-src/login-scene.js', '-src/login-scene.css',
  '-src/accounts.js','-src/admin.js','-src/admin.css',
  '-src/-audio/sound-design.js','-src/-audio/music-worker.js','-src/-audio/mixer.js','-src/-audio/engine.js','-src/-audio/exhaust.js',
- '-src/race-physics.js','-src/race-online.js','-src/race-lobby.js','-src/community.js','-src/pilots.js','-src/free-online.js','-src/launch.js','-src/render-noise.js','-src/render-materials.js','-src/render-webgl.js','-src/game.js',
+ '-src/race-physics.js','-src/race-online.js','-src/wager.js','-src/race-lobby.js','-src/community.js','-src/pilots.js','-src/free-online.js','-src/launch.js','-src/render-noise.js','-src/render-materials.js','-src/render-webgl.js','-src/game.js',
  '-src/package-pages.js',
  '-src/refreshed-car-assets.js', '-src/visual-feedback.js', '-src/visual-refresh.css', '-src/official-track.js', '-src/official-race-hud.css', '-src/pilot-interface.css',
  '-src/wheel-art.js', '-src/body-art.js', '-src/wheel-wells.js', '-src/suspension.js', '-src/motion-blur.js', '-src/shadows.js', '-src/wet-road.js', '-src/weather.js','-src/loading.css','-src/starter.js','-src/loading.js', '-src/race-setup.js', '-src/race-setup.css', '-src/result.js', '-src/result.css', '-src/finish.js', '-src/finish.css', '-src/hood-smoke.js', '-src/dealer.js', '-src/dealer.css', '-src/invite.css', '-src/pilot-face.js', '-src/ranking.js', '-src/social.css', '-src/nitro-fx.js', '-src/road-life.js',
@@ -174,8 +174,7 @@ fs.writeFileSync(path.join(output,'-src/pages-config.js'),
  'window.GEARLINE_NEW_CARS_ONLINE='+process.argv.includes('--new-cars-online')+';\n'+
  'window.GEARLINE_LANCER_AVAILABLE='+process.argv.includes('--new-cars-online')+';\n'+
  'window.GEARLINE_LANCER_ONLINE='+process.argv.includes('--new-cars-online')+';\n'+
- 'window.GEARLINE_CIVIC_AVAILABLE='+process.argv.includes('--civic-online')+';\n'+
- 'window.GEARLINE_STREET_WAGERS_AVAILABLE='+process.argv.includes('--street-wagers')+';\n');
+ 'window.GEARLINE_CIVIC_AVAILABLE='+process.argv.includes('--civic-online')+';\n');
 
 const entry=path.join(output,'index.html');
 let html=fs.readFileSync(entry,'utf8');

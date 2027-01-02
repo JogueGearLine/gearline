@@ -3,8 +3,8 @@
 #raceLobby.hub .race-lobby{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px;width:100%;max-width:1320px;margin:0 auto;padding:clamp(8px,2.2vh,24px) var(--right) max(10px,env(safe-area-inset-bottom)) var(--left);box-sizing:border-box;background:none;border:0;border-radius:0;box-shadow:none}
 #inviteForm{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(12px,2.2vw,32px);align-items:stretch}
 .inviteWho{display:flex;flex-direction:column;gap:8px;min-height:0;min-width:0}
-.inviteWho input,#streetStake{width:100%;box-sizing:border-box;min-height:44px;border-radius:8px;border:1px solid #ffffff3d;background:#0b1014;color:#fff;font:500 16px Inter,Arial,sans-serif;padding:0 13px}
-.inviteWho input::placeholder,#streetStake::placeholder{color:#93a1a9}
+.inviteWho input,#wagerStake{width:100%;box-sizing:border-box;min-height:44px;border-radius:8px;border:1px solid #ffffff3d;background:#0b1014;color:#fff;font:500 16px Inter,Arial,sans-serif;padding:0 13px}
+.inviteWho input::placeholder,#wagerStake::placeholder{color:#93a1a9}
 #invitePilots{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:6px;scrollbar-width:thin;scrollbar-color:#5b6a73 transparent}
 #invitePilots li{display:block;border:0;background:none;padding:0}
 #invitePilots .hubPilot{padding:6px 12px}
@@ -20,10 +20,28 @@
 .inviteRival h2{font:italic 900 clamp(27px,6.6vh,52px)/1 var(--type);overflow-wrap:anywhere}
 .inviteRace{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .inviteRace .hubSegment button{flex:1;padding:0 6px;min-height:44px;font:italic 800 19px/1 var(--type)}
-#streetStakeField{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:4px 12px;margin:0}
-#streetStakeField.hidden{display:none}
-#streetStakeField>span{font:600 13px Inter,Arial,sans-serif;color:#dbe4e9;letter-spacing:0;text-transform:none}
-#streetStakeHelp{grid-column:1/3;margin:0;font:500 12px/1.4 Inter,Arial,sans-serif;color:#b9c5cb}
+#wagerField{display:grid;gap:7px}
+#wagerField.hidden,#wagerStake.hidden{display:none}
+#wagerField .hubSegment button{flex:1;padding:0 6px;min-height:44px;font:italic 800 19px/1 var(--type)}
+#wagerNote{margin:0;font:500 13px/1.4 Inter,Arial,sans-serif;color:#cfd9de}
+#wagerNote:empty{display:none}
+/* Both cars face to face before the key goes in. */
+#wagerDialog{--acid:#c2ff17;--type:'Barlow Condensed',Impact,'Arial Narrow',sans-serif;width:min(94vw,720px);box-sizing:border-box;padding:clamp(14px,3.4vh,28px) clamp(16px,3vw,32px);margin:auto}
+#wagerDialog h2{margin:0;font:italic 900 clamp(28px,7vh,46px)/1 var(--type);text-transform:uppercase}
+.wagerCars{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;margin:clamp(4px,1.6vh,14px) 0}
+.wagerCars>i{font:italic 900 34px/1 var(--type);color:#8fa0aa}
+.wagerCars figure{margin:0;min-width:0}
+.wagerCars canvas{display:block;width:100%;max-width:min(280px,58vh);margin:0 auto;aspect-ratio:7/3}
+.wagerCars figcaption{display:grid;justify-items:center;text-align:center;gap:1px}
+.wagerCars small{font:500 13px/1.3 Inter,Arial,sans-serif;color:#c0cbd1;overflow-wrap:anywhere}
+.wagerCars b{font:italic 800 22px/1.05 var(--type)}
+.wagerCars strong{font:italic 900 24px/1.05 var(--type);color:var(--acid)}
+.wagerStakes{display:grid;grid-template-columns:1fr 1fr;gap:8px 18px;margin:0 0 clamp(10px,2.4vh,20px)}
+.wagerStakes dt{font:700 13px/1.4 Inter,Arial,sans-serif;color:#fff}
+.wagerStakes dd{margin:0;font:500 14px/1.4 Inter,Arial,sans-serif;color:#cfd9de}
+.wagerActions{display:grid;grid-template-columns:1.4fr 1fr;gap:8px}
+.wagerActions button{min-height:48px;border:0;border-radius:10px;background:#2a363e;color:#fff;font:italic 900 22px/1 var(--type);text-transform:uppercase;cursor:pointer}
+.wagerActions #wagerYes{background:var(--acid);color:#0c1206}
 #raceLobby #inviteSend{position:sticky;bottom:0;flex:none;width:100%;min-height:clamp(46px,8.4vh,64px);border:0;border-radius:10px;background:var(--acid);color:#0c1206;font:italic 900 clamp(22px,4.2vh,34px)/1 var(--type);letter-spacing:0;text-transform:uppercase;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #raceLobby #inviteSend:disabled{background:#26323a;color:#c6d1d6;cursor:default}
 #inviteDistance{display:none}

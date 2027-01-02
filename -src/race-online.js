@@ -59,7 +59,7 @@ const GearLineOnlineRace=(()=>{
    return request('join',{inviteId,ticket,color},authorization);
   };
   // Only a rejected ticket guarantees that no seat was allocated. Never replay an ambiguous POST.
-  const {key,id,track,stake,motorVersion,motor}=await enter().catch(error=>{
+  const {key,id,wager,sequence:resumeAt,motorVersion,motor}=await enter().catch(error=>{
    if(error.message!=='GL_DUEL_TICKET')throw error;
    return enter();
   });
@@ -67,11 +67,11 @@ const GearLineOnlineRace=(()=>{
   let closed=false;
   let pending=false;
   let nextRequest=0;
-  let sequence=0;
+  let sequence=Number.isSafeInteger(resumeAt)?resumeAt:0;
   let nextShift=null;
   let shiftMeasurement=null;
   let lastShiftConfirmationMs=null;
-  let failures=0;
+  let failures=0,answeredAt=performance.now();
   const history=[];
   let packetIntervalMs=60;
   let packetJitterMs=0;
@@ -79,7 +79,7 @@ const GearLineOnlineRace=(()=>{
   let presentationTick=null;
   let lastSampleAt=null;
   const connection={
-   id,track,stake,motorVersion,motor,state:null,failed:false,
+   id,wager,motorVersion,motor,state:null,failed:false,
    finishInvite(){return api.finishRaceInvite(inviteId)},
    shift(direction){nextShift={direction,pressedAt:performance.now()};nextRequest=0},
    sample(now){
@@ -178,9 +178,12 @@ const GearLineOnlineRace=(()=>{
        else if(state.tick===last.state.tick)history[history.length-1]=entry;
        if(history.length>20)history.shift();
       }
-      failures=0;
+      failures=0;answeredAt=performance.now();
      }})
-     .catch(()=>{if(!closed&&++failures>=3)connection.failed=true;})
+     .catch(()=>{
+      // With a bet on the line, a short drop must not count as giving up.
+      if(!closed&&++failures>=3&&(!wager||performance.now()-answeredAt>8000))connection.failed=true;
+     })
      .finally(()=>{pending=false;});
    },
    close(notify){
