@@ -14,7 +14,7 @@ if(endpoint.protocol!=='https:'||endpoint.pathname!=='/'||endpoint.search||endpo
 
 const files=[
  '-src/economy.js','-src/player-market.js','-src/player-market.css',
- ...'cambio-1 cambio-2 cambio-3 cambio-4 turbo-stage-1 turbo-stage-2 turbo-stage-3 pneu-1 pneu-2 pneu-3 nitro-1 nitro-2 escape suspensao backfire ap c20ne 2jz k20 4b11t tu5 chevette opala'.split(' ').map(id=>'-Assets/Texture/'+id+'-loja.webp'),
+ ...'cambio-1 cambio-2 cambio-3 cambio-4 turbo-stage-1 turbo-stage-2 turbo-stage-3 pneu-1 pneu-2 pneu-3 nitro-1 nitro-2 fueltech escape suspensao backfire ap c20ne 2jz k20 4b11t tu5 chevette opala'.split(' ').map(id=>'-Assets/Texture/'+id+'-loja.webp'),
  '-src/parts.js','-src/parts-shop.css','-src/workshop.js','-src/workshop.css','-src/workshop-lift.js','-src/workshop-bay.js','-src/workshop-bay.css',
  '-Assets/Texture/motor-loja.webp',
  '-src/portraits.css','-Assets/-Brand/login-br.webp','-Assets/-Brand/pilotos-br.webp',
@@ -25,7 +25,7 @@ const files=[
  'index.html', 'favicon.png', 'favicon.ico', 'manifest.webmanifest', '-src/civic-assets.js',
  '-src/campaign-map.js', '-src/campaign-map.css',
  '-src/login-scene.js', '-src/login-scene.css',
- '-src/accounts.js','-src/admin.js','-src/admin.css',
+ '-src/accounts.js','-src/pilot-level.js','-src/update-notice.js','-src/profile.css','-src/race-notice.css','-src/fueltech.css','-src/admin.js','-src/admin.css',
  '-src/-audio/sound-design.js','-src/-audio/music-worker.js','-src/-audio/mixer.js','-src/-audio/engine.js','-src/-audio/exhaust.js',
  '-src/race-physics.js','-src/race-online.js','-src/wager.js','-src/race-lobby.js','-src/community.js','-src/pilots.js','-src/free-online.js','-src/launch.js','-src/render-noise.js','-src/render-materials.js','-src/render-webgl.js','-src/game.js',
  '-src/package-pages.js',

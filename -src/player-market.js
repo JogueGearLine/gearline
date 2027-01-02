@@ -35,14 +35,14 @@ const openPlayerMarket=(()=>{
  const emptyBoard=()=>({offers:[],results:[],held:0});
  const noFilters=()=>({car:'',type:'',state:'',life:'',order:'',eligible:false});
  const options=new Map(),pictures=new Map();
- let preview=true,view='part',filters=noFilters(),board=emptyBoard(),loaded=false,failed=false;
+ let preview=true,view='offers',filters=noFilters(),board=emptyBoard(),loaded=false,failed=false;
  let pending=false,epoch=0,clockOffset=0,lastSync=0,settleAt=0,shown='',changed=false,form=null,watched=null;
 
  const now=()=>Date.now()+clockOffset;
  function configureMarket(){
   preview=typeof accounts==='undefined'||accounts?.verifiedSolo!==true||accounts?.protectedShop!==true||accounts?.unlimitedCash===true;
   nav.replaceChildren();
-  for(const [key,label] of Object.entries({part:'Peças',car:'Carros',bids:'Meus lances',sales:'Minhas vendas',stock:'Inventário'})){
+  for(const [key,label] of Object.entries({offers:'Leilões',bids:'Meus lances',sales:'Minhas vendas',stock:'Inventário'})){
    const b=button(label,()=>switchView(key),key==='stock'?'pmLime':'');
    b.dataset.tab=key;nav.append(b);
   }
@@ -607,7 +607,7 @@ const openPlayerMarket=(()=>{
  const ofCar=(o,id)=>!id||(o.kind==='car'?o.vehicle===id:belongs(o.parts[0],id));
  function drawStock(){
   const all=stockItems();
-  if(!all.length)return empty('Inventário vazio','Compre um carro na concessionária para começar sua garagem.',()=>{panel.close();show('dealer')},'Ir à concessionária');
+  if(!all.length)return empty('Inventário vazio','Compre um carro na 402 Motors para começar sua garagem.',()=>{panel.close();show('dealer')},'Ir à 402 Motors');
   const bar=el('div','pmFilters');
   bar.append(select('Carro','Todos os carros',carsIn(all).map(id=>[id,carName(id)]),'car'),
    select('Tipo','Todos os tipos',[...new Set(all.map(groupOf))].map(g=>[g,g==='Carro'?'Carros':g]),'type'),
@@ -628,20 +628,19 @@ const openPlayerMarket=(()=>{
   if(!all.some(o=>o.part))body.append(el('p','pmHint','Você ainda não tem peças. Compre na loja ou dispute um leilão.'));
  }
  function drawOffers(){
-  const all=board.offers.filter(o=>!o.mine&&o.kind===view);
-  if(!all.length)return empty(view==='part'?'Nenhuma peça em leilão':'Nenhum carro em leilão','Anuncie peças livres ou carros da sua garagem para outros pilotos.',()=>switchView('stock'),'Abrir inventário');
+  const all=board.offers.filter(o=>!o.mine);
+  if(!all.length)return empty('Nenhum leilão aberto','Anuncie peças livres ou carros da sua garagem para outros pilotos.',()=>switchView('stock'),'Abrir inventário');
   const bar=el('div','pmFilters');
   bar.append(select('Carro','Todos os carros',carsIn(all).map(id=>[id,carName(id)]),'car'));
-  if(view==='part')bar.append(select('Tipo','Todos os tipos',[...new Set(all.map(groupOf))].map(g=>[g,g]),'type'));
-  const orders=[['asc','Menor lance'],['desc','Maior lance']];
-  if(view==='part')orders.push(['life','Melhor condição']);
+  bar.append(select('Tipo','Peças e carros',[...new Set(all.map(groupOf))].sort((a,b)=>(b==='Carro')-(a==='Carro')).map(g=>[g,g==='Carro'?'Carros':g]),'type'));
+  const orders=[['asc','Menor lance'],['desc','Maior lance'],['life','Melhor condição']];
   const available=button('Posso disputar',()=>{filters.eligible=!filters.eligible;draw()});
   available.setAttribute('aria-pressed',String(filters.eligible));
   bar.append(select('Ordenar leilões','Terminam antes',orders,'order'),available);
   body.append(bar);
-  const {car,type,order,eligible}=filters,value=o=>o.bid??o.minimum;
+  const {car,type,order,eligible}=filters,value=o=>o.bid??o.minimum,life=o=>o.kind==='car'?0:o.parts[0].condition;
   const rows=all.filter(o=>ofCar(o,car)&&(!type||groupOf(o)===type)&&(!eligible||!reason(o))).sort((a,b)=>a.ends-b.ends);
-  if(order==='life')rows.sort((a,b)=>b.parts[0].condition-a.parts[0].condition);
+  if(order==='life')rows.sort((a,b)=>life(b)-life(a));
   else if(order)rows.sort((a,b)=>order==='asc'?value(a)-value(b):value(b)-value(a));
   if(!rows.length)return empty('Nenhum resultado','Tente outra seleção.',()=>{filters=noFilters();draw()},'Limpar filtros');
   grid(rows,offerCard);
@@ -650,7 +649,7 @@ const openPlayerMarket=(()=>{
   const bids=view==='bids';
   const open=board.offers.filter(o=>bids?o.myBid:o.mine),past=board.results.filter(o=>['won','lost'].includes(o.outcome)===bids);
   if(!open.length&&!past.length)return bids?
-   empty('Você ainda não deu lances','Escolha uma peça ou um carro e dê o lance mínimo ou qualquer valor acima dele.',()=>switchView('part'),'Ver peças'):
+   empty('Você ainda não deu lances','Escolha uma peça ou um carro e dê o lance mínimo ou qualquer valor acima dele.',()=>switchView('offers'),'Ver leilões'):
    empty('Você ainda não anunciou','Escolha uma peça livre ou um carro do inventário e defina o lance mínimo.',()=>switchView('stock'),'Abrir inventário');
   if(bids&&board.held)body.append(el('p','pmHint',formatCash(board.held)+' retidos nos leilões que você está ganhando. Se um lance for superado, o valor volta inteiro.'));
   if(!bids&&open.length)body.append(el('p','pmHint','No fim do tempo o maior lance vence. Você também pode aceitar o maior lance a qualquer momento.'));
@@ -678,12 +677,12 @@ const openPlayerMarket=(()=>{
   body.scrollTop=top;
  }
  setInterval(tick,1000);
- return function(tab='part'){
+ return function(tab='offers'){
   if(panel.open||pending)return;
   for(const d of document.querySelectorAll('.bayDialog[open]'))d.close();
   configureMarket();
   if(watched!==data){board=emptyBoard();watched=data}
-  loaded=false;view=['part','car','bids','sales','stock'].includes(tab)?tab:'part';filters=noFilters();
+  loaded=false;view=['offers','bids','sales','stock'].includes(tab)?tab:'offers';filters=noFilters();
   panel.showModal();load();
  };
 })();

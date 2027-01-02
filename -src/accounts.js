@@ -211,6 +211,7 @@ function createGearLineAccounts() {
   const current=account;
   if(!current)return Promise.resolve();
   current.queue=current.queue.catch(()=>{}).then(async()=>{
+   if(!current.conflict&&!await settle(current))throw new TypeError('Sem resposta do servidor. Confira a internet.');
    if(!current.pending)return;
    if(current.conflict)throw new Error('O progresso foi alterado em outro aparelho. Entre novamente para carregar a versão atual.');
    const snapshot=current.pending;
@@ -305,6 +306,55 @@ function createGearLineAccounts() {
   }finally{current.purchasing=false}
  }
 
+ // One order whose answer may be lost. It keeps its ID, so asking again never
+ // counts twice. Null: still unanswered. False: the server refused it.
+ async function ask(name,args){
+  for(let attempt=0;attempt<2;attempt++){
+   try{
+    const call=client.rpc(name,args);
+    return check(await (typeof AbortSignal!=='undefined'&&AbortSignal.timeout?call.abortSignal(AbortSignal.timeout(8000)):call));
+   }catch(error){
+    const uncertain=['TypeError','TimeoutError','AbortError'].includes(error?.name)||error?.code===''||error?.status===0;
+    if(!uncertain)return false;
+   }
+  }
+  return null;
+ }
+
+ async function sendFree(current){
+  const order=current.freeOrder;
+  const receipt=await ask('gearline_free_checkout',{p_request:order.request,p_revision:current.revision});
+  if(receipt===null)return null;
+  current.freeOrder=null;
+  if(!receipt||!receipt.reward)return 0;
+  if(Number(receipt.revision)!==current.revision+1){current.conflict=true;return 0}
+  current.revision=Number(receipt.revision);
+  order.progress.cash=Number(receipt.cash);
+  if(current.pending)current.pending.cash=order.progress.cash;
+  return Number(receipt.reward);
+ }
+
+ async function sendStrain(current){
+  const order=current.strainOrder;
+  const receipt=await ask('gearline_engine_strain',{...order.args,p_revision:current.revision});
+  if(receipt===null)return null;
+  current.strainOrder=null;
+  if(!receipt)return false;
+  if(Number(receipt.revision)!==current.revision+1){current.conflict=true;return false}
+  current.revision=Number(receipt.revision);
+  order.apply(order.args.p_part,order.args.p_points);
+  if(current.pending)current.pending.parts=structuredClone(order.progress.parts);
+  return true;
+ }
+
+ // Runs inside the queue. Until an unanswered order is settled the revision
+ // here may be behind, and a save would be taken for another device's.
+ async function settle(current){
+  if(current.freeOrder&&await sendFree(current)===null)return false;
+  if(current.strainOrder&&await sendStrain(current)===null)return false;
+  return true;
+ }
+
  // Pays the free-drive metres the server counted. It shares the save queue, so
  // a save made meanwhile waits and then carries the new balance.
  function claimFreeDrive(progress){
@@ -312,28 +362,24 @@ function createGearLineAccounts() {
   if(!current?.protectedShop)return Promise.resolve(0);
   const claim=current.queue=current.queue.catch(()=>{}).then(async()=>{
    if(account!==current||current.conflict)return 0;
-   // An unanswered request keeps its ID, so the server never pays it twice.
-   const request=current.freeRequest??=crypto.randomUUID();
-   let receipt;
-   for(let attempt=0;attempt<2&&!receipt;attempt++){
-    try{
-     const call=client.rpc('gearline_free_checkout',{p_request:request,p_revision:current.revision});
-     receipt=check(await (typeof AbortSignal!=='undefined'&&AbortSignal.timeout?call.abortSignal(AbortSignal.timeout(8000)):call));
-    }catch(error){
-     const uncertain=['TypeError','TimeoutError','AbortError'].includes(error?.name)||error?.code===''||error?.status===0;
-     if(!uncertain){current.freeRequest=null;return 0}
-    }
-   }
-   if(!receipt)return 0;
-   current.freeRequest=null;
-   if(!receipt.reward)return 0;
-   if(Number(receipt.revision)!==current.revision+1){current.conflict=true;return 0}
-   current.revision=Number(receipt.revision);
-   progress.cash=Number(receipt.cash);
-   if(current.pending)current.pending.cash=progress.cash;
-   return Number(receipt.reward);
+   // The order before this one, if unanswered, is the one to ask about.
+   current.freeOrder??={request:crypto.randomUUID(),progress};
+   return await sendFree(current)??0;
   });
   return claim;
+ }
+
+ // Wears the fitted engine on the server, then lets the caller do the same here
+ // before any waiting save can leave.
+ function strainEngine(progress,part,points,apply){
+  const current=account;
+  if(!current?.protectedShop)return Promise.resolve(false);
+  const wear=current.queue=current.queue.catch(()=>{}).then(async()=>{
+   if(account!==current||current.conflict||!await settle(current)||current.conflict)return false;
+   current.strainOrder={args:{p_request:crypto.randomUUID(),p_part:part,p_points:points},progress,apply};
+   return await sendStrain(current)??false;
+  });
+  return wear;
  }
 
  // Auction calls share the save queue. An unanswered request keeps its ID and
@@ -441,7 +487,7 @@ function createGearLineAccounts() {
  }
 
  return {
-  load,save,flush,market,claimFreeDrive,
+  load,save,flush,market,claimFreeDrive,strainEngine,
   checkout(...args){return transact('gearline_shop_checkout','p_order',...args)},
   paint(...args){return transact('gearline_paint','p_order',...args)},
   buyVehicle(...args){return transact('gearline_dealer_buy','p_vehicle',...args)},

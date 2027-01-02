@@ -272,7 +272,22 @@ function nitroLabel(level=nitroLevel()){return level===2?'NOS 10 lb':level===1?'
 function nitroBar(level=nitroLevel()){return level===2?'90%':level===1?'55%':'0%'}
 function formatCash(cash){return 'R$ '+cash.toLocaleString('pt-BR')}
 function displayCash(){return accounts?.unlimitedCash?'R$ ∞':formatCash(data.cash)}
-function renderProfile(){if(!data)return;$('cashUsd').textContent='US$ '+data.usd.toLocaleString('pt-BR');$('profileCarStats').classList.toggle('hidden',!data.vehicleId);$('profileGarage').classList.toggle('hidden',!data.vehicleId);const model=selectedVehicle();$('profileCarName').textContent=data.vehicleId?model.name:'GARAGEM VAZIA';$('profileCarDetail').textContent=data.vehicleId?model.detail.replace(/^[^/]+/,engineText(model)+' '):'Compre seu primeiro carro na concessionária.';$('pilotname').textContent=data.name;renderPortrait();$('cash').textContent=displayCash();$('races').textContent=data.races;$('wins').textContent=data.wins;$('best').textContent=data.best?data.best.toFixed(2)+'s':'—';$('best600').textContent=data.best600?data.best600.toFixed(2)+'s':'—';$('level').textContent='NÍVEL '+(1+Math.floor(data.xp/500))+' • '+(data.xp>=500?'PILOTO EM EVOLUÇÃO':'NOVATO');$('powtxt').textContent=power()+' cv';$('powbar').style.width=Math.min(95,power()/2.3)+'%';$('nitxt').textContent=nitroLabel();$('nibar').style.width=nitroBar();$('bayCash').textContent=displayCash();$('bayUsd').textContent='US$ '+data.usd.toLocaleString('pt-BR');$('bayCash').closest('.bayHead').classList.toggle('rich',$('bayCash').textContent.length+$('bayUsd').textContent.length>18)}
+function renderProfile(){
+ if(!data)return;
+ const level=GearLineLevel.of(data.xp),into=GearLineLevel.into(data.xp);
+ $('pilotname').textContent=data.name;
+ renderPortrait();
+ $('level').textContent=GearLineLevel.text(level);
+ $('pfXp').style.width=into/GearLineLevel.step*100+'%';
+ $('pfNext').textContent='Faltam '+(GearLineLevel.step-into)+' XP para o nível '+(level+1);
+ $('races').textContent=data.races;
+ $('wins').textContent=data.wins;
+ $('best').textContent=data.best?raceSeconds(data.best):'—';
+ $('best600').textContent=data.best600?raceSeconds(data.best600):'—';
+ $('bayCash').textContent=displayCash();
+ $('bayUsd').textContent='US$ '+data.usd.toLocaleString('pt-BR');
+ $('bayCash').closest('.bayHead').classList.toggle('rich',$('bayCash').textContent.length+$('bayUsd').textContent.length>18);
+}
 const suspensionLevels=[0,16,32,48];
 const suspensionOptions=['Original','Leve','Médio','Baixo'];
 
@@ -1000,7 +1015,7 @@ function drawHomeCar(){
  const hasCar=Boolean(data.vehicleId);
  const model=selectedVehicle();
  $('bayName').textContent=data.name;
- $('bayLevel').textContent='Nív. '+(1+Math.floor(data.xp/500));
+ $('bayLevel').textContent='Nív. '+GearLineLevel.of(data.xp);
  $('bayXP').style.width=(data.xp%500/5)+'%';
  $('bayModel').textContent=hasCar?model.shortName:'Minha primeira máquina';
  $('bayPower').textContent=hasCar?power()+' cv  /  '+engineText(model):'Escolha um carro para começar';
@@ -1012,7 +1027,6 @@ function drawHomeCar(){
  ].filter(Boolean).join(' • '):'';
  $('bayPrimary').textContent=hasCar?'Correr':'Ir à loja';
  $('bayFree').classList.toggle('hidden',!hasCar);
- $('bayDealer').classList.toggle('hidden',!hasCar);
  homeCarPreview.parentElement.classList.toggle('hidden',!hasCar);
  if(!hasCar)return;
  ensureVehicleAssets(model);
@@ -1671,6 +1685,39 @@ function saveFreeDrive(){
  else save();
 }
 
+// Free drive only: holding the revs on the cut eats the fitted engine. Short
+// touches between gears don't count. A factory engine has no wear to lose.
+let strainHeld=0,strainGap=1,strainOwed=0,strainSending=false;
+function strainEngine(dt){
+ // The cut goes on and off several times per second while the pedal is held.
+ strainGap=car.limiterActive?0:strainGap+dt;
+ if(strainGap>.4){strainHeld=0;return}
+ strainHeld+=dt;
+ const condition=engineCondition();
+ if(strainHeld<GearParts.strainGuard||condition===null)return;
+ strainOwed+=dt/(GearParts.strainSeconds*(activeSetup().upgrades.fueltech?2:1));
+ if(strainOwed<1||strainSending)return;
+ const points=Math.min(20,Math.floor(strainOwed));
+ strainOwed-=points;
+ void wearEngine(points);
+}
+async function wearEngine(points){
+ const profile=data,id=data.vehicleId;
+ const part=data.parts.find(entry=>entry.key==='engineLevel'&&entry.installed&&entry.vehicle===id);
+ if(!part)return;
+ strainSending=true;
+ let broken=null;
+ const wear=(partId,lost)=>{broken=GearParts.strain(profile,vehicles,partId,lost)};
+ try{
+  // The server lowers its own copy first, or the next save would be refused.
+  if(accounts?.protectedShop===true){if(!await accounts.strainEngine(profile,part.id,points,wear))return}
+  else{wear(part.id,points);save()}
+  if(profile!==data)return;
+  if(broken)toast('O motor quebrou de tanto cortar giro. O original voltou para o carro. Repare na Oficina.','error');
+  else if(part.condition<=20||part.condition%10<points)toast('Motor sofrendo no corte de giro: '+part.condition+'% de vida útil.');
+ }finally{strainSending=false}
+}
+
 async function collectFreeDrive(){
  const profile=data;
  const reward=await accounts.claimFreeDrive(profile).catch(()=>0);
@@ -1733,7 +1780,7 @@ function update(dt,t){
  const meters=advanceCar(car,model,upgrades,accel,brake,keys.n||touch.nitro,dt,{finishDistance:mode==='race'?raceDistance:Infinity});
  if(mode==='race'&&!hadFinished&&car.finishTime!==null)GearLineAudio.play('finish');
  if(mode==='free'){const steer=Number(!!(keys.d||keys.arrowright))-Number(!!(keys.a||keys.arrowleft));const target=steer*Math.min(105,car.speed*2.2);lateral+=(target-lateral)*Math.min(1,dt*5);laneY=Math.max(360,Math.min(580,laneY+lateral*dt));if((laneY<=360&&lateral<0)||(laneY>=580&&lateral>0))lateral=0;}
- if(mode==='free'){rewardFreeDrive();refillNitro(car,Boolean(keys.n||touch.nitro),dt);}
+ if(mode==='free'){rewardFreeDrive();strainEngine(dt);refillNitro(car,Boolean(keys.n||touch.nitro),dt);}
  if(mode==='race'){
   // Under power the car surges ahead and the camera catches up with it.
   const surge=car.finishTime===null&&dt>0?Math.max(0,Math.min(78,(car.speed-previousSpeed)/dt*2.6)):0;
@@ -1834,6 +1881,20 @@ function hudToggle(id,name,on){
  hudCache[key]=on;
  $(id).classList.toggle(name,on);
 }
+// The FuelTech part swaps the dash for the race and the avenue.
+let fuelTechOn=false;
+function fitFuelTech(){
+ const {upgrades}=activeSetup();
+ fuelTechOn=!loanedTraining&&upgrades.fueltech===true;
+ $('driving').toggleAttribute('data-ft',fuelTechOn);
+}
+function renderFuelTech(){
+ const {upgrades}=activeSetup(),engine=engineCondition();
+ hudText('ftBoost',upgrades.turbo||selectedVehicle().factoryTurbo?car.boost.toFixed(1).replace('.',',')+' kg':'—');
+ hudText('ftNitro',upgrades.nitro?Math.ceil(car.nitro)+'%':'—');
+ hudText('ftEngine',engine===null?'100%':engine+'%');
+ hudToggle('ftEngine','low',engine!==null&&engine<=20);
+}
 function renderHud(){
  if(guidedDrive)updateFirstDriveHint();
  renderRaceMap();
@@ -1849,6 +1910,7 @@ function renderHud(){
  const gear=launchFx?.burn?'B':car.gear||'N';
  if(hudCache.gear!==gear){hudCache.gear=gear;$('gear').innerHTML=gear+'<small>'+(gear==='B'?'Burnout':'Marcha')+'</small>';}
  const nitroActive=car.finishTime===null&&car.nitroActive;
+ if(fuelTechOn)renderFuelTech();
  const statusText=activeSetup().upgrades.nitro?(nitroActive?'NITRO ATIVO: ':car.nitroFilling?'RECARGA: ':'NITRO: ')+Math.ceil(car.nitro)+'%':'NITRO: INDISPONÍVEL';
  hudText('nitrostatus',statusText);
  hudToggle('driving','nitro-active',!!nitroActive);
@@ -2472,7 +2534,7 @@ function updateOnlineRace(now,dt){
  const latestState=connection.state;
  const launchTick=Number.isFinite(latestState?.tick)?latestState.tick:state.tick;
  countdown=Math.max(0,(state.startsAtTick-launchTick)*.02);
- car.elapsed=Math.max(0,(state.tick-state.startsAtTick)*.02);
+ car.elapsed=rival.elapsed=Math.max(0,(state.tick-state.startsAtTick)*.02);
  penalty=own.falseStart;
  raceSignal();
  roadScroll=raceCameraDistance()*115-raceScreenOffset();
@@ -2627,6 +2689,7 @@ function startGame(which,raceKind='bot',selectedTrack=selectedRaceTrack(),connec
  mode=which==='race'?'race':'free';
  $('raceWear').classList.add('hidden');
  rememberEquipment();
+ fitFuelTech();
  trackId=mode==='race'&&Object.hasOwn(raceTracks,selectedTrack)?selectedTrack:'night';
  if(raceTracks[trackId].street&&campaignIndex!==null){
   trackId=raceTracks[trackId].distance===600?'dusk':'night';
@@ -2642,7 +2705,7 @@ function startGame(which,raceKind='bot',selectedTrack=selectedRaceTrack(),connec
  car=newRun();
  launchFx=GearLineLaunch.create(selectedVehicle().id,mode==='free');
  freeDrivePaid=0;
- freeDriveSaved=0;
+ freeDriveSaved=0;strainHeld=strainOwed=0;strainGap=1;
  // Lessons stay dry. Only the races picked on the race screen use its choice.
  GearLineWeather.start(loanedTraining||raceKind==='training'?'limpo':mode==='race'&&!connection&&!campaign?GearLineRaceSetup.weather:'auto',mode==='free');
  rival=verified?.rival?{...newRun(1),...verified.rival,model:withMotor(vehicles[verified.rival.vehicle],verified.rival.upgrades.motor,verified.rival.upgrades.engineLevel)}:

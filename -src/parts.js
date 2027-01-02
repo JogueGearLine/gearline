@@ -12,8 +12,15 @@
  const extras=[
   ['exhaust','Escapamento',1800],
   ['lowered','Suspensão',1200],
-  ['backfire','Backfire',3000]
+  ['backfire','Backfire',3000],
+  // Engine computer: lights the racing dash and softens the rev cut, so the
+  // engine wears half as much on the limiter.
+  ['fueltech','FuelTech',4500]
  ];
+ // A full rebuild, as a share of the catalog price. The server charges the same.
+ const repairShare=50;
+ // Engine life lost to the rev limiter in free drive: 1% per this many seconds.
+ const strainSeconds=6,strainGuard=2;
  // Name on the shelf, by level.
  const names={
   turboLevel:['','Turbo Stage 1','Turbo Stage 2','Turbo Stage 3'],
@@ -64,7 +71,7 @@
    }
   }
   for(const [key,group,price] of extras){
-   result.push({key,level:1,group,price,label:group==='backfire'?'Kit backfire':group});
+   result.push({key,level:1,group,price,label:{backfire:'Kit backfire',fueltech:'FuelTech FT'}[key]??group});
   }
   return result;
  }
@@ -225,6 +232,16 @@
   }
   return depleted;
  }
+ // Time on the rev limiter wears only the fitted engine. Returns the engine
+ // when this was its last percent.
+ function strain(data,vehicles,id,points){
+  const part=init(data,vehicles).find(entry=>entry.id===id&&entry.key==='engineLevel'&&entry.installed);
+  if(!part||part.listing||!Number.isInteger(points)||points<1)return null;
+  part.condition=Math.max(0,part.condition-points);
+  if(part.condition)return null;
+  apply(data,part,false);
+  return part;
+ }
  function repairQuote(data,vehicles,id){
   const part=init(data,vehicles).find(entry=>entry.id===id);
   if(!part)throw Error('Peça ausente do inventário.');
@@ -235,8 +252,8 @@
   const model=part.key==='engineLevel'?vehicles[part.vehicle]:ownedModel(data,vehicles,part.vehicle);
   const item=catalog(model).find(product=>matches(product,part));
   if(!item)throw Error('Peça incompatível com este carro.');
-  // A full rebuild costs 40% of the catalog price. Round only the final bill.
-  return {part,cost:Math.ceil(item.price*(100-part.condition)*40/10000)};
+  // Round only the final bill.
+  return {part,cost:Math.ceil(item.price*(100-part.condition)*repairShare/10000)};
  }
  function repairCost(data,vehicles,id){
   return repairQuote(data,vehicles,id).cost;
@@ -257,7 +274,7 @@
   const balance=cash-(free===true?0:product.price);
   return {balance,affordable:Number.isSafeInteger(balance)&&balance>=0,after};
  }
- const api={quote,catalog,matches,fits,forCar,motorName,init,restore,buy,fit,wear,repairCost,repair};
+ const api={quote,catalog,matches,fits,forCar,motorName,init,restore,buy,fit,wear,strain,strainSeconds,strainGuard,repairCost,repair};
  if(typeof module==='object'&&module.exports)module.exports=api;
  else scope.GearParts=api;
 })(globalThis,typeof GearLineRacePhysics==='undefined'?require('./race-physics.js'):GearLineRacePhysics);

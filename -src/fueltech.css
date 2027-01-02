@@ -1,0 +1,27 @@
+/* Racing dash of the FuelTech part: shift lights on top, black screen below. */
+.ftCells{display:none}
+#driving[data-ft][data-ft] .telemetry{transform:translateX(-50%);display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);grid-template-rows:auto auto auto;gap:5px 12px;align-items:center;border:2px solid #39434a;border-radius:10px;background:linear-gradient(#0a0d0f,#020303);box-shadow:inset 0 0 0 2px #000,0 10px 26px #000a}
+#driving[data-ft][data-ft] .rpmbar{grid-area:1/1/2/4;height:13px;margin:0;border-radius:0;background:#ffffff1c;-webkit-mask-image:radial-gradient(circle at 50% 50%,#000 5px,#0000 5.6px);mask-image:radial-gradient(circle at 50% 50%,#000 5px,#0000 5.6px);-webkit-mask-size:calc(100%/14) 100%;mask-size:calc(100%/14) 100%}
+#driving[data-ft][data-ft] .rpmbar #rpmfill{width:100%!important;transform:none;clip-path:inset(0 calc(100% - var(--race-rpm-progress,0)*100%) 0 0);background:linear-gradient(90deg,#2ee65b 0 50%,#ffd21f 50% 78.5%,#ff3527 78.5% 92.8%,#3f9bff 92.8%)}
+#driving[data-ft][data-ft] .speed{grid-area:2/1;margin:0;color:#fff;text-align:left;font-size:clamp(30px,4vw,54px)}
+#driving[data-ft][data-ft] .speed small{color:#9fb0b8}
+#driving[data-ft][data-ft] .gear{grid-area:2/2;min-width:clamp(48px,5.4vw,74px);margin:0;padding:0;border:0;color:#ffd21f;text-align:center;font-size:clamp(44px,5.6vw,76px);line-height:.82}
+#driving[data-ft][data-ft] .gear small{display:none}
+#driving[data-ft][data-ft] .ftCells{grid-area:2/3;display:grid;gap:3px;justify-items:end;font:600 12px/1.15 var(--race-hud-body);color:#9fb0b8;white-space:nowrap}
+#driving[data-ft][data-ft] .ftCells b{margin-left:5px;font:italic 800 19px/1 var(--race-hud-figures);color:#35e2ff}
+#driving[data-ft][data-ft] .ftCells .low{color:#ff5b4a}
+#driving[data-ft][data-ft] .rpm-labels{grid-area:3/1/4/3;justify-content:flex-start!important;gap:12px}
+#driving[data-ft][data-ft] #rpmtext{color:#2ee65b}
+#driving[data-ft][data-ft] .telemetry .ftName{grid-area:3/3;justify-self:end;display:block;font:italic 800 13px/1 var(--race-hud-figures);color:#e7edf0}
+#driving[data-ft][data-ft] #nitrostatus{display:none}
+.ftName{display:none}
+#driving[data-ft].race-shift-ready .rpmbar,#driving[data-ft].rev-limited .rpmbar{animation:ft-shift .12s steps(2,jump-none) infinite}
+@keyframes ft-shift{to{background:#3f9bff}}
+@media(max-width:1000px){
+ #driving[data-ft][data-ft] .telemetry{width:min(46%,290px);padding:7px 11px;gap:3px 8px;grid-template-columns:auto minmax(0,1fr) auto}
+ #driving[data-ft][data-ft] .gear{min-width:40px;font-size:46px}
+ #driving[data-ft][data-ft] .speed{font-size:32px}
+ #driving[data-ft][data-ft] .ftCells{gap:1px;font-size:11px}
+ #driving[data-ft][data-ft] .ftCells b{font-size:16px}
+}
+@media(prefers-reduced-motion:reduce){#driving[data-ft] .rpmbar{animation:none!important}}

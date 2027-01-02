@@ -34,3 +34,6 @@
 
 #partsConfirm .quotePower{color:#c4ff21;font-weight:800}
 @media(max-height:450px){#partsConfirm p{margin:7px 0;font-size:13px}}
+/* Inventory of every car: where each part sits. */
+#partsBay .partPlace{font:italic 800 clamp(15px,1.7vw,21px)/1.15 'Barlow Condensed',Arial,sans-serif;color:#fff;margin-top:3px}
+#partsBay .partCard:not(.isFitted) .partPlace{color:#aebac1}

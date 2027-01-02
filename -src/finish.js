@@ -1,9 +1,10 @@
-/* Finish board. Opens when the pilot crosses the line and the other car is
-   still on the track, then shows both times and the gap. Reads the race and
+/* Finish board. Opens when the pilot crosses the line. While the other car is
+   still on the track, its clock runs and it drives along the strip to the line;
+   then both times and the gap take over. Reads the race and
    never writes to it. */
 const GearLineFinish=(()=>{
- const board=$('finishBoard'),title=$('finishTitle'),lane=$('finishOther'),left=$('finishOtherTime');
- let run=null,state='',metres='';
+ const board=$('finishBoard'),title=$('finishTitle'),strip=$('finishStrip'),clock=$('waitClock'),left=$('waitLeft');
+ let run=null,state='',shown={};
  function picture(canvas,model,pilot){
   const width=420,height=170,ground=152;
   ensureVehicleAssets(model);
@@ -16,14 +17,17 @@ const GearLineFinish=(()=>{
   vehicle(ctx,width/2,ground,size,0,0,false,pilot,0,0,null,true);
  }
  function open(){
-  run=car;state=metres='';
+  run=car;state='';shown={};
   board.classList.remove('hidden');
   $('finishOwnCarName').textContent=selectedVehicle().shortName;
-  $('finishOwnTime').textContent=raceSeconds(car.finishTime);
+  $('finishOwnTime').textContent=$('waitOwn').textContent=raceSeconds(car.finishTime);
+  $('waitName').textContent=rival.name||'Rival';
   $('finishOtherName').textContent=rival.name||'Rival';
   $('finishOtherCarName').textContent=rival.model.shortName;
   picture($('finishOwnCar'),selectedVehicle(),null);
   picture($('finishOtherCar'),rival.model,rival);
+  picture($('stripOwn'),selectedVehicle(),null);
+  picture($('stripRival'),rival.model,rival);
  }
  function show(next,heading,gap){
   if(state===next)return;
@@ -32,23 +36,26 @@ const GearLineFinish=(()=>{
   title.textContent=heading;
   $('finishGap').textContent=gap;
  }
+ function put(key,node,value){
+  if(shown[key]===value)return;
+  shown[key]=value;
+  liveText(node,value);
+ }
  // Called once per frame. Writes to the page only when something changed.
  function update(){
   if(!rival||car.finishTime===null)return hide();
   if(run!==car)open();
   if(rival.finishTime===null){
-   show(penalty?'penalty':'waiting',penalty?'Queimou a largada':'Aguardando oponente','');
-   const rest=Math.max(0,Math.ceil((raceDistance-rival.dist)/5)*5),text='faltam '+rest+' m';
-   if(text!==metres){
-    metres=text;left.classList.add('running');left.textContent=text;
-    lane.style.setProperty('--done',Math.min(1,rival.dist/raceDistance));
-   }
+   show(penalty?'penalty':'waiting',penalty?'Queimou a largada':'Você cruzou primeiro','');
+   const rest=Math.max(0,Math.ceil((raceDistance-rival.dist)/5)*5),time=rival.elapsed;
+   put('left',left,rest?'faltam '+rest+' m':'na linha');
+   // Tenths are enough to feel it running. The exact time comes with the result.
+   put('clock',clock,Number.isFinite(time)&&time>0?time.toFixed(1).replace('.',',')+' s':'—');
+   const done=Math.round(Math.min(1,Math.max(0,rival.dist/raceDistance))*500)/500;
+   if(shown.done!==done){shown.done=done;strip.style.setProperty('--done',done)}
    return;
   }
-  if(metres!=='done'){
-   metres='done';left.classList.remove('running');left.textContent=raceSeconds(rival.finishTime);
-   lane.style.setProperty('--done',1);
-  }
+  put('time',$('finishOtherTime'),raceSeconds(rival.finishTime));
   const gap=car.finishTime-rival.finishTime,apart=raceSeconds(Math.abs(gap));
   if(penalty)show('burned','Queimou a largada','A vitória não vale com largada queimada');
   else if(rival.falseStart)show('win','Você venceu','O rival queimou a largada');

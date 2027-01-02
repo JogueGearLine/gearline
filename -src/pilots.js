@@ -42,7 +42,7 @@ const GearLinePilots=(()=>{
   if(!pilot){content.append(node('h2','Escolha um piloto'),node('p','Veja os resultados e adicione amigos.','muted'));return}
   const identity=node('div','','hubIdentity'),badge=node('i','','hubFace'),info=node('div');
   GearLineFace.paint(badge,GearLineFace.of(pilot.id));
-  info.append(node('h2',pilot.name),node('p','Nível '+pilot.level+(relation[pilot.relationship]?' · '+relation[pilot.relationship]:''),'muted'),node('p',pilot.crew?`[${pilot.tag}] ${pilot.crew}`:'Sem Crew','hubCrew'),presenceBadge(current,pilot.id));
+  info.append(node('h2',pilot.name),node('p',GearLineLevel.text(pilot.level)+(relation[pilot.relationship]?' · '+relation[pilot.relationship]:''),'muted'),node('p',pilot.crew?`[${pilot.tag}] ${pilot.crew}`:'Sem Crew','hubCrew'),presenceBadge(current,pilot.id));
   identity.append(badge,info);content.append(identity);
   const stats=node('div','','stats public-stats');
   for(const [label,value] of [['Corridas',pilot.races],['Vitórias',pilot.wins],['Melhor 402 m',time(pilot.best)],['Melhor 600 m',time(pilot.best600)]]){
@@ -118,6 +118,18 @@ const GearLinePilots=(()=>{
   current.dismissed.add(current.invite.id);
   renderNotice(current);
  });
+ // Picture and level of whoever invited. The invite shows at once and fills in.
+ async function meet(current,invite){
+  const id=invite.sender_id;
+  if(!id||current.senders.has(id)||current.meeting===id)return;
+  current.meeting=id;
+  try{
+   const [rows]=await Promise.all([current.api.pilots(invite.sender_name,'all'),GearLineFace.load([id])]);
+   current.senders.set(id,rows.find(row=>row.id===id)??null);
+  }catch{current.senders.set(id,null)}
+  finally{current.meeting=null}
+  if(notifications===current&&current.senders.get(id))renderNotice(current);
+ }
  function renderNotice(current){
   if(notifications!==current)return;
   const invite=current.rows.find(r=>!r.outgoing&&r.status==='pending'&&!current.dismissed.has(r.id));
@@ -128,10 +140,16 @@ const GearLinePilots=(()=>{
   if(notice.open&&(!visible||driving!==current.passive))notice.close();
   current.passive=driving;
   if(!visible)return;
-  const bet=GearLineWager.on(invite),venue=(bet?GearLineWager.terms(invite)+' · ':'')+(invite.street_course?'Rua':'Dragway');
-  const detail=venue+' · '+invite.distance+' m'+(driving?' · Responda ao sair da pista':current.rows.filter(r=>!r.outgoing&&r.status==='pending').length>1?' · Há mais convites':bet?'':' · Quer correr com você.');
+  const bet=GearLineWager.on(invite);
+  const detail=invite.street_course?'Rua · '+invite.distance+' m':'Dragway · '+invite.distance+' m',more=current.rows.filter(r=>!r.outgoing&&r.status==='pending').length>1;
+  const face=GearLineFace.of(invite.sender_id),sender=current.senders.get(invite.sender_id);
+  const tail=driving?' · Responda ao sair da pista':more?' · Há mais convites':'';
+  GearLineFace.paint(el('raceNoticeFace'),face);
+  el('raceNoticeLevel').textContent=sender?GearLineLevel.text(sender.level):'';
+  el('raceNoticeBet').textContent=bet?GearLineWager.terms(invite):'';
+  if(sender===undefined)void meet(current,invite);
   if(el('raceNoticePilot').textContent!==invite.sender_name)el('raceNoticePilot').textContent=invite.sender_name;
-  if(el('raceNoticeDetail').textContent!==detail)el('raceNoticeDetail').textContent=detail;
+  if(el('raceNoticeDetail').textContent!==detail+tail)el('raceNoticeDetail').textContent=detail+tail;
   el('raceNoticeActions').classList.toggle('hidden',driving);
   el('raceNoticeAccept').textContent=bet?GearLineWager.action(invite):'Aceitar e correr';
   if(!notice.open){if(driving)notice.show();else notice.showModal();}
@@ -190,7 +208,7 @@ const GearLinePilots=(()=>{
   start(api,syncWallet){
    this.stop();
    if(typeof api.raceInvites!=='function')return;
-   const current={api,syncWallet,dismissed:new Set(),rows:[],loading:false,busy:false,wagers:null,lastRecovery:Date.now()};
+   const current={api,syncWallet,dismissed:new Set(),senders:new Map(),rows:[],loading:false,busy:false,wagers:null,lastRecovery:Date.now()};
    notifications=current;
    current.timer=setInterval(()=>{
     const waiting=screen!=='raceLobby'&&screen!=='driving'&&GearLineRaceLobby.target();

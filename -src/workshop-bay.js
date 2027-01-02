@@ -3,7 +3,7 @@
 const GearLineWorkshop=(()=>{
  const {element,action}=GearLineParts;
  const room=$('garage'),panel=$('wsPanel'),slots=$('wsSlots'),partsView=$('wsParts'),cars=$('wsCars');
- const order=['engineLevel','turboLevel','transmissionLevel','tireLevel','nitroLevel','exhaust'];
+ const order=['engineLevel','turboLevel','transmissionLevel','tireLevel','nitroLevel','exhaust','fueltech'];
  const styleKeys=['lowered','backfire'];
  let area='desempenho',part='engineLevel',style='paint',focusSent,carsDrawn;
  // The camera opens on the whole car and moves in once a category is chosen.
@@ -59,7 +59,7 @@ const GearLineWorkshop=(()=>{
  const shortName=label=>label.replace(/^(Transmissão|Pneu|Turbo|Nitro) (de )?/,'');
  function factoryName(key,model){
   if(key==='turboLevel'&&model.factoryTurbo)return 'Turbo de fábrica';
-  if(key==='turboLevel'||key==='nitroLevel'||key==='backfire')return 'Não instalado';
+  if(key==='turboLevel'||key==='nitroLevel'||key==='backfire'||key==='fueltech')return 'Não instalado';
   return 'Original';
  }
  function meter(condition){
@@ -91,7 +91,8 @@ const GearLineWorkshop=(()=>{
   wear.append(meter(item.condition),element('b','',item.condition+'%'));
   const buttons=element('div','wsButtons');
   if(item.condition<100&&!item.listing){
-   const repair=action('Reparar',()=>GearLineParts.repair(item,product),'wsRepair');
+   const cost=accounts?.unlimitedCash===true?'':' · '+formatCash(GearParts.repairCost(data,vehicles,item.id));
+   const repair=action('Reparar'+cost,()=>GearLineParts.repair(item,product),'wsRepair');
    repair.classList.toggle('soon',item.condition<=20);
    buttons.append(repair);
   }
@@ -217,7 +218,7 @@ const GearLineWorkshop=(()=>{
    button.append(element('small','',active?'No elevador':'Na garagem'),canvas,element('b','',model.shortName),element('span','',hp+' cv · '+(model.traction||'Dianteira')));
    requestAnimationFrame(()=>drawCard(canvas,id));
    return button;
-  }),action('Concessionária',()=>show('dealer'),'wsCar wsDealer'));
+  }),action('402 Motors',()=>show('dealer'),'wsCar wsDealer'));
   const active=cars.querySelector('[aria-pressed=true]');
   active?.scrollIntoView({block:'nearest',inline:'center'});
  }

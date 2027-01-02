@@ -1,0 +1,26 @@
+/* Pilot profile: the picture on top, then the level and the records. */
+#bayStats{--acid:#c2ff17;--type:'Barlow Condensed',Impact,'Arial Narrow',sans-serif;box-sizing:border-box;width:min(94vw,680px);padding:0;border-color:#ffffff2b;border-radius:18px;background:#0d1419;text-align:center;overflow:hidden auto;scrollbar-width:none}
+#bayStats form{position:absolute;right:10px;top:10px;z-index:1;margin:0}
+#bayStats form button{background:#05090ca8;border:1px solid #ffffff3d;border-radius:50%}
+.pfHead{display:grid;justify-items:center;gap:clamp(3px,1vh,8px);padding:clamp(14px,4vh,34px) 20px clamp(10px,2.6vh,22px);background:repeating-linear-gradient(115deg,transparent 0 34px,#c2ff170b 34px 68px),linear-gradient(#26391a,#0d1419 88%)}
+#bayStats #avatar{position:relative;width:clamp(112px,32vh,190px);height:clamp(112px,32vh,190px);margin:0;border:4px solid var(--acid);border-radius:50%;box-shadow:0 0 0 7px #0d1419,0 0 0 9px #c2ff1766,0 18px 40px #000a;box-sizing:border-box}
+#bayStats #pilotname{margin:clamp(6px,1.6vh,14px) 0 0;font:italic 900 clamp(30px,8vh,54px)/.95 var(--type);color:#fff;overflow-wrap:anywhere;text-transform:none}
+#bayStats #level{font:italic 800 clamp(18px,4.4vh,27px)/1.1 var(--type);color:var(--acid)}
+.pfXp{width:min(330px,70%);height:8px;border-radius:9px;background:#ffffff26;overflow:hidden}
+.pfXp i{display:block;height:100%;background:var(--acid);border-radius:9px}
+#bayStats #pfNext{font:500 13px/1.3 Inter,Arial,sans-serif;color:#c3ced4}
+.pfRecords{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;margin:0;background:#ffffff1f;border-block:1px solid #ffffff1f}
+.pfRecords div{display:grid;gap:3px;padding:clamp(9px,2.6vh,20px) 4px;background:#111a20}
+.pfRecords dt{order:1;font:500 13px/1.2 Inter,Arial,sans-serif;color:#c3ced4}
+.pfRecords dd{margin:0;font:italic 900 clamp(25px,6.4vh,42px)/1 var(--type);color:#fff;font-variant-numeric:tabular-nums}
+.pfRecords .pfBest dd{color:var(--acid)}
+#bayStats #homeFirstDrive{margin:12px auto;min-height:44px}
+#bayStats #homeFirstDrive:disabled{display:none}
+@media(orientation:landscape) and (max-height:520px){
+ #bayStats{width:min(92vw,760px)}
+ .pfHead{grid-template-columns:auto minmax(0,1fr);justify-items:start;text-align:left;column-gap:26px;padding:20px 64px 18px 28px}
+ #bayStats #avatar{grid-row:1/5;width:min(42vh,168px);height:min(42vh,168px)}
+ #bayStats #pilotname{align-self:end;margin:0}
+ #bayStats #pfNext{align-self:start}
+}
+@media(orientation:portrait) and (max-width:520px){.pfRecords{grid-template-columns:1fr 1fr}}
