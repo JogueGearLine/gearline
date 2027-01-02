@@ -63,6 +63,7 @@ body:has(#garage:not(.hidden)) .wrap{margin:0;padding:0;max-width:none}
 #garage .wsWear b{font-size:13px;min-width:38px;text-align:right}
 #garage .wsButtons button{flex:1}
 #garage .wsRepair.soon{border-color:#ffbd69;color:#ffbd69}
+#garage .wsTip{margin:0 0 10px;padding:9px 11px;border-left:3px solid #ffb547;background:#ffb5471a;color:#ffdca6;font-size:13px;line-height:1.35}
 #garage .wsLinks{display:flex;gap:8px;flex-wrap:wrap}
 #garage .wsLinks button{flex:1 1 130px;padding-block:6px}
 #garage #firstUpgrade402{margin-top:10px;font-size:13px}

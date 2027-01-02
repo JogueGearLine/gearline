@@ -11,7 +11,7 @@ function openWorkshop(area='desempenho'){
 const GearLineParts=(()=>{
  const panel=$('partsBay'),content=$('partsBody'),checkout=$('partsConfirm');
  const status=panel.querySelector('output');
- const productArt={transmissionLevel:'cambio',nitroLevel:'nitro',lowered:'suspensao',exhaust:'escape',backfire:'backfire',turboLevel:'turbo',tireLevel:'pneus'};
+ const productArt={transmissionLevel:'cambio',nitroLevel:'nitro-pequena',lowered:'suspensao',exhaust:'escape',backfire:'backfire',turboLevel:'turbo',tireLevel:'pneus'};
  let mode,category,timeout;
  let pending=false;
  panel.addEventListener('cancel',event=>{if(pending)event.preventDefault()});
@@ -123,9 +123,11 @@ const GearLineParts=(()=>{
    const hp=powerWith(product)-powerWith(product,false);
    return hp>0?'+'+hp+' cv com o motor atual':'O motor atual já tem turbo igual';
   }
-  return {transmissionLevel:'Trocas mais rápidas',nitroLevel:'Potência extra na arrancada',lowered:'Regulagem de altura',backfire:'Chama e som no escape',tireLevel:'Mais aderência na saída'}[product.key];
+  if(product.key==='nitroLevel')return (product.level>1?'Garrafa grande':'Garrafa pequena')+' · '+Math.round(100/GearLineRacePhysics.tuning.nitroDrain[product.level])+' s de uso';
+  return {transmissionLevel:'Trocas mais rápidas',lowered:'Regulagem de altura',backfire:'Chama e som no escape',tireLevel:'Mais aderência na saída'}[product.key];
  }
  function artOf(product){
+  if(product.key==='nitroLevel'&&product.level>1)return '-Assets/Texture/nitro-grande-loja.webp';
   return '-Assets/Texture/'+(product.art==='c20xe'?'motor':product.art||productArt[product.key])+'-loja.webp';
  }
  // Install or remove through the same protected path from both screens.

@@ -97,6 +97,12 @@ const GearLineWorkshop=(()=>{
   row.append(picture(product),text,wear,buttons);
   return row;
  }
+ // More engine than tyre: the extra power only spins the wheels off the line.
+ function tireTip(model){
+  const {upgrades}=activeSetup(),best=upgrades.tireLevel>=3;
+  if(best||GearLineRacePhysics.launchPower(upgrades,model).excess<1.3)return '';
+  return 'Os pneus patinam na arrancada com esta potência. Pneus melhores fazem o carro sair mais rápido.';
+ }
  // Everything owned for one slot: fitted part first, then the stock.
  function renderSlot(key,{model,catalog,owned}){
   const sample=catalog.find(product=>product.key===key);
@@ -104,6 +110,10 @@ const GearLineWorkshop=(()=>{
   if(!sample)return;
   const mine=owned.filter(entry=>entry.product.key===key).sort((a,b)=>b.item.installed-a.item.installed||b.item.level-a.item.level);
   partsView.append(element('h3','',sample.group));
+  if(['engineLevel','turboLevel','tireLevel'].includes(key)){
+   const tip=tireTip(model);
+   if(tip)partsView.append(element('p','wsTip',tip));
+  }
   const fitted=mine[0]?.item.installed?mine[0]:null;
   if(!fitted){
    const row=element('article','wsPart factory');

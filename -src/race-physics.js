@@ -21,13 +21,15 @@ const GearLineRacePhysics=(function buildPhysics(){
  // Which wheels push, the share of the weight resting on them at a standstill
  // (the rear share for the Lancer, whose four wheels push) and height of the
  // centre of gravity over wheelbase. Estimates for each body, not factory data.
+ // street: room left in the factory tyre. The stock engine never reaches it, so
+ // stock cars keep their road-test times, but a swap is felt off the line.
  const layouts={
-  gol:{drive:'front',share:.61,transfer:.185},
-  peugeot206:{drive:'front',share:.63,transfer:.185},
-  astra:{drive:'front',share:.62,transfer:.18},
-  kadett:{drive:'front',share:.62,transfer:.18},
-  civic:{drive:'front',share:.60,transfer:.17},
-  chevette:{drive:'rear',share:.47,transfer:.265},
+  gol:{street:1.3,drive:'front',share:.61,transfer:.185},
+  peugeot206:{street:1.3,drive:'front',share:.63,transfer:.185},
+  astra:{street:1.3,drive:'front',share:.62,transfer:.18},
+  kadett:{street:1.3,drive:'front',share:.62,transfer:.18},
+  civic:{street:1.3,drive:'front',share:.60,transfer:.17},
+  chevette:{street:1.15,drive:'rear',share:.47,transfer:.265},
   opala:{drive:'rear',share:.46,transfer:.21},
   lancer:{drive:'all',share:.43,transfer:.20}
  };
@@ -66,8 +68,9 @@ const GearLineRacePhysics=(function buildPhysics(){
   turboCap:[0,14,32,52],
   turboSpool:[0,2250,2100,1950],
   turboPower:[0,42,64,86],
-  nitroPower:[0,2.00,3.50],
-  nitroDrain:[0,25,26],
+  // Percent of the bottle per second: 4 s in the small one, 6 s in the large one.
+  nitroPower:[0,2.00,2.50],
+  nitroDrain:[0,25,100/6],
   // Suspension: lowering the car cuts aerodynamic drag and sharpens the launch.
   suspensionDrag:[0,.94],
   suspensionGrip:[0,.08]
@@ -123,7 +126,7 @@ const GearLineRacePhysics=(function buildPhysics(){
     less. No car can pass the point where the front axle carries nothing. */
  function launchLimit(upgrades,model){
   const tires=stageLevel(upgrades,'tireLevel','tires',3),lowered=upgrades?.lowered===true;
-  const factor=tuning.tireTraction[tires]+(lowered?tuning.suspensionGrip[1]:0);
+  const factor=(tires?tuning.tireTraction[tires]:model.street??1)+(lowered?tuning.suspensionGrip[1]:0);
   const {grip,drive,share,transfer}=model;
   // A lower body also lowers the centre of gravity.
   const k=transfer*(lowered?.94:1);

@@ -129,13 +129,32 @@ const GearLineBodyArt=(()=>{
   ctx.restore();
  }
 
+ // Lower edge of the rear bumper, measured from the outlet. The sport pipe goes
+ // over the stock one and never over the bumper.
+ const bumperLine={
+  gol:[[-75,12],[-50,7.5],[0,-8.5],[6,-11]],
+  peugeot206:[[-59,-1],[-50,1],[-20,0],[0,-5],[6,-7]],
+  astra:[[-104,-16],[-92,-16],[-88,-7],[-50,-11],[-20,-17.5],[6,-21]],
+  chevette:[[-104,-9],[-40,-15],[-12,-16],[6,-21]],
+  lancer:[[-104,-2],[-60,-9.5],[-40,-13],[-20,-17.5],[6,-28]],
+  kadett:[[-104,-3],[-50,-7],[-10,-11.5],[6,-14]],
+  civic:[[-51,1],[-35,-7],[-20,-13],[-8,-19],[6,-19]],
+  opala:[[-104,2],[-35,-3],[0,-7],[6,-8]]
+ };
  function drawTailpipe(ctx,model,upgraded){
-  if(refreshedCarSpecs[model.id]?.driverPath&&!upgraded)return; // Stock pipe is part of the Blender body.
+  const painted=refreshedCarSpecs[model.id]?.driverPath;
+  if(painted&&!upgraded)return; // Stock pipe is part of the Blender body.
   const art=model.id==='gol'?golPipe:pipe;
   if(!model.pipeHeight||!art.naturalWidth)return;
   const height=model.pipeHeight+(upgraded?4:0);
   const width=height*art.naturalWidth/art.naturalHeight;
-  ctx.drawImage(art,model.exhaustX-width,model.exhaustY-height/2,width,height);
+  const line=painted&&bumperLine[model.id];
+  if(!line){ctx.drawImage(art,model.exhaustX-width,model.exhaustY-height/2,width,height);return}
+  ctx.save();ctx.beginPath();
+  for(const [dx,dy] of line)ctx.lineTo(model.exhaustX+dx,model.exhaustY+dy);
+  ctx.lineTo(model.exhaustX+6,model.exhaustY+40);ctx.lineTo(model.exhaustX+line[0][0],model.exhaustY+40);ctx.closePath();ctx.clip();
+  ctx.drawImage(art,model.exhaustX-width+2,model.exhaustY-height/2,width,height);
+  ctx.restore();
  }
 
  // High quality smoothing rebuilds the mipmaps of a canvas on every draw, which

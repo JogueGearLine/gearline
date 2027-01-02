@@ -31,7 +31,6 @@ const openPlayerMarket=(()=>{
  header.append(close,el('h2','','Mercado'),wallet,refresh);
  panel.append(header,nav,notice,body);
 
- const art={transmissionLevel:'cambio',nitroLevel:'nitro',lowered:'suspensao',exhaust:'escape',backfire:'backfire',turboLevel:'turbo',tireLevel:'pneus'};
  const MINUTE=60000,hours=[1,6,24];
  const emptyBoard=()=>({offers:[],results:[],held:0});
  const noFilters=()=>({car:'',type:'',state:'',life:'',order:'',eligible:false});
@@ -147,7 +146,7 @@ const openPlayerMarket=(()=>{
   else{
    const product=itemName(offer.parts[0]),img=el('img');
    img.alt='';img.loading='lazy';
-   img.src='-Assets/Texture/'+(product.art==='c20xe'?'motor':product.art||art[product.key])+'-loja.webp';
+   img.src=GearLineParts.artOf(product);
    if(product.key==='turboLevel')img.style.height=[0,66,83,100][product.level]+'%';
    box.append(img);
   }

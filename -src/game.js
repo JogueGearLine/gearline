@@ -836,7 +836,8 @@ function vehicle(ctx,cx,ground,width,angle,tilt,braking=false,remote=null,speed=
  ctx.translate(bodyX,bodyY);
  ctx.rotate(bodyAngle);
  ctx.translate(-center,-axleY);
- GearLineBodyArt.drawTailpipe(ctx,model,Boolean((remote?remote.upgrades:activeSetup().upgrades)?.exhaust));
+ const sportPipe=Boolean((remote?remote.upgrades:activeSetup().upgrades)?.exhaust);
+ if(!sportPipe)GearLineBodyArt.drawTailpipe(ctx,model,false);
  const painted=bodyForColor(model,previewColor??remote?.color??(loanedTraining?0:undefined),remote?.paint);
  const paintSlot=remote?.paint??model.paint;
  const image=GearLineBodyArt.drawable(painted,paintSlot.rev,model.width*Math.abs(ctx.getTransform().a));
@@ -855,6 +856,7 @@ function vehicle(ctx,cx,ground,width,angle,tilt,braking=false,remote=null,speed=
   GearLineBodyArt.drawGlass(ctx,model);
   GearLineBodyArt.drawDriver(ctx,model.id);
  }
+ if(sportPipe)GearLineBodyArt.drawTailpipe(ctx,model,true);
  if(braking)model.brake(ctx);
  ctx.restore();
  ctx.restore();
@@ -1689,6 +1691,16 @@ function captureSoloTick(accel,brake,nitro){
  c.shifts=[];
 }
 
+// Free drive only: the bottle fills by itself a moment after the button is
+// released, even from empty. Percent per second for each bottle: the small one
+// takes 32 s to fill and the large one 45 s.
+const nitroRefill=[0,100/32,100/45];
+function refillNitro(driver,held,dt){
+ driver.nitroRest=held?0:(driver.nitroRest??2)+dt;
+ const rate=nitroRefill[nitroLevel()];
+ driver.nitroFilling=Boolean(rate)&&driver.nitroRest>1.5&&driver.nitro<100;
+ if(driver.nitroFilling)driver.nitro=Math.min(100,driver.nitro+rate*dt);
+}
 function update(dt,t){
  const model=selectedVehicle(),upgrades=activeSetup().upgrades;
  const accel=keys.w||keys.arrowup||touch.throttle, brake=brakePressed();
@@ -1709,7 +1721,7 @@ function update(dt,t){
  const meters=advanceCar(car,model,upgrades,accel,brake,keys.n||touch.nitro,dt,{finishDistance:mode==='race'?raceDistance:Infinity});
  if(mode==='race'&&!hadFinished&&car.finishTime!==null)GearLineAudio.play('finish');
  if(mode==='free'){const steer=Number(!!(keys.d||keys.arrowright))-Number(!!(keys.a||keys.arrowleft));const target=steer*Math.min(105,car.speed*2.2);lateral+=(target-lateral)*Math.min(1,dt*5);laneY=Math.max(360,Math.min(580,laneY+lateral*dt));if((laneY<=360&&lateral<0)||(laneY>=580&&lateral>0))lateral=0;}
- if(mode==='free')rewardFreeDrive();
+ if(mode==='free'){rewardFreeDrive();refillNitro(car,Boolean(keys.n||touch.nitro),dt);}
  if(mode==='race'){
   // Under power the car surges ahead and the camera catches up with it.
   const surge=car.finishTime===null&&dt>0?Math.max(0,Math.min(78,(car.speed-previousSpeed)/dt*2.6)):0;
@@ -1741,7 +1753,8 @@ function update(dt,t){
   if(car.finishTime!==null&&(!rival||rival.finishTime!==null)){
    finishWait+=dt;
    const rolledOut=clearedCamera(car,raceCarWidth)&&(!rival||clearedCamera(rival,raceCarWidth*rivalCarScale));
-   if(rolledOut||finishWait>2.5){finishRace();return;}
+   // Against a rival the finish board stays long enough to compare the times.
+   if(rival?finishWait>2.2:rolledOut||finishWait>2.5){finishRace();return;}
   }
   if(car.elapsed>1.5){
    hudText('racemsg',car.finishTime!==null?(rival&&rival.finishTime===null?'Aguardando rival':'Linha cruzada!')
@@ -1824,9 +1837,12 @@ function renderHud(){
  const gear=launchFx?.burn?'B':car.gear||'N';
  if(hudCache.gear!==gear){hudCache.gear=gear;$('gear').innerHTML=gear+'<small>'+(gear==='B'?'Burnout':'Marcha')+'</small>';}
  const nitroActive=car.finishTime===null&&car.nitroActive;
- const statusText=activeSetup().upgrades.nitro?(nitroActive?'NITRO ATIVO: ':'NITRO: ')+Math.ceil(car.nitro)+'%':'NITRO: INDISPONÍVEL';
+ const statusText=activeSetup().upgrades.nitro?(nitroActive?'NITRO ATIVO: ':car.nitroFilling?'RECARGA: ':'NITRO: ')+Math.ceil(car.nitro)+'%':'NITRO: INDISPONÍVEL';
  hudText('nitrostatus',statusText);
  hudToggle('driving','nitro-active',!!nitroActive);
+ if(mode==='race'&&typeof GearLineFinish!=='undefined')GearLineFinish.update();
+ const charge=Math.round(car.nitro);
+ if(hudCache.charge!==charge){hudCache.charge=charge;$('nitrobtn').style.setProperty('--charge',charge/100);}
  hudToggle('driving','race-rolling',mode==='race'&&car.dist>12);
  hudToggle('throttle','active',!!(keys.w||keys.arrowup||touch.throttle));
  hudToggle('brake','active',brakePressed());
@@ -2133,6 +2149,10 @@ function drawPilotTag(ctx,pilot,x,ground,width,model,viewportWidth){
 
 // Right-hand transparent padding of each 1600 px Blender body at the bumper.
 const bumperInset={gol:31,peugeot206:72,astra:23,chevette:41,lancer:68,civic:29,kadett:40,opala:12};
+// Engine life of the car in use, or null with the factory engine.
+function engineCondition(){
+ return data.parts?.find(part=>part.key==='engineLevel'&&part.installed&&part.vehicle===data.vehicleId)?.condition??null;
+}
 function bumperOffset(model,width){
  return (bumperInset[model.id]||0)*width/1600;
 }
@@ -2275,6 +2295,7 @@ function paintRoad(t,dt){
  exhaustEffects.draw(x,tailpipe);
  GearLineNitro.draw(x,car,tailpipe,ground,width,dt,calm);
  vehicle(x,cx,ground,width,wheelAngle,tilt,brakePressed(),null,car.speed,car.rpm,suspension,true,null,launchFx);
+ if(!loanedTraining)GearLineHoodSmoke.draw(x,car,model,engineCondition(),cx,ground+(suspension?.heave||0),width,dt);
  GearLineRoadLife.lights(x,model,cx,ground,width,suspension,bodyDrop(model),bodyRake(model),street||!!freeConnection,launchFx?.lift);
  GearLineRoadLife.spray(x);
  if(frame)renderer.vapor(frame,launchFx,roadOrigin,ground,model,width);
@@ -2315,6 +2336,7 @@ function shift(dir){
  renderHud();
 }
 function stopGame(){
+ if(typeof GearLineFinish!=='undefined')GearLineFinish.hide();
  GearLineNitro.sound(audio,audio&&GearLineAudio.channel('engine'),false);
  GearLineWeather.sound(audio,audio&&GearLineAudio.channel('engine'),false);
  if(startGame.solo){finishSoloCapture();startGame.solo=null}
@@ -2437,6 +2459,9 @@ function updateOnlineRace(now,dt){
   :own.time!==null?'Linha cruzada!':car.elapsed<1.2?'VAI!':Math.ceil(raceDistance-own.distance)+' m restantes';
  const messageElement=$('racemsg');
  if(messageElement.textContent!==raceMessage)liveText(messageElement,raceMessage);
+ rival.falseStart=other.falseStart===true;
+ // The server holds the result for 1.2 s after the second car, which is the
+ // time to compare on the finish board. Settle it as soon as it arrives.
  if(state.phase==='finished')finishOnlineRace(state,own,other);
 }
 
