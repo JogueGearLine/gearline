@@ -699,9 +699,9 @@ body:has(#driving[data-mode=race]:not(.hidden)) .top small {
    -Arquivo/-preview/-botoes-neutros. */
 @media (orientation:landscape) and (pointer:coarse) {
   #driving[data-mode=race] {
-    --drag-gas: clamp(112px, 16vw, 158px);
-    --drag-shift: clamp(158px, 20vw, 190px);
-    --drag-nitro: clamp(108px, 14.5vw, 146px);
+    --drag-gas: clamp(100px, 13.5vw, 134px);
+    --drag-shift: clamp(94px, 11.5vw, 108px);
+    --drag-nitro: clamp(90px, 11.5vw, 114px);
   }
   #driving[data-mode=race][data-mode=race] .gameview .race-map {
     top: var(--race-hud-top);
@@ -735,17 +735,23 @@ body:has(#driving[data-mode=race]:not(.hidden)) .top small {
     background-image: url('../-Assets/-RaceHUD/acelerar-neutro.webp');
   }
 
-  /* Marchas embaixo, onde o polegar fica a corrida toda e nenhum carro passa. */
+  /* Marchas em pé, + em cima. Sem a embreagem ficam no canto. */
   #driving[data-mode=race][data-mode=race] .side .shift {
+    grid-template: 1fr 1fr / 1fr;
     width: var(--drag-shift);
-    aspect-ratio: 2.67;
-    background-image: url('../-Assets/-RaceHUD/marchas-neutro.webp');
+    aspect-ratio: .8925;
+    background-image: url('../-Assets/-RaceHUD/marchas-em-pe-neutro.webp');
   }
+  #driving[data-mode=race][data-mode=race].clutch-on .side .shift { left: calc(var(--race-controls-left) + var(--drag-gas) + 2px); }
+  #driving[data-mode=race][data-mode=race] .side .shift button { height: 100%; }
+  #driving[data-mode=race][data-mode=race] .side .shift #up { order: -1; }
+  #driving[data-mode=race][data-mode=race] .side .shift::before { clip-path: inset(55% 0 0 0); }
+  #driving[data-mode=race][data-mode=race] .side .shift::after { clip-path: inset(0 0 55% 0); }
 
   #driving[data-mode=race][data-mode=race][data-mode=race] .side #clutch {
     display: none;
-    /* Acima das marchas, fora do recorte da câmera. */
-    inset: auto auto calc(var(--race-hud-bottom) + var(--drag-shift) / 2.67 + 8px) max(var(--race-controls-left), env(safe-area-inset-left) - 6px);
+    /* No canto, alinhada com o acelerador. */
+    inset: auto auto var(--race-hud-bottom) var(--race-controls-left);
     width: var(--drag-gas);
     height: calc(var(--drag-gas) / 1.22);
     background-image: url('../-Assets/-RaceHUD/embreagem-neutro.webp');
@@ -770,9 +776,12 @@ body:has(#driving[data-mode=race]:not(.hidden)) .top small {
     bottom: calc(var(--race-hud-bottom) + var(--drag-gas) / 1.22 + 14px);
     width: var(--drag-nitro);
     height: auto;
+    min-height: 0;
     aspect-ratio: 2.4;
     background-image: url('../-Assets/-RaceHUD/nitro-neutro.webp');
   }
+  /* O toque vale um pouco além do desenho. */
+  #driving[data-mode=race][data-mode=race][data-mode=race] .side #nitrobtn::before { position: absolute; inset: -10px -8px -9px -12px; content: ''; }
   #driving[data-mode=race][data-mode=race][data-mode=race] .side #nitrobtn[aria-disabled=true] { display: none; }
   #driving[data-mode=race][data-mode=race][data-mode=race] .side #nitrobtn[aria-disabled=false]::after {
     bottom: -7px;

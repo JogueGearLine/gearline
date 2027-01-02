@@ -1386,12 +1386,12 @@ let raceCameraLead=0;
 let finishWait=0;
 // O ceu e o sol sao os mesmos a cada quadro: o gradiente e feito uma vez so.
 
-// Keep the entire street car between the thumb controls, including at full camera lead.
+// On the phone, keep the entire car between the thumb controls, including at full camera lead.
 // Calculate the framing on layout changes only, in the same units as the road.
 let streetFrame=null;
 function measureStreetFrame(){
  streetFrame=null;
- if(!touchLandscape.matches||mode!=='race'||!raceTracks[trackId].street)return;
+ if(!touchLandscape.matches||mode!=='race')return;
  const road=roadCanvas.getBoundingClientRect();
  if(!road.width)return;
  const shift=$('up').parentElement.getBoundingClientRect();
