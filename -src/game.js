@@ -254,7 +254,7 @@ function powerWith({key,level,motor},fitted=true){
  return GearLineRacePhysics.enginePower(model,upgrades);
 }
 function nitroLevel(){return stageLevel(activeSetup().upgrades,'nitroLevel','nitro',2)}
-function nitroLabel(level=nitroLevel()){return level===2?'Nitro II':level===1?'Nitro I':'Não instalado'}
+function nitroLabel(level=nitroLevel()){return level===2?'NOS 10 lb':level===1?'NOS 5 lb':'Não instalado'}
 function nitroBar(level=nitroLevel()){return level===2?'90%':level===1?'55%':'0%'}
 function formatCash(cash){return 'R$ '+cash.toLocaleString('pt-BR')}
 function displayCash(){return accounts?.unlimitedCash?'R$ ∞':formatCash(data.cash)}
@@ -532,7 +532,7 @@ const gol={
  ...vehiclePhysics.gol,
  body:refreshedCarSprites.gol.body,mask:refreshedCarSprites.gol.mask,
  paint:{},width:golSpriteSpec.width,height:golSpriteSpec.height,diameter:golSpriteSpec.diameter,axleY:golSpriteSpec.axleY,
- exhaustX:golSpriteSpec.exhaust[0],exhaustY:golSpriteSpec.exhaust[1],pipeHeight:23,
+ exhaustX:golSpriteSpec.exhaust[0],exhaustY:golSpriteSpec.exhaust[1],
  brake:ctx=>drawNewBrakeLight(ctx,...golSpriteSpec.tailLight),
  wheels:preparedWheels(refreshedCarSprites.gol.frontWheel,refreshedCarSprites.gol.rearWheel,golSpriteSpec.axles)
 };
@@ -543,7 +543,7 @@ const peugeot={
  ...vehiclePhysics.peugeot206,
  body:refreshedCarSprites.peugeot206.body,mask:refreshedCarSprites.peugeot206.mask,
  paint:{},width:peugeotSpriteSpec.width,height:peugeotSpriteSpec.height,diameter:peugeotSpriteSpec.diameter,axleY:peugeotSpriteSpec.axleY,
- exhaustX:peugeotSpriteSpec.exhaust[0],exhaustY:peugeotSpriteSpec.exhaust[1],pipeHeight:25,
+ exhaustX:peugeotSpriteSpec.exhaust[0],exhaustY:peugeotSpriteSpec.exhaust[1],
  brake:ctx=>drawNewBrakeLight(ctx,...peugeotSpriteSpec.tailLight),
  wheels:preparedWheels(refreshedCarSprites.peugeot206.frontWheel,refreshedCarSprites.peugeot206.rearWheel,peugeotSpriteSpec.axles)
 };
@@ -556,7 +556,7 @@ const astra={
  traction:'Dianteira',colorKey:'astraColor',...vehiclePhysics.astra,
  body:refreshedCarSprites.astra.body,mask:refreshedCarSprites.astra.mask,
  paint:{},width:astraSpriteSpec.width,height:astraSpriteSpec.height,diameter:astraSpriteSpec.diameter,axleY:astraSpriteSpec.axleY,
- exhaustX:astraSpriteSpec.exhaust[0],exhaustY:astraSpriteSpec.exhaust[1],pipeHeight:24,
+ exhaustX:astraSpriteSpec.exhaust[0],exhaustY:astraSpriteSpec.exhaust[1],
  brake:ctx=>drawNewBrakeLight(ctx,...astraSpriteSpec.tailLight),
  wheels:preparedWheels(refreshedCarSprites.astra.frontWheel,refreshedCarSprites.astra.rearWheel,astraSpriteSpec.axles),
  enginePitch:.94
@@ -568,7 +568,7 @@ const chevette={
  traction:'Traseira',colorKey:'chevetteColor',...vehiclePhysics.chevette,
  body:refreshedCarSprites.chevette.body,mask:refreshedCarSprites.chevette.mask,
  paint:{},width:chevetteSpriteSpec.width,height:chevetteSpriteSpec.height,diameter:chevetteSpriteSpec.diameter,axleY:chevetteSpriteSpec.axleY,
- exhaustX:chevetteSpriteSpec.exhaust[0],exhaustY:chevetteSpriteSpec.exhaust[1],pipeHeight:24,
+ exhaustX:chevetteSpriteSpec.exhaust[0],exhaustY:chevetteSpriteSpec.exhaust[1],
  brake:ctx=>drawNewBrakeLight(ctx,...chevetteSpriteSpec.tailLight),
  wheels:preparedWheels(refreshedCarSprites.chevette.frontWheel,refreshedCarSprites.chevette.rearWheel,chevetteSpriteSpec.axles),
  enginePitch:.84
@@ -580,7 +580,7 @@ const lancer={
  traction:'Integral',colorKey:'lancerColor',...vehiclePhysics.lancer,
  body:refreshedCarSprites.lancer.body,mask:refreshedCarSprites.lancer.mask,
  paint:{},width:lancerSpriteSpec.width,height:lancerSpriteSpec.height,diameter:lancerSpriteSpec.diameter,axleY:lancerSpriteSpec.axleY,
- exhaustX:lancerSpriteSpec.exhaust[0],exhaustY:lancerSpriteSpec.exhaust[1],pipeHeight:29,
+ exhaustX:lancerSpriteSpec.exhaust[0],exhaustY:lancerSpriteSpec.exhaust[1],
  brake:ctx=>drawNewBrakeLight(ctx,...lancerSpriteSpec.tailLight),
  wheels:preparedWheels(refreshedCarSprites.lancer.frontWheel,refreshedCarSprites.lancer.rearWheel,lancerSpriteSpec.axles),
  enginePitch:1.04
@@ -592,7 +592,7 @@ const kadett={
  traction:'Dianteira',colorKey:'kadettColor',...vehiclePhysics.kadett,
  body:refreshedCarSprites.kadett.body,mask:refreshedCarSprites.kadett.mask,
  paint:{},width:kadettSpriteSpec.width,height:kadettSpriteSpec.height,diameter:kadettSpriteSpec.diameter,axleY:kadettSpriteSpec.axleY,
- exhaustX:kadettSpriteSpec.exhaust[0],exhaustY:kadettSpriteSpec.exhaust[1],pipeHeight:23,
+ exhaustX:kadettSpriteSpec.exhaust[0],exhaustY:kadettSpriteSpec.exhaust[1],
  brake:ctx=>drawNewBrakeLight(ctx,...kadettSpriteSpec.tailLight),
  wheels:preparedWheels(refreshedCarSprites.kadett.frontWheel,refreshedCarSprites.kadett.rearWheel,kadettSpriteSpec.axles),
  enginePitch:.91
@@ -602,7 +602,7 @@ const civic={
  id:'civic',name:'HONDA CIVIC',shortName:'CIVIC',chip:'CIVIC 2.0',detail:'2.0 aspirado / tração dianteira / 5 marchas',weight:'1.300 kg',traction:'Dianteira',colorKey:'civicColor',...vehiclePhysics.civic,
  body:refreshedCarSprites.civic.body,mask:refreshedCarSprites.civic.mask,
  paint:{},width:civicSpriteSpec.width,height:civicSpriteSpec.height,diameter:civicSpriteSpec.diameter,axleY:civicSpriteSpec.axleY,
- exhaustX:civicSpriteSpec.exhaust[0],exhaustY:civicSpriteSpec.exhaust[1],pipeHeight:24,
+ exhaustX:civicSpriteSpec.exhaust[0],exhaustY:civicSpriteSpec.exhaust[1],
  brake:ctx=>drawNewBrakeLight(ctx,...civicSpriteSpec.tailLight),
  wheels:preparedWheels(refreshedCarSprites.civic.frontWheel,refreshedCarSprites.civic.rearWheel,civicSpriteSpec.axles),
  enginePitch:1.09
@@ -614,7 +614,7 @@ const opala={
  traction:'Traseira',colorKey:'opalaColor',...vehiclePhysics.opala,
  body:refreshedCarSprites.opala.body,mask:refreshedCarSprites.opala.mask,
  paint:{},width:opalaSpriteSpec.width,height:opalaSpriteSpec.height,diameter:opalaSpriteSpec.diameter,axleY:opalaSpriteSpec.axleY,
- exhaustX:opalaSpriteSpec.exhaust[0],exhaustY:opalaSpriteSpec.exhaust[1],pipeHeight:24,
+ exhaustX:opalaSpriteSpec.exhaust[0],exhaustY:opalaSpriteSpec.exhaust[1],
  brake:ctx=>drawNewBrakeLight(ctx,...opalaSpriteSpec.tailLight),
  wheels:preparedWheels(refreshedCarSprites.opala.frontWheel,refreshedCarSprites.opala.rearWheel,opalaSpriteSpec.axles),
  enginePitch:.8
@@ -810,6 +810,7 @@ function vehicle(ctx,cx,ground,width,angle,tilt,braking=false,remote=null,speed=
  ctx.rotate(bodyAngle);
  ctx.translate(-center,-axleY);
  GearLineWheelWells.draw(ctx,model);
+ GearLineBodyArt.drawExhaust(ctx,model,(remote?remote.upgrades:activeSetup().upgrades)?.exhaust);
  ctx.restore();
  for(const [index,wheel] of wheels.entries()){
   const sprite=ready(wheel.image)?wheel:wheels[0];
@@ -836,8 +837,6 @@ function vehicle(ctx,cx,ground,width,angle,tilt,braking=false,remote=null,speed=
  ctx.translate(bodyX,bodyY);
  ctx.rotate(bodyAngle);
  ctx.translate(-center,-axleY);
- const sportPipe=Boolean((remote?remote.upgrades:activeSetup().upgrades)?.exhaust);
- if(!sportPipe)GearLineBodyArt.drawTailpipe(ctx,model,false);
  const painted=bodyForColor(model,previewColor??remote?.color??(loanedTraining?0:undefined),remote?.paint);
  const paintSlot=remote?.paint??model.paint;
  const image=GearLineBodyArt.drawable(painted,paintSlot.rev,model.width*Math.abs(ctx.getTransform().a));
@@ -856,7 +855,6 @@ function vehicle(ctx,cx,ground,width,angle,tilt,braking=false,remote=null,speed=
   GearLineBodyArt.drawGlass(ctx,model);
   GearLineBodyArt.drawDriver(ctx,model.id);
  }
- if(sportPipe)GearLineBodyArt.drawTailpipe(ctx,model,true);
  if(braking)model.brake(ctx);
  ctx.restore();
  ctx.restore();

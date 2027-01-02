@@ -14,7 +14,13 @@
   ['lowered','Suspensão',1200],
   ['backfire','Backfire',3000]
  ];
- const turboSizes=['','Pequeno','Mediano','Grande'];
+ // Name on the shelf, by level.
+ const names={
+  turboLevel:['','Turbo Stage 1','Turbo Stage 2','Turbo Stage 3'],
+  transmissionLevel:['','Transmissão de Rua','Transmissão Esportiva','Transmissão de Pista','Transmissão de Arrancada'],
+  tireLevel:['','Pneu Esportivo','Pneu Semi-slick','Pneu Slick de Arrancada'],
+  nitroLevel:['','Nitro NOS 5 lb','Nitro NOS 10 lb']
+ };
  // Alternative swaps share the game's performance classes and duel protocol.
  // The first engine of each class represents pre-swap purchases of that level.
  // Columns: id, car it comes from, name shown to the player, technical code.
@@ -54,8 +60,7 @@
       price:motorPrice(origin,level),group,motor,art:motor,origin,code,...(origin?{}:{retired:true})});
      continue;
     }
-    const label=group+' '+level+(turbo?' · '+turboSizes[level]:'');
-    result.push({key,level,label,price,group});
+    result.push({key,level,label:names[key][level],price,group});
    }
   }
   for(const [key,group,price] of extras){

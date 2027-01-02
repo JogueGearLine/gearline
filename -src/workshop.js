@@ -11,7 +11,9 @@ function openWorkshop(area='desempenho'){
 const GearLineParts=(()=>{
  const panel=$('partsBay'),content=$('partsBody'),checkout=$('partsConfirm');
  const status=panel.querySelector('output');
- const productArt={transmissionLevel:'cambio',nitroLevel:'nitro-pequena',lowered:'suspensao',exhaust:'escape',backfire:'backfire',turboLevel:'turbo',tireLevel:'pneus'};
+ const productArt={lowered:'suspensao',exhaust:'escape',backfire:'backfire'};
+ // One picture per level.
+ const levelArt={transmissionLevel:'cambio-',turboLevel:'turbo-stage-',tireLevel:'pneu-',nitroLevel:'nitro-'};
  let mode,category,timeout;
  let pending=false;
  panel.addEventListener('cancel',event=>{if(pending)event.preventDefault()});
@@ -127,7 +129,7 @@ const GearLineParts=(()=>{
   return {transmissionLevel:'Trocas mais rápidas',lowered:'Regulagem de altura',backfire:'Chama e som no escape',tireLevel:'Mais aderência na saída'}[product.key];
  }
  function artOf(product){
-  if(product.key==='nitroLevel'&&product.level>1)return '-Assets/Texture/nitro-grande-loja.webp';
+  if(levelArt[product.key])return '-Assets/Texture/'+levelArt[product.key]+product.level+'-loja.webp';
   return '-Assets/Texture/'+(product.art==='c20xe'?'motor':product.art||productArt[product.key])+'-loja.webp';
  }
  // Install or remove through the same protected path from both screens.
@@ -157,7 +159,7 @@ const GearLineParts=(()=>{
   {
    const img=element('img','');img.alt='';
    img.src=artOf(product);
-   img.style.height=(product.key==='turboLevel'?[0,62,81,100][product.level]:product.motor?98:88+4*product.level)+'%';art.append(img);
+   img.style.height=(product.motor?98:levelArt[product.key]?100:92)+'%';art.append(img);
   }
   node.append(art,element('h3','',product.label),element('p','',stats(product,model)));
   const foot=element('footer','');

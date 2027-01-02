@@ -147,7 +147,6 @@ const openPlayerMarket=(()=>{
    const product=itemName(offer.parts[0]),img=el('img');
    img.alt='';img.loading='lazy';
    img.src=GearLineParts.artOf(product);
-   if(product.key==='turboLevel')img.style.height=[0,66,83,100][product.level]+'%';
    box.append(img);
   }
   if(key)pictures.set(key,box);

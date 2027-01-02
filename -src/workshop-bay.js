@@ -55,6 +55,8 @@ const GearLineWorkshop=(()=>{
   const known=[...new Set(catalog.map(product=>product.key))].filter(key=>!styleKeys.includes(key));
   return known.sort((a,b)=>(order.indexOf(a)+1||99)-(order.indexOf(b)+1||99));
  }
+ // The tile already says which group it is.
+ const shortName=label=>label.replace(/^(Transmissão|Pneu|Turbo|Nitro) (de )?/,'');
  function factoryName(key,model){
   if(key==='turboLevel'&&model.factoryTurbo)return 'Turbo de fábrica';
   if(key==='turboLevel'||key==='nitroLevel'||key==='backfire')return 'Não instalado';
@@ -153,7 +155,7 @@ const GearLineWorkshop=(()=>{
   slots.replaceChildren(...keys.map(key=>{
    const sample=stock.catalog.find(product=>product.key===key);
    const fitted=stock.owned.find(entry=>entry.item.key===key&&entry.item.installed);
-   const button=slotButton(sample.group,fitted?fitted.product.label:factoryName(key,stock.model),key===part,pick(key,part,()=>{part=key}),picture(fitted?.product??sample));
+   const button=slotButton(sample.group,fitted?shortName(fitted.product.label):factoryName(key,stock.model),key===part,pick(key,part,()=>{part=key}),picture(fitted?.product??sample));
    if(fitted)button.append(meter(fitted.item.condition));
    return button;
   }));

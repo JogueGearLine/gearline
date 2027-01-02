@@ -1,5 +1,5 @@
 const GearLineBodyArt=(()=>{
- const driver=new Image(),pipe=new Image(),golPipe=new Image();
+ const driver=new Image(),exhausts={original:new Image(),esportivo:new Image()};
  // Body sprites face left before vehicle() mirrors the complete assembly.
  const windows={
   civic:{position:[593,69,140],glass:[[542,161],[561,133],[633,85],[727,59],[809,45],[823,197],[585,202]]}
@@ -107,10 +107,9 @@ const GearLineBodyArt=(()=>{
  }
 
  function load(redraw){
-  for(const image of [driver,pipe,golPipe])image.addEventListener('load',redraw,{once:true});
+  for(const image of [driver,...Object.values(exhausts)])image.addEventListener('load',redraw,{once:true});
   driver.src='-Assets/Veículos/-GolQuadrado/piloto.webp';
-  pipe.src='-Assets/Veículos/-Atualizados/ponteira-universal.webp';
-  golPipe.src='-Assets/Veículos/-GolQuadrado/ponteira.webp';
+  for(const id in exhausts)exhausts[id].src='-Assets/Veículos/-Escapamentos/'+id+'.webp';
  }
 
  function drawDriver(ctx,id){
@@ -129,32 +128,14 @@ const GearLineBodyArt=(()=>{
   ctx.restore();
  }
 
- // Lower edge of the rear bumper, measured from the outlet. The sport pipe goes
- // over the stock one and never over the bumper.
- const bumperLine={
-  gol:[[-75,12],[-50,7.5],[0,-8.5],[6,-11]],
-  peugeot206:[[-59,-1],[-50,1],[-20,0],[0,-5],[6,-7]],
-  astra:[[-104,-16],[-92,-16],[-88,-7],[-50,-11],[-20,-17.5],[6,-21]],
-  chevette:[[-104,-9],[-40,-15],[-12,-16],[6,-21]],
-  lancer:[[-104,-2],[-60,-9.5],[-40,-13],[-20,-17.5],[6,-28]],
-  kadett:[[-104,-3],[-50,-7],[-10,-11.5],[6,-14]],
-  civic:[[-51,1],[-35,-7],[-20,-13],[-8,-19],[6,-19]],
-  opala:[[-104,2],[-35,-3],[0,-7],[6,-8]]
- };
- function drawTailpipe(ctx,model,upgraded){
-  const painted=refreshedCarSpecs[model.id]?.driverPath;
-  if(painted&&!upgraded)return; // Stock pipe is part of the Blender body.
-  const art=model.id==='gol'?golPipe:pipe;
-  if(!model.pipeHeight||!art.naturalWidth)return;
-  const height=model.pipeHeight+(upgraded?4:0);
-  const width=height*art.naturalWidth/art.naturalHeight;
-  const line=painted&&bumperLine[model.id];
-  if(!line){ctx.drawImage(art,model.exhaustX-width,model.exhaustY-height/2,width,height);return}
-  ctx.save();ctx.beginPath();
-  for(const [dx,dy] of line)ctx.lineTo(model.exhaustX+dx,model.exhaustY+dy);
-  ctx.lineTo(model.exhaustX+6,model.exhaustY+40);ctx.lineTo(model.exhaustX+line[0][0],model.exhaustY+40);ctx.closePath();ctx.clip();
-  ctx.drawImage(art,model.exhaustX-width+2,model.exhaustY-height/2,width,height);
-  ctx.restore();
+ // A whole exhaust, from behind the rear wheel to the mouth of the tip, which
+ // sits at exhaustX, exhaustY. It goes under the wheels and the body, so each
+ // car shows only what its own bumper leaves uncovered. A new model needs one
+ // picture in exhausts, rendered by the same Blender scene (270 x 60 units).
+ function drawExhaust(ctx,model,fitted){
+  const art=exhausts[fitted]??exhausts[fitted?'esportivo':'original'];
+  if(!art.naturalWidth)return;
+  ctx.drawImage(art,model.exhaustX-260,model.exhaustY-30,270,60);
  }
 
  // High quality smoothing rebuilds the mipmaps of a canvas on every draw, which
@@ -179,5 +160,5 @@ const GearLineBodyArt=(()=>{
   return copy.canvas;
  }
 
- return {load,drawable,drawGlass,drawDriver,drawTailpipe};
+ return {load,drawable,drawGlass,drawDriver,drawExhaust};
 })();
