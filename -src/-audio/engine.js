@@ -9,7 +9,8 @@ const GearLineEngine = (() => {
   kadett:{body:1.05,edge:.78,idle:12,tube:174},
   civic:{body:.71,edge:1.13,idle:5,tube:247},
   // Straight six: three firings per turn, long pipe and a lumpy, deep idle.
-  opala:{body:1.16,edge:.6,idle:11,tube:118,cylinders:6,decay:.34,notch:.42,air:960}
+  opala:{body:1.16,edge:.6,idle:11,tube:118,cylinders:6,decay:.34,notch:.42,air:960},
+  omega:{body:1.02,edge:.66,idle:6,tube:136,cylinders:6,decay:.32,notch:.3,air:1120}
  };
 
  // Astra 2.0 8V. Model a repeating four-stroke cycle at 3000 rpm.
@@ -214,6 +215,8 @@ const GearLineEngine = (() => {
   k20:{fire:[1,.98,1.02,.99],uneven:.04,low:[420,7],high:[1750,15],thin:260,dark:2900,box:[980,1500],bite:.55,air:.8,hiss:0,tail:6,level:.8},
   // Straight six, 4.1 litres: deep, lumpy, slow pulses.
   opala:{fire:[1,.74,1.14,.8,1.2,.76],uneven:.24,low:[68,10],high:[205,8],thin:28,dark:300,box:[230,90],bite:.1,air:.3,hiss:0,tail:4,level:.58},
+  // The same six with fuel injection and a quiet executive pipe: even and round.
+  omega:{fire:[1,.9,1.07,.93,1.08,.91],uneven:.1,low:[84,10],high:[260,8],thin:34,dark:410,box:[270,160],bite:.13,air:.28,hiss:0,tail:4.2,level:.54},
   // Smooth turbo six.
   '2jz':{fire:[1,.98,1.02,.97,1.01,.99],uneven:.05,low:[165,10],high:[640,9],thin:70,dark:820,box:[430,360],bite:.2,air:.3,hiss:1.5,tail:4.4,level:.48},
   // Turbo four behind a big pipe: muffled thump below, turbine air above.
@@ -258,7 +261,7 @@ const GearLineEngine = (() => {
   };
  }
  const cycles={gol:golCycle,peugeot206:peugeotCycle,kadett:kadettCycle,astra:astraCycle,
-  chevette:voiceCycle(voicesOf.chevette),opala:voiceCycle(voicesOf.opala),lancer:voiceCycle(voicesOf['4b11t']),civic:voiceCycle(voicesOf.civic)};
+  chevette:voiceCycle(voicesOf.chevette),opala:voiceCycle(voicesOf.opala),omega:voiceCycle(voicesOf.omega),lancer:voiceCycle(voicesOf['4b11t']),civic:voiceCycle(voicesOf.civic)};
  // Swaps follow the installed engine, whatever car it sits in.
  const swaps={
   ap:{body:1,edge:.72,idle:15,tube:162,cycle:voiceCycle(voicesOf.ap)},

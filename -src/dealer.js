@@ -10,7 +10,8 @@ const GearLineDealer=(()=>{
   lancer:['Mitsubishi','Lancer Evolution X','2.0 turbo de fábrica','Integral'],
   kadett:['Chevrolet','Kadett GSi','2.0 aspirado','Dianteira'],
   civic:['Honda','Civic','2.0 aspirado','Dianteira'],
-  opala:['Chevrolet','Opala Cupê','4.1 seis cilindros','Traseira']
+  opala:['Chevrolet','Opala Cupê','4.1 seis cilindros','Traseira'],
+  omega:['Chevrolet','Omega CD','4.1 seis cilindros','Traseira']
  };
  const width=640,height=260,ground=196;
  let picked=null,mirror=null;
@@ -27,6 +28,16 @@ const GearLineDealer=(()=>{
   }
   times.set(id,time);
   return time;
+ }
+ // Top speed as it leaves the factory. speedCap belongs to the fully built car.
+ const tops=new Map();
+ function stockTop(id){
+  if(tops.has(id))return tops.get(id);
+  const physics=GearLineRacePhysics;
+  const run={...physics.newRun(1),model:{...physics.vehiclePhysics[id],id},upgrades:{},reaction:0,shiftLimit:.985,shiftDelay:.22,launchRpm:0};
+  for(let i=0;i<7500;i++)physics.stepRival(run,.02,1e9);
+  const top=Math.round(run.speed);tops.set(id,top);
+  return top;
  }
  function bar(name,text,share){
   el('dealer'+name).textContent=text;
@@ -68,7 +79,7 @@ const GearLineDealer=(()=>{
   el('dealerFacts').textContent=engine+' · tração '+traction.toLowerCase();
   bar('Power',power+' cv',power/300);
   bar('Sprint',time.toFixed(1).replace('.',',')+' s',(23-time)/10);
-  bar('Top',physics.speedCap+' km/h',(physics.speedCap-120)/140);
+  bar('Top',stockTop(id)+' km/h',(stockTop(id)-120)/140);
   renderOffer();paint();
   el('pick-'+id).scrollIntoView({block:'nearest',inline:'center'});
  }

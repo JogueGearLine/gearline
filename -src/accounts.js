@@ -49,7 +49,7 @@ function createGearLineAccounts() {
   base.maxSpeed=number(saved?.maxSpeed,0,500,0);
   // 0..4 are the original finishes. Custom paints store 5 + 24-bit RGB.
   const validPaint=value=>Number.isInteger(value)&&value>=0&&value<=0xffffff+5;
-  for(const key of ['color','peugeotColor','astraColor','chevetteColor','lancerColor','kadettColor','civicColor','opalaColor']){
+  for(const key of ['color','peugeotColor','astraColor','chevetteColor','lancerColor','kadettColor','civicColor','opalaColor','omegaColor']){
    const value=saved?.[key];
    base[key]=validPaint(value)?value:0;
   }
@@ -58,7 +58,7 @@ function createGearLineAccounts() {
   const hasGarage=Object.hasOwn(saved??{},'ownedVehicles');
   base.usd=number(saved?.usd,0,1e9,hasGarage?base.usd:0);
   base.ownedVehicles=hasGarage
-  ?['gol','peugeot206','astra','chevette','lancer','kadett','civic','opala'].filter(id=>Array.isArray(saved.ownedVehicles)&&saved.ownedVehicles.includes(id))
+  ?['gol','peugeot206','astra','chevette','lancer','kadett','civic','opala','omega'].filter(id=>Array.isArray(saved.ownedVehicles)&&saved.ownedVehicles.includes(id))
   :['gol','peugeot206'];
   base.vehicleId=base.ownedVehicles.includes(saved?.vehicleId)?saved.vehicleId:base.ownedVehicles[0]??null;
   base.marketCars=Array.isArray(saved?.marketCars)?saved.marketCars.filter(id=>typeof id==='string'):[];
@@ -97,6 +97,7 @@ function createGearLineAccounts() {
   if(base.kadettSetup)normalizeSetup(base.kadettSetup,saved?.kadettSetup);
   if(base.civicSetup)normalizeSetup(base.civicSetup,saved?.civicSetup);
   if(base.opalaSetup)normalizeSetup(base.opalaSetup,saved?.opalaSetup);
+  if(base.omegaSetup)normalizeSetup(base.omegaSetup,saved?.omegaSetup);
   return base;
  }
 

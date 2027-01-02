@@ -13,7 +13,7 @@ let data,mode='free',running=false,raf=0,last=0,car={speed:0,rpm:900,gear:1,nitr
 function freshPeugeotSetup(){
  return {upgrades:{tune:false,nitro:false,exhaust:false,backfire:false,lowered:false,shortGearing:false,turbo:false},ownedUpgrades:{}};
 }
-const vehicleSetupKeys={peugeot206:'peugeotSetup',astra:'astraSetup',chevette:'chevetteSetup',lancer:'lancerSetup',kadett:'kadettSetup',civic:'civicSetup',opala:'opalaSetup'};
+const vehicleSetupKeys={peugeot206:'peugeotSetup',astra:'astraSetup',chevette:'chevetteSetup',lancer:'lancerSetup',kadett:'kadettSetup',civic:'civicSetup',opala:'opalaSetup',omega:'omegaSetup'};
 const loanedGolSetup={upgrades:{engineLevel:3,transmissionLevel:3,tireLevel:3,turboLevel:2}};
 const raceCountdownSeconds=3;
 const tutorialCashReward=1000;
@@ -23,7 +23,7 @@ function activeSetup(){
  const key=vehicleSetupKeys[data.vehicleId];
  return key?(data[key]??=freshPeugeotSetup()):data;
 }
-function fresh(name){return {name,cash:20000,usd:10,ownedVehicles:[],carBests:{},campaignCompleted:0,races:0,tutorialSeen:false,tutorialCompleted:false,wins:0,best:null,best600:null,maxSpeed:0,xp:0,color:0,peugeotColor:0,astraColor:0,chevetteColor:0,lancerColor:0,kadettColor:0,civicColor:0,opalaColor:0,vehicleId:null,peugeotSetup:freshPeugeotSetup(),astraSetup:freshPeugeotSetup(),chevetteSetup:freshPeugeotSetup(),lancerSetup:freshPeugeotSetup(),kadettSetup:freshPeugeotSetup(),civicSetup:freshPeugeotSetup(),opalaSetup:freshPeugeotSetup(),upgrades:{tune:false,nitro:false,exhaust:false,backfire:false,lowered:false,shortGearing:false}}}
+function fresh(name){return {name,cash:20000,usd:10,ownedVehicles:[],carBests:{},campaignCompleted:0,races:0,tutorialSeen:false,tutorialCompleted:false,wins:0,best:null,best600:null,maxSpeed:0,xp:0,color:0,peugeotColor:0,astraColor:0,chevetteColor:0,lancerColor:0,kadettColor:0,civicColor:0,opalaColor:0,omegaColor:0,vehicleId:null,peugeotSetup:freshPeugeotSetup(),astraSetup:freshPeugeotSetup(),chevetteSetup:freshPeugeotSetup(),lancerSetup:freshPeugeotSetup(),kadettSetup:freshPeugeotSetup(),civicSetup:freshPeugeotSetup(),opalaSetup:freshPeugeotSetup(),omegaSetup:freshPeugeotSetup(),upgrades:{tune:false,nitro:false,exhaust:false,backfire:false,lowered:false,shortGearing:false}}}
 // Phone browsers only. The race opens in full screen by itself.
 async function enterDrivingFullscreen(){
  const driving=$('driving');
@@ -478,7 +478,9 @@ function darkPaintCoverage(id,mask,pixels,w,h){
   lancer:[[0,249,182,354],[1316,329,1575,406],[1420,441,1530,510],[949,218,1039,267],[1030,319,1110,364]],
   civic:[[0,255,174,379],[1350,308,1575,405],[989,210,1085,271],[478,420,598,480]],
   // Chrome: lamps and bumpers, window frame, handle, sill and lower strips.
-  opala:[[0,338,110,476],[1482,352,1599,484],[350,158,1125,324],[636,324,728,366],[0,488,250,520],[1425,500,1545,524],[500,506,1185,523]]
+  opala:[[0,338,110,476],[1482,352,1599,484],[350,158,1125,324],[636,324,728,366],[0,488,250,520],[1425,500,1545,524],[500,506,1185,523]],
+  // Lamps, black strips and the window frame, around the painted mirror.
+  omega:[[30,313,82,401],[9,423,291,447],[1479,379,1571,431],[1419,437,1591,464],[1543,478,1576,504],[316,163,985,317],[985,163,1080,268],[492,422,1199,447],[1144,377,1174,398]]
  }[id]||[];
  // All current Blender layers have a transparent border wider than this radius.
  const near=(i,step)=>{
@@ -649,7 +651,19 @@ const opala={
  wheels:preparedWheels(refreshedCarSprites.opala.frontWheel,refreshedCarSprites.opala.rearWheel,opalaSpriteSpec.axles),
  enginePitch:.8
 };
-const vehicles={gol,peugeot206:peugeot,astra,chevette,lancer,kadett,civic,opala};
+const omegaSpriteSpec=refreshedCarSpecs.omega;
+const omega={
+ id:'omega',name:'CHEVROLET OMEGA CD',shortName:'OMEGA 4.1',chip:'OMEGA 4.1',
+ detail:'4.1 seis cilindros / tração traseira / 5 marchas',weight:'1.420 kg',
+ traction:'Traseira',colorKey:'omegaColor',...vehiclePhysics.omega,
+ body:refreshedCarSprites.omega.body,mask:refreshedCarSprites.omega.mask,
+ paint:{},width:omegaSpriteSpec.width,height:omegaSpriteSpec.height,diameter:omegaSpriteSpec.diameter,axleY:omegaSpriteSpec.axleY,
+ exhaustX:omegaSpriteSpec.exhaust[0],exhaustY:omegaSpriteSpec.exhaust[1],
+ brake:ctx=>drawNewBrakeLight(ctx,...omegaSpriteSpec.tailLight),
+ wheels:preparedWheels(refreshedCarSprites.omega.frontWheel,refreshedCarSprites.omega.rearWheel,omegaSpriteSpec.axles),
+ enginePitch:.86
+};
+const vehicles={gol,peugeot206:peugeot,astra,chevette,lancer,kadett,civic,opala,omega};
 for(const [id,layers] of Object.entries(refreshedCarSprites)){
  for(const image of new Set(Object.values(layers)))image.addEventListener('load',()=>{
   vehicles[id].paint.color=null;
@@ -666,7 +680,8 @@ const dealerPrices={
  lancer:{price:500,currency:'usd'},
  kadett:{price:22000,currency:'cash'},
  civic:{price:35000,currency:'cash'},
- opala:{price:45000,currency:'cash'}
+ opala:{price:45000,currency:'cash'},
+ omega:{price:50000,currency:'cash'}
 };
 const dealerCurrencies={
  cash:{format:formatCash,unlimited:()=>accounts?.unlimitedCash===true},
@@ -684,7 +699,7 @@ const civicPublished=()=>window.GEARLINE_CIVIC_AVAILABLE===true;
 // waiting for an image that would never arrive.
 function ensureVehicleAssets(model){
  if(model&&model.id==='civic'&&typeof loadCivicAssets==='function')loadCivicAssets();
- if(model?.id==='opala')loadRefreshedLayers('opala');
+ if(['opala','omega'].includes(model?.id))loadRefreshedLayers(model.id);
 }
 function applyVehicleFlags(){
  const published=civicPublished();
@@ -1547,7 +1562,7 @@ function createRival(playerUpgrades,random=Math.random){
  const investment=rivalInvestment(playerSetup);
  const stockEasy=!investment&&profile.name==='easy';
  const minGap=stockEasy ? -2.2 : profile.name==='easy' ? -.6 : !investment&&profile.name==='medium' ? -.45 : profile.min;
- const maxGap=stockEasy?4:profile.max;
+ const maxGap=stockEasy?5.2:profile.max;
  const target=estimatedRaceTime(selectedVehicle(),playerSetup);
  const matches=[];
  for(const model of Object.values(vehicles)){
@@ -2186,7 +2201,7 @@ function drawPilotTag(ctx,pilot,x,ground,width,model,viewportWidth){
 }
 
 // Right-hand transparent padding of each 1600 px Blender body at the bumper.
-const bumperInset={gol:31,peugeot206:72,astra:23,chevette:41,lancer:68,civic:29,kadett:40,opala:12};
+const bumperInset={gol:31,peugeot206:72,astra:23,chevette:41,lancer:68,civic:29,kadett:40,opala:12,omega:12};
 // Engine life of the car in use, or null with the factory engine.
 function engineCondition(){
  return data.parts?.find(part=>part.key==='engineLevel'&&part.installed&&part.vehicle===data.vehicleId)?.condition??null;

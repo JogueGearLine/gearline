@@ -4,7 +4,7 @@
 const GearLineHoodSmoke=(()=>{
  const critical=20;
  // Top of the hood just behind the front axle, in body pixels.
- const hood={gol:[391,230],peugeot206:[426,222],astra:[404,266],chevette:[402,292],lancer:[440,261],kadett:[382,277],civic:[366,269],opala:[359,301]};
+ const hood={gol:[391,230],peugeot206:[426,222],astra:[404,266],chevette:[402,292],lancer:[440,261],kadett:[382,277],civic:[366,269],opala:[359,301],omega:[343,310]};
  const states=new WeakMap();
  let puff=null;
  function prepare(){

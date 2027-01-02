@@ -8,14 +8,15 @@ const GearLineRacePhysics=(function buildPhysics(){
  // Stock cars are calibrated against road tests: 0-100, 402 m and top speed.
  // grip: what the street tyre holds at launch, in g.
  const vehiclePhysics={
-  gol:{grip:0.56,maxRpm:6800,speedCap:238,driveForce:19.1,torquePeak:4000,roadLoad:.92,tuneGain:.85,turboAvailable:true,ratios:[0,3.55,1.97,1.32,1,.80]},
-  peugeot206:{grip:0.55,maxRpm:7000,speedCap:207,driveForce:17.2,torquePeak:4650,turboAvailable:true,tuneGain:1,ratios:[0,3.62,1.97,1.36,1.04,.80]},
-  astra:{grip:0.55,maxRpm:6500,speedCap:224,driveForce:18.6,torquePeak:4250,roadLoad:1.02,turboAvailable:true,tuneGain:1,ratios:[0,3.58,1.87,1.27,.96,.88]},
-  chevette:{grip:0.56,maxRpm:6200,speedCap:178,driveForce:15.3,torquePeak:3400,roadLoad:.87,turboAvailable:true,tuneGain:1.05,ratios:[0,3.76,2.16,1.40,1,.82]},
+  gol:{grip:0.56,maxRpm:6800,speedCap:238,driveForce:17.4,torquePeak:4000,roadLoad:1.05,tuneGain:.85,turboAvailable:true,ratios:[0,3.55,1.97,1.32,1,.80]},
+  peugeot206:{grip:0.55,maxRpm:7000,speedCap:207,driveForce:16.9,torquePeak:4650,roadLoad:.84,turboAvailable:true,tuneGain:1,ratios:[0,3.62,1.97,1.36,1.04,.80]},
+  astra:{grip:0.55,maxRpm:6500,speedCap:224,driveForce:18.8,torquePeak:4250,roadLoad:.87,turboAvailable:true,tuneGain:1,ratios:[0,3.58,1.87,1.27,.96,.88]},
+  chevette:{grip:0.56,maxRpm:6200,speedCap:178,driveForce:15.3,torquePeak:3400,roadLoad:1,turboAvailable:true,tuneGain:1.05,ratios:[0,3.76,2.16,1.40,1,.82]},
   lancer:{grip:.85,maxRpm:7500,speedCap:256,driveForce:32.8,torquePeak:3900,roadLoad:1.18,factoryTurbo:true,turboAvailable:true,tuneGain:.9,ratios:[0,2.86,1.95,1.44,1.10,.76]},
-  kadett:{grip:0.57,maxRpm:6700,speedCap:216,driveForce:19.7,torquePeak:4200,roadLoad:.94,turboAvailable:true,tuneGain:1,ratios:[0,3.58,1.98,1.36,1.03,.80]},
-  civic:{grip:0.6,maxRpm:7200,speedCap:229,driveForce:21,torquePeak:5000,roadLoad:1.03,turboAvailable:true,tuneGain:.95,ratios:[0,3.27,2.13,1.52,1.15,.87]},
-  opala:{grip:.58,maxRpm:5600,speedCap:226,driveForce:30,torquePeak:2900,roadLoad:1.02,turboAvailable:true,tuneGain:.7,ratios:[0,3.05,1.98,1.42,1.03,.75]}
+  kadett:{grip:0.57,maxRpm:6700,speedCap:216,driveForce:17.6,torquePeak:4200,roadLoad:.89,turboAvailable:true,tuneGain:1,ratios:[0,3.58,1.98,1.36,1.03,.80]},
+  civic:{grip:0.6,maxRpm:7200,speedCap:229,driveForce:17.7,torquePeak:5000,roadLoad:.88,turboAvailable:true,tuneGain:.95,ratios:[0,3.27,2.13,1.52,1.15,.87]},
+  opala:{grip:.58,maxRpm:5600,speedCap:226,driveForce:22.4,torquePeak:2900,roadLoad:.78,turboAvailable:true,tuneGain:.7,ratios:[0,3.05,1.98,1.42,1.03,.75]},
+  omega:{grip:.6,maxRpm:5700,speedCap:242,driveForce:22.4,torquePeak:3100,roadLoad:.62,turboAvailable:true,tuneGain:.7,ratios:[0,3.05,1.95,1.38,1,.73]}
  };
 
  // Which wheels push, the share of the weight resting on them at a standstill
@@ -31,6 +32,7 @@ const GearLineRacePhysics=(function buildPhysics(){
   civic:{street:1.3,drive:'front',share:.60,transfer:.17},
   chevette:{street:1.15,drive:'rear',share:.47,transfer:.265},
   opala:{drive:'rear',share:.46,transfer:.21},
+  omega:{street:1.15,drive:'rear',share:.47,transfer:.19},
   lancer:{drive:'all',share:.43,transfer:.20}
  };
  for(const [id,layout] of Object.entries(layouts))Object.assign(vehiclePhysics[id],layout);
@@ -101,7 +103,8 @@ const GearLineRacePhysics=(function buildPhysics(){
   lancer:{engine:[0,2025,2450,2900],transmission:[0,825,1050,1300,1575],tires:[0,750,963,1200],nitro:[0,1650,2013],turbo:[0,0,2450,2900]},
   kadett:{engine:[0,2850,3413,4000],transmission:[0,1200,1488,1800,2138],tires:[0,1050,1313,1600],nitro:[0,2175,2625],turbo:[0,2550,3063,3600]},
   civic:{engine:[0,2775,3325,3900],transmission:[0,1350,1663,2000,2363],tires:[0,1125,1400,1700],nitro:[0,1875,2275],turbo:[0,2700,3238,3800]},
-  opala:{engine:[0,2900,3475,4075],transmission:[0,1300,1600,1925,2275],tires:[0,1200,1475,1775],nitro:[0,2000,2425],turbo:[0,2800,3350,3950]}
+  opala:{engine:[0,2900,3475,4075],transmission:[0,1300,1600,1925,2275],tires:[0,1200,1475,1775],nitro:[0,2000,2425],turbo:[0,2800,3350,3950]},
+  omega:{engine:[0,3000,3600,4225],transmission:[0,1350,1675,2025,2400],tires:[0,1250,1550,1875],nitro:[0,2050,2500],turbo:[0,2900,3475,4100]}
  };
 
  function stageLevel(upgrades,key,legacy,max){
@@ -382,7 +385,7 @@ const GearLineRacePhysics=(function buildPhysics(){
  // follows the cube root of the power, as air drag does. torquePeak is the centre
  // of the simulated curve, a little below the brochure figure on 16V engines,
  // whose real torque stays flat for much longer.
- const carPower={gol:99,peugeot206:110,astra:121,chevette:73,lancer:295,kadett:121,civic:155,opala:171};
+ const carPower={gol:99,peugeot206:110,astra:121,chevette:73,lancer:295,kadett:121,civic:155,opala:171,omega:168};
  for(const [id,power] of Object.entries(carPower))physics.vehiclePhysics[id].power=power;
  const motorProfiles={
   ap:      {level:1,power:120,torquePeak:3600,maxRpm:6500},

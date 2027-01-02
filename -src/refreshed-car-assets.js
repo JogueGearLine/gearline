@@ -83,6 +83,17 @@ const refreshedCarSpecs={
   drumPath:'-Assets/Veículos/-Opala/-Blender/tambor.png',
   width:1600,height:660,sill:524,diameter:224,axleY:518,axles:[299,1226],
   exhaust:[1521,510],tailLight:[1565,381,6,24],wheelCanvas:256,lazy:true
+ },
+ omega:{
+  bodyPath:'-Assets/Veículos/-Omega/-Blender/carroceria-sem-escape.png',
+  maskPath:'-Assets/Veículos/-Omega/-Blender/mascara-pintura.png',
+  wheelPath:'-Assets/Veículos/-Omega/-Blender/roda.png',
+  brakePath:'-Assets/Veículos/-Omega/-Blender/disco.png',
+  caliperPath:'-Assets/Veículos/-Omega/-Blender/pinca.png',
+  driverPath:'-Assets/Veículos/-Omega/-Blender/piloto.png',
+  drumPath:'-Assets/Veículos/-Omega/-Blender/tambor.png',
+  width:1600,height:660,sill:531,diameter:224,axleY:518,axles:[297,1207],
+  exhaust:[1516,514],tailLight:[1546,356,15,34],wheelCanvas:256,lazy:true
  }
 };
 
