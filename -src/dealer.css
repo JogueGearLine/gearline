@@ -54,3 +54,10 @@
  .dealerWallet{flex-direction:column;gap:2px;text-align:right;font-size:18px}
 }
 @media(prefers-reduced-motion:reduce){.dealerSpecs i b{transition:none}}
+/* Same tabs as the shop, so both read as one place. */
+.shopTabs{flex:none;display:flex;gap:2.4vw;overflow-x:auto;scrollbar-width:none;padding:0 var(--right) 0 var(--left);background:#101519e0}
+.shopTabs button{flex:none;min-height:max(42px,9vh);padding:0;border:0;border-bottom:3px solid transparent;border-radius:0;background:none;color:#bac3cb;font:italic 800 clamp(15px,2vw,24px)/1 var(--type);text-transform:uppercase;letter-spacing:.03em;white-space:nowrap;cursor:pointer}
+.shopTabs .on{border-color:var(--acid);color:var(--acid)}
+.shopTabs button:hover{color:#fff}
+@media(max-height:460px){.shopTabs button{min-height:42px}.dealerStrip{gap:5px}.dealerTile canvas{width:84px}.dealerTitle h2{font-size:26px}}
+#dealer.hub{--left:max(3vw,env(safe-area-inset-left));--right:max(3vw,env(safe-area-inset-right))}

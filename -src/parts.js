@@ -10,12 +10,12 @@
   ['nitroLevel','nitro','Nitro','nitro']
  ];
  const extras=[
-  ['exhaust','Escapamento',1800],
+  ['exhaust','Escapamento',1800,2600,3400,4900],
   ['lowered','Suspensão',1200],
   ['backfire','Backfire',3000],
-  // Engine computer: lights the racing dash and softens the rev cut, so the
-  // engine wears half as much on the limiter.
-  ['fueltech','FuelTech',4500]
+  // Engine computer: racing dash and the pressure, cut and launch settings that
+  // the physics reads from the setup. Electronics do not wear.
+  ['fueltech','Acessórios',4500]
  ];
  // A full rebuild, as a share of the catalog price. The server charges the same.
  const repairShare=50;
@@ -26,7 +26,8 @@
   turboLevel:['','Turbo Stage 1','Turbo Stage 2','Turbo Stage 3'],
   transmissionLevel:['','Transmissão de Rua','Transmissão Esportiva','Transmissão de Pista','Transmissão de Arrancada'],
   tireLevel:['','Pneu Esportivo','Pneu Semi-slick','Pneu Slick de Arrancada'],
-  nitroLevel:['','Nitro NOS 5 lb','Nitro NOS 10 lb']
+  nitroLevel:['','Nitro NOS 5 lb','Nitro NOS 10 lb'],
+  exhaust:['','Escape Esportivo','Escape Inox Ponta Dupla','Escape de Carbono','Escape de Titânio']
  };
  // Alternative swaps share the game's performance classes and duel protocol.
  // The first engine of each class represents pre-swap purchases of that level.
@@ -70,9 +71,8 @@
     result.push({key,level,label:names[key][level],price,group});
    }
   }
-  for(const [key,group,price] of extras){
-   result.push({key,level:1,group,price,label:{backfire:'Kit backfire',fueltech:'FuelTech FT'}[key]??group});
-  }
+  for(const [key,group,...prices] of extras)prices.forEach((price,index)=>
+   result.push({key,level:index+1,group,price,label:names[key]?.[index+1]??{backfire:'Kit backfire',fueltech:'FuelTech FT'}[key]??group}));
   return result;
  }
  function ownedModel(data,vehicles,id){
@@ -133,6 +133,9 @@
     if(legacy!=='tires')setup.upgrades[legacy]=false;
    }
    for(const [key] of extras)setup.upgrades[key]=false;
+   setup.upgrades.exhaustLevel=0;
+   // The settings belong to the car. The physics only reads them with the part on.
+   if(setup.ecu)setup.upgrades.ecu=setup.ecu;
   }
   for(const entry of saved){
    if(!entry||typeof entry!=='object')continue;
@@ -183,6 +186,8 @@
    else delete upgrades.motor;
   }
   if(row)upgrades[part.key]=installed?part.level:0;
+  // The flag alone is what older builds and servers know.
+  if(part.key==='exhaust')upgrades.exhaustLevel=installed?part.level:0;
   if(flag!=='tires'){
    upgrades[flag]=installed;
    owned[flag]=true;
@@ -219,11 +224,12 @@
   apply(data,part,installed);
   return part;
  }
+ const wears=part=>part.key!=='fueltech';
  function wear(data,vehicles,vehicle){
   ownedModel(data,vehicles,vehicle);
   const depleted=[];
   for(const part of init(data,vehicles)){
-   if(!part.installed||part.vehicle!==vehicle||part.listing)continue;
+   if(!part.installed||part.vehicle!==vehicle||part.listing||!wears(part))continue;
    part.condition=Math.max(0,part.condition-1);
    if(!part.condition){
     apply(data,part,false);
@@ -274,7 +280,7 @@
   const balance=cash-(free===true?0:product.price);
   return {balance,affordable:Number.isSafeInteger(balance)&&balance>=0,after};
  }
- const api={quote,catalog,matches,fits,forCar,motorName,init,restore,buy,fit,wear,strain,strainSeconds,strainGuard,repairCost,repair};
+ const api={quote,catalog,matches,fits,forCar,motorName,init,restore,buy,fit,wears,wear,strain,strainSeconds,strainGuard,repairCost,repair};
  if(typeof module==='object'&&module.exports)module.exports=api;
  else scope.GearParts=api;
 })(globalThis,typeof GearLineRacePhysics==='undefined'?require('./race-physics.js'):GearLineRacePhysics);

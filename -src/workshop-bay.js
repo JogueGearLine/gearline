@@ -55,8 +55,9 @@ const GearLineWorkshop=(()=>{
   const known=[...new Set(catalog.map(product=>product.key))].filter(key=>!styleKeys.includes(key));
   return known.sort((a,b)=>(order.indexOf(a)+1||99)-(order.indexOf(b)+1||99));
  }
+ const titleOf=product=>product.key==='fueltech'?'FuelTech':product.group;
  // The tile already says which group it is.
- const shortName=label=>label.replace(/^(Transmissão|Pneu|Turbo|Nitro) (de )?/,'');
+ const shortName=label=>label.replace(/^(Transmissão|Pneu|Turbo|Nitro|Escape) (de )?/,'');
  function factoryName(key,model){
   if(key==='turboLevel'&&model.factoryTurbo)return 'Turbo de fábrica';
   if(key==='turboLevel'||key==='nitroLevel'||key==='backfire'||key==='fueltech')return 'Não instalado';
@@ -88,9 +89,9 @@ const GearLineWorkshop=(()=>{
   text.append(element('small','',state),element('h4','',product.label),element('p','',item.installed?GearLineParts.stats(product,model):
    item.listing||!item.condition?GearLineParts.stats(product,model):'Ao instalar: '+difference(item,true)));
   const wear=element('div','wsWear');
-  wear.append(meter(item.condition),element('b','',item.condition+'%'));
+  if(GearParts.wears(item))wear.append(meter(item.condition),element('b','',item.condition+'%'));
   const buttons=element('div','wsButtons');
-  if(item.condition<100&&!item.listing){
+  if(GearParts.wears(item)&&item.condition<100&&!item.listing){
    const cost=accounts?.unlimitedCash===true?'':' · '+formatCash(GearParts.repairCost(data,vehicles,item.id));
    const repair=action('Reparar'+cost,()=>GearLineParts.repair(item,product),'wsRepair');
    repair.classList.toggle('soon',item.condition<=20);
@@ -112,7 +113,7 @@ const GearLineWorkshop=(()=>{
   partsView.replaceChildren();
   if(!sample)return;
   const mine=owned.filter(entry=>entry.product.key===key).sort((a,b)=>b.item.installed-a.item.installed||b.item.level-a.item.level);
-  partsView.append(element('h3','',sample.group));
+  partsView.append(element('h3','',titleOf(sample)));
   if(['engineLevel','turboLevel','tireLevel'].includes(key)){
    const tip=tireTip(model);
    if(tip)partsView.append(element('p','wsTip',tip));
@@ -126,6 +127,7 @@ const GearLineWorkshop=(()=>{
    row.append(text);
    partsView.append(row);
   }
+  if(key==='fueltech'&&fitted)partsView.append(action('Ajustar FuelTech',()=>GearLineFuelTech.open(),'ftOpen'));
   for(const entry of mine)partsView.append(partRow(entry,model));
   const links=element('div','wsLinks');
   links.append(action('Ver '+sample.group+' na loja',()=>openParts('shop',sample.group)),action('Procurar no mercado',()=>openPlayerMarket()));
@@ -156,8 +158,8 @@ const GearLineWorkshop=(()=>{
   slots.replaceChildren(...keys.map(key=>{
    const sample=stock.catalog.find(product=>product.key===key);
    const fitted=stock.owned.find(entry=>entry.item.key===key&&entry.item.installed);
-   const button=slotButton(sample.group,fitted?shortName(fitted.product.label):factoryName(key,stock.model),key===part,pick(key,part,()=>{part=key}),picture(fitted?.product??sample));
-   if(fitted)button.append(meter(fitted.item.condition));
+   const button=slotButton(titleOf(sample),fitted?shortName(fitted.product.label):factoryName(key,stock.model),key===part,pick(key,part,()=>{part=key}),picture(fitted?.product??sample));
+   if(fitted&&GearParts.wears(fitted.item))button.append(meter(fitted.item.condition));
    return button;
   }));
   renderSlot(part,stock);

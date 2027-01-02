@@ -262,11 +262,13 @@ function power(){
 // Power of this car with the part fitted, or without any part of that kind.
 function powerWith({key,level,motor},fitted=true){
  const upgrades={...activeSetup().upgrades,[key]:fitted?key==='exhaust'||level:key==='exhaust'?false:0};
+ if(key==='exhaust')upgrades.exhaustLevel=fitted?level:0;
  if(key==='turboLevel')upgrades.turbo=fitted;
  if(key==='engineLevel')upgrades.motor=fitted?motor:undefined;
  const model=withMotor(vehicles[data.vehicleId]||gol,upgrades.motor,upgrades.engineLevel);
  return GearLineRacePhysics.enginePower(model,upgrades);
 }
+function exhaustModel(upgrades){return upgrades?.exhaust?stageLevel(upgrades,'exhaustLevel','exhaust',4)||1:0}
 function nitroLevel(){return stageLevel(activeSetup().upgrades,'nitroLevel','nitro',2)}
 function nitroLabel(level=nitroLevel()){return level===2?'NOS 10 lb':level===1?'NOS 5 lb':'Não instalado'}
 function nitroBar(level=nitroLevel()){return level===2?'90%':level===1?'55%':'0%'}
@@ -547,7 +549,7 @@ function drawBrakeLight(x){
  x.fill();
 }
 
-const {raceDistance:defaultRaceDistance,withMotor,motorProfiles,stageLevel,turboLevelOf,gearRatio,newRun,advanceCountdown,advanceCar,stepRival,vehiclePhysics,vehiclePrices,tuning,PHYSICS_STEP,MAX_PHYSICS_STEPS,stepAccumulator}=GearLineRacePhysics;
+const {raceDistance:defaultRaceDistance,withMotor,motorProfiles,stageLevel,turboLevelOf,gearRatio,ecuOf,newRun,advanceCountdown,advanceCar,stepRival,vehiclePhysics,vehiclePrices,tuning,PHYSICS_STEP,MAX_PHYSICS_STEPS,stepAccumulator}=GearLineRacePhysics;
 
 // Body measurements are in sprite pixels on the shared 1600 px reference scale.
 function stockWheelFit(sill,diameter,clearance=96){
@@ -839,7 +841,7 @@ function vehicle(ctx,cx,ground,width,angle,tilt,braking=false,remote=null,speed=
  ctx.rotate(bodyAngle);
  ctx.translate(-center,-axleY);
  GearLineWheelWells.draw(ctx,model);
- GearLineBodyArt.drawExhaust(ctx,model,(remote?remote.upgrades:activeSetup().upgrades)?.exhaust);
+ GearLineBodyArt.drawExhaust(ctx,model,exhaustModel(remote?remote.upgrades:activeSetup().upgrades));
  ctx.restore();
  for(const [index,wheel] of wheels.entries()){
   const sprite=ready(wheel.image)?wheel:wheels[0];
@@ -1105,7 +1107,7 @@ function sportExhaust(upgrades,model){
 }
 
 function audioRevLimit(model,upgrades){
- return model.maxRpm*tuning.revGain[stageLevel(upgrades,'transmissionLevel','shortGearing',4)];
+ return GearLineRacePhysics.revLimitOf(upgrades,model);
 }
 
 function engineSound(now){
@@ -1456,7 +1458,9 @@ function rivalSetup(upgrades,model){
   setup[part.key]=level;
  }
  setup.exhaust=source.exhaust===true;
+ if(setup.exhaust)setup.exhaustLevel=stageLevel(source,'exhaustLevel','exhaust',4);
  setup.lowered=source.lowered===true;
+ if(source.fueltech===true&&source.ecu){setup.fueltech=true;setup.ecu=source.ecu}
  const level=setup.engineLevel;
  if(level)setup.motor=motorProfiles[source.motor]?.level===level?source.motor:rivalMotors[level];
  return setup;
@@ -1464,7 +1468,7 @@ function rivalSetup(upgrades,model){
 
 function rivalSetupKey(model,setup){
  return model.id+':'+(setup.motor||'stock')+':'+rivalParts.map(part=>setup[part.key]).join(':')+
-  ':'+(setup.exhaust?1:0)+(setup.lowered?1:0);
+  ':'+(setup.exhaust?setup.exhaustLevel??1:0)+(setup.lowered?1:0)+(setup.ecu?JSON.stringify(ecuOf(setup)):'');
 }
 
 function simulateReferencePass(model,upgrades,distance=defaultRaceDistance){
@@ -1695,7 +1699,7 @@ function strainEngine(dt){
  strainHeld+=dt;
  const condition=engineCondition();
  if(strainHeld<GearParts.strainGuard||condition===null)return;
- strainOwed+=dt/(GearParts.strainSeconds*(activeSetup().upgrades.fueltech?2:1));
+ strainOwed+=dt/GearParts.strainSeconds;
  if(strainOwed<1||strainSending)return;
  const points=Math.min(20,Math.floor(strainOwed));
  strainOwed-=points;
@@ -1813,7 +1817,7 @@ function update(dt,t){
    finishWait+=dt;
    const rolledOut=clearedCamera(car,raceCarWidth)&&(!rival||clearedCamera(rival,raceCarWidth*rivalCarScale));
    // Against a rival the finish board stays long enough to compare the times.
-   if(rival?finishWait>2.2:rolledOut||finishWait>2.5){finishRace();return;}
+   if(rival?finishWait>.9:rolledOut||finishWait>2.5){finishRace();return;}
   }
   if(car.elapsed>1.5){
    hudText('racemsg',car.finishTime!==null?(rival&&rival.finishTime===null?'Aguardando rival':'Linha cruzada!')
@@ -1887,30 +1891,24 @@ function fitFuelTech(){
  const {upgrades}=activeSetup();
  fuelTechOn=!loanedTraining&&upgrades.fueltech===true;
  $('driving').toggleAttribute('data-ft',fuelTechOn);
-}
-function renderFuelTech(){
- const {upgrades}=activeSetup(),engine=engineCondition();
- hudText('ftBoost',upgrades.turbo||selectedVehicle().factoryTurbo?car.boost.toFixed(1).replace('.',',')+' kg':'—');
- hudText('ftNitro',upgrades.nitro?Math.ceil(car.nitro)+'%':'—');
- hudText('ftEngine',engine===null?'100%':engine+'%');
- hudToggle('ftEngine','low',engine!==null&&engine<=20);
+ if(fuelTechOn)GearLineFuelTech.fit();
 }
 function renderHud(){
  if(guidedDrive)updateFirstDriveHint();
  renderRaceMap();
  hudText('speed',String(Math.round(car.speed)));
  hudText('rpmtext',Math.round(car.rpm)+' RPM');
- const maxRpm=Math.round(selectedVehicle().maxRpm*tuning.revGain[stageLevel(activeSetup().upgrades,'transmissionLevel','shortGearing',4)]);
+ const maxRpm=Math.round(audioRevLimit(selectedVehicle(),activeSetup().upgrades));
  hudText('rpmmax',maxRpm.toLocaleString('pt-BR'));
  const rpmFill=Math.min(1,car.rpm/maxRpm);
  if(hudCache.rpmfill!==rpmFill){hudCache.rpmfill=rpmFill;$('rpmfill').style.setProperty('--race-rpm-progress',rpmFill);}
  hudToggle('driving','rev-limited',!!car.limiterActive);
  hudText('raceShiftPrompt',car.limiterActive?'Corte':'Trocar');
- hudToggle('driving','race-shift-ready',mode==='race'&&countdown<=0&&car.gear>0&&car.gear<5&&rpmFill>=.90);
+ hudToggle('driving','race-shift-ready',mode==='race'&&countdown<=0&&car.gear>0&&car.gear<5&&rpmFill>=(fuelTechOn?GearLineFuelTech.shiftPoint():.90));
  const gear=launchFx?.burn?'B':car.gear||'N';
  if(hudCache.gear!==gear){hudCache.gear=gear;$('gear').innerHTML=gear+'<small>'+(gear==='B'?'Burnout':'Marcha')+'</small>';}
  const nitroActive=car.finishTime===null&&car.nitroActive;
- if(fuelTechOn)renderFuelTech();
+ if(fuelTechOn)GearLineFuelTech.render(!!(keys.w||keys.arrowup||touch.throttle));
  const statusText=activeSetup().upgrades.nitro?(nitroActive?'NITRO ATIVO: ':car.nitroFilling?'RECARGA: ':'NITRO: ')+Math.ceil(car.nitro)+'%':'NITRO: INDISPONÍVEL';
  hudText('nitrostatus',statusText);
  hudToggle('driving','nitro-active',!!nitroActive);
@@ -2188,7 +2186,7 @@ function drawFreeDriver(ctx,{peer,model,x,size,y,pose}){
   freeDriverPaint.set(paintKey,{});
  }
  ctx.save();
- vehicle(ctx,x,y,size,peer.wheelAngle,0,peer.braking,{model,color:peer.color,upgrades:{exhaust:peer.exhaust},paint:freeDriverPaint.get(paintKey)},peer.speed||0,peer.rpm||0,pose,Boolean(pose));
+ vehicle(ctx,x,y,size,peer.wheelAngle,0,peer.braking,{model,color:peer.color,upgrades:{exhaust:peer.exhaust,exhaustLevel:peer.exhaustLevel},paint:freeDriverPaint.get(paintKey)},peer.speed||0,peer.rpm||0,pose,Boolean(pose));
  GearLineRoadLife.lights(ctx,model,x,y,size,pose,0,0,true);
  ctx.restore();
 }
@@ -2392,7 +2390,7 @@ function shift(dir){
  if(next===car.gear)return;
  const model=selectedVehicle();
  // A gearbox with a higher rev limiter allows the downshift at a higher engine speed.
- const revLimit=model.maxRpm*tuning.revGain[stageLevel(activeSetup().upgrades,'transmissionLevel','shortGearing',4)];
+ const revLimit=audioRevLimit(model,activeSetup().upgrades);
  if(dir<0&&car.speed*gearRatio(next,activeSetup().upgrades,model)*30>revLimit-100){toast('Redução bloqueada: RPM alto.','error');return;}
  if(car.gear>0&&dir>0&&countdown<=0&&(keys.w||keys.arrowup||touch.throttle)){
   playTurboRelease();
@@ -2485,7 +2483,7 @@ function updateOnlineRace(now,dt){
  if(!rival){
   const model=GearLineRacePhysics.withMotor(vehicles[other.vehicleId]||gol,other.motor);
   if(model.motor)model.chip=model.shortName+' · '+GearParts.motorName(model.motor);
-  rival={...newRun(),model,upgrades:{exhaust:other.exhaust===true},buildName:'',color:other.color??0,paint:{},wheelAngle:0,
+  rival={...newRun(),model,upgrades:{exhaust:other.exhaust===true,exhaustLevel:other.exhaustLevel},buildName:'',color:other.color??0,paint:{},wheelAngle:0,
    name:other.name??'Rival',level:other.level,crewTag:other.crewTag};
   if(streetCourse)rival.suspension=GearLineStreetTrack.createSuspension();
   $('gametype').textContent=selectedVehicle().chip+' × '+rival.name+', '+model.chip;

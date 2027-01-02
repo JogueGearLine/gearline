@@ -116,7 +116,7 @@ const openPlayerMarket=(()=>{
     suspension={axles:[{wheel:0},{wheel:0}],heave:drop*width/m.width,pitch:Math.atan2(rear-front,b.axle-a.axle)};
    }
    vehicle(ctx,260,214,width,0,0,false,{model:m,color:offer.color??0,paint:{},caliperColor:offer.calipers??undefined,
-    upgrades:{exhaust:offer.parts.some(p=>p.key==='exhaust')}},0,0,suspension,true);
+    upgrades:{exhaust:offer.parts.some(p=>p.key==='exhaust'),exhaustLevel:offer.parts.find(p=>p.key==='exhaust')?.level}},0,0,suspension,true);
   });
  }
  // One small drawing per model, copied into every card that mentions the car.
@@ -562,7 +562,7 @@ const openPlayerMarket=(()=>{
   if(p.installed)foot.append(button('Retirar',()=>stockAction(p,'remove')));
   else if(can&&p.condition)foot.append(button('Instalar',()=>stockAction(p,'install'),'pmLime'));
   if(canMove)foot.append(button('Trocar de carro',()=>stockAction(p,'install')));
-  if(p.condition<100&&(can||isEngine(p)))foot.append(button('Reparar',()=>stockAction(p,'repair'),p.condition<=20?'pmAlert':''));
+  if(p.condition<100&&GearParts.wears(p)&&(can||isEngine(p)))foot.append(button('Reparar',()=>stockAction(p,'repair'),p.condition<=20?'pmAlert':''));
   if(!p.installed&&p.condition)foot.append(button('Anunciar',()=>announce(entry)));
   node.append(foot);
   return node;

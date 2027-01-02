@@ -13,7 +13,7 @@
 #partsBay nav{background:#101519e0;padding:0 3vw;gap:2.4vw}
 #partsBay nav button{background:none;font:italic 800 clamp(15px,2vw,24px) var(--display);text-transform:uppercase;letter-spacing:.03em;padding:0;min-height:max(42px,9vh);color:#bac3cb;border-radius:0;border-bottom:3px solid transparent}
 #partsBay nav .on{color:var(--accent);border-color:var(--accent)}
-#partsBay nav button:last-child{margin-left:auto}
+
 #partsBody{overflow:auto;padding:2.5vh 3vw 5vh;flex:1}
 #partsBay .partFilters button{font-size:clamp(12px,1.5vw,16px);min-height:36px;background:#1e252c;border:1px solid #39434c}
 #partsBay .partFilters .on{background:#c4ff2117;border-color:var(--accent);color:var(--accent)}

@@ -68,6 +68,10 @@ const GearLineRacePhysics=(function buildPhysics(){
   turboCap:[0,14,32,52],
   turboSpool:[0,2250,2100,1950],
   turboPower:[0,42,64,86],
+  // Gauge pressure of each kit at 100%, in kgf/cm2. Only the dash reads it.
+  turboBar:[0,1,1.5,2],
+  // Engine gain of each exhaust: sport, twin stainless, carbon and titanium.
+  exhaustGain:[0,.06,.075,.09,.11],
   // Percent of the bottle per second: 4 s in the small one, 6 s in the large one.
   nitroPower:[0,2.00,2.50],
   nitroDrain:[0,25,100/6],
@@ -75,6 +79,18 @@ const GearLineRacePhysics=(function buildPhysics(){
   suspensionDrag:[0,.94],
   suspensionGrip:[0,.08]
  };
+
+ // FuelTech settings. Percent of the kit's pressure and of the factory rev
+ // limit, and the engine speed held for the launch (0 leaves it to the clutch).
+ // Without the part, or with nothing saved, the car runs as it always did.
+ const ecuRange={boost:[60,120],cut:[85,106],launch:[2000,6000]};
+ const stockEcu=Object.freeze({boost:1,cut:1,launch:0});
+ function ecuOf(upgrades){
+  const saved=upgrades?.fueltech===true?upgrades.ecu:null;
+  if(!saved||typeof saved!=='object')return stockEcu;
+  const read=key=>Number.isFinite(saved[key])?Math.max(ecuRange[key][0],Math.min(ecuRange[key][1],saved[key])):0;
+  return {boost:(read('boost')||100)/100,cut:(read('cut')||100)/100,launch:Number.isFinite(saved.launch)&&saved.launch>0?read('launch'):0};
+ }
 
  // Prices indexed by target level. Higher stages carry a larger premium.
  const vehiclePrices={
@@ -111,11 +127,16 @@ const GearLineRacePhysics=(function buildPhysics(){
   return list[gear]*factor;
  }
 
+ // Where the engine cuts: its own limit, the prepared gearbox and the FuelTech.
+ function revLimitOf(upgrades,model){
+  return model.maxRpm*tuning.revGain[stageLevel(upgrades,'transmissionLevel','shortGearing',4)]*ecuOf(upgrades).cut;
+ }
+
  function engineTorque(rpm,upgrades,model){
   const stock=Math.max(.35,1-Math.abs(rpm-model.torquePeak)/6500);
   const engine=stageLevel(upgrades,'engineLevel','tune',3);
   const tune=engine?.16*[0,1,2,3][engine]*(model.tuneGain??1)*Math.max(.32,1-Math.abs(rpm-3300)/4700):0;
-  const exhaust=upgrades.exhaust?.06*Math.max(0,Math.min(1,(rpm-3000)/2800)):0;
+  const exhaust=upgrades.exhaust?tuning.exhaustGain[stageLevel(upgrades,'exhaustLevel','exhaust',4)||1]*Math.max(0,Math.min(1,(rpm-3000)/2800)):0;
   return stock*(1+tune+exhaust);
  }
  /* Launch limit in g. Under acceleration the load moves to the rear axle by
@@ -143,7 +164,7 @@ const GearLineRacePhysics=(function buildPhysics(){
  function launchPower(upgrades,model){
   const gearbox=stageLevel(upgrades,'transmissionLevel','shortGearing',4),turbo=turboLevelOf(upgrades,model);
   const force=model.driveForce*(1+tuning.driveGain[stageLevel(upgrades,'engineLevel','tune',3)])*(1+tuning.transGain[gearbox])
-   *gearRatio(1,upgrades,model)/3.45*engineTorque(model.torquePeak,upgrades,model)*(1+tuning.turboBoost[turbo])*1.11;
+   *gearRatio(1,upgrades,model)/3.45*engineTorque(model.torquePeak,upgrades,model)*(1+tuning.turboBoost[turbo]*ecuOf(upgrades).boost)*1.11;
   const {grip,lift}=launchLimit(upgrades,model);
   return {push:force/35.3,grip,lift,excess:force/35.3/grip};
  }
@@ -153,16 +174,18 @@ const GearLineRacePhysics=(function buildPhysics(){
  function newRun(gear=0){
   return {speed:0,rpm:900,gear,nitro:100,dist:0,max:0,elapsed:0,shiftLock:0,boost:0,clutch:0,finishTime:null,reactionTime:null,split100:null,split200:null,split400:null};
  }
- function updateTurbo(boost,rpm,throttle,level,dt){
+ // More pressure takes more revs to build, and less pressure comes sooner.
+ function updateTurbo(boost,rpm,throttle,level,dt,pressure=1){
   if(!level)return Math.max(0,boost-dt*6);
-  const target=throttle?Math.max(0,Math.min(1,(rpm-tuning.turboSpool[level])/1900)):0;
+  const target=throttle?Math.max(0,Math.min(1,(rpm-tuning.turboSpool[level]-(pressure-1)*2500)/1900)):0;
   const attack=target>boost?(level>1?3.2+(level-1)*.5:3.2):6;
   return boost+(target-boost)*Math.min(1,dt*attack);
  }
 
  function advanceCountdown(driver,model,upgrades,throttle,dt){
-  const level=stageLevel(upgrades,'transmissionLevel','shortGearing',4);
-  const revLimit=model.maxRpm*tuning.revGain[level];
+  // The two-step holds the engine at the launch speed while the lights run.
+  const {launch}=ecuOf(upgrades),limit=revLimitOf(upgrades,model);
+  const revLimit=launch?Math.min(launch,limit):limit;
   const revving=driver.gear===0&&throttle;
   updateEngineSpeed(driver,revLimit,revving?revLimit:900,0,revving,false,dt);
  }
@@ -200,7 +223,7 @@ const GearLineRacePhysics=(function buildPhysics(){
   const lowered=upgrades.lowered===true;
   // A prepared gearbox comes with a higher rev limiter, otherwise the shortened
   // gears only lower the achievable top speed and the later levels buy nothing.
-  const revLimit=model.maxRpm*tuning.revGain[transmission];
+  const revLimit=revLimitOf(upgrades,model),ecu=ecuOf(upgrades);
   if(driver.finishTime!==null){
    driver.cutPhase=0;
    const rolloutSpeed=Math.min(driver.finishSpeed,35);
@@ -219,15 +242,15 @@ const GearLineRacePhysics=(function buildPhysics(){
   else if(accel&&!brake)driver.clutch=Math.min(1,driver.clutch+dt/.30);
   else if(driver.speed<2)driver.clutch=0;
   const launchBlend=Math.max(0,Math.min(1,(32-driver.speed)/14));
-  const takeoffRpm=launchRpm||Math.min(3450,model.torquePeak*.76);
+  const takeoffRpm=ecu.launch||launchRpm||Math.min(3450,model.torquePeak*.76);
   const launchFloor=accel&&launching
    ?(takeoffRpm+(1-driver.clutch)*550)*launchBlend:0;
   const target=inGear?Math.max(900,coupled,launchFloor):accel?revLimit:900;
   updateEngineSpeed(driver,revLimit,target,coupled,accel,brake,dt);
-  driver.boost=updateTurbo(driver.boost,driver.rpm,accel&&!brake,turboLevel,dt);
-  const torque=engineTorque(driver.rpm,upgrades,model)*(1+tuning.turboBoost[turboLevel]*driver.boost);
+  driver.boost=updateTurbo(driver.boost,driver.rpm,accel&&!brake,turboLevel,dt,ecu.boost);
+  const torque=engineTorque(driver.rpm,upgrades,model)*(1+tuning.turboBoost[turboLevel]*ecu.boost*driver.boost);
   const pulling=inGear&&accel&&!brake&&driver.shiftLock<=0&&!driver.revCut&&coupled<revLimit;
-  const baseCap=model.speedCap+tuning.turboCap[turboLevel]+tuning.engineCap[engine]+tuning.transCap[transmission]+tuning.tireCap[tires];
+  const baseCap=model.speedCap+tuning.turboCap[turboLevel]*ecu.boost+tuning.engineCap[engine]+tuning.transCap[transmission]+tuning.tireCap[tires];
   const nitroOvershoot=nitroLevel>1?12:0;
   const nitroSeconds=pulling&&nitro&&nitroLevel>0&&driver.speed<baseCap+nitroOvershoot
    ?Math.min(dt,driver.nitro/tuning.nitroDrain[nitroLevel]):0;
@@ -293,7 +316,7 @@ const GearLineRacePhysics=(function buildPhysics(){
    const nextRpm=rival.speed*next*30;
    const currentPull=current*engineTorque(rpm,upgrades,model);
    const nextPull=next*engineTorque(nextRpm,upgrades,model);
-   const rivalRevLimit=model.maxRpm*tuning.revGain[stageLevel(upgrades,'transmissionLevel','shortGearing',4)];
+   const rivalRevLimit=revLimitOf(upgrades,model);
    if(rpm>=rivalRevLimit*rival.shiftLimit || (rpm>model.torquePeak&&nextPull>currentPull)){
     rival.gear++;
     rival.shiftLock=rival.shiftDelay;
@@ -320,7 +343,7 @@ const GearLineRacePhysics=(function buildPhysics(){
   return {steps,rest};
  }
 
- return {physicsVersion,raceDistance,vehiclePhysics,vehiclePrices,tuning,stageLevel,turboLevelOf,gearRatio,launchLimit,launchPower,newRun,advanceCountdown,advanceCar,stepRival,PHYSICS_STEP,MAX_PHYSICS_STEPS,stepAccumulator};
+ return {physicsVersion,raceDistance,vehiclePhysics,vehiclePrices,tuning,stageLevel,turboLevelOf,gearRatio,engineTorque,ecuRange,ecuOf,revLimitOf,launchLimit,launchPower,newRun,advanceCountdown,advanceCar,stepRival,PHYSICS_STEP,MAX_PHYSICS_STEPS,stepAccumulator};
 })();
 // Optional engine-swap capability. Keep the stock simulation's fingerprint
 // independent so two legacy garages can still race on a stock-only host.
@@ -345,7 +368,7 @@ const GearLineRacePhysics=(function buildPhysics(){
  };
  for(const profile of Object.values(motorProfiles))Object.freeze(profile);
  physics.motorProfiles=Object.freeze(motorProfiles);
- const {tuning,turboLevelOf,stageLevel}=physics;
+ const {tuning,turboLevelOf,stageLevel,ecuOf}=physics;
  const boosted=turbo=>turbo?1+tuning.turboBoost[1]:1;
  // Best power the torque curve of advanceCar reaches, per unit of driveForce.
  function peak(model,turbo){
@@ -373,8 +396,8 @@ const GearLineRacePhysics=(function buildPhysics(){
  // Power with everything fitted, in step with what the simulation pushes.
  physics.enginePower=function enginePower(model,upgrades={}){
   const level=model.motor?0:stageLevel(upgrades,'engineLevel','tune',3);
-  return Math.round(model.power*(1+tuning.driveGain[level])*(1+tuning.turboBoost[turboLevelOf(upgrades,model)])/boosted(model.factoryTurbo)
-   *(upgrades.exhaust===true?1.06:1));
+  return Math.round(model.power*(1+tuning.driveGain[level])*(1+tuning.turboBoost[turboLevelOf(upgrades,model)]*ecuOf(upgrades).boost)/boosted(model.factoryTurbo)
+   *(upgrades.exhaust===true?1+tuning.exhaustGain[stageLevel(upgrades,'exhaustLevel','exhaust',4)||1]:1));
  };
  let fingerprint=2166136261;
  const source=addMotorProfiles.toString().replace(/\r\n?/g,'\n');

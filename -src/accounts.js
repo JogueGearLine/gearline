@@ -135,6 +135,11 @@ function createGearLineAccounts() {
   }
   if(base.upgrades.tune)base.ownedUpgrades.tune=true;
   if(base.upgrades.shortGearing)base.ownedUpgrades.shortGearing=true;
+  const ecu=saved?.ecu;
+  if(ecu&&typeof ecu==='object'){
+   base.ecu={};
+   for(const key of ['boost','cut','launch','shift'])if(Number.isFinite(ecu[key]))base.ecu[key]=ecu[key];
+  }
   if(saved?.suspension){
    base.suspension={};
    for(const axis of ['front','rear']){

@@ -125,3 +125,33 @@ body:has(#home:not(.hidden)) .wrap{margin:0;padding:0;max-width:none}
 #home .updateBar{position:absolute;z-index:3;left:50%;top:max(calc(122 * var(--u)),64px);transform:translateX(-50%);display:flex;align-items:center;gap:14px;padding:5px 6px 5px 18px;border:1px solid var(--acid);border-radius:99px;background:#0b1206f2;box-shadow:0 8px 26px #000b;font:italic 800 max(calc(24 * var(--u)),16px)/1 var(--type);white-space:nowrap}
 #home .updateBar button{min-height:44px;padding:0 20px;border-radius:99px;background:var(--acid);color:#0c1206;font:inherit;text-shadow:none}
 @media(orientation:portrait){#home .updateBar{top:auto;bottom:calc(var(--dock) + env(safe-area-inset-bottom) + 1dvh);font-size:16px}}
+
+/* Liquid glass: one clear material for everything that floats over the garage.
+   The edge catches the light at the top left and returns it at the bottom. */
+#home:not(.hidden){
+ --dock:max(calc(96 * var(--u)),56px);--float:max(calc(18 * var(--u)),8px,env(safe-area-inset-bottom));
+ --liquid:linear-gradient(135deg,#ffffff2e,#ffffff0d 38%,#ffffff08 62%,#ffffff1f),#0d141a66;
+ --rim:inset 1px 1px 0 #ffffff80,inset -1px -1px 0 #ffffff38,inset 0 0 calc(18 * var(--u)) #ffffff14,0 10px 30px #0008
+}
+#home :is(.bayNav,#bayFree,.bayTools button,.updateBar),#home .bayProfile::before,#home #bayPower::before{border:0;background:var(--liquid);-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);box-shadow:var(--rim)}
+#home .bayProfile::after{display:none}
+#home #homeRaceMenu{border:0;background:linear-gradient(176deg,#dcff52f0,#bdfb0ae6 48%,#a5e800e6);box-shadow:inset 1px 1px 0 #ffffffd9,inset -1px -1px 0 #ffffff73,inset 0 calc(-14 * var(--u)) calc(24 * var(--u)) #6fa50059,0 0 calc(30 * var(--u)) #b6f5004d,0 10px 26px #0009}
+#home .bayActions button{border-radius:max(calc(22 * var(--u)),13px)}
+#home .bayNav{left:50%;right:auto;bottom:var(--float);width:min(calc(1010 * var(--u)),calc(100vw - 2 * var(--edge)));height:var(--dock);transform:translateX(-50%);padding:max(calc(7 * var(--u)),4px);gap:max(calc(4 * var(--u)),2px);border-radius:99px}
+#home .bayNav button{border-radius:99px;font-size:max(calc(23 * var(--u)),14px);transition:background .18s,color .14s}
+#home .bayNav svg{font-size:max(calc(38 * var(--u)),22px)}
+#home .bayNav button+button::before,#home .bayNav [aria-current]::after{content:none}
+#home .bayNav [aria-current]{background:linear-gradient(135deg,#ffffff38,#ffffff14);box-shadow:inset 1px 1px 0 #ffffff66,inset -1px -1px 0 #ffffff26}
+@media(hover:hover){#home .bayNav button:hover:not([aria-current]){background:#ffffff14}}
+/* Without the blur the same pieces need a darker body to stay readable. */
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){#home:not(.hidden){--liquid:#151c22e0}}
+@media(prefers-reduced-transparency:reduce){#home:not(.hidden){--liquid:#151c22f2}}
+@media(max-height:520px) and (orientation:landscape){#home .bayNav{width:min(620px,calc(100vw - 2 * var(--edge)))}}
+@media(orientation:portrait){
+ #home:not(.hidden){--dock:max(calc(108 * var(--u)),62px)}
+ #home .bayNav{width:calc(100vw - 20px);padding:4px}
+ #home .bayNav button{font-size:clamp(11px,3vw,22px)}
+ #home .bayNav svg{font-size:clamp(22px,6vw,40px)}
+ #home .bayActions{bottom:calc(var(--dock) + var(--float) + 4dvh)}
+ #home .updateBar{bottom:calc(var(--dock) + var(--float) + .8dvh)}
+}

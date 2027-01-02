@@ -1,52 +1,29 @@
-/* Finish board: covers the road as soon as the pilot crosses the line, shows
-   the time and waits for the other car. */
+/* Waiting screen: the race stays behind, out of focus. */
 .finishBoard{
  --acid:#c2ff17;--type:'Barlow Condensed',Impact,'Arial Narrow',sans-serif;--u:min(calc(100dvh / 768),calc(100vw / 1376));
- position:fixed;inset:0;z-index:6;display:grid;align-content:center;justify-items:center;gap:max(calc(30 * var(--u)),12px);
+ position:fixed;inset:0;z-index:6;display:grid;align-content:center;justify-items:center;gap:max(calc(46 * var(--u)),20px);
  padding:max(calc(40 * var(--u)),12px) max(calc(60 * var(--u)),env(safe-area-inset-left),env(safe-area-inset-right));
- background:linear-gradient(105deg,#c2ff1714 0 22%,transparent 22.1% 24%,#c2ff170a 24.1% 27%,transparent 27.1%),radial-gradient(90% 120% at 70% 40%,#16222b,#070b0f 70%);
+ background:#05090d99;-webkit-backdrop-filter:blur(16px) saturate(1.2);backdrop-filter:blur(16px) saturate(1.2);
  color:white;font-family:var(--type);animation:finishIn .28s ease-out both
 }
-.finishBoard h2{margin:0;font:italic 900 max(calc(76 * var(--u)),34px)/.95 var(--type);text-transform:uppercase;text-align:center;color:white}
-.finishBoard[data-state=win] h2{color:var(--acid)}
-.finishBoard:is([data-state=penalty],[data-state=burned]) h2{color:#ff8b6b}
-.finishLanes{display:grid;gap:max(calc(16 * var(--u)),8px);width:min(100%,calc(1040 * var(--u)));min-width:min(100%,560px)}
-.finishLane{position:relative;display:grid;grid-template-columns:38% minmax(0,1fr) auto;align-items:center;gap:max(calc(26 * var(--u)),12px);
- height:max(calc(178 * var(--u)),92px);padding-right:max(calc(34 * var(--u)),16px);overflow:hidden;border:1px solid #ffffff1f;border-radius:max(calc(14 * var(--u)),9px);background:linear-gradient(90deg,#ffffff12,#ffffff05)}
-.finishLane.own{border-color:#c2ff1766}
-#driving .gameview .finishLane canvas{position:static;width:100%;height:100%;min-width:0;object-fit:contain}
+.finishBoard h2{margin:0;font:italic 900 max(calc(70 * var(--u)),32px)/.95 var(--type);text-transform:uppercase;text-align:center;color:white}
+.finishWait{display:grid;grid-template-columns:1fr 1fr;width:min(100%,calc(1120 * var(--u)));min-width:min(100%,540px)}
+.finishWait p{display:grid;justify-items:center;gap:max(calc(8 * var(--u)),3px);min-width:0;padding:0 14px;text-align:center}
+.finishWait p+p{border-left:1px solid #ffffff40}
+.finishWait small{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:700 max(calc(30 * var(--u)),18px)/1.15 var(--type);color:#dce5e9}
+.finishWait strong{font:italic 900 max(calc(132 * var(--u)),60px)/.95 var(--type);font-variant-numeric:tabular-nums;white-space:nowrap}
+#waitOwn{color:var(--acid)}
+#finishNote{margin:0;font:italic 700 max(calc(32 * var(--u)),18px)/1.15 var(--type);color:#ff8b6b}
+#finishNote:empty{display:none}
 /* A friend may take long: the exit stays within reach. */
 #driving:has(.finishBoard:not(.hidden)) :is(.hero,.hero .row){z-index:7}
 #driving:has(.finishBoard:not(.hidden)) .hero :is(div:first-child,.music-driving){visibility:hidden}
 /* Both times are in: leaving now would throw away a result already decided. */
-#driving:has(.finishBoard:is([data-state=win],[data-state=loss],[data-state=tie],[data-state=burned]):not(.hidden)) .hero{visibility:hidden}
-.finishLane span{display:grid;gap:3px;min-width:0;font:700 max(calc(31 * var(--u)),17px)/1.1 var(--type)}
-.finishLane span>*{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.finishLane small{font:500 max(calc(19 * var(--u)),13px)/1.2 var(--type);color:#b6c2c8}
-.finishLane strong{font:italic 900 max(calc(82 * var(--u)),38px)/1 var(--type);white-space:nowrap;font-variant-numeric:tabular-nums}
-.finishLane.own strong{color:var(--acid)}
-/* The other car is still coming: the track stays visible behind. */
+#driving:has(.finishBoard[data-state=done]:not(.hidden)) .hero{visibility:hidden}
 #driving:has(.finishBoard:not(.hidden)) .side .telemetry{visibility:hidden}
-.finishBoard:is([data-state=waiting],[data-state=penalty]){align-content:space-between;background:linear-gradient(#05090de6,#05090d8c 42%,#05090d8c 58%,#05090df2)}
-.finishBoard:is([data-state=waiting],[data-state=penalty]) :is(.finishLanes,#finishGap){display:none}
-.finishBoard:not([data-state=waiting],[data-state=penalty]) :is(.finishWait,.finishStrip){display:none}
-.finishBoard[data-state=waiting] h2{color:var(--acid)}
-.finishWait{display:grid;grid-template-columns:1fr 1fr;width:min(100%,calc(1120 * var(--u)));min-width:min(100%,540px)}
-.finishWait p{display:grid;justify-items:center;gap:max(calc(4 * var(--u)),2px);min-width:0;padding:0 14px;text-align:center}
-.finishWait p+p{border-left:1px solid #ffffff40}
-.finishWait small{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:700 max(calc(28 * var(--u)),17px)/1.15 var(--type);color:#dce5e9}
-.finishWait strong{font:italic 900 max(calc(128 * var(--u)),58px)/.95 var(--type);font-variant-numeric:tabular-nums;text-shadow:0 4px 20px #000}
-.finishWait em{font:italic 700 max(calc(30 * var(--u)),17px)/1.1 var(--type);color:#8cc4ff;font-variant-numeric:tabular-nums}
-#waitOwn{color:var(--acid)}
-.finishStrip{--done:0;position:relative;width:100%;height:max(calc(210 * var(--u)),104px);border-block:max(calc(5 * var(--u)),3px) solid #e9eef0;background:linear-gradient(#ffffff38,#ffffff38) 0 46%/100% 2px no-repeat,linear-gradient(#22282c,#14181b)}
-.finishStrip i{position:absolute;z-index:0;right:17%;top:0;bottom:0;width:max(calc(44 * var(--u)),22px);background:repeating-conic-gradient(#f4f7f8 0 25%,#0c0f11 0 50%) 0 0/max(calc(22 * var(--u)),11px) max(calc(22 * var(--u)),11px)}
-#driving .gameview .finishStrip canvas{position:absolute;z-index:1;width:auto;min-width:0;height:78%;aspect-ratio:420/170}
-#driving .gameview .finishStrip #stripOwn{left:auto;top:auto;right:0;bottom:2%}
-/* The nose reaches the line exactly when the race ends. */
-#driving .gameview .finishStrip #stripRival{left:auto;bottom:auto;right:17%;top:-20%;transform:translateX(calc((var(--done) - 1) * 62vw));will-change:transform}
-.finishBoard p{min-height:1.15em;margin:0;font:italic 700 max(calc(36 * var(--u)),19px)/1.15 var(--type);color:#d5dee2}
 @keyframes finishIn{from{opacity:0}}
 @media(prefers-reduced-motion:reduce){.finishBoard{animation:none}}
+@media(orientation:portrait) and (max-width:600px){.finishWait{min-width:0}.finishWait strong{font-size:11vw}}
 /* Phones: what is left in the bottle, along the foot of the nitro button. */
 @media(pointer:coarse){
  #driving #nitrobtn[aria-disabled=false]::after{content:'';position:absolute;left:14%;right:14%;bottom:1px;height:3px;border-radius:2px;

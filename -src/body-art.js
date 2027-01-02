@@ -1,5 +1,5 @@
 const GearLineBodyArt=(()=>{
- const driver=new Image(),exhausts={original:new Image(),esportivo:new Image()};
+ const driver=new Image(),exhausts={original:new Image(),esportivo:new Image(),inox:new Image(),carbono:new Image(),titanio:new Image()},exhaustModels=['original','esportivo','inox','carbono','titanio'];
  // Body sprites face left before vehicle() mirrors the complete assembly.
  const windows={
   civic:{position:[593,69,140],glass:[[542,161],[561,133],[633,85],[727,59],[809,45],[823,197],[585,202]]}
@@ -133,7 +133,8 @@ const GearLineBodyArt=(()=>{
  // car shows only what its own bumper leaves uncovered. A new model needs one
  // picture in exhausts, rendered by the same Blender scene (270 x 60 units).
  function drawExhaust(ctx,model,fitted){
-  const art=exhausts[fitted]??exhausts[fitted?'esportivo':'original'];
+  let art=exhausts[exhaustModels[Number(fitted)||0]]??exhausts.esportivo;
+  if(!art.naturalWidth)art=exhausts.esportivo;
   if(!art.naturalWidth)return;
   ctx.drawImage(art,model.exhaustX-260,model.exhaustY-30,270,60);
  }

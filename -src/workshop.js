@@ -11,9 +11,9 @@ function openWorkshop(area='desempenho'){
 const GearLineParts=(()=>{
  const panel=$('partsBay'),content=$('partsBody'),checkout=$('partsConfirm');
  const status=panel.querySelector('output');
- const productArt={fueltech:'fueltech',lowered:'suspensao',exhaust:'escape',backfire:'backfire'};
+ const productArt={fueltech:'fueltech',lowered:'suspensao',backfire:'backfire'};
  // One picture per level.
- const levelArt={transmissionLevel:'cambio-',turboLevel:'turbo-stage-',tireLevel:'pneu-',nitroLevel:'nitro-'};
+ const levelArt={transmissionLevel:'cambio-',turboLevel:'turbo-stage-',tireLevel:'pneu-',nitroLevel:'nitro-',exhaust:'escape-'};
  let mode,category,timeout;
  let pending=false;
  panel.addEventListener('cancel',event=>{if(pending)event.preventDefault()});
@@ -128,7 +128,7 @@ const GearLineParts=(()=>{
    return hp>0?'+'+hp+' cv com o motor atual':'O motor atual já tem turbo igual';
   }
   if(product.key==='nitroLevel')return (product.level>1?'Garrafa grande':'Garrafa pequena')+' · '+Math.round(100/GearLineRacePhysics.tuning.nitroDrain[product.level])+' s de uso';
-  return {transmissionLevel:'Trocas mais rápidas',lowered:'Regulagem de altura',backfire:'Chama e som no escape',fueltech:'Painel digital na corrida · Metade do desgaste no corte de giro',tireLevel:'Mais aderência na saída'}[product.key];
+  return {transmissionLevel:'Trocas mais rápidas',lowered:'Regulagem de altura',backfire:'Chama e som no escape',fueltech:'Ajuste de pressão, corte e largada · Painel digital · Não desgasta',tireLevel:'Mais aderência na saída'}[product.key];
  }
  function artOf(product){
   if(levelArt[product.key])return '-Assets/Texture/'+levelArt[product.key]+product.level+'-loja.webp';
@@ -176,14 +176,15 @@ const GearLineParts=(()=>{
   node.append(art,element('h3','',product.label),element('p','',stats(product,model)));
   const foot=element('footer','');
   if(part){
+   const wears=GearParts.wears(part);
    const bar=element('meter','');
    bar.min=0;bar.max=100;bar.low=25;bar.high=50;bar.optimum=100;bar.value=part.condition;
-   bar.setAttribute('aria-label','Vida útil');node.append(bar);
-   if(part.condition<100&&!part.listing&&!orphan){
+   bar.setAttribute('aria-label','Vida útil');if(wears)node.append(bar);
+   if(wears&&part.condition<100&&!part.listing&&!orphan){
     const fix=action('Reparar · '+part.condition+'%',()=>repair(part,product),'repairPart');
     fix.classList.toggle('repairSoon',part.condition<=20);
     foot.append(fix);
-   }else foot.append(element('b','',part.condition+'%'));
+   }else foot.append(element('b','',wears?part.condition+'%':'Não desgasta'));
    foot.append(action(part.listing?'Anunciada':!part.condition?'Inativa':part.installed?'Retirar':'Instalar',
     part.listing||!part.condition||orphan?null:()=>toggle(part,product,model),part.installed?'':'lime'));
   }else{
