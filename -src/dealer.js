@@ -3,14 +3,14 @@
 const GearLineDealer=(()=>{
  const el=id=>document.getElementById(id);
  const facts={
-  gol:['Volkswagen','Gol Quadrado','1.8 aspirado','Dianteira',110],
-  peugeot206:['Peugeot','Peugeot 206','1.6 16V aspirado','Dianteira',105],
-  astra:['Chevrolet','Astra 2.0','2.0 aspirado','Dianteira',121],
-  chevette:['Chevrolet','Chevette SL','1.6 aspirado','Traseira',75],
-  lancer:['Mitsubishi','Lancer Evolution X','2.0 turbo de fábrica','Integral',295],
-  kadett:['Chevrolet','Kadett GSi','2.0 aspirado','Dianteira',121],
-  civic:['Honda','Civic','2.0 aspirado','Dianteira',155],
-  opala:['Chevrolet','Opala Cupê','4.1 seis cilindros','Traseira',171]
+  gol:['Volkswagen','Gol Quadrado','1.8 aspirado','Dianteira'],
+  peugeot206:['Peugeot','Peugeot 206','1.6 16V aspirado','Dianteira'],
+  astra:['Chevrolet','Astra 2.0','2.0 aspirado','Dianteira'],
+  chevette:['Chevrolet','Chevette SL','1.6 aspirado','Traseira'],
+  lancer:['Mitsubishi','Lancer Evolution X','2.0 turbo de fábrica','Integral'],
+  kadett:['Chevrolet','Kadett GSi','2.0 aspirado','Dianteira'],
+  civic:['Honda','Civic','2.0 aspirado','Dianteira'],
+  opala:['Chevrolet','Opala Cupê','4.1 seis cilindros','Traseira']
  };
  const width=640,height=260,ground=196;
  let picked=null,mirror=null;
@@ -62,7 +62,7 @@ const GearLineDealer=(()=>{
   if(!Object.hasOwn(facts,id))return;
   picked=id;
   for(const tile of document.querySelectorAll('.dealerTile'))tile.setAttribute('aria-pressed',String(tile.dataset.car===id));
-  const [brand,name,engine,traction,power]=facts[id],physics=GearLineRacePhysics.vehiclePhysics[id],time=stockTime(id);
+  const [brand,name,engine,traction]=facts[id],physics=GearLineRacePhysics.vehiclePhysics[id],power=physics.power,time=stockTime(id);
   el('dealerBrand').textContent=brand;
   el('dealerName').textContent=name;
   el('dealerFacts').textContent=engine+' · tração '+traction.toLowerCase();

@@ -196,19 +196,80 @@ const GearLineEngine = (() => {
   };
  }
 
- const cycles={gol:golCycle,peugeot206:peugeotCycle,kadett:kadettCycle,astra:astraCycle};
- // Swaps follow the installed engine, independently of the donor chassis.
- // Reuse the synthesized pressure shapes where the existing family matches.
+ // One voice per engine, from its own firing pulses. fire: strength of each
+ // cylinder in firing order. uneven: how much one cycle differs from the next.
+ // low and high: exhaust resonances in Hz and their gain in dB. thin: what the
+ // pipe takes from the bottom. dark: where the silencer closes. box: intake
+ // resonance at idle and its climb. bite: intake under load. hiss: turbo air.
+ const voicesOf={
+  // Big eight-valve four: hoarse and short of breath at the top.
+  ap:{fire:[1,.7,1.2,.84],uneven:.24,low:[96,9],high:[345,11],thin:40,dark:520,box:[340,120],bite:.14,air:.5,hiss:0,tail:7,level:.72},
+  // Small carburettor engine: thin, rattling, never even.
+  chevette:{fire:[1,.5,1.3,.62],uneven:.34,low:[190,8],high:[720,13],thin:130,dark:900,box:[560,90],bite:.1,air:.3,hiss:0,tail:11,level:.9},
+  // Sixteen valves: metallic, opens up as it climbs.
+  c20xe:{fire:[1,.93,1.05,.96],uneven:.1,low:[260,5],high:[1080,14],thin:170,dark:1700,box:[700,700],bite:.42,air:.75,hiss:0,tail:7,level:.75},
+  // The road Civic: quiet, smooth, a little nasal.
+  civic:{fire:[1,.98,1.02,.99],uneven:.05,low:[205,9],high:[560,10],thin:110,dark:760,box:[520,420],bite:.25,air:.35,hiss:0,tail:5,level:.5},
+  // High-revving: clean, hard and shrill.
+  k20:{fire:[1,.98,1.02,.99],uneven:.04,low:[420,7],high:[1750,15],thin:260,dark:2900,box:[980,1500],bite:.55,air:.8,hiss:0,tail:6,level:.8},
+  // Straight six, 4.1 litres: deep, lumpy, slow pulses.
+  opala:{fire:[1,.74,1.14,.8,1.2,.76],uneven:.24,low:[68,10],high:[205,8],thin:28,dark:300,box:[230,90],bite:.1,air:.3,hiss:0,tail:4,level:.58},
+  // Smooth turbo six.
+  '2jz':{fire:[1,.98,1.02,.97,1.01,.99],uneven:.05,low:[165,10],high:[640,9],thin:70,dark:820,box:[430,360],bite:.2,air:.3,hiss:1.5,tail:4.4,level:.48},
+  // Turbo four behind a big pipe: muffled thump below, turbine air above.
+  '4b11t':{fire:[1,.52,1.24,.66],uneven:.12,low:[74,13],high:[230,5],thin:30,dark:270,box:[210,90],bite:.07,air:.16,hiss:2.3,tail:5,level:.62}
+ };
+ function voiceCycle(spec){
+  const cylinders=spec.fire.length;
+  return (context,voices,output,gain,filter)=>{
+   const period=480,count=cylinders*32,buffer=context.createBuffer(2,period*count,48000);
+   const gas=buffer.getChannelData(0),flow=buffer.getChannelData(1);
+   let seed=spec.low[0]*7919;
+   const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/2147483648)-1;
+   for(let n=0;n<count;n++){
+    const start=n*period+Math.round(18*spec.uneven*rand()),amp=spec.fire[n%cylinders]*(1+spec.uneven*rand());
+    for(let j=0;j<period*2;j++){
+     const t=j/period,i=(start+j+gas.length)%gas.length,puff=(1-Math.exp(-50*t))*Math.exp(-spec.tail*t);
+     gas[i]+=amp*(puff*(1-4.8*t)+.2*Math.sin(8*t)*Math.exp(-3*t));
+     flow[i]+=amp*(.08+puff)*rand();
+    }
+   }
+   const source=context.createBufferSource(),split=context.createChannelSplitter(2);
+   source.buffer=buffer;source.loop=true;source.connect(split);voices.push(source);
+   const low=filter('peaking',spec.low[0],1.3),high=filter('peaking',spec.high[0],1.5),dark=filter('lowpass',spec.dark,.6);
+   const thin=filter('highpass',spec.thin,.7),mix=gain(spec.level);
+   low.gain.value=spec.low[1];high.gain.value=spec.high[1];
+   const exhaust=gain(0),intake=gain(0),breath=gain(0),turbine=gain(0);
+   split.connect(thin,0);thin.connect(low).connect(high).connect(dark).connect(exhaust).connect(mix).connect(output);
+   const box=filter('bandpass',spec.box[0],1.5),rush=filter('bandpass',spec.box[0]*1.8,.8),hiss=filter('bandpass',2600,.9);
+   split.connect(box,0);box.connect(intake).connect(mix);
+   split.connect(rush,1);rush.connect(breath).connect(mix);
+   split.connect(hiss,1);hiss.connect(turbine).connect(mix);
+   return (now,firing,attack,load,rev,idle,sport,boost=0)=>{
+    source.playbackRate.setTargetAtTime(firing/100,now,attack);
+    dark.frequency.setTargetAtTime(spec.dark*(.8+.45*rev+.35*load+(sport?.3:0)),now,.045);
+    exhaust.gain.setTargetAtTime(.27+.13*idle+.3*load+.07*rev+(sport?.12:0),now,.038);
+    box.frequency.setTargetAtTime(spec.box[0]+spec.box[1]*rev,now,.05);
+    rush.frequency.setTargetAtTime(1.8*(spec.box[0]+spec.box[1]*rev),now,.05);
+    intake.gain.setTargetAtTime(.04+load*spec.bite*(.5+rev),now,.024);
+    breath.gain.setTargetAtTime(spec.air*(.12+.15*rev+load*(.4+.9*rev)),now,.03);
+    turbine.gain.setTargetAtTime(spec.hiss*boost*(.5+.8*rev),now,.07);
+   };
+  };
+ }
+ const cycles={gol:golCycle,peugeot206:peugeotCycle,kadett:kadettCycle,astra:astraCycle,
+  chevette:voiceCycle(voicesOf.chevette),opala:voiceCycle(voicesOf.opala),lancer:voiceCycle(voicesOf['4b11t']),civic:voiceCycle(voicesOf.civic)};
+ // Swaps follow the installed engine, whatever car it sits in.
  const swaps={
-  ap:{...tones.gol,cycle:golCycle},
+  ap:{body:1,edge:.72,idle:15,tube:162,cycle:voiceCycle(voicesOf.ap)},
   tu5:{...tones.peugeot206,cycle:peugeotCycle},
-  c20ne:{...tones.astra,cycle:astraCycle},
-  chevette:{body:1.13,edge:.58,idle:24,tube:128,decay:.46,notch:.59,air:890,wobble:4.7},
-  c20xe:{body:.92,edge:1.13,idle:11,tube:198,decay:.22,notch:.58,air:1820},
-  k20:{body:.75,edge:.89,idle:6,tube:269,decay:.19,notch:.09,air:2350},
-  opala:tones.opala,
-  '2jz':{body:.95,edge:.63,idle:4,tube:165,decay:.40,notch:.14,air:1120,cylinders:6,spool:470},
-  '4b11t':{body:.78,edge:1.03,idle:8,tube:229,decay:.31,notch:.74,air:1640,spool:695}
+  c20ne:{...tones.kadett,cycle:kadettCycle},
+  chevette:{body:1.13,edge:.58,idle:24,tube:128,decay:.46,notch:.59,air:890,wobble:4.7,cycle:cycles.chevette},
+  c20xe:{body:.92,edge:1.13,idle:11,tube:198,decay:.22,notch:.58,air:1820,cycle:voiceCycle(voicesOf.c20xe)},
+  k20:{body:.75,edge:.89,idle:6,tube:269,decay:.19,notch:.09,air:2350,cycle:voiceCycle(voicesOf.k20)},
+  opala:{...tones.opala,cycle:cycles.opala},
+  '2jz':{body:.95,edge:.63,idle:4,tube:165,decay:.40,notch:.14,air:1120,cylinders:6,spool:470,cycle:voiceCycle(voicesOf['2jz'])},
+  '4b11t':{body:.78,edge:1.03,idle:8,tube:229,decay:.31,notch:.74,air:1640,spool:695,cycle:cycles.lancer}
  };
  function create(context,model,output,fxOutput){
   const swap=Object.hasOwn(swaps,model.motor)?swaps[model.motor]:null;
@@ -271,7 +332,7 @@ const GearLineEngine = (() => {
   if(model.turboAvailable||model.factoryTurbo){
    const whistle=oscillator('sine'),whistleGain=gain(0);
    whistle.connect(whistleGain).connect(fxOutput);
-   turbo={whistle,whistleGain,volume:model.factoryTurbo?.012:.025};
+   turbo={whistle,whistleGain,volume:.025};
   }
   for(const voice of voices)voice.start();
   let previousGear=null,previousBoost=0,shiftUntil=0,limitStart=null;
@@ -305,11 +366,11 @@ const GearLineEngine = (() => {
    block.frequency.setTargetAtTime(crank,now,attack);
    intake.frequency.setTargetAtTime(firing,now,attack);
    wobbleGain.gain.setTargetAtTime(tone.idle*idleStrength*.10,now,.11);
-   cycle?.(now,firing,attack,load,rev,idleStrength,sport);
+   cycle?.(now,firing,attack,load,rev,idleStrength,sport,boost);
    exhaustGain.gain.setTargetAtTime(cycle ? .035 : (.21+.23*load+.12*rev+(sport?.09:0))*tone.body,now,.045);
    const growl=swap===swaps['4b11t']?load*(.12+.075*rev):0;
    blockGain.gain.setTargetAtTime(.065+.07*idleStrength+.035*load+growl,now,.05);
-   intakeGain.gain.setTargetAtTime(cycle ? .009+.018*load : (.025+load*(.105+rev*.09))*tone.edge+.26*lift,now,.05);
+   intakeGain.gain.setTargetAtTime(cycle ? .009+.018*load+.16*lift : (.025+load*(.105+rev*.09))*tone.edge,now,.05);
    grit?.gain.gain.setTargetAtTime(.015+load*(.058+.05*rev),now,.055);
    cutoff.frequency.setTargetAtTime(660+rev*1350+load*1900+(sport?560:0)+1800*lift,now,.083);
    pipe.gain.setTargetAtTime(sport?7:3.8,now,.13);

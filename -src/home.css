@@ -77,6 +77,8 @@ body:has(#home:not(.hidden)) .wrap{margin:0;padding:0;max-width:none}
 #home #homeRaceMenu{height:max(calc(91 * var(--u)),50px);min-height:0;color:#0a0d06;text-shadow:none;border:1px solid #efffae;background:linear-gradient(176deg,#d6ff3d,#bdfb0a 48%,#a5e800);box-shadow:0 0 calc(34 * var(--u)) #b6f50073,0 10px 26px #000a,inset 0 2px 0 #ffffff85}
 #home #homeRaceMenu>span{font-weight:900;font-size:max(calc(50 * var(--u)),27px)}
 #home #bayFree{height:max(calc(78 * var(--u)),44px);min-height:0;border:max(calc(2.5 * var(--u)),1.5px) solid var(--acid);background:linear-gradient(172deg,#20272ceb,#080b0ef2);box-shadow:0 8px 22px #0009,inset 0 1px 0 #ffffff24}
+#home #bayDealer{height:max(calc(62 * var(--u)),40px);min-height:0;border:1px solid #aab4ba80;background:linear-gradient(172deg,#20272ceb,#080b0ef2);box-shadow:0 8px 22px #0009,inset 0 1px 0 #ffffff24}
+#home #bayDealer>span{font-size:max(calc(28 * var(--u)),16px)}
 
 /* Dock */
 #home .bayNav{position:absolute;z-index:1;left:max(calc(75 * var(--u)),env(safe-area-inset-left));right:max(calc(75 * var(--u)),env(safe-area-inset-right));bottom:0;height:calc(var(--dock) + env(safe-area-inset-bottom));padding:0 calc(6 * var(--u)) env(safe-area-inset-bottom);display:flex;border:1px solid #a9b4ba73;border-bottom:0;border-radius:max(calc(20 * var(--u)),14px) max(calc(20 * var(--u)),14px) 0 0;background:linear-gradient(176deg,#454c5273,#14191dc2 42%,#090c0fe8);-webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px);box-shadow:inset 0 1px 0 #ffffff38,0 -8px 30px #0006}
@@ -116,6 +118,8 @@ body:has(#home:not(.hidden)) .wrap{margin:0;padding:0;max-width:none}
  #home .bayActions{top:auto;bottom:calc(var(--dock) + env(safe-area-inset-bottom) + 5dvh);right:calc(34 * var(--u));left:calc(34 * var(--u));width:auto;gap:14px}
  #home #homeRaceMenu{height:68px}
  #home #homeRaceMenu>span{font-size:36px}
+ #home #bayDealer{height:48px}
+ #home #bayDealer>span{font-size:21px}
  #home #bayFree{height:56px}
  #home #bayFree>span{font-size:25px}
  #home .bayNav{left:0;right:0;padding-inline:2px;border-inline:0}

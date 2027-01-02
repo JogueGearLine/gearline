@@ -118,10 +118,9 @@ body:has(#driving[data-mode=race]:not(.hidden)) .top small {
   text-transform: none;
 }
 
-#driving[data-mode=race] .hud .chip {
-  font: 600 12px/1.2 var(--race-hud-body);
-  letter-spacing: normal;
-  text-transform: none;
+/* The title line already says the track and who is racing. */
+#driving[data-mode=race] .hud {
+  display: none;
 }
 
 #driving[data-mode=race] :is(.hero .row button, .music-driving summary, .pedal, .shift button, #nitrobtn) {
@@ -192,32 +191,8 @@ body:has(#driving[data-mode=race]:not(.hidden)) .top small {
     }
   }
 
-  #driving:is([data-mode=race],[data-free-online]) #fullscreenGame {
-    display: inline-grid;
-    place-items: center;
-    margin-inline-start: auto;
-    font-size: 0;
-  }
 
-  #driving:is([data-mode=race],[data-free-online]) #fullscreenGame::before {
-    content: '';
-    width: 16px;
-    height: 16px;
-    background:
-      linear-gradient(var(--race-hud-text), var(--race-hud-text)) top left / 6px 2px,
-      linear-gradient(var(--race-hud-text), var(--race-hud-text)) top right / 6px 2px,
-      linear-gradient(var(--race-hud-text), var(--race-hud-text)) bottom left / 6px 2px,
-      linear-gradient(var(--race-hud-text), var(--race-hud-text)) bottom right / 6px 2px,
-      linear-gradient(var(--race-hud-text), var(--race-hud-text)) top left / 2px 6px,
-      linear-gradient(var(--race-hud-text), var(--race-hud-text)) top right / 2px 6px,
-      linear-gradient(var(--race-hud-text), var(--race-hud-text)) bottom left / 2px 6px,
-      linear-gradient(var(--race-hud-text), var(--race-hud-text)) bottom right / 2px 6px;
-    background-repeat: no-repeat;
-  }
 
-  #driving:is([data-mode=race],[data-free-online]) #pause {
-    display: none;
-  }
 
   #driving:is([data-mode=race],[data-free-online]) .hero .row button:active {
     background: var(--race-hud-hover);
@@ -592,7 +567,6 @@ body:has(#driving[data-mode=race]:not(.hidden)) .top small {
   }
   #driving[data-free-online] .side #nitrobtn[aria-disabled=true] {display:none}
   #driving[data-free-online] .hero .row button { text-transform:none; font-size:12px; }
-  #driving[data-free-online] .hero .row #fullscreenGame {font-size:0}
   #driving[data-free-online] .hud {
     left:auto;
     right:calc(var(--race-hud-right) + 51px);

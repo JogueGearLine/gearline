@@ -32,8 +32,7 @@ const GearLineSettings=(()=>{
   shiftDown:{label:'Reduzir marcha',keys:['q',''],game:['q','q']},
   nitro:{label:'Nitro',keys:['n',''],game:['n','n']},
   left:{label:'Faixa de cima',keys:['a','arrowleft'],game:['a','arrowleft']},
-  right:{label:'Faixa de baixo',keys:['d','arrowright'],game:['d','arrowright']},
-  pause:{label:'Pausar',keys:['escape',''],game:['escape','escape']}
+  right:{label:'Faixa de baixo',keys:['d','arrowright'],game:['d','arrowright']}
  };
  const keyNames={arrowup:'↑',arrowdown:'↓',arrowleft:'←',arrowright:'→',escape:'Esc',' ':'Espaço',
   control:'Ctrl',enter:'Enter',backspace:'Backspace',tab:'Tab',shift:'Shift',alt:'Alt','':'—'};
@@ -142,15 +141,9 @@ const GearLineSettings=(()=>{
    if(custom)node.textContent=text;else node.innerHTML=originals.get(node);
   };
   for(const [id,name,text] of keyLabels)put(byId(id)?.querySelector('.desktop-control'),text(both(name)));
-  // #pauseHelp is toggled by the race code. Keep the element and edit around it.
-  const pause=help?.querySelector('#pauseHelp');
-  if(!pause)return;
-  const before=pause.previousSibling;
-  if(!originals.has(before))originals.set(before,before.textContent);
-  before.textContent=custom?'Engate a 1ª com '+both('shiftUp')+' antes de sair. TECLADO: '+both('throttle')+' acelerar · '+both('brake')
+  put(help,'Engate a 1ª com '+both('shiftUp')+' antes de sair. TECLADO: '+both('throttle')+' acelerar · '+both('brake')
    +' frear · '+both('shiftDown')+' e '+both('shiftUp')+' marchas · segure '+both('nitro')+' com o acelerador para usar nitro · '
-   +both('left')+' e '+both('right')+' direção no modo livre.':originals.get(before);
-  put(pause,' '+both('pause')+' para pausar.');
+   +both('left')+' e '+both('right')+' direção no modo livre.');
  }
 
  const keyTable=byId('keyBindings');
@@ -308,8 +301,7 @@ const GearLineSettings=(()=>{
    if(event.repeat||['dead','unidentified','process','meta','os','capslock'].includes(pressed))return;
    const {name,slot,button}=capture;
    capture=null;
-   // Escape can only be captured by the pause action. Elsewhere it cancels.
-   if(pressed==='escape'&&name!=='pause')say('Troca cancelada.');
+   if(pressed==='escape')say('Troca cancelada.');
    else bind(name,slot,pressed==='delete'?'':pressed);
    save();button.focus();
    return;

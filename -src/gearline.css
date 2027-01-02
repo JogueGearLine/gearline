@@ -38,7 +38,7 @@ body:has(#home:not(.hidden)){
 .gameview{align-self:start;min-height:0;aspect-ratio:5/3}.gameview canvas{width:100%;height:100%;min-height:0;display:block}.steering{display:flex;gap:8px;margin:10px 0}.steering button{flex:1;min-height:48px;touch-action:none}.pedal{touch-action:none;user-select:none}@media(max-width:800px){.gameview{min-height:0}.gameview canvas{min-height:0}.side{padding:12px}.pedals{margin:8px 0}.wrap{padding:12px}.hero h1{font-size:32px}.game{gap:8px}.top{position:static}.help{margin-top:6px}} .brand-home{border:0;background:transparent;color:inherit;padding:0;text-align:left}
 .brand-home:disabled{cursor:default}
 .brand-home:focus-visible{outline:2px solid var(--lime);outline-offset:4px;border-radius:2px}
-#fullscreenGame,.mobile-display-status{display:none}
+.mobile-display-status{display:none}
 @media (max-width:800px), (pointer:coarse) and (max-height:600px){
  .top{gap:10px}
  .topright,#topuser,.pilot>div:nth-child(2){min-width:0;overflow-wrap:anywhere}
@@ -49,7 +49,6 @@ body:has(#home:not(.hidden)){
  .money{margin-left:auto}
  #driving .hero{margin-bottom:8px}
  #driving .hero h1{font-size:26px;margin:4px 0 8px}
- #fullscreenGame{display:inline-block}
  .mobile-display-status:not(:empty){display:block;margin:4px 0;color:var(--muted);font-size:12px}
  #driving .side>.eyebrow,#driving .speed+.muted,#driving .help{display:none}
  #driving .telemetry{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:4px 10px}
@@ -70,7 +69,6 @@ body:has(#home:not(.hidden)){
  #driving .hud,#driving .hero>div:first-child{display:none}
  #driving .hero .row{position:absolute;z-index:3;top:max(6px,env(safe-area-inset-top));left:max(8px,env(safe-area-inset-left));right:max(8px,env(safe-area-inset-right));justify-content:space-between;pointer-events:none}
  #driving .hero .row button{pointer-events:auto;padding:8px}
- #driving #fullscreenGame{margin-left:auto}
  #driving .side{pointer-events:none;background:none;border:0;box-shadow:none;padding:0}
  #driving .side button{pointer-events:auto;touch-action:none;user-select:none}
  #driving .telemetry{position:absolute;top:max(6px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:clamp(120px,26vw,234px);padding:5px 8px;background:#07101ae8;border:1px solid var(--line);border-radius:9px;gap:3px 5px}
@@ -135,6 +133,8 @@ body:has(#home:not(.hidden)){
 .music-panel label{margin-top:10px;font-size:12px}
 .music-panel input{min-width:0;width:100%;accent-color:var(--lime)}
 .music-driving{pointer-events:auto}
+/* Upright phones keep the button on the left edge, so the panel opens to the right. */
+@media(orientation:portrait) and (max-width:800px){#driving .music-driving .music-panel{right:auto;left:0}}
 .audio-controls label{display:grid;grid-template-columns:46px minmax(0,1fr) 35px;margin:0;min-height:28px}
 .audio-controls output{text-align:right;font-variant-numeric:tabular-nums}
 .audio-controls .audio-mute{display:flex;min-height:30px;margin-top:4px}
@@ -143,7 +143,7 @@ body:has(#home:not(.hidden)){
 @media(max-width:420px){header.top:has(.music-player[open]) .music-panel{position:fixed;top:66px;right:4vw}}
 @media(orientation:landscape) and (pointer:coarse){
 
- .music-driving .music-panel{right:auto;left:0;max-height:calc(100dvh - 68px - env(safe-area-inset-top));overflow-y:auto}
+ .music-driving .music-panel{max-height:calc(100dvh - 68px - env(safe-area-inset-top));overflow-y:auto}
 }
 
 #raceChoice .tile h3{margin-top:0}
@@ -228,7 +228,7 @@ body:has(#home:not(.hidden)){
  #driving .racemsg{font-size:16px;top:52px;max-width:40vw;white-space:nowrap}
 }
 @media (orientation:portrait) and (pointer:coarse){
- #driving::before{content:'Gire o celular para jogar na horizontal. Use Tela cheia para ampliar a pista.';display:block;padding:12px;margin-bottom:10px;border:1px solid #c5f36b66;border-radius:8px;background:#152519;color:#e6fac2;font-size:13px}
+ #driving::before{content:'Gire o celular para jogar na horizontal.';display:block;padding:12px;margin-bottom:10px;border:1px solid #c5f36b66;border-radius:8px;background:#152519;color:#e6fac2;font-size:13px}
 }
 
 /* Início compacto no celular e marchas junto à direção. */

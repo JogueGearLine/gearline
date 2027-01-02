@@ -65,7 +65,7 @@ const GearLineParts=(()=>{
   const equipped=()=>data.parts.find(p=>p.vehicle===id&&p.installed&&p.key===product.key);
   const current=equipped(),hp=power(),free=accounts?.unlimitedCash===true;
   const previous=GearParts.catalog(model).find(p=>current&&GearParts.matches(p,current));
-  const q=GearParts.quote(product,current,model,tuning.turboPower,hp,cash,free);
+  const q=GearParts.quote(product,cash,powerWith(product),free);
   const confirm=action('Comprar',q.affordable?async()=>{
    checkout.close();
    if(profile!==data||id!==data.vehicleId||cash!==data.cash||current!==equipped()||hp!==power()||free!==(accounts?.unlimitedCash===true))
@@ -114,14 +114,15 @@ const GearLineParts=(()=>{
   checkout.showModal();
  }
  function stats(product,model){
-  const hp=product.key==='turboLevel'?tuning.turboPower[product.level]-(model.factoryTurbo?tuning.turboPower[1]:0):
-   product.key==='engineLevel'?[0,25,45,70][product.level]:product.key==='exhaust'?10:0;
   if(product.motor){
    const profile=GearLineRacePhysics.motorProfiles[product.motor];
    const cut=Math.round(audioRevLimit(profile,activeSetup().upgrades));
-   return '+'+hp+' cv · Pico de torque a '+profile.torquePeak.toLocaleString('pt-BR')+' rpm · Corte a '+cut.toLocaleString('pt-BR')+' rpm';
+   return profile.power+' cv de fábrica'+(profile.turbo?' com turbo':'')+' · Corte a '+cut.toLocaleString('pt-BR')+' rpm';
   }
-  if(hp)return '+'+hp+' cv sobre o original';
+  if(product.key==='turboLevel'||product.key==='exhaust'){
+   const hp=powerWith(product)-powerWith(product,false);
+   return hp>0?'+'+hp+' cv com o motor atual':'O motor atual já tem turbo igual';
+  }
   return {transmissionLevel:'Trocas mais rápidas',nitroLevel:'Potência extra na arrancada',lowered:'Regulagem de altura',backfire:'Chama e som no escape',tireLevel:'Mais aderência na saída'}[product.key];
  }
  function artOf(product){

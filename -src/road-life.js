@@ -63,7 +63,7 @@ const GearLineRoadLife=(()=>{
   drive.lowered=Boolean(activeSetup().upgrades.lowered);
   drive.steer=mode==='free'?lateral/105:0;
   drive.hook=launchFx?.power?GearLineLaunch.character(launchFx).hook:undefined;
-  poses.player=actor(car,model,cx,groundY,carWidth,dt,null,data?.[model.colorKey]??0,!paused&&drive.brake);
+  poses.player=actor(car,model,cx,groundY,carWidth,dt,null,data?.[model.colorKey]??0,drive.brake);
   poses.rival=null;
   if(rival){
    const size=carWidth*rivalCarScale;

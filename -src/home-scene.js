@@ -14,8 +14,28 @@ const GearLineHomeScene=(()=>{
   ctx.imageSmoothingQuality='high';
   return ctx;
  }
- // Warm tube behind the car on the left, cold tube and street on the right.
- // Overlay keeps black trim black, then the car's own alpha trims the spill.
+ // The lamps hang above the car, so they only catch edges that face up. A flat
+ // tint over whole panels would make dark paint look pasted on the scene.
+ function edge(canvas){
+  const rim=surface('rim',canvas),car=buffers.get('car'),unit=canvas.width/width;
+  rim.setTransform(1,0,0,1,0,0);
+  // Repeating the car closes the glass, leaving one solid outline.
+  for(let i=0;i<5;i++)rim.drawImage(car,0,0);
+  const solid=surface('solid',canvas);
+  solid.setTransform(1,0,0,1,0,0);
+  solid.drawImage(buffers.get('rim'),0,0);
+  rim.globalCompositeOperation='destination-out';
+  // Three steps down: bright at the outline, gone within about two units.
+  for(const [step,cut] of [[.5,.6],[1.1,.6],[2,1]])
+   {rim.globalAlpha=cut;rim.drawImage(buffers.get('solid'),0,step*unit)}
+  rim.globalAlpha=1;
+  rim.setTransform(unit,0,0,canvas.height/height,0,0);
+  rim.globalCompositeOperation='source-in';
+  const lamps=rim.createLinearGradient(0,0,width,0);
+  for(const [at,color] of [[0,'#d9a06a59'],[.35,'#ffc48cb3'],[.62,'#e9c7a680'],[.86,'#a9c6d080'],[1,'#9cc4d266']])lamps.addColorStop(at,color);
+  rim.fillStyle=lamps;rim.fillRect(0,0,width,height);
+  return buffers.get('rim');
+ }
  function light(ctx,canvas){
   const lit=surface('lit',canvas);
   lit.save();
@@ -28,14 +48,13 @@ const GearLineHomeScene=(()=>{
    lit.fillStyle=gradient;
    lit.fillRect(0,0,width,height);
   };
-  const cold=()=>lit.createLinearGradient(width,40,206,80),rear=()=>lit.createLinearGradient(0,100,52,82);
-  fill('multiply',lit.createLinearGradient(0,48,0,ground),[0,'#fff'],[.5,'#e3e6ec'],[1,'#767c88']);
-  fill('overlay',lit.createRadialGradient(112,38,4,112,46,96),[0,'#ffb46a73'],[1,'#ff9a4a00']);
-  fill('overlay',cold(),[0,'#35e2ffd9'],[.45,'#35c8ff59'],[1,'#35c8ff00']);
-  fill('overlay',rear(),[0,'#2fe0ffc4'],[1,'#2fc8ff00']);
-  fill('screen',cold(),[0,'#0b6f8a8c'],[.4,'#0b5f8a26'],[1,'#0b5f8a00']);
-  fill('screen',rear(),[0,'#0b6f8a66'],[1,'#0b5f8a00']);
+  fill('multiply',lit.createLinearGradient(0,48,0,ground),[0,'#fff'],[.5,'#e6e2de'],[1,'#7d7873']);
+  fill('overlay',lit.createRadialGradient(112,38,4,112,46,120),[0,'#ffb46a73'],[1,'#ff9a4a00']);
+  // The cold tube is far behind the nose: a hint of it, never a blue panel.
+  fill('soft-light',lit.createLinearGradient(width,40,230,80),[0,'#8fd0e04d'],[1,'#8fd0e000']);
   lit.setTransform(1,0,0,1,0,0);
+  lit.globalCompositeOperation='screen';
+  lit.drawImage(edge(canvas),0,0);
   lit.globalCompositeOperation='destination-in';
   lit.drawImage(buffers.get('car'),0,0);
   ctx.setTransform(1,0,0,1,0,0);

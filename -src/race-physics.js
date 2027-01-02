@@ -322,33 +322,56 @@ const GearLineRacePhysics=(function buildPhysics(){
 // Optional engine-swap capability. Keep the stock simulation's fingerprint
 // independent so two legacy garages can still race on a stock-only host.
 (function addMotorProfiles(physics){
- // Game calibrations, not factory specs. Each price class keeps a similar
- // 402 m pace while trading low-end acceleration for usable rev range.
+ // Factory figures in cv: what each car and each engine really makes. Sources
+ // and the year of each figure are in CHANGELOG (Beta 44). Top speed of a swap
+ // follows the cube root of the power, as air drag does. torquePeak is the centre
+ // of the simulated curve, a little below the brochure figure on 16V engines,
+ // whose real torque stays flat for much longer.
+ const carPower={gol:99,peugeot206:110,astra:121,chevette:73,lancer:295,kadett:121,civic:155,opala:171};
+ for(const [id,power] of Object.entries(carPower))physics.vehiclePhysics[id].power=power;
  const motorProfiles={
-  ap:      {level:1,torquePeak:4000,maxRpm:6700,forceScale:1.01},
-  tu5:     {level:1,torquePeak:4400,maxRpm:7100,forceScale:.98},
-  chevette:{level:1,torquePeak:3700,maxRpm:6400,forceScale:1.04},
-  c20ne:   {level:2,torquePeak:3850,maxRpm:6500,forceScale:1.035},
-  c20xe:   {level:2,torquePeak:4450,maxRpm:7250,forceScale:.985},
-  k20:     {level:2,torquePeak:4900,maxRpm:8100,forceScale:.974},
-  opala:   {level:2,torquePeak:3200,maxRpm:6200,forceScale:1.18},
-  '2jz':   {level:3,torquePeak:4250,maxRpm:7400,forceScale:.99},
-  '4b11t': {level:3,torquePeak:3950,maxRpm:7600,forceScale:1.01}
+  ap:      {level:1,power:120,torquePeak:3600,maxRpm:6500},
+  tu5:     {level:1,power:110,torquePeak:4300,maxRpm:6800},
+  chevette:{level:1,power:73, torquePeak:3400,maxRpm:6200},
+  c20ne:   {level:2,power:121,torquePeak:3900,maxRpm:6400},
+  c20xe:   {level:2,power:150,torquePeak:4400,maxRpm:7000},
+  k20:     {level:2,power:192,torquePeak:4900,maxRpm:8300},
+  opala:   {level:2,power:171,torquePeak:2800,maxRpm:5600},
+  '2jz':   {level:3,power:324,torquePeak:4000,maxRpm:7000,turbo:true},
+  '4b11t': {level:3,power:295,torquePeak:3900,maxRpm:7500,turbo:true}
  };
  for(const profile of Object.values(motorProfiles))Object.freeze(profile);
  physics.motorProfiles=Object.freeze(motorProfiles);
+ const {tuning,turboLevelOf,stageLevel}=physics;
+ const boosted=turbo=>turbo?1+tuning.turboBoost[1]:1;
+ // Best power the torque curve of advanceCar reaches, per unit of driveForce.
+ function peak(model,turbo){
+  let best=0;
+  for(let rpm=2000;rpm<=model.maxRpm;rpm+=50)best=Math.max(best,rpm*Math.max(.35,1-Math.abs(rpm-model.torquePeak)/6500));
+  return best*boosted(turbo);
+ }
  const bases=new WeakMap();
  physics.withMotor=function withMotor(model,motor,level){
   const base=bases.get(model)??model;
   if(typeof motor!=='string'||!Object.hasOwn(motorProfiles,motor))return base;
   const profile=motorProfiles[motor];
   if(level!==undefined&&level!==profile.level)return base;
-  // The gearbox and turbo remain separate from the long block. Replacing
-  // a previously equipped motor must never multiply its force bonus twice.
-  const equipped={...base,motor,torquePeak:profile.torquePeak,maxRpm:profile.maxRpm,
-   driveForce:base.driveForce*profile.forceScale};
+  const gain=profile.power/base.power,turbo=profile.turbo===true;
+  // advanceCar still adds the old bonus of the engine level, and the first turbo
+  // stage of a factory turbo. Take both out: the engine already counts them.
+  const capOf=on=>on?tuning.turboCap[1]:0;
+  const equipped={...base,motor,power:profile.power,torquePeak:profile.torquePeak,maxRpm:profile.maxRpm,tuneGain:0,
+   factoryTurbo:turbo,turboAvailable:true,
+   driveForce:base.driveForce*gain*peak(base,base.factoryTurbo)/peak(profile,turbo)/(1+tuning.driveGain[profile.level]),
+   speedCap:(base.speedCap+capOf(base.factoryTurbo))*Math.cbrt(gain)-capOf(turbo)-tuning.engineCap[profile.level]};
   bases.set(equipped,base);
   return equipped;
+ };
+ // Power with everything fitted, in step with what the simulation pushes.
+ physics.enginePower=function enginePower(model,upgrades={}){
+  const level=model.motor?0:stageLevel(upgrades,'engineLevel','tune',3);
+  return Math.round(model.power*(1+tuning.driveGain[level])*(1+tuning.turboBoost[turboLevelOf(upgrades,model)])/boosted(model.factoryTurbo)
+   *(upgrades.exhaust===true?1.06:1));
  };
  let fingerprint=2166136261;
  const source=addMotorProfiles.toString().replace(/\r\n?/g,'\n');

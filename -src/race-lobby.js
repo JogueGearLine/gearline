@@ -373,7 +373,7 @@ const GearLineRaceLobby=(()=>{
  }
 
  return {
-  arm,observe,
+  arm,observe,explain:errorMessage,
   targets(){return [...armed];},
   joining(){return !!session?.connecting;},
   target(){return automaticId;},

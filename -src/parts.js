@@ -37,15 +37,17 @@
  }
  function catalog(model){
   if(!model||!Object.hasOwn(physics.vehiclePrices,model.id))throw Error('Modelo desconhecido.');
+  // The shop sells for the car, not for the engine fitted now. The server charges the same way.
+  const {factoryTurbo,turboAvailable}=model.motor?physics.vehiclePhysics[model.id]:model;
   const prices=physics.vehiclePrices[model.id];
   const result=[];
   for(const [key,kind,group] of stages){
    const turbo=kind==='turbo';
-   if(turbo&&!model.factoryTurbo&&!model.turboAvailable)continue;
+   if(turbo&&!factoryTurbo&&!turboAvailable)continue;
    // A single level replaces an entire chain of older upgrades.
    let price=0;
    for(let level=1;level<prices[kind].length;level++){
-    if(turbo&&model.factoryTurbo&&level===1)continue;
+    if(turbo&&factoryTurbo&&level===1)continue;
     price+=prices[kind][level];
     if(kind==='engine'){
      for(const [motor,origin,name,code] of motors[level])result.push({key,level,label:'Motor '+name,
@@ -244,16 +246,11 @@
   part.condition=100;
   return part;
  }
- // Compare against the equipped part, including a factory turbo already in base power.
- function quote(product,current,model,turboPower,hp,cash,free=false){
-  const gain=p=>{
-   if(!p)return 0;
-   if(p.key==='engineLevel')return [0,25,45,70][p.level];
-   if(p.key==='turboLevel')return Math.max(0,turboPower[p.level]-(model.factoryTurbo?turboPower[1]:0));
-   return p.key==='exhaust'?10:0;
-  };
+ // The power after the change comes from the simulation (enginePower), so the
+ // shop never promises more than the track gives.
+ function quote(product,cash,after,free=false){
   const balance=cash-(free===true?0:product.price);
-  return {balance,affordable:Number.isSafeInteger(balance)&&balance>=0,after:hp+gain(product)-gain(current)};
+  return {balance,affordable:Number.isSafeInteger(balance)&&balance>=0,after};
  }
  const api={quote,catalog,matches,fits,forCar,motorName,init,restore,buy,fit,wear,repairCost,repair};
  if(typeof module==='object'&&module.exports)module.exports=api;
