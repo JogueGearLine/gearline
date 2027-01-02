@@ -33,11 +33,9 @@
  #driving .telemetry .rpm-labels span:is(:first-child,#rpmmax){display:none}
  #driving .telemetry #nitrostatus{grid-area:3/3;margin:0;font:600 11px/1.2 var(--race-hud-body);white-space:nowrap}
  #driving:has(#nitrobtn[aria-disabled=true]) #nitrostatus{display:none}
- #driving .side .racemsg{position:absolute;top:176px;left:50%;min-height:0;margin:0;padding:5px 16px;transform:translateX(-50%);border-radius:8px;background:#070d14d9;font:italic 800 21px/1.15 var(--race-hud-figures);white-space:nowrap}
+ #driving .side .racemsg{position:absolute;top:136px;left:50%;min-height:0;margin:0;padding:5px 16px;transform:translateX(-50%);border-radius:8px;background:#070d14d9;font:italic 800 21px/1.15 var(--race-hud-figures);white-space:nowrap}
  #driving .side .racemsg:empty{display:none}
 
- /* Progress bar below the instruments */
- #driving .gameview .race-map{top:136px;right:auto;bottom:auto;left:50%;width:min(34vw,430px);height:28px;transform:translateX(-50%);border:1px solid #ffffff26;border-radius:8px;background:#070d14d9}
  #driving .hud{top:136px;left:22px;right:auto;max-width:30vw;padding:0;gap:6px;flex-wrap:wrap}
  #driving .hud .chip{padding:7px 11px;border:1px solid #ffffff24;border-radius:8px;background:#070d14bf;font:600 12px/1.2 var(--race-hud-body);letter-spacing:0;text-transform:none}
 

@@ -182,16 +182,34 @@ const GearLineRacePhysics=(function buildPhysics(){
   return boost+(target-boost)*Math.min(1,dt*attack);
  }
 
- function advanceCountdown(driver,model,upgrades,throttle,dt){
+ // Launch clutch, optional. Held at a standstill in first, the engine revs free
+ // and the car waits. Letting it go grades the engine speed: inside the window
+ // the tyres bite at once and the car leaves a little quicker than with the
+ // automatic clutch. Below it the engine bogs, above it the tyres spin.
+ const launchClutch={window:.09,spread:.45,loss:.5,bonus:1.07,seconds:.9,rise:4200,fall:2800};
+ // More grip and more revs to spare ask for a higher launch.
+ function launchIdeal(upgrades,model){
+  return Math.round(revLimitOf(upgrades,model)*(.52+.03*stageLevel(upgrades,'tireLevel','tires',3))/50)*50;
+ }
+ function dropClutch(driver,upgrades,model){
+  const error=driver.rpm/launchIdeal(upgrades,model)-1,miss=Math.min(1,Math.max(0,Math.abs(error)-launchClutch.window)/launchClutch.spread);
+  driver.launchMiss=miss?Math.sign(error)*miss:0;
+  driver.clutch=.6*(1-miss);
+  driver.grab=miss?1-launchClutch.loss*miss:launchClutch.bonus;
+  driver.grabTime=launchClutch.seconds;
+ }
+
+ function advanceCountdown(driver,model,upgrades,throttle,dt,clutch=false){
+  driver.clutchIn=clutch&&driver.gear===1;
   // The two-step holds the engine at the launch speed while the lights run.
   const {launch}=ecuOf(upgrades),limit=revLimitOf(upgrades,model);
   const revLimit=launch?Math.min(launch,limit):limit;
-  const revving=driver.gear===0&&throttle;
+  const revving=(driver.gear===0||driver.clutchIn)&&throttle;
   updateEngineSpeed(driver,revLimit,revving?revLimit:900,0,revving,false,dt);
  }
 
  function updateEngineSpeed(driver,revLimit,target,coupled,accel,brake,dt){
-  const inGear=driver.gear>0;
+  const inGear=driver.gear>0&&!driver.clutchIn;
   // Keep the limiter on the same fixed clock as torque, including in neutral.
   // In neutral the clock wraps to zero every 160 ms while the pedal is
   // still held. Keep hysteresis through that tick to avoid a false release.
@@ -205,10 +223,14 @@ const GearLineRacePhysics=(function buildPhysics(){
   if(driver.limiterActive){
    const dip=1-Math.abs(.08-phase)/.08;
    driver.rpm=revLimit-(inGear?180:320)*dip;
-  }else driver.rpm+=(Math.min(revLimit,target)-driver.rpm)*Math.min(1,dt*9);
+  // With the clutch in, the needle climbs slowly enough for a foot to hold it.
+  }else{
+   const gap=Math.min(revLimit,target)-driver.rpm;
+   driver.rpm+=driver.clutchIn?Math.max(-launchClutch.fall*dt,Math.min(launchClutch.rise*dt,gap)):gap*Math.min(1,dt*9);
+  }
  }
 
- function advanceCar(driver,model,upgrades,accel,brake,nitro,dt,{launchRpm=0,finishDistance=Infinity}={}){
+ function advanceCar(driver,model,upgrades,accel,brake,nitro,dt,{launchRpm=0,finishDistance=Infinity,clutch=false}={}){
   driver.nitroActive=false;
   driver.revCut=false;
   driver.limiterActive=false;
@@ -234,10 +256,14 @@ const GearLineRacePhysics=(function buildPhysics(){
    driver.rpm+=(Math.min(revLimit,rpm)-driver.rpm)*Math.min(1,dt*9);
    return meters;
   }
-  const inGear=driver.gear>0;
+  // One launch for each run: a bad one cannot be taken back.
+  const clutchIn=clutch&&driver.gear===1&&driver.speed<2&&driver.launchMiss===undefined;
+  if(driver.clutchIn&&!clutchIn&&driver.gear===1&&accel&&!brake)dropClutch(driver,upgrades,model);
+  driver.clutchIn=clutchIn;
+  const inGear=driver.gear>0&&!clutchIn;
   const ratio=gearRatio(driver.gear,upgrades,model);
   const coupled=driver.speed*ratio*30;
-  const launching=driver.gear===1&&driver.speed<32;
+  const launching=driver.gear===1&&driver.speed<32&&!clutchIn;
   if(!launching)driver.clutch=inGear?1:0;
   else if(accel&&!brake)driver.clutch=Math.min(1,driver.clutch+dt/.30);
   else if(driver.speed<2)driver.clutch=0;
@@ -246,7 +272,8 @@ const GearLineRacePhysics=(function buildPhysics(){
   const launchFloor=accel&&launching
    ?(takeoffRpm+(1-driver.clutch)*550)*launchBlend:0;
   const target=inGear?Math.max(900,coupled,launchFloor):accel?revLimit:900;
-  updateEngineSpeed(driver,revLimit,target,coupled,accel,brake,dt);
+  const revs=clutchIn&&ecu.launch?Math.min(ecu.launch,revLimit):revLimit;
+  updateEngineSpeed(driver,revs,target,coupled,accel,brake,dt);
   driver.boost=updateTurbo(driver.boost,driver.rpm,accel&&!brake,turboLevel,dt,ecu.boost);
   const torque=engineTorque(driver.rpm,upgrades,model)*(1+tuning.turboBoost[turboLevel]*ecu.boost*driver.boost);
   const pulling=inGear&&accel&&!brake&&driver.shiftLock<=0&&!driver.revCut&&coupled<revLimit;
@@ -274,7 +301,9 @@ const GearLineRacePhysics=(function buildPhysics(){
   const spare=push/(traction*dt)-1;
   // At the lift point the tyre is not sliding: the car stands on it.
   const held=limit.grip<limit.lift?1-tuning.spinLoss*Math.max(0,Math.min(1,spare/1.5)):1;
-  const gain=Math.min(traction*dt*held,push);
+  const grab=driver.grabTime>0?driver.grab:1;
+  driver.grabTime=Math.max(0,(driver.grabTime||0)-dt);
+  const gain=Math.min(traction*dt*held,push)*grab;
   driver.speed=Math.max(coast,Math.min(ceiling,driver.speed-decel*dt+gain));
   driver.nitro=Math.max(0,driver.nitro-nitroSeconds*tuning.nitroDrain[nitroLevel]);
   driver.shiftLock=Math.max(0,driver.shiftLock-dt*tuning.shiftGain[transmission]);
@@ -343,7 +372,7 @@ const GearLineRacePhysics=(function buildPhysics(){
   return {steps,rest};
  }
 
- return {physicsVersion,raceDistance,vehiclePhysics,vehiclePrices,tuning,stageLevel,turboLevelOf,gearRatio,engineTorque,ecuRange,ecuOf,revLimitOf,launchLimit,launchPower,newRun,advanceCountdown,advanceCar,stepRival,PHYSICS_STEP,MAX_PHYSICS_STEPS,stepAccumulator};
+ return {launchIdeal,launchClutch,physicsVersion,raceDistance,vehiclePhysics,vehiclePrices,tuning,stageLevel,turboLevelOf,gearRatio,engineTorque,ecuRange,ecuOf,revLimitOf,launchLimit,launchPower,newRun,advanceCountdown,advanceCar,stepRival,PHYSICS_STEP,MAX_PHYSICS_STEPS,stepAccumulator};
 })();
 // Optional engine-swap capability. Keep the stock simulation's fingerprint
 // independent so two legacy garages can still race on a stock-only host.

@@ -19,7 +19,7 @@ const GearLineSettings=(()=>{
   motion:['auto','on','off'],
   touchSize:['normal','large','max'],touchOpacity:['100','75','50']
  };
- const switches={showFps:false,vibration:true,experimental:false};
+ const switches={showFps:false,vibration:true,clutch:true,experimental:false};
  // One switch for every optional pass of the WebGL compositor.
  const passes=['tone','bloom','noise','rim','shadow','vapor','materials','refraction','caustics'];
  const touchZoom={normal:1,large:1.12,max:1.25};
@@ -31,6 +31,7 @@ const GearLineSettings=(()=>{
   shiftUp:{label:'Subir marcha',keys:['e',''],game:['e','e']},
   shiftDown:{label:'Reduzir marcha',keys:['q',''],game:['q','q']},
   nitro:{label:'Nitro',keys:['n',''],game:['n','n']},
+  clutch:{label:'Embreagem da largada',keys:['c',''],game:['c','clutch2']},
   left:{label:'Faixa de cima',keys:['a','arrowleft'],game:['a','arrowleft']},
   right:{label:'Faixa de baixo',keys:['d','arrowright'],game:['d','arrowright']}
  };
@@ -63,6 +64,11 @@ const GearLineSettings=(()=>{
   }
   return new Set(used).size===used.length;
  }
+ // A map saved before the clutch existed gets the first free key for it.
+ if(saved?.keys&&typeof saved.keys==='object'&&!saved.keys.clutch){
+  const used=Object.values(saved.keys).flat();
+  saved.keys.clutch=[[...'cvxzbfgrthjklyuiopm1234567890'].find(k=>!used.includes(k))??'',''];
+ }
  let bindings=validKeys(saved?.keys)?Object.fromEntries(Object.keys(actions).map(name=>[name,[...saved.keys[name]]])):defaultKeys();
  let lookup=new Map();
  function indexKeys(){
@@ -94,6 +100,7 @@ const GearLineSettings=(()=>{
   get particles(){return level('particles')},
   // The player's own choice wins over the system preference.
   get reduceMotion(){return values.motion==='off'||quality==='low'||values.motion==='auto'&&system.matches},
+  get clutch(){return values.clutch},
   get steadyCamera(){return this.reduceMotion||toggle.checked},
   // Canonical game key for a physical key, or '' when it is not bound.
   // Name of the main key bound to an action, for on-screen hints.
@@ -129,7 +136,7 @@ const GearLineSettings=(()=>{
  // The driving labels name the keys, so they follow a custom map.
  const keyLabels=[['steerL','left',k=>'↑ '+k+' / ESQUERDA'],['steerR','right',k=>'↓ '+k+' / DIREITA'],
   ['brake','brake',k=>'Freio '+k],['throttle','throttle',k=>'Acelerar '+k],
-  ['down','shiftDown',k=>'− '+k],['up','shiftUp',k=>'+ '+k],['nitrobtn','nitro',k=>'NITRO • '+k]];
+  ['down','shiftDown',k=>'− '+k],['up','shiftUp',k=>'+ '+k],['clutch','clutch',k=>'EMBREAGEM • '+k],['nitrobtn','nitro',k=>'NITRO • '+k]];
  const both=name=>bindings[name].filter(Boolean).map(keyName).join(' / ');
  const help=document.querySelector('#driving .help');
  const originals=new Map();
@@ -142,7 +149,7 @@ const GearLineSettings=(()=>{
   };
   for(const [id,name,text] of keyLabels)put(byId(id)?.querySelector('.desktop-control'),text(both(name)));
   put(help,'Engate a 1ª com '+both('shiftUp')+' antes de sair. TECLADO: '+both('throttle')+' acelerar · '+both('brake')
-   +' frear · '+both('shiftDown')+' e '+both('shiftUp')+' marchas · segure '+both('nitro')+' com o acelerador para usar nitro · '
+   +' frear · '+both('shiftDown')+' e '+both('shiftUp')+' marchas · segure '+both('nitro')+' com o acelerador para usar nitro · segure '+both('clutch')+' na largada e solte no verde · '
    +both('left')+' e '+both('right')+' direção no modo livre.');
  }
 
@@ -221,6 +228,7 @@ const GearLineSettings=(()=>{
   root.style.setProperty('--touch-zoom',touchZoom[values.touchSize]);
   root.style.setProperty('--touch-opacity',values.touchOpacity/100);
   root.dataset.touchSize=values.touchSize;
+  root.dataset.glass=quality==='low'?'off':'on';
   counter.hidden=!values.showFps;
  }
  function save(){
@@ -282,7 +290,7 @@ const GearLineSettings=(()=>{
   }else if(tab==='controls'){
    bindings=defaultKeys();
    indexKeys();labelKeys();
-   clear('touchSize','touchOpacity','vibration');
+   clear('touchSize','touchOpacity','vibration','clutch');
   }else{
    toggle.checked=false;
    clear('showFps','motion');

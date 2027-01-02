@@ -34,6 +34,7 @@ const files=[
  '-src/gearline.css',
  '-Assets/-Brand/logo-gearline-original.png',
  '-Assets/-RaceHUD/pedais.webp', '-Assets/-RaceHUD/nitro.webp', '-Assets/-RaceHUD/marchas.webp',
+ '-Assets/-RaceHUD/acelerar-neutro.webp','-Assets/-RaceHUD/embreagem-neutro.webp','-Assets/-RaceHUD/marchas-neutro.webp','-Assets/-RaceHUD/nitro-neutro.webp',
  '-src/drag-tree.js',
  '-Assets/Texture/reta-noite.webp',
  '-Assets/Texture/reta-tarde.webp',

@@ -123,7 +123,7 @@ const GearLineFuelTech=(()=>{
  const fields=[
   ['boost','Pressão do turbo',5,100,'Mais pressão dá força no alto e demora mais para encher.'],
   ['cut','Corte de giro',1,100,'Até onde o motor sobe antes de cortar.'],
-  ['launch','Giro de largada',250,0,'Giro que o motor segura no semáforo. Alto demais faz patinar.'],
+  ['launch','Giro de largada',250,0,'Giro que o motor segura no semáforo. Deixe dentro da faixa verde da embreagem.'],
   ['shift','Aviso de troca',1,shiftDefault,'Quando o painel pisca para trocar de marcha. Não muda o tempo.']
  ];
  const ranges={...ecuRange,shift:shiftRange};

@@ -54,13 +54,12 @@
 /* Messages, map and start lights sit under the dash. */
 #driving[data-ft]{--ftw:min(25vw,330px);--ftb:calc(var(--ftw)*.55 + 18px)}
 @media(orientation:landscape){
- #driving[data-ft][data-ft] .gameview .race-map{top:var(--ftb)}
- #driving[data-ft][data-ft] .side .racemsg{top:calc(var(--ftb) + 38px)}
+ #driving[data-ft][data-ft] .side .racemsg{top:var(--ftb)}
 }
 @media(orientation:landscape) and (pointer:coarse){
- #driving[data-ft]{--ftw:min(25vw,225px);--ftb:calc(var(--ftw)*.55 + 12px + env(safe-area-inset-top))}
+ #driving[data-ft]{--ftw:clamp(186px,25vw,225px);--ftb:calc(var(--ftw)*.55 + 12px + env(safe-area-inset-top))}
  #driving[data-ft][data-ft][data-ft] .side .racemsg,#driving[data-ft][data-ft][data-ft][data-mode=race] .race-start-lights{top:var(--ftb)}
- #driving[data-ft][data-ft][data-ft][data-street=true] :is(.side .racemsg,.race-start-lights){top:calc(var(--ftb) + 30px)}
+ #driving[data-ft][data-ft][data-ft][data-street=true] :is(.side .racemsg,.race-start-lights){top:var(--ftb)}
  #driving[data-ft][data-ft][data-ft][data-mode=race] .race-start-lights{left:calc(50% - 36px)}
  #driving[data-ft][data-ft][data-ft][data-mode=race]:has(.race-start-lights:not(.hidden)) .side .racemsg{left:calc(50% + 28px);transform:none}
 }

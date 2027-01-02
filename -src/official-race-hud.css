@@ -388,14 +388,6 @@ body:has(#driving[data-mode=race]:not(.hidden)) .top small {
   #driving[data-mode=race] .map-rival { background: var(--race-hud-rival); }
   #driving[data-mode=race] .map-player { background: var(--race-hud-signal); }
 
-  /* Rua: group progress and distance with the speedometer above the traffic. */
-  #driving[data-mode=race][data-street=true] .race-map {
-    top: calc(var(--race-hud-top) + 80px);
-    bottom: auto;
-    width: min(46%, 264px);
-    pointer-events: none;
-  }
-
   #driving[data-mode=race][data-street=true] :is(.racemsg, .race-start-lights) {
     top: calc(var(--race-hud-top) + 111px);
   }
@@ -603,53 +595,213 @@ body:has(#driving[data-mode=race]:not(.hidden)) .top small {
   }
 }
 
-/* Arrancada no celular: marchas no polegar esquerdo, acelerador e nitro no
-   direito. Não há freio. Em ponto morto o lugar dele aquece os pneus. */
+/* Embreagem da largada. Fica na tela só até o carro sair. A faixa verde é o
+   giro em que os pneus agarram. */
+#driving .side #clutch { display: none; }
+#driving.clutch-stage[data-mode=race] .side #clutch {
+  --race-clutch: 260px;
+  position: absolute;
+  display: grid;
+  align-content: center;
+  gap: 7px;
+  left: 22px;
+  bottom: 46px;
+  width: var(--race-clutch);
+  height: 58px;
+  min-height: 0;
+  margin: 0;
+  padding: 0 14px;
+  border: 1.5px solid #dfe7eab0;
+  border-radius: 16px 10px;
+  background: linear-gradient(165deg, #21333fe6, #070e14f2 54%);
+  color: #fff;
+  font: italic 800 14px/1 var(--race-hud-body);
+  text-transform: uppercase;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
+#driving.clutch-stage .side #clutch small { font: inherit; }
+#driving.clutch-stage .side #clutch.active { border-color: #fff; background-color: #333c42f2; }
+#driving .side #clutch i {
+  position: relative;
+  display: block;
+  height: 12px;
+  border-radius: 6px;
+  overflow: hidden;
+  background: linear-gradient(#35e05a, #35e05a) calc(var(--from, .5) / (1 - var(--span, .1)) * 100%) 0 / calc(var(--span, .1) * 100%) 100% no-repeat #ffffff2e;
+}
+#driving .side #clutch i::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-left: 4px solid #fff;
+  transform: translateX(calc(var(--rev, 0) * 100%));
+}
+@media (orientation:portrait) {
+  #driving.clutch-stage[data-mode=race] .side #clutch { position: static; width: 100%; margin-top: 8px; }
+}
+
+/* Vidro dos botões da pista: claro, sem cor, com o fundo desfocado. */
+#driving {
+  --glass: linear-gradient(135deg, #ffffff3d, #ffffff12 40%, #ffffff0a 62%, #ffffff29), #0d141a4d;
+  --glass-rim: inset 1px 1px 0 #ffffff80, inset -1px -1px 0 #ffffff38, 0 4px 14px #0006;
+}
+#driving[data-mode][data-mode] .hero .row button.btn.ghost {
+  border: 0;
+  border-radius: 16px;
+  padding-inline: 16px;
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(12px) saturate(1.3);
+  backdrop-filter: blur(12px) saturate(1.3);
+  box-shadow: var(--glass-rim);
+  color: #fff;
+  text-shadow: 0 1px 3px #000a;
+}
+
+/* Mini pista no canto de cima, à direita: o rival na faixa de cima. */
+@media (orientation:landscape) {
+  #driving[data-mode=race][data-mode=race] .gameview .race-map {
+    top: 20px;
+    /* Beside the exit button. */
+    right: 108px;
+    bottom: auto;
+    left: auto;
+    width: min(24vw, 340px);
+    height: 40px;
+    transform: none;
+    border: 0;
+    border-radius: 14px;
+    background: #0a1117cc;
+    box-shadow: inset 0 0 0 1px #ffffff2e;
+    pointer-events: none;
+  }
+  #driving[data-mode=race][data-mode=race] .race-map-track {
+    inset: 0 30px 0 14px;
+    background:
+      linear-gradient(#ffffff73, #ffffff73) 0 12px / 100% 2px no-repeat,
+      linear-gradient(#ffffff73, #ffffff73) 0 26px / 100% 2px no-repeat;
+  }
+  #driving[data-mode=race][data-mode=race] .race-map-track::before { content: none; }
+  #driving[data-mode=race][data-mode=race] .race-map::after {
+    inset: 6px 10px 6px auto;
+    width: 12px;
+    background: repeating-conic-gradient(#fff 0% 25%, #11181d 0% 50%) 0 0 / 8px 8px;
+    transform: none;
+  }
+  #driving[data-mode=race][data-mode=race] .map-car { width: 18px; height: 10px; border: 0; border-radius: 5px; }
+  #driving[data-mode=race][data-mode=race] .map-car::after { content: none; }
+  #driving[data-mode=race][data-mode=race] .map-rival { top: 8px; bottom: auto; }
+  #driving[data-mode=race][data-mode=race] .map-player { top: 22px; bottom: auto; }
+}
+
+/* Arrancada no celular: embreagem e marchas no polegar esquerdo, acelerador e
+   nitro no direito, em tons neutros. Não há freio. Arte em
+   -Arquivo/-preview/-botoes-neutros. */
 @media (orientation:landscape) and (pointer:coarse) {
   #driving[data-mode=race] {
-    --drag-gas: clamp(112px, 17vw, 168px);
-    --drag-shift: clamp(196px, 29vw, 270px);
-    --drag-nitro: clamp(116px, 16.5vw, 164px);
+    --drag-gas: clamp(112px, 16vw, 158px);
+    --drag-shift: clamp(158px, 20vw, 190px);
+    --drag-nitro: clamp(108px, 14.5vw, 146px);
   }
-  #driving[data-mode=race] .side .shift { width: var(--drag-shift); }
+  #driving[data-mode=race][data-mode=race] .gameview .race-map {
+    top: var(--race-hud-top);
+    right: var(--race-hud-right);
+    width: min(27vw, 280px);
+  }
+  #driving[data-mode=race][data-mode=race][data-mode=race] .side :is(#throttle, #clutch, #nitrobtn) {
+    position: absolute;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 18px;
+    background: center / 100% 100% no-repeat;
+    box-shadow: none;
+    touch-action: none;
+    -webkit-tap-highlight-color: transparent;
+  }
   #driving[data-mode=race] .side .pedals {
     display: block;
     width: var(--drag-gas);
-    aspect-ratio: 1.18;
+    aspect-ratio: 1.22;
     background: none;
   }
   #driving[data-mode=race] .side .pedals::before,
   #driving[data-mode=race] .side .pedals::after { content: none; }
-  #driving[data-mode=race] .side .pedals #throttle {
-    position: absolute;
-    inset: 0;
-    background: url('../-Assets/-RaceHUD/pedais.webp') 99% 50% / 193.4% 100% no-repeat;
-    clip-path: polygon(11% 0, 100% 0, 100% 100%, 0 100%, 0 70%);
-  }
-  #driving[data-mode=race] .side .pedals #throttle.active { filter: brightness(1.35) saturate(1.08); }
-  #driving[data-mode=race] .side #nitrobtn {
-    left: auto;
-    right: calc(var(--race-hud-right) + var(--drag-gas) + 4px);
-    bottom: var(--race-hud-bottom);
-    width: var(--drag-nitro);
-  }
-  #driving[data-mode=race] .side #nitrobtn[aria-disabled=true] { display: none; }
   #driving[data-mode=race] .side .pedals #brake { display: none; }
-  #driving[data-mode=race] .side .pedals #brake.warmup {
+  #driving[data-mode=race][data-mode=race][data-mode=race] .side #throttle {
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    background-image: url('../-Assets/-RaceHUD/acelerar-neutro.webp');
+  }
+
+  /* Marchas embaixo, onde o polegar fica a corrida toda e nenhum carro passa. */
+  #driving[data-mode=race][data-mode=race] .side .shift {
+    width: var(--drag-shift);
+    aspect-ratio: 2.67;
+    background-image: url('../-Assets/-RaceHUD/marchas-neutro.webp');
+  }
+
+  #driving[data-mode=race][data-mode=race][data-mode=race] .side #clutch {
+    display: none;
+    /* Acima das marchas, fora do recorte da câmera. */
+    inset: auto auto calc(var(--race-hud-bottom) + var(--drag-shift) / 2.67 + 8px) max(var(--race-controls-left), env(safe-area-inset-left) - 6px);
+    width: var(--drag-gas);
+    height: calc(var(--drag-gas) / 1.22);
+    background-image: url('../-Assets/-RaceHUD/embreagem-neutro.webp');
+    zoom: var(--touch-zoom, 1);
+  }
+  /* Depois da saída fica no lugar, apagada e sem função. */
+  #driving[data-mode=race][data-mode=race][data-mode=race].clutch-on .side #clutch { display: block; opacity: .3; transition: opacity .3s; pointer-events: none; }
+  #driving[data-mode=race][data-mode=race][data-mode=race].clutch-on.clutch-stage .side #clutch { opacity: var(--touch-opacity, 1); pointer-events: auto; }
+  #driving[data-mode=race] .side #clutch small { display: none; }
+  #driving[data-mode=race][data-mode=race] .side #clutch i { display: none; }
+  #driving[data-mode=race][data-mode=race].clutch-stage .side #clutch i {
     position: absolute;
-    display: grid;
-    place-items: center;
-    inset: auto 0 calc(100% + 6px) 12%;
-    width: auto;
-    height: 46px;
-    border: 1.5px solid #dfe7eab0;
-    border-radius: 16px 10px;
-    background: linear-gradient(165deg, #21333fe6, #070e14f2 54%);
-    color: #fff;
+    display: block;
+    inset: auto 22% 8% 8%;
+    height: 10px;
   }
-  #driving[data-mode=race] .side .pedals #brake.warmup::before {
-    content: 'BURNOUT';
-    font: italic 800 clamp(13px, 1.8vw, 17px)/1 var(--race-hud-body);
+  #driving[data-mode=race] .side #clutch i::after { border-left-width: 3px; }
+
+  #driving[data-mode=race][data-mode=race][data-mode=race] .side #nitrobtn {
+    left: auto;
+    right: var(--race-hud-right);
+    bottom: calc(var(--race-hud-bottom) + var(--drag-gas) / 1.22 + 14px);
+    width: var(--drag-nitro);
+    height: auto;
+    aspect-ratio: 2.4;
+    background-image: url('../-Assets/-RaceHUD/nitro-neutro.webp');
   }
-  #driving[data-mode=race] .side .pedals #brake.warmup.active { border-color: var(--lime); background: #48661fe6; }
+  #driving[data-mode=race][data-mode=race][data-mode=race] .side #nitrobtn[aria-disabled=true] { display: none; }
+  #driving[data-mode=race][data-mode=race][data-mode=race] .side #nitrobtn[aria-disabled=false]::after {
+    bottom: -7px;
+    height: 4px;
+    background: linear-gradient(#e9eef1, #e9eef1) 0 0 / calc(var(--charge, 1) * 100%) 100% no-repeat #0009;
+  }
+  #driving[data-mode=race][data-mode=race][data-mode=race] .side :is(#throttle, #clutch):is(.active, :active),
+  #driving[data-mode=race][data-mode=race][data-mode=race].nitro-active .side #nitrobtn { filter: brightness(1.45); }
+
+  /* Recado comprido ao lado do semáforo: os dois continuam no centro. */
+  #driving[data-mode=race][data-mode=race][data-mode=race][data-mode=race].note-long .race-start-lights:not(.hidden) { left: calc(50% - 82px); }
+  #driving[data-mode=race][data-mode=race][data-mode=race][data-mode=race].note-long:has(.race-start-lights:not(.hidden)) .side .racemsg { left: calc(50% - 18px); }
+
+  body:has(#driving[data-mode=race]:not(.hidden)) #fpsCounter {
+    top: calc(20px + env(safe-area-inset-top));
+    left: calc(108px + env(safe-area-inset-left));
+    transform: none;
+  }
+}
+@media (orientation:portrait) {
+  #driving[data-mode=race] .gameview .race-map { inset: 8px 8px auto auto; transform: none; }
+  #driving #nitrobtn { position: relative; }
+}
+/* Low quality: no blur over the moving road. */
+[data-glass=off] #driving { --glass: #182027c7; }
+[data-glass=off] #driving[data-mode][data-mode][data-mode] .hero .row button.btn.ghost { -webkit-backdrop-filter: none; backdrop-filter: none; }
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) {
+  #driving { --glass: #182027d9; }
+}
+@media (prefers-reduced-transparency:reduce) {
+  #driving { --glass: #182027f2; }
 }

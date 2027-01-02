@@ -1,5 +1,5 @@
 /* What nitro looks and sounds like, for any car: a blue flame at the tailpipe,
-   its light on the road, sparks, a purge cloud and blue speed lines at the edge
+   its light on the road, sparks, a purge cloud and a blue glow at the edge
    of the screen. Reads driver.nitroActive and never writes to the race. */
 const GearLineNitro=(()=>{
  const states=new WeakMap();
@@ -99,7 +99,7 @@ const GearLineNitro=(()=>{
  }
  /* Over the whole scene, for the pilot's own car only. */
  let edge=null;
- function rush(ctx,driver,width,height,scroll){
+ function rush(ctx,driver,width,height){
   const s=states.get(driver);
   if(!s?.heat)return;
   if(edge?.canvas.width!==width){
@@ -110,18 +110,6 @@ const GearLineNitro=(()=>{
   }
   ctx.save();ctx.globalCompositeOperation='lighter';
   ctx.globalAlpha=s.heat*(.6+.4*s.burst);ctx.drawImage(edge.canvas,0,0,width,height);
-  ctx.strokeStyle='#8fd2ff';ctx.lineCap='round';
-  const span=width+500;
-  for(let layer=0;layer<2;layer++){
-   ctx.globalAlpha=s.heat*(layer?.34:.2);ctx.lineWidth=layer?2:1.2;ctx.beginPath();
-   for(let i=0;i<(layer?7:14);i++){
-    const x=(((i*277+layer*131-scroll*(layer?3.4:2.5))%span)+span)%span-250;
-    // Above and below the car, never across it.
-    const y=i%3?60+(i*67+layer*29)%300:572+(i*11)%26;
-    ctx.moveTo(x,y);ctx.lineTo(x+110+150*layer,y);
-   }
-   ctx.stroke();
-  }
   ctx.restore();
  }
  // Gas through a nozzle: filtered noise, created on the first use.
